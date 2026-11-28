@@ -1,1 +1,1 @@
-﻿RUNNING sha=aef0485dd10d214c88dd024f206384d5d72cce72
+﻿FAIL sha=aef0485dd10d214c88dd024f206384d5d72cce72 pipeline=quick-app docker-not-running=1
