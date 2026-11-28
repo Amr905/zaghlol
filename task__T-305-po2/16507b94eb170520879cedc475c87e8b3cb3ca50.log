@@ -1,5 +1,14 @@
 ﻿== SUMMARY ==
-RUNNING sha=16507b94eb170520879cedc475c87e8b3cb3ca50
+FAIL sha=16507b94eb170520879cedc475c87e8b3cb3ca50 pipeline=quick-app docker-not-running=1
+docker-not-running           FAIL  exit=1  0s
+
+== ERRORS: docker-not-running ==
+Docker is not running. Start Docker Desktop (Linux containers) and re-push or queue a job.
 
 == FULL LOG (last 1500 lines) ==
 auto task/T-305-po2 16507b94eb170520879cedc475c87e8b3cb3ca50 2026-11-29T01:17:29.7714277+02:00
+
+
+
+[01:17:37] Docker is not running. Start Docker Desktop (Linux containers) and re-push or queue a job.
+[01:17:37] SUMMARY FAIL sha=16507b94eb170520879cedc475c87e8b3cb3ca50 pipeline=quick-app docker-not-running=1
