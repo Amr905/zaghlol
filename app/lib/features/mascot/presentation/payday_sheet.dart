@@ -25,6 +25,8 @@ final Currency _egp = Currency.of('EGP');
 /// Length of the coin fall (08-mascot-motion: payday 1.6 s).
 const Duration kPaydayCoinsDuration = Duration(milliseconds: 1600);
 
+const double _birdBox = 170;
+
 /// Opens the sheet; [openBudget] runs after it closes from "Plan the month".
 Future<void> showPaydaySheet(
   BuildContext context,
@@ -127,35 +129,44 @@ class _PaydaySheetState extends ConsumerState<PaydaySheet>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            height: 150,
-            child: Stack(
-              alignment: AlignmentDirectional.bottomCenter,
-              children: [
-                const ZaghlolAvatar(moment: ZaghlolMoment.payday, size: 132),
-                if (!reduce)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: ExcludeSemantics(
-                        child: AnimatedBuilder(
-                          animation: _coins,
-                          builder: (_, _) => CustomPaint(
-                            key: const ValueKey('payday-coins'),
-                            painter: _CoinsPainter(
-                              t: _coins.value,
-                              beats: ZHaptics.timelineMs(ZHapticPattern.payday),
-                              fill: c.accent,
-                              edge: c.accentDark,
-                              rtl:
-                                  Directionality.of(context) ==
-                                  TextDirection.rtl,
+          Center(
+            child: SizedBox.square(
+              key: const ValueKey('payday-bird-box'),
+              dimension: _birdBox,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const ZaghlolAvatar(
+                    moment: ZaghlolMoment.payday,
+                    size: _birdBox,
+                    trimHeadroom: true,
+                  ),
+                  if (!reduce)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: AnimatedBuilder(
+                            animation: _coins,
+                            builder: (_, _) => CustomPaint(
+                              key: const ValueKey('payday-coins'),
+                              painter: _CoinsPainter(
+                                t: _coins.value,
+                                beats: ZHaptics.timelineMs(
+                                  ZHapticPattern.payday,
+                                ),
+                                fill: c.accent,
+                                edge: c.accentDark,
+                                rtl:
+                                    Directionality.of(context) ==
+                                    TextDirection.rtl,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: ZSpacing.md),
