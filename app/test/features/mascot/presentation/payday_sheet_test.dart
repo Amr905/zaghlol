@@ -112,6 +112,25 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets(
+      'bird box is centred, coins match it (${locale.languageCode})',
+      (t) async {
+        await t.pumpWidget(host(locale, perDay: Money(_egp, 99000)));
+        await t.tap(find.text('open'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 400));
+        final box = find.byKey(const ValueKey('payday-bird-box'));
+        final sheetCx = t.getCenter(find.byType(BottomSheet)).dx;
+        expect(t.getCenter(box).dx, closeTo(sheetCx, 1));
+        expect(t.getSize(box), const Size.square(170));
+        expect(
+          t.getSize(find.byKey(const ValueKey('payday-coins'))),
+          t.getSize(box),
+        );
+        await t.pumpAndSettle();
+      },
+    );
+
     testWidgets('per-day line hidden when unknown (${locale.languageCode})', (
       t,
     ) async {
