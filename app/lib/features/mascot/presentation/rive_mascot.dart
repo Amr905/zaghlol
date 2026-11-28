@@ -250,15 +250,18 @@ class _RealRiveHandle implements RiveMascotHandle {
     if (input == null) return;
     final target = moment.index.toDouble();
     if (replay && input.value == target) {
-      // Setting the same value does not replay: leave it for one frame, then
+      // Setting the same value does not replay: leave it for two frames (T-304:
+      // one was not enough, Rive may advance before the write is seen), then
       // come back. The machine starts every one-off from its rest pose, so
       // this shows no other animation.
       input.value = ((moment.index + 1) % ZaghlolMoment.values.length)
           .toDouble();
-      WidgetsBinding.instance.endOfFrame.then((_) {
-        if (_disposed || gen != _generation) return;
-        input.value = target;
-      });
+      WidgetsBinding.instance.endOfFrame
+          .then((_) => WidgetsBinding.instance.endOfFrame)
+          .then((_) {
+            if (_disposed || gen != _generation) return;
+            input.value = target;
+          });
     } else {
       input.value = target;
     }
