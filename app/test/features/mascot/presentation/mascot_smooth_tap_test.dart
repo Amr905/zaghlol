@@ -153,9 +153,9 @@ void main() {
     await tester.tap(find.byType(ZaghlolTapBubble));
     await _settle(tester);
     expect(
-      handle.applied.any((a) => a.$1 == ZaghlolMoment.tap && a.$3),
+      handle.applied.any((a) => a.$1 == ZaghlolMoment.proud && a.$3),
       isTrue,
-      reason: 'tap replays on the live handle',
+      reason: 'the second tap (next reaction) plays on the live handle',
     );
     await tester.pump(const Duration(seconds: 3));
   });
