@@ -30,6 +30,14 @@ import '../../domain/account.dart';
 import '../../domain/account_review.dart';
 import '../account_type.dart';
 
+const String _egpCode = 'EGP';
+const String _usdCode = 'USD';
+final Currency _egp = Currency.of(_egpCode);
+final Currency _usd = Currency.of(_usdCode);
+
+/// The ICU `select` branch for "more than one foreign currency".
+const String _selectOther = 'other';
+
 /// Opens the review full screen. Resolves when the user finishes or leaves.
 Future<void> openAccountReview(BuildContext context) =>
     Navigator.of(context, rootNavigator: true).push<void>(
@@ -47,19 +55,24 @@ class AccountReviewScreen extends ConsumerStatefulWidget {
 }
 
 class _ReviewState extends ConsumerState<AccountReviewScreen> {
-  late Future<List<Account>> _load;
+  // The list is a snapshot taken when the screen opens, so the progress
+  // ("2 of 4") stays put while saved accounts leave the live pending list.
+  AsyncValue<List<Account>> _snap = const AsyncLoading();
   var _index = 0;
 
   @override
   void initState() {
     super.initState();
-    _load = _read();
+    ref.listenManual(pendingAccountReviewProvider, (_, next) {
+      if (_snap is AsyncData || next is AsyncLoading) return;
+      setState(() => _snap = next);
+    }, fireImmediately: true);
   }
 
-  Future<List<Account>> _read() =>
-      ref.read(pendingAccountReviewProvider.future);
-
-  void _retry() => setState(() => _load = _read());
+  void _retry() {
+    setState(() => _snap = const AsyncLoading());
+    ref.invalidate(pendingAccountReviewProvider);
+  }
 
   void _later() => Navigator.of(context).maybePop();
 
@@ -94,10 +107,10 @@ class _ReviewState extends ConsumerState<AccountReviewScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: FutureBuilder<List<Account>>(
-          future: _load,
-          builder: (context, snap) {
+        child: Builder(
+          builder: (context) {
             final l = AppLocalizations.of(context);
+            final snap = _snap;
             if (snap.hasError) {
               return Padding(
                 padding: const EdgeInsetsDirectional.all(ZSpacing.screen),
@@ -116,14 +129,14 @@ class _ReviewState extends ConsumerState<AccountReviewScreen> {
                 ),
               );
             }
-            if (!snap.hasData) {
+            final items = snap.value;
+            if (items == null) {
               return const Center(
                 child: CircularProgressIndicator(
                   key: ValueKey('review-loading'),
                 ),
               );
             }
-            final items = snap.data!;
             if (items.isEmpty || _index >= items.length) {
               return _Done(onClose: _later);
             }
@@ -488,8 +501,8 @@ class _StepState extends ConsumerState<_Step> {
   }
 
   String _currencyWord(AppLocalizations l, String code) => switch (code) {
-    'EGP' => l.accountReviewCurrencyEgp,
-    'USD' => l.accountReviewCurrencyUsd,
+    _egpCode => l.accountReviewCurrencyEgp,
+    _usdCode => l.accountReviewCurrencyUsd,
     _ => code,
   };
 
@@ -500,8 +513,8 @@ class _StepState extends ConsumerState<_Step> {
     final lang = Localizations.localeOf(context).languageCode;
     final digits = ref.watch(digitsModeProvider(lang));
     final facts = _facts;
-    final isEgp = _currency.code == 'EGP';
-    final other = !isEgp && _currency.code != 'USD';
+    final isEgp = _currency == _egp;
+    final other = !isEgp && _currency != _usd;
     final showForeign =
         facts != null &&
         facts.hasForeign &&
@@ -598,15 +611,15 @@ class _StepState extends ConsumerState<_Step> {
                     label: l.accountReviewCurrencyEgp,
                     selected: isEgp,
                     onTap: _canChangeCurrency
-                        ? () => setState(() => _currency = Currency.of('EGP'))
+                        ? () => setState(() => _currency = _egp)
                         : null,
                   ),
                   _Choice(
                     key: const ValueKey('review-currency-usd'),
                     label: l.accountReviewCurrencyUsd,
-                    selected: _currency.code == 'USD',
+                    selected: _currency == _usd,
                     onTap: _canChangeCurrency
-                        ? () => setState(() => _currency = Currency.of('USD'))
+                        ? () => setState(() => _currency = _usd)
                         : null,
                   ),
                   _Choice(
@@ -635,7 +648,7 @@ class _StepState extends ConsumerState<_Step> {
                   message: l.accountReviewForeignNote(
                     facts.foreignCodes.length == 1
                         ? facts.foreignCodes.first
-                        : 'other',
+                        : _selectOther,
                   ),
                 ),
               ],

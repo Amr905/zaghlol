@@ -23,6 +23,13 @@ enum BackupScheduleMode { off, daily, weekly, monthly }
 /// T-152: where backups go. `none` until the user picks one.
 enum BackupDestinationPref { none, drive, icloud }
 
+/// T-311: an account id as stored: a v4 UUID, or `inst:<institution>` for an
+/// institution-only account (the review setting's codec).
+final RegExp _accountIdPattern = RegExp(
+  r'^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+  r'|inst:[A-Za-z0-9_]{2,32})$',
+);
+
 /// The settings. Defaults are the SRS assumptions named beside them.
 abstract final class Settings {
   static final language = SettingKey.enumeration(
@@ -337,7 +344,7 @@ abstract final class Settings {
       if (s.isEmpty) return <String>{};
       final parts = s.split(',');
       if (parts.length > 300 ||
-          parts.any((p) => !RegExp(r'^[A-Za-z0-9:_-]{1,64}$').hasMatch(p))) {
+          parts.any((p) => !_accountIdPattern.hasMatch(p))) {
         return null;
       }
       return parts.toSet();
