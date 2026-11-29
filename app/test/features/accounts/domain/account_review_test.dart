@@ -53,7 +53,7 @@ void main() {
           acc('mer', merged: true),
           acc('cash', kind: AccountKind.cash),
           acc('dc', defaultCash: true),
-            acc('keep'),
+          acc('keep'),
         ],
         {'done'},
       );
@@ -62,7 +62,12 @@ void main() {
 
     test('existing accounts are pending once; a new one later adds one', () {
       expect(
-        [for (final a in pendingReview([acc('a', created: DateTime.utc(2026, 1, 1))], {}),) a.id],
+        [
+          for (final a in pendingReview([
+            acc('a', created: DateTime.utc(2026, 1, 1)),
+          ], {}))
+            a.id,
+        ],
         ['a'],
       );
       final before = pendingReview([acc('a')], {'a'});
