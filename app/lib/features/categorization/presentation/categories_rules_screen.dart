@@ -4,6 +4,8 @@
 // user keeps always beats the catalog; this screen never touches that
 // order, it only edits rules through the repository.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -132,7 +134,10 @@ class _State extends ConsumerState<CategoriesRulesScreen> {
             child: Text(t.commonActionCancel),
           ),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.warning));
+              Navigator.of(ctx).pop(true);
+            },
             child: Text(t.commonActionDelete),
           ),
         ],
@@ -151,7 +156,7 @@ class _State extends ConsumerState<CategoriesRulesScreen> {
         action: SnackBarAction(
           label: t.commonActionUndo,
           onPressed: () async {
-            ZHaptics.light();
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             await repo.save(
               kind: r.kind,
               value: r.value,

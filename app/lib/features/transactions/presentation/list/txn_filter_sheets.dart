@@ -1,5 +1,7 @@
 // T-079: the sheets behind the filter chips and the bulk actions of S-11.
 
+import 'dart:async';
+
 import '../../../categorization/presentation/category_visuals.dart';
 
 import 'package:flutter/material.dart';
@@ -342,7 +344,10 @@ Future<bool> confirmBulkDelete(
           child: Text(l.commonActionCancel),
         ),
         TextButton(
-          onPressed: () => Navigator.of(ctx).pop(true),
+          onPressed: () {
+            unawaited(ZHaptics.ui(ZUiHaptic.warning));
+            Navigator.of(ctx).pop(true);
+          },
           child: Text(l.commonActionDelete),
         ),
       ],

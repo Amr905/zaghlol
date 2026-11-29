@@ -11,6 +11,18 @@ enum ZHaptic { none, selection, light, medium }
 /// `T-293.md`; [ZHaptics.timelineMs] reads the same table.
 enum ZHapticPattern { payday, saved, oops, birdTap }
 
+/// Role of a UI haptic (D-87, T-306 owns the final version of this API).
+enum ZUiHaptic {
+  tap,
+  selection,
+  toggleOn,
+  toggleOff,
+  confirm,
+  warning,
+  error,
+  longPress,
+}
+
 /// How hard one hit of a pattern is. Native maps it to TICK / CLICK / THUD
 /// (Android) or sharpness (iOS); the Dart fallback maps it to
 /// medium / heavy / heavy impact.
@@ -120,6 +132,52 @@ abstract final class ZHaptics {
           unawaited(HapticFeedback.heavyImpact());
       }
     }
+  }
+
+  static final Map<ZUiHaptic, DateTime> _lastUi = {};
+
+  static const Map<ZUiHaptic, List<ZHapticHit>> _uiTable = {
+    ZUiHaptic.tap: [ZHapticHit(0, ZHapticStrength.click, 70)],
+    ZUiHaptic.selection: [ZHapticHit(0, ZHapticStrength.tick, 70)],
+    ZUiHaptic.toggleOn: [ZHapticHit(0, ZHapticStrength.tick, 75)],
+    ZUiHaptic.toggleOff: [ZHapticHit(0, ZHapticStrength.click, 75)],
+    ZUiHaptic.confirm: [
+      ZHapticHit(0, ZHapticStrength.click, 90),
+      ZHapticHit(90, ZHapticStrength.click, 100),
+    ],
+    ZUiHaptic.warning: [ZHapticHit(0, ZHapticStrength.thud, 90)],
+    ZUiHaptic.error: [
+      ZHapticHit(0, ZHapticStrength.thud, 100),
+      ZHapticHit(140, ZHapticStrength.thud, 100),
+    ],
+    ZUiHaptic.longPress: [ZHapticHit(0, ZHapticStrength.click, 85)],
+  };
+
+  /// Plays the haptic of [role]. Stub until T-306 merges (the Lead resolves
+  /// this file to T-306's version): same shape, same beats, the same role
+  /// within 80 ms plays once.
+  static Future<void> ui(ZUiHaptic role) async {
+    if (!enabled) return;
+    final now = DateTime.now();
+    final last = _lastUi[role];
+    if (last != null && now.difference(last).inMilliseconds < 80) return;
+    _lastUi[role] = now;
+    final beats = _uiTable[role]!;
+    var played = false;
+    try {
+      played =
+          await channel.invokeMethod<bool>('play', {
+            'hits': [
+              for (final h in beats) [h.atMs, h.strength.index, h.intensityPct],
+            ],
+          }) ??
+          false;
+    } on MissingPluginException {
+      played = false;
+    } on PlatformException {
+      played = false;
+    }
+    if (!played) await HapticFeedback.mediumImpact();
   }
 
   /// Tab switches, toggles, chips.

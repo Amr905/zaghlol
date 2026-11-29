@@ -2,6 +2,8 @@
 // transactions, recurring items and balances in one database transaction, so
 // nothing is lost or counted twice; this file only decides what to ask.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +17,7 @@ import '../../data/accounts_providers.dart';
 import '../../domain/account.dart';
 import 'card_form_logic.dart';
 import 'edit_card_providers.dart';
+import '../../../../core/ui/z_haptics.dart';
 
 /// Picks a target, confirms, merges. Returns the surviving account, or null
 /// when the user backed out or the merge failed (a banner snackbar says so).
@@ -181,7 +184,10 @@ class _MergeConfirm extends ConsumerWidget {
           key: const Key('merge-confirm-yes'),
           onPressed: count.isLoading
               ? null
-              : () => Navigator.of(context).pop(true),
+              : () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.warning));
+                  Navigator.of(context).pop(true);
+                },
           child: Text(
             differ
                 ? l10n.accountsMergeDifferentBankConfirm

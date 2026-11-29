@@ -2,6 +2,8 @@
 // transfer, same or cross-currency (FR-XFR-02, FR-CUR-06). Nothing is ever
 // converted; the implied rate is a hint only.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -67,7 +69,7 @@ class _LinkTransferSheetState extends ConsumerState<LinkTransferSheet> {
           action: SnackBarAction(
             label: l.commonActionUndo,
             onPressed: () {
-              ZHaptics.light();
+              unawaited(ZHaptics.ui(ZUiHaptic.tap));
               port.unlink(d.id);
             },
           ),

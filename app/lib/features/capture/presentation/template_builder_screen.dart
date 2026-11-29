@@ -15,6 +15,7 @@ import '../../../core/ui/z_button.dart';
 import '../../gold/application/gating.dart';
 import '../../settings/presentation/settings_widgets.dart' show localDigits;
 import '../application/template_builder.dart';
+import '../../../core/ui/z_haptics.dart';
 
 const int _maxSampleField = 1000;
 
@@ -119,7 +120,9 @@ class _State extends ConsumerState<TemplateBuilderScreen> {
   Future<void> _save() async {
     final t = AppLocalizations.of(context);
     final ok = await ref.read(templateBuilderProvider.notifier).save();
+    if (!ok) unawaited(ZHaptics.ui(ZUiHaptic.error));
     if (!ok || !mounted) return;
+    unawaited(ZHaptics.ui(ZUiHaptic.confirm));
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(t.templatesBuilderSaved)));
     Navigator.of(context).pop(true);
@@ -248,6 +251,7 @@ class _State extends ConsumerState<TemplateBuilderScreen> {
                       onSelected: !gold
                           ? null
                           : (_) {
+                              unawaited(ZHaptics.ui(ZUiHaptic.selection));
                               final now = ref.read(templateBuilderProvider);
                               if (now.selection != null) {
                                 ctl.assign(tag);
@@ -280,7 +284,10 @@ class _State extends ConsumerState<TemplateBuilderScreen> {
                 ],
                 selected: {s.direction},
                 onSelectionChanged: gold
-                    ? (v) => ctl.setDirection(v.first)
+                    ? (v) {
+                        unawaited(ZHaptics.ui(ZUiHaptic.selection));
+                        ctl.setDirection(v.first);
+                      }
                     : null,
               ),
               const SizedBox(height: ZSpacing.md),

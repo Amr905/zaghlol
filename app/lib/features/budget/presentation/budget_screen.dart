@@ -2,6 +2,8 @@
 // amount is shown per currency and never summed across currencies. Spending
 // stays in ink; terracotta appears only from 85% and always with a text cue.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -245,7 +247,12 @@ class _CycleLine extends ConsumerWidget {
         minWidth: ZSpacing.minTarget,
         minHeight: ZSpacing.minTarget,
       ),
-      onPressed: onTap,
+      onPressed: onTap == null
+          ? null
+          : () {
+              unawaited(ZHaptics.ui(ZUiHaptic.selection));
+              onTap();
+            },
       icon: Icon(icon, color: c.text),
     );
     return Row(

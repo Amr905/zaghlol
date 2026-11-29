@@ -278,7 +278,11 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
   Future<void> _save() async {
     _submitted = true;
     _revalidate();
-    if (_errors.isNotEmpty || _saving) return;
+    if (_errors.isNotEmpty) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
+      return;
+    }
+    if (_saving) return;
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -481,7 +485,10 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
           ),
           TextButton(
             key: const Key('scan-duplicate-save'),
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.tap));
+              Navigator.of(ctx).pop(true);
+            },
             child: Text(l.captureScanDuplicateSave),
           ),
         ],
@@ -510,7 +517,10 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
             child: Text(l.commonDiscardKeep),
           ),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.warning));
+              Navigator.of(ctx).pop(true);
+            },
             child: Text(l.commonDiscardConfirm),
           ),
         ],

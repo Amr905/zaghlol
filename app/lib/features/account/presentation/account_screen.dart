@@ -18,6 +18,7 @@ import '../../gold/domain/restore_outcome.dart';
 import '../../gold/presentation/gold_messages.dart';
 import '../application/account_providers.dart';
 import '../domain/sign_in_outcome.dart';
+import '../../../core/ui/z_haptics.dart';
 
 /// Why S-69 was opened; changes the lead message only.
 enum AccountReason {
@@ -158,7 +159,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             child: Text(t.commonActionCancel),
           ),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.warning));
+              Navigator.of(ctx).pop(true);
+            },
             child: Text(t.commonActionSignOut),
           ),
         ],
@@ -189,7 +193,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             child: Text(t.commonActionCancel),
           ),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.warning));
+              Navigator.of(ctx).pop(true);
+            },
             child: Text(t.goldAccountDeleteConfirm),
           ),
         ],

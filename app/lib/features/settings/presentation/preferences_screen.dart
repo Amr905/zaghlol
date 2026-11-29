@@ -2,6 +2,8 @@
 // approximate view, payday, income target and app lock (FR-ONB-03/04,
 // FR-L10N-01/03, FR-CUR-02/04/05).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -19,6 +21,7 @@ import '../../mascot/presentation/zaghlol_avatar.dart';
 import '../../security/domain/app_lock_controller.dart';
 import '../../salary/presentation/salary_settings.dart';
 import 'settings_widgets.dart';
+import '../../../core/ui/z_haptics.dart';
 
 /// Lock timeouts offered (A-10): at once, 1, 5 and 15 minutes.
 const lockTimeoutChoicesS = [0, 60, 300, 900];
@@ -303,7 +306,10 @@ class _PaydayRow extends ConsumerWidget {
                         minHeight: ZSpacing.minTarget,
                       ),
                       child: OutlinedButton(
-                        onPressed: () => Navigator.of(ctx).pop(d),
+                        onPressed: () {
+                          unawaited(ZHaptics.ui(ZUiHaptic.selection));
+                          Navigator.of(ctx).pop(d);
+                        },
                         child: Text(localDigits(ref, ctx, '$d')),
                       ),
                     ),
@@ -325,7 +331,10 @@ class _PaydayRow extends ConsumerWidget {
                 child: Text(t.commonActionCancel),
               ),
               TextButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
+                onPressed: () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                  Navigator.of(ctx).pop(true);
+                },
                 child: Text(t.commonActionConfirm),
               ),
             ],
