@@ -142,7 +142,7 @@ final class DriftIngestStore implements IngestStorePort {
       't.category_source, t.merchant_raw, t.merchant_norm, '
       't.counterparty_kind, t.counterparty_value, t.reference_no, '
       't.balance_after_minor, t.parse_confidence, t.amount_estimated, '
-      't.fx_rate_source';
+      't.fx_rate_e9, t.fx_rate_source';
 
   static const String _candidateFrom =
       'FROM transactions t JOIN accounts a ON a.id = t.account_id '
@@ -234,6 +234,7 @@ final class DriftIngestStore implements IngestStorePort {
           ? null
           : (confidence * 1000).round(),
       amountEstimated: r.read<int>('amount_estimated') != 0,
+      fxRateE9: r.readNullable<int>('fx_rate_e9'),
       fxRateSource: FxRateSource.tryCode(
         r.readNullable<String>('fx_rate_source'),
       ),
@@ -294,6 +295,32 @@ final class DriftIngestStore implements IngestStorePort {
     final rate = r.read<int>('rate_e9');
     return r.read<String>('base') == base ? rate : inverseRateE9(rate);
   });
+
+  @override
+  Future<void> insertResolvedReview({
+    required String id,
+    required String kind,
+    required String resolution,
+    required int atMs,
+    String? rawMessageId,
+    String? txnId,
+    Map<String, Object?>? payload,
+  }) => guardWrite(
+    () => _db
+        .into(_db.reviewItems)
+        .insert(
+          ReviewItemsCompanion.insert(
+            id: id,
+            kind: kind,
+            rawMessageId: Value(rawMessageId),
+            txnId: Value(txnId),
+            payload: Value(payload == null ? null : jsonEncode(payload)),
+            createdAt: atMs,
+            resolvedAt: Value(atMs),
+            resolution: Value(resolution),
+          ),
+        ),
+  );
 
   @override
   Future<bool> categoryExists(String id) => guardRead(() async {

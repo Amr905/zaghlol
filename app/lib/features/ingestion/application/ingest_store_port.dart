@@ -74,6 +74,18 @@ abstract interface class IngestStorePort {
     required int notBeforeMs,
   });
 
+  /// T-309: inserts an already-resolved review item (an audit entry, never
+  /// shown as a card).
+  Future<void> insertResolvedReview({
+    required String id,
+    required String kind,
+    required String resolution,
+    required int atMs,
+    String? rawMessageId,
+    String? txnId,
+    Map<String, Object?>? payload,
+  });
+
   /// T-309: whether a live category [id] exists.
   Future<bool> categoryExists(String id);
 

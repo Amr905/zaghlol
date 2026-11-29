@@ -32,6 +32,7 @@ final class TxnCandidate {
     this.balanceAfterMinor,
     this.parseConfidencePermille,
     this.amountEstimated = false,
+    this.fxRateE9,
     this.fxRateSource,
   });
 
@@ -40,6 +41,9 @@ final class TxnCandidate {
 
   /// T-309: the amount is a daily-rate estimate (≈) awaiting the bank.
   final bool amountEstimated;
+
+  /// T-309: `transactions.fx_rate_e9`.
+  final int? fxRateE9;
 
   /// T-309: `transactions.fx_rate_source` (null: none).
   final FxRateSource? fxRateSource;

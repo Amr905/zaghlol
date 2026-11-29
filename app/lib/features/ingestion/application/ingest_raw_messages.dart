@@ -1066,6 +1066,27 @@ final class IngestRawMessages {
     final merchantNorm = _nonEmpty(f.merchant?.key);
     final labels = b.labels;
 
+    // (5b) T-309 (D-97): another message of a stored foreign purchase
+    // (matched on its original amount, same rules as dedupe 2 and
+    // pending/settled); it may carry the bank's billed amount.
+    final foreign = _foreignAmountOf(inst, f, amount, direction);
+    var twins = const <String>[];
+    if (foreign != null && !userConfirmed) {
+      final (merged, several) = await _foreignTwin(
+        p,
+        b,
+        local,
+        r,
+        foreign: foreign,
+        direction: direction,
+        status: status,
+        occurredMs: occurredMs,
+        merchantNorm: merchantNorm,
+      );
+      if (merged != null) return merged;
+      twins = several;
+    }
+
     // (6) Dedupe 2, cross-channel.
     final candidates = await _store.crossChannelCandidates(
       dedupeKey: dedupeKey,
@@ -1109,7 +1130,11 @@ final class IngestRawMessages {
       local.diag(IngestDiag.mergeCrossChannel);
       return IngestMergedCrossChannel(target.id);
     }
-    final possibleDuplicates = [for (final c in matches) c.id];
+    final possibleDuplicates = [
+      for (final c in matches) c.id,
+      for (final id in twins)
+        if (!matches.any((c) => c.id == id)) id,
+    ];
 
     // (7) Pending / settled (A-63, EC-54), both arrival orders.
     if (!userConfirmed &&
@@ -1174,6 +1199,9 @@ final class IngestRawMessages {
         hasLast4: f.last4 != null,
       ),
     );
+    // (8b) T-309 (D-97): stored in the account's currency.
+    final fx = await _fxPlan(account, amount, f.originalAmount, direction);
+    final stored = fx.amount;
     // (9) Categorize.
     final counterparty = _counterpartyOf(f.counterparty);
     final merchantRaw = _nonEmpty(f.merchant?.display);
@@ -1203,8 +1231,8 @@ final class IngestRawMessages {
         source: p.txnSource!,
         direction: direction,
         status: status,
-        amount: amount,
-        originalAmount: f.originalAmount,
+        amount: stored,
+        originalAmount: fx.original,
         occurredAtMs: occurredMs,
         tzOffsetMin: offsetMin,
         merchantRaw: merchantRaw,
@@ -1217,16 +1245,42 @@ final class IngestRawMessages {
         isUserVerified: userConfirmed,
         referenceNo: _nonEmpty(f.ref),
         balanceAfterMinor:
-            balance != null && balance.currency == amount.currency
+            balance != null && balance.currency == stored.currency
             ? balance.minor
             : null,
         templateId: r.templateId,
         parseConfidencePermille: r.confidencePermille,
         dedupeKey: dedupeKey,
         createdAtMs: _nowMs(),
+        amountEstimated: fx.estimated,
+        fxRateE9: fx.rateE9,
+        fxRateSource: fx.source,
       ),
     );
     local.txn(txnId, account.id, occurredMs, offsetMin);
+    // T-309: the fee stated beside the charge is its own row.
+    await _insertFee(
+      p,
+      local,
+      r,
+      rawId: rawId,
+      purchaseId: txnId,
+      accountId: account.id,
+      occurredMs: occurredMs,
+      offsetMin: offsetMin,
+      userConfirmed: userConfirmed,
+    );
+    if (fx.rateMissing) {
+      await _review(
+        kind: ReviewKind.lowConfidence,
+        rawId: rawId,
+        txnId: txnId,
+        payload: {
+          'reason': ReviewReason.fxRateMissing,
+          'currency': account.defaultCurrency.code,
+        },
+      );
+    }
     // (11) Balance (newest wins; never summed or converted).
     await _recordBalance(
       local,
@@ -1263,6 +1317,322 @@ final class IngestRawMessages {
     // (13) Hooks.
     await _runHooks(txnId, account.id, inserted: true);
     return IngestInserted(txnId);
+  }
+
+  // ---------------------------------------------------------------------
+  // T-309 (D-97): purchases in another currency than their account.
+
+  static const Set<TxnDirection> _fxDirections = {
+    TxnDirection.expense,
+    TxnDirection.refund,
+  };
+
+  /// The daily rate is used only when it is at most this old (a weekend
+  /// gap in the feed); older counts as no rate.
+  static const int _fxRateMaxAgeMs = 72 * 60 * 60 * 1000;
+
+  /// The foreign amount of a purchase message: its original when it states
+  /// one in another currency (the bank's billed amount is [amount]), else
+  /// [amount] itself when it is not in the institution's home currency.
+  Money? _foreignAmountOf(
+    String inst,
+    ParsedFields f,
+    Money amount,
+    TxnDirection direction,
+  ) {
+    if (!_fxDirections.contains(direction)) return null;
+    final o = f.originalAmount;
+    if (o != null && o.currency != amount.currency) {
+      return o.isPositive ? o : null;
+    }
+    final home = _pipeline.registry.byCode(inst)?.defaultCurrency;
+    if (home != null && amount.currency != home && amount.isPositive) {
+      return amount;
+    }
+    return null;
+  }
+
+  /// How a purchase is stored on [account]: in the account's currency, the
+  /// bank's amount when the message has it (exact, rate implied), else
+  /// converted at the daily rate (estimated). No usable rate: as the
+  /// message says, flagged [_FxPlan.rateMissing] (never silent).
+  Future<_FxPlan> _fxPlan(
+    Account account,
+    Money amount,
+    Money? original,
+    TxnDirection direction,
+  ) async {
+    final plain = _FxPlan(amount, original);
+    if (!_fxDirections.contains(direction)) return plain;
+    final acct = account.defaultCurrency;
+    if (amount.currency == acct) {
+      if (original == null || original.currency == acct) return plain;
+      final rate = impliedRateE9(original, amount);
+      return _FxPlan(
+        amount,
+        original,
+        rateE9: rate,
+        source: rate == null ? null : FxRateSource.bank,
+      );
+    }
+    // The message is in another currency than the account. An original in a
+    // third currency is not ours to guess: keep the message as it is.
+    if (original != null || !amount.isPositive) return plain;
+    final rate = await _store.dailyRateE9(
+      base: amount.currency.code,
+      quote: acct.code,
+      notBeforeMs: _nowMs() - _fxRateMaxAgeMs,
+    );
+    final converted = rate == null ? null : convertAtRate(amount, acct, rate);
+    if (rate == null || converted == null) {
+      return _FxPlan(amount, null, rateMissing: true);
+    }
+    return _FxPlan(
+      converted,
+      amount,
+      estimated: true,
+      rateE9: rate,
+      source: FxRateSource.daily,
+    );
+  }
+
+  /// Step 5b: the stored purchase this message is another copy of, by its
+  /// [foreign] amount: same institution and direction, last-4 and merchant
+  /// compatible, and either another source within the cross-channel window
+  /// (same status class) or pending → posted within the pending window.
+  /// Exactly one → merged (and an estimate replaced by the bank's amount);
+  /// none → null; several → null plus their ids, for the `possibleDuplicate`
+  /// item of the row the normal path then stores (never merged).
+  Future<(IngestOutcome?, List<String>)> _foreignTwin(
+    _Prepared p,
+    _BatchScope b,
+    _Changes local,
+    ParseParsed r, {
+    required Money foreign,
+    required TxnDirection direction,
+    required TxnStatus status,
+    required int occurredMs,
+    required String? merchantNorm,
+  }) async {
+    final f = r.fields;
+    final inst = r.institutionCode;
+    final found = await _store.foreignTwinCandidates(
+      institution: inst,
+      direction: direction.code,
+      originalCurrency: foreign.currency.code,
+      originalMinor: foreign.minor,
+      fromMs: occurredMs - kPendingWindowMs,
+      toMs: occurredMs + kPendingWindowMs,
+    );
+    final source = p.txnSource!.code;
+    bool crossChannel(TxnCandidate c) =>
+        c.source != source &&
+        statusClassOf(c.status) == statusClassOf(status) &&
+        withinCrossChannelWindow(
+          occurredA: occurredMs,
+          occurredB: c.occurredAtMs,
+          receivedA: p.m.receivedAtMs,
+          receivedB: c.rawReceivedAtMs,
+        );
+    bool settles(TxnCandidate c) {
+      if (c.isDeleted) return false;
+      if (c.status == TxnStatus.pending && status == TxnStatus.posted) {
+        return occurredMs >= c.occurredAtMs - kPendingSlackMs &&
+            occurredMs <= c.occurredAtMs + kPendingWindowMs;
+      }
+      if (c.status == TxnStatus.posted && status == TxnStatus.pending) {
+        return c.occurredAtMs >= occurredMs - kPendingSlackMs &&
+            c.occurredAtMs <= occurredMs + kPendingWindowMs;
+      }
+      return false;
+    }
+
+    final matches = [
+      for (final c in found)
+        if (last4Compatible(f.last4, c.accountLast4) &&
+            merchantCompatible(merchantNorm, c.merchantNorm) &&
+            (crossChannel(c) || settles(c)))
+          c,
+    ];
+    if (matches.length != 1) {
+      return (null, [for (final c in matches) c.id]);
+    }
+    final target = matches.single;
+    final isCopy = crossChannel(target);
+    if (isCopy &&
+        await _store.hasCrossChannelCopy(
+          target.id,
+          source,
+          statusClass: _markClass(status),
+        )) {
+      // T-286: that purchase already took a copy from this source: this
+      // message is another real purchase.
+      return (null, const <String>[]);
+    }
+    final rawId = await _insertRaw(
+      p,
+      status: RawStatus.parsed,
+      institution: inst,
+      templateId: r.templateId,
+      templateVersion: r.templateVersion,
+    );
+    if (p.m.origin != MessageOrigin.reparse && !target.isDeleted) {
+      await _reconcile(
+        p,
+        local,
+        r,
+        target,
+        rawId: rawId,
+        foreign: foreign,
+        settle:
+            target.status == TxnStatus.pending && status == TxnStatus.posted,
+      );
+    }
+    await _attach(local, b, target, r, occurredMs);
+    if (isCopy) {
+      await _markCopy(p, rawId, target.id, statusClass: _markClass(status));
+      local.diag(IngestDiag.mergeCrossChannel);
+      return (IngestMergedCrossChannel(target.id), const <String>[]);
+    }
+    local.diag(IngestDiag.mergePending);
+    return (IngestMergedPending(target.id), const <String>[]);
+  }
+
+  /// The FX side of a merge into [target]: the status when it settles, and
+  /// the bank's billed amount when this message has it and [target] is an
+  /// estimate (estimate cleared, source bank, implied rate, audit item). An
+  /// exact amount (bank or user) is never overwritten; a different one goes
+  /// to review. A user-verified row only changes status.
+  Future<void> _reconcile(
+    _Prepared p,
+    _Changes local,
+    ParseParsed r,
+    TxnCandidate target, {
+    required String rawId,
+    required Money foreign,
+    required bool settle,
+  }) async {
+    final f = r.fields;
+    final amount = f.amount!;
+    final now = _nowMs();
+    // The bank's amount: this message names [foreign] as the original and
+    // charges in the stored row's currency.
+    final billed =
+        f.originalAmount == foreign && amount.currency == target.amount.currency
+        ? amount
+        : null;
+    final rate = billed == null ? null : impliedRateE9(foreign, billed);
+    final replace =
+        !target.isUserVerified &&
+        target.amountEstimated &&
+        billed != null &&
+        rate != null;
+    final patch = TxnPatch(
+      status: settle ? TxnStatus.posted : null,
+      amount: replace && billed != target.amount ? billed : null,
+      confirmFx: replace ? rate : null,
+    );
+    if (!patch.isEmpty) {
+      await _store.updateTxn(target.id, patch, atMs: now);
+      local.txn(
+        target.id,
+        target.accountId,
+        target.occurredAtMs,
+        target.tzOffsetMin,
+      );
+    }
+    if (replace) {
+      await _store.insertResolvedReview(
+        id: _newId(),
+        kind: ReviewKind.lowConfidence,
+        resolution: ReviewReason.fxEstimateConfirmedResolution,
+        atMs: now,
+        rawMessageId: rawId,
+        txnId: target.id,
+        payload: {
+          'reason': ReviewReason.fxEstimateConfirmed,
+          'estimatedAmount': target.amount.toJson(),
+          'rateE9': ?target.fxRateE9,
+          'rateSource': ?target.fxRateSource?.code,
+        },
+      );
+    } else if (billed != null && billed != target.amount) {
+      await _review(
+        kind: ReviewKind.lowConfidence,
+        rawId: rawId,
+        txnId: target.id,
+        payload: {
+          'reason': 'settledAmountDiffers',
+          'settledAmount': billed.toJson(),
+        },
+      );
+    }
+    if (!target.isUserVerified) {
+      await _insertFee(
+        p,
+        local,
+        r,
+        rawId: rawId,
+        purchaseId: target.id,
+        accountId: target.accountId,
+        occurredMs: target.occurredAtMs,
+        offsetMin: target.tzOffsetMin,
+        userConfirmed: false,
+      );
+    }
+  }
+
+  /// The fee row of purchase [purchaseId]: `dedupe_key` = [fxFeeKeyOf]
+  /// (the link; also why a second copy of the message adds no second fee),
+  /// category `sys:fees` when the catalog has it.
+  Future<void> _insertFee(
+    _Prepared p,
+    _Changes local,
+    ParseParsed r, {
+    required String rawId,
+    required String purchaseId,
+    required String accountId,
+    required int occurredMs,
+    required int offsetMin,
+    required bool userConfirmed,
+  }) async {
+    final fee = r.fields.fee;
+    if (fee == null || !fee.isPositive) return;
+    final key = fxFeeKeyOf(purchaseId);
+    final existing = await _store.crossChannelCandidates(
+      dedupeKey: key,
+      fromMs: occurredMs - kPendingWindowMs,
+      toMs: occurredMs + kPendingWindowMs,
+    );
+    if (existing.isNotEmpty) return;
+    final categoryId = await _store.categoryExists(kFxFeeCategoryId)
+        ? kFxFeeCategoryId
+        : null;
+    final id = _newId();
+    await _store.insertTxn(
+      TxnInsert(
+        id: id,
+        accountId: accountId,
+        rawMessageId: rawId,
+        source: p.txnSource!,
+        direction: TxnDirection.fee,
+        status: TxnStatus.posted,
+        amount: fee,
+        occurredAtMs: occurredMs,
+        tzOffsetMin: offsetMin,
+        categoryId: categoryId,
+        categorySource: categoryId == null
+            ? CategorySource.none
+            : CategorySource.heuristic,
+        isUserVerified: userConfirmed,
+        templateId: r.templateId,
+        parseConfidencePermille: r.confidencePermille,
+        dedupeKey: key,
+        createdAtMs: _nowMs(),
+      ),
+    );
+    local.txn(id, accountId, occurredMs, offsetMin);
+    await _runHooks(id, accountId, inserted: true);
   }
 
   /// T-272 (FR-PAR-12, D-86): one conversion message → two legs in one
@@ -2341,3 +2711,24 @@ TxnDirection? genericTxnDirection(ParseGeneric g) => switch (g.direction) {
   },
   _ => null,
 };
+
+/// T-309: how one purchase is stored (see `_fxPlan`).
+final class _FxPlan {
+  const _FxPlan(
+    this.amount,
+    this.original, {
+    this.estimated = false,
+    this.rateE9,
+    this.source,
+    this.rateMissing = false,
+  });
+
+  final Money amount;
+  final Money? original;
+  final bool estimated;
+  final int? rateE9;
+  final FxRateSource? source;
+
+  /// Another currency than the account's and no usable rate.
+  final bool rateMissing;
+}

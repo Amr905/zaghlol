@@ -206,6 +206,26 @@ final class FaultyStore implements IngestStorePort {
         _inner.dailyRateE9(base: base, quote: quote, notBeforeMs: notBeforeMs),
   );
   @override
+  Future<void> insertResolvedReview({
+    required String id,
+    required String kind,
+    required String resolution,
+    required int atMs,
+    String? rawMessageId,
+    String? txnId,
+    Map<String, Object?>? payload,
+  }) => _step(
+    () => _inner.insertResolvedReview(
+      id: id,
+      kind: kind,
+      resolution: resolution,
+      atMs: atMs,
+      rawMessageId: rawMessageId,
+      txnId: txnId,
+      payload: payload,
+    ),
+  );
+  @override
   Future<bool> categoryExists(String id) =>
       _step(() => _inner.categoryExists(id));
   @override
