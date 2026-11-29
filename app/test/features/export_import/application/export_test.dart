@@ -201,7 +201,7 @@ void main() {
           .split('\r\n')
           .map((l) => l.split(','))
           .toList();
-      expect(lines.first.sublist(14), ['pair', 'kind', 'category_source']);
+      expect(lines.first.sublist(14, 17), ['pair', 'kind', 'category_source']);
       final byId = {for (final l in lines.skip(1)) l[0]: l};
       expect(byId['t1']![14], byId['t2']![14]);
       expect(byId['t1']![14], isNotEmpty);
@@ -352,17 +352,48 @@ void exportColumnConstantsTest() {
     expect(exportHeader[exportColMerchant], 'merchant');
   });
 
+  test('T-309: the FX columns: estimate flag, rate, source; empty for a '
+      'row with no conversion', () {
+    final row = exportRow(
+      TransactionRecord(
+        id: 'fx',
+        accountId: 'a1',
+        source: TxnSource.sms,
+        direction: TxnDirection.expense,
+        status: TxnStatus.posted,
+        amount: Money(Currency.of('EGP'), 155000),
+        originalAmount: Money(Currency.of('USD'), 3100),
+        occurredAt: DateTime.utc(2026),
+        occurredTzOffsetMin: 120,
+        categorySource: CategorySource.none,
+        isUserVerified: false,
+        isInternal: false,
+        amountEstimated: true,
+        fxRateE9: 49567000000,
+        fxRateSource: FxRateSource.daily,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+    );
+    expect(row.sublist(17), ['1', '49.567', 'daily']);
+    expect(exportRow(_t(1)).sublist(17), ['0', '', '']);
+  });
+
   group('T-356 AC4: category_source (FR-LCAT-25)', () {
     test('the column is appended last; earlier positions unchanged', () {
-      expect(exportHeader.last, 'category_source');
-      expect(exportHeader, hasLength(17));
+      // T-309 appended the three FX columns after it.
+      expect(exportHeader[16], 'category_source');
+      expect(exportHeader, hasLength(20));
       expect(exportHeader.sublist(13), [
         'note',
         'pair',
         'kind',
         'category_source',
+        'amount_estimated',
+        'fx_rate',
+        'fx_rate_source',
       ]);
-      expect(exportRow(_t(1)), hasLength(17));
+      expect(exportRow(_t(1)), hasLength(20));
     });
 
     test('mapping: ai + unconfirmed (or no row, corrected, no_answer) is '
@@ -413,10 +444,16 @@ void exportColumnConstantsTest() {
         warningAcknowledged: true,
       );
       final lines = utf8.decode(d.bytes!.sublist(3)).split('\r\n');
-      expect(lines.first, endsWith(',note,pair,kind,category_source'));
+      expect(
+        lines.first,
+        endsWith(
+          ',note,pair,kind,category_source,amount_estimated,fx_rate,'
+          'fx_rate_source',
+        ),
+      );
       final bySource = {
         for (final l in lines.skip(1).where((l) => l.isNotEmpty))
-          l.split(',').first: l.split(',').last,
+          l.split(',').first: l.split(',')[16],
       };
       expect(bySource, {
         't1': 'ai_unconfirmed',
@@ -443,7 +480,7 @@ void exportColumnConstantsTest() {
             destination: _Dest(),
             warningAcknowledged: false,
           );
-      expect((out as ExportPreview).rows.single.last, 'ai_unconfirmed');
+      expect((out as ExportPreview).rows.single[16], 'ai_unconfirmed');
     });
 
     test('DriftAiSuggestionStates reads the stored states', () async {
