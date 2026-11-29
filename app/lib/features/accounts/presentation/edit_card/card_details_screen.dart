@@ -191,6 +191,7 @@ class _CardDetailsState extends ConsumerState<CardDetailsScreen> {
           dueDay: _dueDay.text,
         );
         if (r.duplicateOf != null) {
+          unawaited(ZHaptics.ui(ZUiHaptic.error));
           if (mounted) {
             setState(() {
               _duplicate = r.duplicateOf;

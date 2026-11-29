@@ -131,6 +131,27 @@ void main() {
       },
     );
 
+    testWidgets(
+      'title stays visible at 2x on 320x568 (${locale.languageCode})',
+      (t) async {
+        await t.binding.setSurfaceSize(const Size(320, 568));
+        addTearDown(() => t.binding.setSurfaceSize(null));
+        await t.pumpWidget(host(locale, perDay: Money(_egp, 99000), scale: 2));
+        await t.tap(find.text('open'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 400));
+        final title = t.getRect(find.byKey(const ValueKey('payday-title')));
+        final sheet = t.getRect(find.byType(BottomSheet));
+        expect(title.top, greaterThanOrEqualTo(sheet.top));
+        expect(title.bottom, lessThanOrEqualTo(sheet.bottom));
+        expect(
+          t.getSize(find.byKey(const ValueKey('payday-bird-box'))).width,
+          lessThan(170),
+        );
+        await t.pumpAndSettle();
+      },
+    );
+
     testWidgets('per-day line hidden when unknown (${locale.languageCode})', (
       t,
     ) async {

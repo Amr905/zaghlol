@@ -1,3 +1,4 @@
+import 'dart:async';
 // UI-fix30: haptics fire through ZHaptics only, and can be switched off.
 
 import 'package:flutter/material.dart';
@@ -292,11 +293,61 @@ void main() {
     }
 
     testWidgets('handler throws: error only', (tester) async {
-      await tapWith(tester, () async {
-        await Future<void>.value();
-        throw StateError('x');
-      });
+      await tester.pumpWidget(
+        harness(
+          ZButton(
+            label: 's',
+            haptic: ZHaptic.medium,
+            onPressed: () async {
+              await Future<void>.value();
+              throw StateError('x');
+            },
+          ),
+          locale: const Locale('en'),
+        ),
+      );
+      final reported = <Object>[];
+      await runZonedGuarded(() async {
+        await tester.tap(find.text('s'));
+        await tester.pump();
+        await tester.runAsync(pumpEventQueue);
+      }, (e, st) => reported.add(e));
       expect(roles, [ZUiHaptic.error]);
+    });
+
+    test('async failure is reported to the zone', () async {
+      final reported = <Object>[];
+      await runZonedGuarded(() async {
+        ZHaptics.withDefault(ZUiHaptic.tap, () async {
+          await Future<void>.value();
+          throw StateError('x');
+        });
+        await pumpEventQueue();
+      }, (e, st) => reported.add(e));
+      expect(reported, [isA<StateError>()]);
+    });
+
+    testWidgets('picker future: tap on press, not when it closes', (
+      tester,
+    ) async {
+      final closed = Completer<void>();
+      await tester.pumpWidget(
+        harness(
+          ZButton(
+            label: 's',
+            onPressed: () {
+              unawaited(closed.future);
+            },
+          ),
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.tap(find.text('s'));
+      await tester.pump();
+      await tester.pump();
+      await tester.runAsync(pumpEventQueue);
+      expect(roles, [ZUiHaptic.tap]);
+      closed.complete();
     });
 
     testWidgets('awaits then plays confirm: one confirm', (tester) async {

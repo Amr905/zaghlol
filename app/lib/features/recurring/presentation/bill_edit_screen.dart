@@ -372,7 +372,9 @@ class _BillFormState extends ConsumerState<BillForm> {
           variant: ZButtonVariant.secondary,
           icon: Icons.event,
           expand: true,
-          onPressed: _pickDate,
+          onPressed: () {
+            unawaited(_pickDate());
+          },
         ),
         if (_submitted && _dueBad) error(l.recurringBillEditErrorDue),
         if (_counted) ...[
