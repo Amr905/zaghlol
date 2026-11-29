@@ -227,6 +227,7 @@ class DriftTransactionRepository implements TransactionRepository {
           fxRateE9: Value(fx.$2),
           fxRateSource: Value(FxRateSource.user.code),
         );
+        if (fx.$3 != null) patch = patch.withOriginalAmount(fx.$3);
       }
       if ((await _dao.updateById(id, patch)) != 1) _notFound();
       return EditOutcome(_toRecord((await _dao.byId(id))!), removed);
@@ -239,7 +240,7 @@ class DriftTransactionRepository implements TransactionRepository {
   /// currency and gives an amount in the row's currency (else
   /// `TXN_INVALID`). A plain amount edit of such a row (same currency)
   /// counts as the user's billed amount: exact, source `user`.
-  (Money, int)? _fxOf(TransactionRow current, TransactionEdit edit) {
+  (Money, int, Money?)? _fxOf(TransactionRow current, TransactionEdit edit) {
     final original = current.originalAmount;
     final rowCurrency = Currency.tryOf(current.currency);
     final fx = edit.fx;
@@ -256,19 +257,37 @@ class DriftTransactionRepository implements TransactionRepository {
         return null;
       }
       final rate = impliedRateE9(original, amount);
-      return rate == null ? null : (amount, rate);
+      return rate == null ? null : (amount, rate, null);
     }
-    if (!foreign) _invalid();
+    if (!foreign) {
+      // T-309: a row kept in the purchase's currency (no rate was known):
+      // the user's billed amount in another currency makes the stored
+      // amount the original.
+      final kept = rowCurrency == null
+          ? null
+          : Money.tryMinor(rowCurrency, current.amountMinor);
+      if (original == null &&
+          kept != null &&
+          kept.isPositive &&
+          fx is FxBilledAmount &&
+          fx.billed.isPositive &&
+          fx.billed.currency != rowCurrency) {
+        final rate = impliedRateE9(kept, fx.billed);
+        if (rate == null) _invalid();
+        return (fx.billed, rate, kept);
+      }
+      _invalid();
+    }
     switch (fx) {
       case FxBilledAmount(:final billed):
         if (billed.currency != rowCurrency || !billed.isPositive) _invalid();
         final rate = impliedRateE9(original, billed);
         if (rate == null) _invalid();
-        return (billed, rate);
+        return (billed, rate, null);
       case FxUserRate(:final rateE9):
         final billed = convertAtRate(original, rowCurrency, rateE9);
         if (billed == null) _invalid();
-        return (billed, rateE9);
+        return (billed, rateE9, null);
     }
   }
 

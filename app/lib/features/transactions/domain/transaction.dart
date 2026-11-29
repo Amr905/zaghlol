@@ -60,6 +60,11 @@ enum TxnStatus {
   );
 }
 
+/// T-309 (D-97): the `dedupe_key` of the fee row of purchase [purchaseId]:
+/// the link between them, and why a second copy of the message adds no
+/// second fee. Never a `d1|` key, so no fee message ever merges into it.
+String fxFeeKeyOf(String purchaseId) => 'fxfee|$purchaseId';
+
 /// Who chose the category.
 enum CategorySource {
   user('user'),
@@ -297,7 +302,10 @@ sealed class FxCorrection {
   const FxCorrection();
 }
 
-/// The billed amount, in the row's (account) currency.
+/// The billed amount, in the row's (account) currency. For a row kept in
+/// the purchase's currency because no rate was known (`fxRateMissing`), the
+/// billed amount is in the account's currency and the stored amount becomes
+/// the original.
 final class FxBilledAmount extends FxCorrection {
   const FxBilledAmount(this.billed);
   final Money billed;

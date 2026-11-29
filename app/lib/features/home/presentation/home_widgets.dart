@@ -458,10 +458,17 @@ class HomeFeedRow extends StatelessWidget {
         transfer: item.excludedFromTotals,
       ),
       trailing: ZMoneyText(
-        text: _signed(format.number(shown), kind, shown),
+        // T-309 (D-97): a daily-rate estimate always shows ≈.
+        text: r.amountEstimated
+            ? l.transactionsFxApproxAmount(
+                _signed(format.number(shown), kind, shown),
+              )
+            : _signed(format.number(shown), kind, shown),
         unit: format.currency(shown),
         kind: kind,
-        semanticsLabel: format.money(shown),
+        semanticsLabel: r.amountEstimated
+            ? '${l.commonCurrencyApproxA11y} ${format.money(shown)}'
+            : format.money(shown),
       ),
       onTap: onTap == null ? null : () => onTap!(r.id),
     );

@@ -1804,6 +1804,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String transactionsFxApproxAmount(String amount) {
+    return '≈ $amount';
+  }
+
+  @override
+  String transactionsFxRateLine(String original, String rate) {
+    return '$original × $rate';
+  }
+
+  @override
+  String get transactionsFxEstimateChip =>
+      'Approximate until the bank confirms';
+
+  @override
+  String get transactionsDetailFieldOriginal => 'Original';
+
+  @override
+  String get transactionsDetailFieldRate => 'Rate';
+
+  @override
+  String transactionsFxRateValue(String rate, String source, String date) {
+    return '$rate · $source · $date';
+  }
+
+  @override
+  String get transactionsFxSourceBank => 'Bank rate';
+
+  @override
+  String get transactionsFxSourceDaily => 'Today\'s rate';
+
+  @override
+  String get transactionsFxSourceUser => 'Your rate';
+
+  @override
+  String get transactionsDetailFieldFee => 'Fee';
+
+  @override
+  String get transactionsFxRateMissing =>
+      'We don\'t know the rate. Enter the amount in EGP';
+
+  @override
+  String get transactionsFxActionBilled => 'I have the amount in EGP';
+
+  @override
+  String transactionsFxActionBilledOther(String currency) {
+    return 'I have the amount in $currency';
+  }
+
+  @override
+  String get transactionsFxActionRate => 'Change the rate';
+
+  @override
+  String get transactionsFxBilledTitle => 'How much did the bank charge?';
+
+  @override
+  String transactionsFxRateTitle(String from, String to) {
+    return '1 $from in $to?';
+  }
+
+  @override
+  String get transactionsFxRateInvalid => 'Enter a valid rate, like 50.25';
+
+  @override
+  String get transactionsFxSaved => 'Done, the amount is exact now';
+
+  @override
+  String get transactionsListDayApproxA11y => 'Includes approximate amounts';
+
+  @override
   String get transactionsDetailFieldCard => 'Card';
 
   @override

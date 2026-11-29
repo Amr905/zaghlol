@@ -293,6 +293,7 @@ class _State extends ConsumerState<TransactionsListScreen> {
               label: dayLabel(day),
               totals: dayTotals(rows),
               fmt: fmt,
+              approx: dayHasEstimate(rows),
             ),
             Padding(
               padding: const EdgeInsetsDirectional.symmetric(
@@ -519,6 +520,11 @@ class _State extends ConsumerState<TransactionsListScreen> {
     }
   }
 }
+
+/// T-309: a counted row of the day is a daily-rate estimate (the day's
+/// totals then show ≈; they include it, it is in the account's currency).
+bool dayHasEstimate(List<TransactionRecord> rows) =>
+    rows.any((t) => countsInTotal(t) && t.amountEstimated);
 
 /// Per-currency net of the counted rows of one day; zero totals are dropped.
 List<Money> dayTotals(List<TransactionRecord> rows) {

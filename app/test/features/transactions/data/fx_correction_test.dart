@@ -48,6 +48,8 @@ void main() {
       ),
     );
     await dao.insert(txn('plain', amountMinor: 9900));
+    // Kept in USD on the EGP card because no rate was known.
+    await dao.insert(txn('kept', amountMinor: 3100, currency: 'USD'));
   });
   tearDown(() => edb.close());
 
@@ -92,6 +94,19 @@ void main() {
     );
     expect(t.amountEstimated, isFalse);
     expect(t.fxRateSource, FxRateSource.user);
+  });
+
+  test('a row kept in USD (no rate): the typed EGP amount becomes the '
+      'amount and the USD the original', () async {
+    final t = await repo.edit(
+      'kept',
+      TransactionEdit(fx: FxBilledAmount(Money(egp, 155000))),
+    );
+    expect(t.amount, Money(egp, 155000));
+    expect(t.originalAmount, Money(usd, 3100));
+    expect(t.fxRateE9, 50000000000);
+    expect(t.fxRateSource, FxRateSource.user);
+    expect(t.amountEstimated, isFalse);
   });
 
   test('refused: no foreign original, the wrong currency, zero', () async {

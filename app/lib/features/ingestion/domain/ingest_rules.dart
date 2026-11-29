@@ -153,11 +153,6 @@ String dedupeKeyOf(String institution, TxnDirection direction, Money amount) {
   return 'd1|$institution|${direction.code}|${s.currency}|${s.minor}';
 }
 
-/// T-309 (D-97): the `dedupe_key` of the fee row of purchase [purchaseId]:
-/// the link between them, and why a second copy of the message adds no
-/// second fee. Never a `d1|` key, so no fee message ever merges into it.
-String fxFeeKeyOf(String purchaseId) => 'fxfee|$purchaseId';
-
 /// T-309: the category of a fee row («رسوم»), used when the catalog has it.
 const String kFxFeeCategoryId = 'sys:fees';
 

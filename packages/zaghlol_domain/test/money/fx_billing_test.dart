@@ -73,7 +73,7 @@ void main() {
     expect(inverseRateE9(0), isNull);
   });
 
-  group('parseRateE9 / formatRateE9', () {
+  group('parseRateE9 / rateE9Text', () {
     test('reads plain decimals up to 9 places', () {
       expect(parseRateE9('50'), r50);
       expect(parseRateE9('49.5'), 49500000000);
@@ -96,9 +96,12 @@ void main() {
     });
 
     test('formats with 2 decimals, more only when needed', () {
-      expect(formatRateE9(r50), '50.00');
-      expect(formatRateE9(49567000000), '49.567');
-      expect(formatRateE9(333333333333), '333.333333333');
+      expect(rateE9Text(r50), '50.00');
+      expect(rateE9Text(49567000000), '49.567');
+      expect(rateE9Text(333333333333), '333.333333333');
+      expect(rateE9Text(50322580645, maxDecimals: 2), '50.32');
+      expect(rateE9Text(49995000000, maxDecimals: 2), '50.00');
+      expect(rateE9Text(150500000000, minDecimals: 0, maxDecimals: 0), '151');
     });
   });
 

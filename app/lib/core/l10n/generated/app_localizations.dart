@@ -2798,6 +2798,120 @@ abstract class AppLocalizations {
   /// **'الأصلي: {amount}'**
   String transactionsDetailOriginal(String amount);
 
+  /// L · T-309 an estimated amount (daily rate, the bank hasn't confirmed)
+  ///
+  /// In ar, this message translates to:
+  /// **'≈ {amount}'**
+  String transactionsFxApproxAmount(String amount);
+
+  /// L · T-309 under a converted amount: original × rate
+  ///
+  /// In ar, this message translates to:
+  /// **'{original} × {rate}'**
+  String transactionsFxRateLine(String original, String rate);
+
+  /// C · T-309 detail chip on an estimate
+  ///
+  /// In ar, this message translates to:
+  /// **'تقريبي لحد ما البنك يأكد'**
+  String get transactionsFxEstimateChip;
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصلي'**
+  String get transactionsDetailFieldOriginal;
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get transactionsDetailFieldRate;
+
+  /// L · T-309 rate, where it came from, its date
+  ///
+  /// In ar, this message translates to:
+  /// **'{rate} · {source} · {date}'**
+  String transactionsFxRateValue(String rate, String source, String date);
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر البنك'**
+  String get transactionsFxSourceBank;
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر النهارده'**
+  String get transactionsFxSourceDaily;
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'سعرك'**
+  String get transactionsFxSourceUser;
+
+  /// L · T-309 the fee row linked to the purchase
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسوم'**
+  String get transactionsDetailFieldFee;
+
+  /// L · T-309 banner on a purchase kept in its own currency
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عرفناش السعر، اكتب المبلغ بالجنيه'**
+  String get transactionsFxRateMissing;
+
+  /// B · T-309 type the billed amount
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي المبلغ بالجنيه'**
+  String get transactionsFxActionBilled;
+
+  /// B · T-309 same, account not in EGP
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي المبلغ بالـ{currency}'**
+  String transactionsFxActionBilledOther(String currency);
+
+  /// B · T-309 type the rate
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر السعر'**
+  String get transactionsFxActionRate;
+
+  /// T · T-309 sheet title
+  ///
+  /// In ar, this message translates to:
+  /// **'البنك خصم كام؟'**
+  String get transactionsFxBilledTitle;
+
+  /// T · T-309 sheet title; codes
+  ///
+  /// In ar, this message translates to:
+  /// **'١ {from} بكام {to}؟'**
+  String transactionsFxRateTitle(String from, String to);
+
+  /// E · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السعر صح، زي ٥٠٫٢٥'**
+  String get transactionsFxRateInvalid;
+
+  /// S · T-309 toast
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، المبلغ بقى مظبوط'**
+  String get transactionsFxSaved;
+
+  /// A · T-309 day header with an estimate
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه مبالغ تقريبية'**
+  String get transactionsListDayApproxA11y;
+
   /// L · opens S-41
   ///
   /// In ar, this message translates to:

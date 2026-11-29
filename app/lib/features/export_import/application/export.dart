@@ -158,7 +158,7 @@ List<String> exportRow(
               : exportKindTransfer),
     exportCategorySource(t.categorySource, aiState),
     t.amountEstimated ? '1' : '0',
-    t.fxRateE9 == null ? '' : formatRateE9(t.fxRateE9!),
+    t.fxRateE9 == null ? '' : rateE9Text(t.fxRateE9!),
     t.fxRateSource?.code ?? '',
   ];
 }

@@ -88,12 +88,26 @@ int? parseRateE9(String text) {
 }
 
 /// A rate as plain ASCII text: at least [minDecimals] decimals, more only
-/// when the rate needs them (trailing zeros past [minDecimals] dropped).
-/// `50000000000` → `50.00`; `49567000000` → `49.567`.
-String formatRateE9(int rateE9, {int minDecimals = 2}) {
-  final whole = rateE9 ~/ 1000000000;
-  var frac = (rateE9 % 1000000000).toString().padLeft(9, '0');
-  while (frac.length > minDecimals && frac.endsWith('0')) {
+/// when the rate needs them (trailing zeros past [minDecimals] dropped), at
+/// most [maxDecimals] (rounded half up). `50000000000` → `50.00`;
+/// `49567000000` → `49.567`; with `maxDecimals: 2`, `50322580645` → `50.32`.
+String rateE9Text(int rateE9, {int minDecimals = 2, int maxDecimals = 9}) {
+  final cut = maxDecimals.clamp(0, 9);
+  var v = rateE9;
+  if (cut < 9) {
+    final step = BigInt.from(10).pow(9 - cut).toInt();
+    v =
+        roundDiv(
+          BigInt.from(rateE9),
+          BigInt.from(step),
+          MoneyRounding.halfAwayFromZero,
+        ).toInt() *
+        step;
+  }
+  final whole = v ~/ 1000000000;
+  var frac = (v % 1000000000).toString().padLeft(9, '0').substring(0, cut);
+  final keep = minDecimals.clamp(0, cut);
+  while (frac.length > keep && frac.endsWith('0')) {
     frac = frac.substring(0, frac.length - 1);
   }
   return frac.isEmpty ? '$whole' : '$whole.$frac';

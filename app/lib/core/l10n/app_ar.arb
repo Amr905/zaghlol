@@ -2391,6 +2391,119 @@
       }
     }
   },
+  "transactionsFxApproxAmount": "≈ {amount}",
+  "@transactionsFxApproxAmount": {
+    "description": "L · T-309 an estimated amount (daily rate, the bank hasn't confirmed)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxRateLine": "{original} × {rate}",
+  "@transactionsFxRateLine": {
+    "description": "L · T-309 under a converted amount: original × rate",
+    "placeholders": {
+      "original": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxEstimateChip": "تقريبي لحد ما البنك يأكد",
+  "@transactionsFxEstimateChip": {
+    "description": "C · T-309 detail chip on an estimate"
+  },
+  "transactionsDetailFieldOriginal": "الأصلي",
+  "@transactionsDetailFieldOriginal": {
+    "description": "L · T-309"
+  },
+  "transactionsDetailFieldRate": "السعر",
+  "@transactionsDetailFieldRate": {
+    "description": "L · T-309"
+  },
+  "transactionsFxRateValue": "{rate} · {source} · {date}",
+  "@transactionsFxRateValue": {
+    "description": "L · T-309 rate, where it came from, its date",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxSourceBank": "سعر البنك",
+  "@transactionsFxSourceBank": {
+    "description": "L · T-309"
+  },
+  "transactionsFxSourceDaily": "سعر النهارده",
+  "@transactionsFxSourceDaily": {
+    "description": "L · T-309"
+  },
+  "transactionsFxSourceUser": "سعرك",
+  "@transactionsFxSourceUser": {
+    "description": "L · T-309"
+  },
+  "transactionsDetailFieldFee": "الرسوم",
+  "@transactionsDetailFieldFee": {
+    "description": "L · T-309 the fee row linked to the purchase"
+  },
+  "transactionsFxRateMissing": "ما عرفناش السعر، اكتب المبلغ بالجنيه",
+  "@transactionsFxRateMissing": {
+    "description": "L · T-309 banner on a purchase kept in its own currency"
+  },
+  "transactionsFxActionBilled": "عندي المبلغ بالجنيه",
+  "@transactionsFxActionBilled": {
+    "description": "B · T-309 type the billed amount"
+  },
+  "transactionsFxActionBilledOther": "عندي المبلغ بالـ{currency}",
+  "@transactionsFxActionBilledOther": {
+    "description": "B · T-309 same, account not in EGP",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxActionRate": "غيّر السعر",
+  "@transactionsFxActionRate": {
+    "description": "B · T-309 type the rate"
+  },
+  "transactionsFxBilledTitle": "البنك خصم كام؟",
+  "@transactionsFxBilledTitle": {
+    "description": "T · T-309 sheet title"
+  },
+  "transactionsFxRateTitle": "١ {from} بكام {to}؟",
+  "@transactionsFxRateTitle": {
+    "description": "T · T-309 sheet title; codes",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxRateInvalid": "اكتب السعر صح، زي ٥٠٫٢٥",
+  "@transactionsFxRateInvalid": {
+    "description": "E · T-309"
+  },
+  "transactionsFxSaved": "تمام، المبلغ بقى مظبوط",
+  "@transactionsFxSaved": {
+    "description": "S · T-309 toast"
+  },
+  "transactionsListDayApproxA11y": "فيه مبالغ تقريبية",
+  "@transactionsListDayApproxA11y": {
+    "description": "A · T-309 day header with an estimate"
+  },
   "transactionsDetailFieldCard": "الكارت",
   "@transactionsDetailFieldCard": {
     "description": "L · opens S-41"
