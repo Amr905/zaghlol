@@ -4,11 +4,14 @@
 // also ask for the current passphrase. The sheet returns the typed values and
 // forgets them; it never stores or logs them.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../../../core/ui/z_components.dart';
+import '../../../core/ui/z_haptics.dart';
 
 enum PassphraseMode { setup, change, recover }
 
@@ -88,16 +91,19 @@ class _PassphraseFormState extends State<PassphraseForm> {
 
   void _save() {
     setState(() => _submitted = true);
-    if (_askCurrent && _current.text.isEmpty) return;
-    if (_askNew) {
-      if (_new.text.runes.length < 10) return;
-      if (_new.text != _again.text) return;
-      if (!_ack) return;
+    final invalid =
+        (_askCurrent && _current.text.isEmpty) ||
+        (_askNew &&
+            (_new.text.runes.length < 10 || _new.text != _again.text || !_ack));
+    if (invalid) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
+      return;
     }
     final result = PassphraseResult(
       passphrase: _askNew ? _new.text : _current.text,
       current: _askNew && _askCurrent ? _current.text : null,
     );
+    unawaited(ZHaptics.ui(ZUiHaptic.confirm));
     Navigator.of(context).pop(result);
   }
 

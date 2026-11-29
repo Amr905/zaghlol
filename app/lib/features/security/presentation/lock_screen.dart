@@ -1,11 +1,14 @@
 // T-103: S-05 App lock. A full-screen cover with no financial data. It
 // prompts once on its own; the button prompts again.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../data/device_security_providers.dart';
+import '../../../core/ui/z_haptics.dart';
 
 class LockScreen extends StatelessWidget {
   const LockScreen({
@@ -62,7 +65,12 @@ class LockScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 FilledButton(
                   key: const ValueKey('lock-unlock'),
-                  onPressed: busy ? null : onUnlock,
+                  onPressed: busy
+                      ? null
+                      : () {
+                          unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                          onUnlock();
+                        },
                   child: Text(l10n.appLockUnlock),
                 ),
               ],

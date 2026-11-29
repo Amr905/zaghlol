@@ -90,7 +90,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             action: SnackBarAction(
               label: l10n.commonActionUndo,
               onPressed: () {
-                ZHaptics.light();
+                unawaited(ZHaptics.ui(ZUiHaptic.tap));
                 _pending.remove(itemId);
                 if (mounted) setState(() => _hidden.remove(itemId));
               },
@@ -303,7 +303,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       background: const _SwipeBg(accept: true),
       secondaryBackground: const _SwipeBg(accept: false),
       confirmDismiss: (dir) async {
-        ZHaptics.light();
+        unawaited(
+          ZHaptics.ui(
+            dir == DismissDirection.startToEnd
+                ? ZUiHaptic.confirm
+                : ZUiHaptic.tap,
+          ),
+        );
         if (dir == DismissDirection.startToEnd) {
           await _now(() => _accept(card));
         } else {
@@ -400,7 +406,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         action: SnackBarAction(
           label: l10n.commonActionUndo,
           onPressed: () {
-            ZHaptics.light();
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             // Outlives the screen: no `ref` or `context` here.
             unawaited(
               actions.undoRemoveOldDue(batchId).catchError((Object _) {

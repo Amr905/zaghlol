@@ -2,6 +2,8 @@
 // date, a stale badge (older than 24 h, EC-34), manual override and reset.
 // Nothing here sends anything about the user's money (FR-WLT-03).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -19,6 +21,7 @@ import 'assets_providers.dart';
 import '../../../core/settings/settings_providers.dart';
 import '../../../core/ui/z_hide_amounts_button.dart';
 import '../../../core/ui/amount_semantics.dart';
+import '../../../core/ui/z_haptics.dart';
 
 class PricesScreen extends ConsumerStatefulWidget {
   const PricesScreen({super.key});
@@ -309,7 +312,10 @@ class _GoldRow extends ConsumerWidget {
                 children: [
                   if (p != null && p.isManual)
                     TextButton(
-                      onPressed: onReset,
+                      onPressed: () {
+                        unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                        onReset();
+                      },
                       style: TextButton.styleFrom(
                         minimumSize: const Size(
                           ZSpacing.minTarget,

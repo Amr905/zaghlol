@@ -3,6 +3,8 @@
 // amount (muted: it is not counted yet) and three choices. Never a
 // transaction: nothing here changes a total until "It arrived".
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -17,6 +19,7 @@ import '../../home/presentation/home_format.dart';
 import '../../transactions/presentation/edit/txn_edit_providers.dart';
 import '../application/salary_providers.dart';
 import '../application/salary_service.dart';
+import '../../../core/ui/z_haptics.dart';
 
 class ExpectedSalaryRow extends ConsumerStatefulWidget {
   const ExpectedSalaryRow({super.key});
@@ -122,12 +125,18 @@ class SalaryFoundDialog extends StatelessWidget {
       actions: [
         TextButton(
           key: const ValueKey('salary-found-no'),
-          onPressed: () => onAnswer(false),
+          onPressed: () {
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
+            onAnswer(false);
+          },
           child: Text(l.salaryFoundNo),
         ),
         TextButton(
           key: const ValueKey('salary-found-yes'),
-          onPressed: () => onAnswer(true),
+          onPressed: () {
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
+            onAnswer(true);
+          },
           child: Text(l.salaryFoundYes),
         ),
       ],

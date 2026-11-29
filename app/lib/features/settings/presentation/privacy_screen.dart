@@ -20,6 +20,7 @@ import 'preferences_screen.dart';
 import 'server_allow_list.dart';
 import 'settings_ports.dart';
 import 'settings_widgets.dart';
+import '../../../core/ui/z_haptics.dart';
 
 String _platformName() =>
     defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
@@ -150,7 +151,10 @@ class PrivacyScreen extends ConsumerWidget {
             SettingsRow(
               leading: Icon(Icons.delete_outline, color: c.dangerText),
               title: t.privacyDeleteRow,
-              onTap: () => _confirmDelete(context, ref, plat),
+              onTap: () {
+                unawaited(ZHaptics.ui(ZUiHaptic.warning));
+                _confirmDelete(context, ref, plat);
+              },
             ),
           ],
         ),
@@ -428,8 +432,10 @@ class _DeleteDialogState extends State<_DeleteDialog> {
         TextButton(
           onPressed: () {
             if (_matches) {
+              unawaited(ZHaptics.ui(ZUiHaptic.warning));
               Navigator.of(context).pop(true);
             } else {
+              unawaited(ZHaptics.ui(ZUiHaptic.error));
               setState(() => _mismatch = true);
             }
           },

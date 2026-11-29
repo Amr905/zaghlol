@@ -31,6 +31,7 @@ import '../application/voice_providers.dart';
 import '../../../core/ui/z_saved_toast.dart';
 import '../../transactions/presentation/saved_toast_budget.dart';
 import '../../../core/settings/settings_providers.dart';
+import '../../../core/ui/z_haptics.dart';
 
 /// Opens S-31 full screen over the current route.
 Future<void> showVoiceLogger(BuildContext context) =>
@@ -883,7 +884,12 @@ class _ItemRow extends ConsumerWidget {
                 minHeight: ZSpacing.minTarget,
               ),
               icon: Icon(Icons.close, size: 20, color: c.textMuted),
-              onPressed: enabled ? () => ctrl.remove(draft.key) : null,
+              onPressed: enabled
+                  ? () {
+                      unawaited(ZHaptics.ui(ZUiHaptic.warning));
+                      ctrl.remove(draft.key);
+                    }
+                  : null,
             ),
           ],
         ),
