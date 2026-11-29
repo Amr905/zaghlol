@@ -139,6 +139,7 @@ class _SplitSheetState extends ConsumerState<SplitSheet> {
       messenger.showSnackBar(SnackBar(content: Text(l.transfersSplitSaved)));
       nav.pop(true);
     } on Object catch (e) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (!mounted) return;
       setState(() {
         _busy = false;

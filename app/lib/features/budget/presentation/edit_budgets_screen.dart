@@ -266,6 +266,7 @@ class _FormState extends ConsumerState<_Form> {
           ?.showSnackBar(SnackBar(content: Text(l.budgetEditSaved)));
       widget.onSaved();
     } catch (_) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _saving = false;

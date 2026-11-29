@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../theme/z_tokens.dart';
@@ -33,7 +35,7 @@ class ZButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback? onPressed;
+  final FutureOr<void> Function()? onPressed;
   final ZButtonVariant variant;
   final ZButtonSize size;
   final bool loading;
@@ -160,7 +162,7 @@ class ZButton extends StatelessWidget {
       enabled: _enabled,
       label: semanticsLabel ?? label,
       excludeSemantics: true,
-      onTap: _enabled ? onPressed : null,
+      onTap: _enabled ? () => onPressed!() : null,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: ZSpacing.minTarget),
         child: Align(

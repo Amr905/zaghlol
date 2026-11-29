@@ -115,6 +115,7 @@ class _AddAssetScreenState extends ConsumerState<AddAssetScreen> {
         Navigator.of(context).maybePop();
       }
     } on Object {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _saving = false;

@@ -39,7 +39,7 @@ class ZChip extends StatelessWidget {
           onTap: onTap == null
               ? null
               : () {
-                  ZHaptics.ui(ZUiHaptic.selection);
+                  if (!selected) ZHaptics.ui(ZUiHaptic.selection);
                   onTap!();
                 },
           child: ConstrainedBox(

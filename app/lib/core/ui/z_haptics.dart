@@ -151,12 +151,40 @@ abstract final class ZHaptics {
   static int _seq = 0;
 
   /// Runs [handler], then plays [role] only if the handler (or anything else)
-  /// played no [ui] / [play] haptic meanwhile, now or before the next frame.
-  /// The component's role is a fallback: a screen's own role replaces it, so a
-  /// failed save never feels like success.
-  static void withDefault(ZUiHaptic? role, VoidCallback? handler) {
+  /// played no [ui] / [play] haptic meanwhile. The role is a fallback: a
+  /// screen's own role replaces it, so a failed save never feels like success.
+  ///
+  /// A sync handler decides one frame later (no timer). If it returns a
+  /// [Future] this awaits it: success plays [role] (unless something played),
+  /// a throw plays [ZUiHaptic.error] (unless something played) and is not
+  /// rethrown here beyond what the handler already handled.
+  static void withDefault(ZUiHaptic? role, FutureOr<void> Function()? handler) {
     final before = _seq;
-    handler?.call();
+    Object? result;
+    try {
+      result = handler?.call();
+    } catch (_) {
+      if (_seq == before) unawaited(ui(ZUiHaptic.error));
+      rethrow;
+    }
+    final pending = result;
+    if (pending is Future) {
+      unawaited(() async {
+        var failed = false;
+        try {
+          await pending;
+        } catch (_) {
+          failed = true;
+        }
+        if (_seq != before) return;
+        if (failed) {
+          unawaited(ui(ZUiHaptic.error));
+        } else if (role != null) {
+          unawaited(ui(role));
+        }
+      }());
+      return;
+    }
     if (role == null) return;
     if (_seq != before) return;
     // One frame later, so a handler that plays right after a microtask hop

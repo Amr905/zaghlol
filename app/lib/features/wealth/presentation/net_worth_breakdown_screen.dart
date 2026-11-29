@@ -622,6 +622,7 @@ class _SetBalanceFormState extends State<_SetBalanceForm> {
       unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       if (mounted) Navigator.of(context).pop();
     } on Object {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _busy = false;

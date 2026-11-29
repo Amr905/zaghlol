@@ -371,12 +371,14 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
         if (widget.prefill?.checkDuplicate ?? false) {
           final proceed = await _confirmNotDuplicate(legs.first);
           if (!proceed) {
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             if (mounted) setState(() => _saving = false);
             return;
           }
         }
         if (_salarySelected) {
           if (!await _saveSalary(legs.first)) {
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             if (mounted) setState(() => _saving = false);
             return;
           }
@@ -414,6 +416,7 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
       }
       navigator.pop(true);
     } on SafeException {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _saving = false;

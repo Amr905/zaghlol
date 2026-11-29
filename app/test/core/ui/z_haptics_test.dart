@@ -269,4 +269,92 @@ void main() {
     expect(picked, 2);
     expect(roles, [ZUiHaptic.tap, ZUiHaptic.tap]);
   });
+
+  group('async handlers decide after the outcome', () {
+    Future<void> tapWith(
+      WidgetTester tester,
+      Future<void> Function() handler, {
+      ZHaptic haptic = ZHaptic.medium,
+    }) async {
+      await tester.pumpWidget(
+        harness(
+          ZButton(label: 's', haptic: haptic, onPressed: handler),
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.tap(find.text('s'));
+      await tester.pump();
+      await tester.runAsync(() async {
+        await pumpEventQueue();
+      });
+      await tester.pump();
+      await tester.runAsync(pumpEventQueue);
+    }
+
+    testWidgets('handler throws: error only', (tester) async {
+      await tapWith(tester, () async {
+        await Future<void>.value();
+        throw StateError('x');
+      });
+      expect(roles, [ZUiHaptic.error]);
+    });
+
+    testWidgets('awaits then plays confirm: one confirm', (tester) async {
+      await tapWith(tester, () async {
+        await Future<void>.value();
+        await ZHaptics.ui(ZUiHaptic.confirm);
+      });
+      expect(roles, [ZUiHaptic.confirm]);
+    });
+
+    testWidgets('awaits then plays error: error only', (tester) async {
+      await tapWith(tester, () async {
+        await Future<void>.value();
+        await ZHaptics.ui(ZUiHaptic.error);
+      });
+      expect(roles, [ZUiHaptic.error]);
+    });
+
+    testWidgets('sync validation error: error only', (tester) async {
+      await tapWith(tester, () async {
+        await ZHaptics.ui(ZUiHaptic.error);
+      });
+      expect(roles, [ZUiHaptic.error]);
+    });
+
+    testWidgets('silent async save: one confirm, after the write', (
+      tester,
+    ) async {
+      var written = false;
+      await tapWith(tester, () async {
+        await Future<void>.value();
+        written = true;
+        expect(roles, isEmpty);
+      });
+      expect(written, isTrue);
+      expect(roles, [ZUiHaptic.confirm]);
+    });
+
+    testWidgets('re-tapping the selected chip is silent', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          Column(
+            children: [
+              ZChip(label: 'on', selected: true, onTap: () {}),
+              ZChip(label: 'off', onTap: () {}),
+            ],
+          ),
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.tap(find.text('on'));
+      await tester.pump();
+      await tester.runAsync(pumpEventQueue);
+      expect(roles, isEmpty);
+      await tester.tap(find.text('off'));
+      await tester.pump();
+      await tester.runAsync(pumpEventQueue);
+      expect(roles, [ZUiHaptic.selection]);
+    });
+  });
 }

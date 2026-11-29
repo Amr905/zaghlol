@@ -188,6 +188,7 @@ class _ExchangeEntryScreenState extends ConsumerState<ExchangeEntryScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l.exchangeEntrySaved)));
       navigator.pop(true);
     } on Object {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (!mounted) return;
       setState(() => _saving = false);
       messenger.showSnackBar(SnackBar(content: Text(l.exchangeEntryFailed)));
@@ -392,7 +393,7 @@ class _ExchangeEntryScreenState extends ConsumerState<ExchangeEntryScreen> {
               expand: true,
               loading: _saving,
               haptic: ZHaptic.medium,
-              onPressed: () => unawaited(_save()),
+              onPressed: _save,
             ),
           ],
         ),

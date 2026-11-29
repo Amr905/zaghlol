@@ -205,6 +205,7 @@ class _BillFormState extends ConsumerState<BillForm> {
       }
     } catch (_) {
       // Typed failures carry no user text; the entered values stay.
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _saving = false;

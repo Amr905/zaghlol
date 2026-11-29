@@ -313,11 +313,7 @@ class _EmptyBudget extends StatelessWidget {
             style: ZType.bodySmall.copyWith(color: c.textMuted),
           ),
           const SizedBox(height: ZSpacing.md),
-          ZButton(
-            label: l.budgetOverviewEmptyAction,
-            haptic: ZHaptic.medium,
-            onPressed: onSet,
-          ),
+          ZButton(label: l.budgetOverviewEmptyAction, onPressed: onSet),
         ],
       ),
     );

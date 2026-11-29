@@ -130,6 +130,7 @@ class _State extends ConsumerState<CategoryEditScreen> {
       unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (e) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _saving = false;

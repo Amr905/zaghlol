@@ -125,6 +125,7 @@ class _AssignSheetState extends ConsumerState<AssignSheet> {
       messenger.showSnackBar(SnackBar(content: Text(l.transfersAssignSaved)));
       nav.pop(true);
     } on Object catch (e) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (!mounted) return;
       setState(() {
         _busy = false;

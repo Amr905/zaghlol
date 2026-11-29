@@ -3,6 +3,7 @@
 // data only.
 
 import 'package:flutter/material.dart';
+import 'package:zaghlol/core/ui/z_haptics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/db/daos/settings_dao.dart';
 import 'package:zaghlol/core/db/daos/transactions_dao.dart';
@@ -114,6 +115,29 @@ void main() {
         ),
       ],
     );
+
+    testWidgets('a bad amount plays error only (F2)', (tester) async {
+      final roles = <int>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(ZHaptics.channel, (c) async {
+            roles.add(
+              (((c.arguments as Map)['hits'] as List).first as List)[1] as int,
+            );
+            return true;
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(ZHaptics.channel, null),
+      );
+      ZHaptics.resetDebounce();
+      await tester.pumpWidget(sheet());
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('salary-amount')), '');
+      await tester.tap(find.byKey(const ValueKey('salary-save')));
+      await tester.pumpAndSettle();
+      // Strength index 2 = thud (error); confirm would be clicks (1).
+      expect(roles, [ZHapticStrength.thud.index]);
+    });
 
     testWidgets('a bad amount or day shows the error and writes nothing', (
       tester,
