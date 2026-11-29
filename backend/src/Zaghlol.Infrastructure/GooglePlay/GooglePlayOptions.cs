@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Zaghlol.Application.Purchases;
 using Zaghlol.Domain;
+using Zaghlol.Infrastructure.Features;
 
 namespace Zaghlol.Infrastructure.GooglePlay;
 
@@ -99,6 +100,12 @@ public sealed partial class GooglePlayOptions
         [GoldPlan.Lifetime] = PlayProductKind.OneTime,
     };
 
+    /// <summary>
+    /// False only when <c>Purchases:Google:Enabled=false</c> (T-369): the other settings were not read, there is no credential and no
+    /// product, and nothing may call Play. Every other value is validated in full.
+    /// </summary>
+    public bool Enabled { get; init; } = true;
+
     public required PlayProductCatalog Catalog { get; init; }
 
     public required Uri BaseUrl { get; init; }
@@ -119,6 +126,20 @@ public sealed partial class GooglePlayOptions
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(environment);
+
+        if (!FeatureSwitches.Read(configuration).GooglePlay)
+        {
+            return new GooglePlayOptions
+            {
+                Enabled = false,
+                Catalog = new PlayProductCatalog(string.Empty, new Dictionary<string, PlayProductDefinition>()),
+                BaseUrl = new Uri(ProductionBaseUrl + "/"),
+                CredentialSource = PlayCredentialSource.None,
+                OrderLookup = PlayOrderLookupPath.Fallback,
+                Budget = PlayBudgetOptions.Default,
+                Resilience = PlayResilienceOptions.Default,
+            };
+        }
 
         var section = configuration.GetSection(Section);
         var relaxed = environment.IsDevelopment() || environment.IsEnvironment("Testing");

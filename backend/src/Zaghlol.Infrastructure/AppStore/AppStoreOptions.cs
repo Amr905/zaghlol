@@ -52,6 +52,12 @@ public sealed partial class AppStoreOptions
         [GoldPlan.Lifetime] = AppleProductType.NonConsumable,
     };
 
+    /// <summary>
+    /// False only when <c>Purchases:Apple:Enabled=false</c> (T-369): the other settings were not read, there is no key and no
+    /// product, and nothing may call Apple. Every other value is validated in full.
+    /// </summary>
+    public bool Enabled { get; init; } = true;
+
     public required AppStoreCatalog Catalog { get; init; }
 
     public required Uri ProductionUrl { get; init; }
@@ -83,6 +89,19 @@ public sealed partial class AppStoreOptions
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(environment);
+
+        if (!Features.FeatureSwitches.Read(configuration).AppStore)
+        {
+            return new AppStoreOptions
+            {
+                Enabled = false,
+                Catalog = new AppStoreCatalog(string.Empty, new Dictionary<string, AppStoreProductDefinition>(), false),
+                ProductionUrl = new Uri(ProductionBaseUrl),
+                SandboxUrl = new Uri(SandboxBaseUrl),
+                Budget = AppleBudgetOptions.Default,
+                Resilience = PlayResilienceOptions.Default,
+            };
+        }
 
         var section = configuration.GetSection(Section);
         var relaxed = environment.IsDevelopment() || environment.IsEnvironment("Testing");

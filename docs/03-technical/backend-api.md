@@ -718,6 +718,7 @@ Every error is `application/problem+json` with one of these `code` values. The s
 | 409 | `LLM_CONSENT_REQUIRED` | LLM endpoints (§4.9): `consent.provider` or `consent.v` is not the active provider or consent version. The problem carries `providerId`; clear the stored consent and show the consent sheet |
 | 503 | `LLM_SERVICE_PAUSED` | LLM endpoints (§4.9): the flag is off for this install, the spend cap is reached or the LLM module is disabled. Not counted; hide the counter and don't retry until the next sync |
 | 429 | `RATE_LIMITED` | Respect `Retry-After` |
+| 503 | `UPSTREAM_UNAVAILABLE` (feature off) | A feature switched off by the operator (T-369, `deployment.md` §7: `Purchases:Google:Enabled`, `Purchases:Apple:Enabled`, `Accounts:Enabled`, `Operators:Enabled`, each `false`): purchase verify and restore (both stores off, or the platform whose store is off), the store notification routes, `/v1/accounts/*`, the Apple Android callback and `/admin/v1/*` answer this with `Retry-After: 3600` before authentication. No Gold is granted. The app treats it as "not available now" and retries on the next sync, not sooner |
 | 502/503 | `STORE_UNAVAILABLE`, `UPSTREAM_UNAVAILABLE` | Keep purchase pending, retry with back-off (BR-GOLD-06) |
 | 500 | `INTERNAL` | Retry with back-off |
 

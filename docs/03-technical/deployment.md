@@ -416,7 +416,78 @@ The alternative to section 6 when the backend runs on **MonsterASP.NET** (Window
 
 **Secrets and settings the PO creates.**
 - Repository variables: `BACKEND_MONSTERASP_DEPLOY_ENABLED=true`, `BACKEND_SITE_URL` (`https://<site>.runasp.net`, or the custom domain on Premium).
-- Environment `backend-production` (with a required reviewer), secrets: `MONSTERASP_PUBLISH_URL` (host:port of the Web Deploy endpoint, from the publish profile), `MONSTERASP_SITE`, `MONSTERASP_USER`, `MONSTERASP_PASSWORD` (no comma or double quote), `BACKEND_MIGRATOR_CONNECTION` (Npgsql string of the `migrator` login, used on the runner only), `BACKEND_DATABASE_CA_PEM` (the Aiven project CA, public PEM; the migration step runs as `DOTNET_ENVIRONMENT=Production` and passes it as `Database__CaCertificatePem` for the TLS guard; the site's own CA setting (T-207, `aiven-postgres.md`) stays in `BACKEND_APP_SETTINGS`), `BACKEND_APP_SETTINGS` (multi-line `NAME=value`: `ConnectionStrings__App|Admin|Worker`, `Kms__Provider=HostSecrets` and the `ZAGHLOL_KEYS__...` settings of T-205, the Aiven settings of T-207, `Purchases__*`, `Accounts__*`, `Attestation__*`, `Signing__Keys__*`, operator OIDC; the `Catalog__Snapshots__BaseUrl` line is added by the workflow; the tool refuses lines that set the environment name or any `*__AllowInsecure*` switch). Each `ZAGHLOL_KEYS__<name>` line is one line of `BACKEND_APP_SETTINGS`, not a separate secret.
+- Environment `backend-production` (with a required reviewer), secrets: `MONSTERASP_PUBLISH_URL` (host:port of the Web Deploy endpoint, from the publish profile), `MONSTERASP_SITE`, `MONSTERASP_USER`, `MONSTERASP_PASSWORD` (no comma or double quote), `BACKEND_MIGRATOR_CONNECTION` (Npgsql string of the `migrator` login, used on the runner only), `BACKEND_DATABASE_CA_PEM` (the Aiven project CA, public PEM; the migration step runs as `DOTNET_ENVIRONMENT=Production` and passes it as `Database__CaCertificatePem` for the TLS guard; the site's own CA setting (T-207, `aiven-postgres.md`) stays in `BACKEND_APP_SETTINGS`), `BACKEND_APP_SETTINGS` (multi-line `NAME=value`; the minimal template for a deploy without stores, accounts and operators is below; `ConnectionStrings__App|Admin|Worker`, `Kms__Provider=HostSecrets` and the `ZAGHLOL_KEYS__...` settings of T-205, the Aiven settings of T-207, `Purchases__*`, `Accounts__*`, `Attestation__*`, `Signing__Keys__*`, operator OIDC; the `Catalog__Snapshots__BaseUrl` line is added by the workflow; the tool refuses lines that set the environment name or any `*__AllowInsecure*` switch). Each `ZAGHLOL_KEYS__<name>` line is one line of `BACKEND_APP_SETTINGS`, not a separate secret.
+
+**Minimal first deploy (T-369): stores, accounts and operators off.** Until the Google Play account is verified and Apple, Sign in with Apple / Google and the operator IdP exist, switch those features off **explicitly**. A switch is on unless its value is exactly `false`: an absent key keeps the full validation (the host still refuses to start in Production without that block), `true` is the same as absent, and any other value (a typo such as `flase`) stops the host naming the key. Off is fail closed: the endpoint answers `503 UPSTREAM_UNAVAILABLE` with `Retry-After: 3600`, no store verifier is registered (nothing can grant Gold), that feature's worker jobs do not run, and the block's other settings are ignored. The start log carries one warning naming the keys that are off. Nothing enables a fake provider.
+
+| Switch | Off means |
+|---|---|
+| `Purchases__Google__Enabled=false` | no Play verify, RTDN (`/v1/notifications/google`), Play jobs or Play Integrity; Android restore is 503 |
+| `Purchases__Apple__Enabled=false` | no App Store verify, ASSN V2 (`/v1/notifications/apple`), App Store jobs or App Attest; iOS restore is 503 |
+| `Accounts__Enabled=false` | `/v1/accounts/*` and `/v1/apple/android-callback` are 503; no revocation retry job |
+| `Operators__Enabled=false` | every `/admin/v1/*` call is 503; the operator validator rejects all (`OperatorAuth__*` is ignored) |
+
+With both stores off, `POST /v1/purchases/verify` and `/v1/purchases/restore` are 503 and `GET /v1/entitlement` stays the signed free entitlement. Install registration, sync, catalog, prices, flags and `GET /v1/health` are unaffected. To turn a feature on later, remove its switch (or set `true`), add the settings of the earlier sections and redeploy; a missing setting then stops the start with the key named. (Known gap, T-369 findings: with `Hosting__EmbeddedWorkers=true` a store that is on currently fails at start; fix before switching the first store on.)
+
+Ready-to-fill `BACKEND_APP_SETTINGS` for that deploy (one `NAME=value` per line; names and placeholders only; the template already sets `ASPNETCORE_ENVIRONMENT`, `Hosting__EmbeddedWorkers`, `ForwardedHeaders__NoProxy` and the pool sizes, and the workflow adds `Catalog__Snapshots__BaseUrl` from `BACKEND_SITE_URL`):
+
+```
+# Database (Aiven; SSL Mode=VerifyFull on every string; three logins; never Database__AllowInsecureTransport)
+ConnectionStrings__App=<Npgsql string, the App login, SSL Mode=VerifyFull>
+ConnectionStrings__Admin=<Npgsql string, the Admin login, SSL Mode=VerifyFull>
+ConnectionStrings__Worker=<Npgsql string, the Worker login, SSL Mode=VerifyFull>
+Database__CaCertificatePem=<Aiven project CA, PEM on one line with \n>
+
+# Keys: HostSecrets custody (ADR-026), values printed by the key tool
+Kms__Provider=HostSecrets
+Kms__AcceptSharedHostCustody=true
+ZAGHLOL_KEYS__s2026a=<private line from the key tool>
+ZAGHLOL_KEYS__e2026a=<private line from the key tool>
+ZAGHLOL_KEYS__seat=<private line from the key tool>
+ZAGHLOL_KEYS__audit=<private line from the key tool>
+ZAGHLOL_KEYS__install_pepper=<private line from the key tool>
+ZAGHLOL_KEYS__envelope=<private line from the key tool>
+Kms__File__Fingerprints__s2026a=<64 hex>
+Kms__File__Fingerprints__e2026a=<64 hex>
+Kms__File__Fingerprints__seat=<64 hex>
+Kms__File__Fingerprints__audit=<64 hex>
+Kms__File__Fingerprints__install_pepper=<64 hex>
+Kms__File__Fingerprints__envelope=<64 hex>
+Kms__File__NoOtherEnvironment=true
+Kms__HmacKeys__Seat=file:seat
+Kms__HmacKeys__Audit=file:audit
+Kms__HmacKeys__InstallHashPepper=file:install-pepper
+Kms__HmacKeys__SeatCheck=<64 hex from the key tool>
+Kms__Envelope__KeyRef=file:envelope
+Signing__Keys__0__Kid=s2026a
+Signing__Keys__0__Purpose=Sync
+Signing__Keys__0__Status=Active
+Signing__Keys__0__KeyRef=file:s2026a
+Signing__Keys__0__PublicJwk__Kty=EC
+Signing__Keys__0__PublicJwk__Crv=P-256
+Signing__Keys__0__PublicJwk__X=<base64url x>
+Signing__Keys__0__PublicJwk__Y=<base64url y>
+Signing__Keys__1__Kid=e2026a
+Signing__Keys__1__Purpose=Entitlement
+Signing__Keys__1__Status=Active
+Signing__Keys__1__KeyRef=file:e2026a
+Signing__Keys__1__PublicJwk__Kty=EC
+Signing__Keys__1__PublicJwk__Crv=P-256
+Signing__Keys__1__PublicJwk__X=<base64url x>
+Signing__Keys__1__PublicJwk__Y=<base64url y>
+
+# Prices (MetalpriceAPI)
+Prices__Providers=metalpriceapi
+Prices__MetalpriceApi__ApiKey=<MetalpriceAPI key>
+
+# Features that are off until their accounts exist (T-369)
+Purchases__Google__Enabled=false
+Purchases__Apple__Enabled=false
+Accounts__Enabled=false
+Operators__Enabled=false
+```
+
+The site URL is the repository variable `BACKEND_SITE_URL`, not a line here. The migration step still needs `BACKEND_MIGRATOR_CONNECTION` and `BACKEND_DATABASE_CA_PEM` as described above.
 
 **First deploy.**
 1. Create the MonsterASP account and the site (EU). Free gives `<name>.runasp.net`; check in the control panel that the site runs the current .NET (10) hosting bundle and that the app pool is 64-bit.

@@ -61,7 +61,7 @@ internal static class EmbeddedWorkers
             throw new EmbeddedWorkersConfigurationException();
         }
 
-        return services.AddZaghlolWorkerJobs();
+        return services.AddZaghlolWorkerJobs(configuration);
     }
 }
 

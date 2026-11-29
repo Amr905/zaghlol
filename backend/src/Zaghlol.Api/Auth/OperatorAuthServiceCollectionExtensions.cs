@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Zaghlol.Infrastructure.Features;
 using Zaghlol.Infrastructure.Operators;
 
 namespace Zaghlol.Api.Auth;
@@ -35,7 +36,8 @@ internal static class OperatorAuthServiceCollectionExtensions
         services.Replace(ServiceDescriptor.Singleton<IOperatorTokenValidator>(provider =>
         {
             var settings = provider.GetRequiredService<IOptions<OperatorAuthOptions>>().Value;
-            return settings.Enabled && settings.Problem() is null
+            var operatorsOn = provider.GetService<FeatureSwitches>()?.Operators ?? true;
+            return operatorsOn && settings.Enabled && settings.Problem() is null
                 ? (IOperatorTokenValidator)ActivatorUtilities.CreateInstance<OidcOperatorTokenValidator>(provider)
                 : new RejectAllOperatorTokenValidator();
         }));

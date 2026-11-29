@@ -7,6 +7,7 @@ using Zaghlol.Api.Problems;
 using Zaghlol.Api.RateLimiting;
 using Zaghlol.Api.Signing;
 using Zaghlol.Application.Sync;
+using Zaghlol.Infrastructure.Features;
 using Zaghlol.Infrastructure.Installs;
 using Zaghlol.Infrastructure.Observability;
 using Zaghlol.Infrastructure.Sync;
@@ -71,6 +72,11 @@ internal static class ApiPipeline
         app.UseExceptionHandler();
         app.UseStatusCodePages();
         app.UseForwardedHeaders();
+        if (app.Services.GetService<FeatureSwitches>() is { AllOn: false } switches)
+        {
+            app.UseMiddleware<FeatureGateMiddleware>(switches);
+        }
+
         app.UseRouting();
         app.UseRateLimiter(limiters.PerNetwork);
         app.UseAuthentication();

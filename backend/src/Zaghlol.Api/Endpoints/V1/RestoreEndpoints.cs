@@ -8,6 +8,7 @@ using Zaghlol.Api.RateLimiting;
 using Zaghlol.Api.Signing;
 using Zaghlol.Application.Purchases.Restore;
 using Zaghlol.Domain;
+using Zaghlol.Infrastructure.Features;
 
 namespace Zaghlol.Api.Endpoints.V1;
 
@@ -55,6 +56,13 @@ internal static class RestoreEndpoints
             return ApiProblems.Of(
                 StatusCodes.Status400BadRequest,
                 parsed.Failure == RestoreParseFailure.UnknownField ? ErrorCodes.UnknownField : ErrorCodes.ValidationFailed);
+        }
+
+        // T-369: a store that is switched off is never attested or verified (the attestation call would reach Google or Apple).
+        var switches = context.RequestServices.GetService<FeatureSwitches>() ?? FeatureSwitches.AllEnabled;
+        if ((request.Platform == RestorePlatforms.Android && !switches.GooglePlay) || (request.Platform == RestorePlatforms.Ios && !switches.AppStore))
+        {
+            return Unavailable(context, StatusCodes.Status503ServiceUnavailable, ErrorCodes.UpstreamUnavailable, FeatureGateMiddleware.RetryAfterSeconds);
         }
 
         var result = await restore.RestoreAsync(request, install, SyncEndpoints.AccountHeader(context), cancellationToken);
