@@ -182,7 +182,7 @@
     },
     {
       "id": "nbe.card_purchase_fx_charged.en",
-      "version": 1,
+      "version": 12,
       "lang": "en",
       "channel": [
         "sms"
@@ -191,7 +191,7 @@
       "direction": "expense",
       "baseConfidence": 0.9,
       "source": "synthetic-unverified",
-      "pattern": "purchase of (?<ocur>usd|eur|gbp) (?<oamount>[\\d,.]+) at (?<merchant>.+?) with nbe (?:visa|mastercard) \\*{1,4}(?<last4>\\d{4}) \\((?<cur>egp) (?<amount>[\\d,.]+)\\)(?:\\. |\\.?$)(?:(?:avl|available)\\.? limit\\D{0,8}(?<available>[\\d,.]+)|(?:(?:avl|available) )?bal(?:ance)?\\D{0,16}(?<balance>[\\d,.]+))?",
+      "pattern": "purchase of (?<ocur>usd|eur|gbp) (?<oamount>[\\d,.]+) at (?<merchant>.+?) with nbe (?:visa|mastercard) \\*{1,4}(?<last4>\\d{4}) \\((?<cur>egp) (?<amount>[\\d,.]+)\\)(?:\\.? (?:fx |foreign |conversion )?fee (?<feecur>egp) (?<fee>[\\d,.]+))?(?:\\. |\\.?$)(?:(?:avl|available)\\.? limit\\D{0,8}(?<available>[\\d,.]+)|(?:(?:avl|available) )?bal(?:ance)?\\D{0,16}(?<balance>[\\d,.]+))?",
       "currencyMap": {
         "دولار": "USD",
         "يورو": "EUR",
@@ -225,7 +225,7 @@
     },
     {
       "id": "nbe.card_purchase_fx_charged.ar",
-      "version": 1,
+      "version": 12,
       "lang": "ar",
       "channel": [
         "sms"
@@ -234,7 +234,7 @@
       "direction": "expense",
       "baseConfidence": 0.9,
       "source": "synthetic-unverified",
-      "pattern": "شراء (?:بمبلغ )?(?<oamount>[\\d,.]+) (?<ocur>usd|eur|gbp|دولار|يورو) لدي (?<merchant>.+?) ببطاقه (?:فيزا|ماستركارد) \\*{1,4}(?<last4>\\d{4}) \\((?<amount>[\\d,.]+) (?<cur>جم|جنيه)\\)(?:\\. |\\.?$)(?:(?:الرصيد|رصيدك)\\D{0,12}(?<balance>[\\d,.]+)|الحد(?: المتاح)?\\D{0,12}(?<available>[\\d,.]+))?",
+      "pattern": "شراء (?:بمبلغ )?(?<oamount>[\\d,.]+) (?<ocur>usd|eur|gbp|دولار|يورو) لدي (?<merchant>.+?) ببطاقه (?:فيزا|ماستركارد) \\*{1,4}(?<last4>\\d{4}) \\((?<amount>[\\d,.]+) (?<cur>جم|جنيه)\\)(?:\\.? (?:رسوم|عموله)(?: تحويل عمله)? (?<fee>[\\d,.]+) (?<feecur>جم|جنيه))?(?:\\. |\\.?$)(?:(?:الرصيد|رصيدك)\\D{0,12}(?<balance>[\\d,.]+)|الحد(?: المتاح)?\\D{0,12}(?<available>[\\d,.]+))?",
       "currencyMap": {
         "دولار": "USD",
         "يورو": "EUR",

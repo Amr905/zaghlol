@@ -179,6 +179,36 @@ final class FaultyStore implements IngestStorePort {
   @override
   Future<void> insertTxn(TxnInsert row) => _step(() => _inner.insertTxn(row));
   @override
+  Future<List<TxnCandidate>> foreignTwinCandidates({
+    required String institution,
+    required String direction,
+    required String originalCurrency,
+    required int originalMinor,
+    required int fromMs,
+    required int toMs,
+  }) => _step(
+    () => _inner.foreignTwinCandidates(
+      institution: institution,
+      direction: direction,
+      originalCurrency: originalCurrency,
+      originalMinor: originalMinor,
+      fromMs: fromMs,
+      toMs: toMs,
+    ),
+  );
+  @override
+  Future<int?> dailyRateE9({
+    required String base,
+    required String quote,
+    required int notBeforeMs,
+  }) => _step(
+    () =>
+        _inner.dailyRateE9(base: base, quote: quote, notBeforeMs: notBeforeMs),
+  );
+  @override
+  Future<bool> categoryExists(String id) =>
+      _step(() => _inner.categoryExists(id));
+  @override
   Future<BalanceJumpFacts?> balanceJumpFacts({
     required String accountId,
     required String currency,

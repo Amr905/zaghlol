@@ -7698,6 +7698,40 @@ class Transactions extends Table with TableInfo<Transactions, TransactionRow> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _fxRateE9Meta = const VerificationMeta(
+    'fxRateE9',
+  );
+  late final GeneratedColumn<int> fxRateE9 = GeneratedColumn<int>(
+    'fx_rate_e9',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (fx_rate_e9 IS NULL OR(typeof(fx_rate_e9) = \'integer\' AND fx_rate_e9 BETWEEN 1 AND 9007199254740991))',
+  );
+  static const VerificationMeta _fxRateSourceMeta = const VerificationMeta(
+    'fxRateSource',
+  );
+  late final GeneratedColumn<String> fxRateSource = GeneratedColumn<String>(
+    'fx_rate_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (fx_rate_source IS NULL OR fx_rate_source IN (\'bank\', \'daily\', \'user\'))',
+  );
+  static const VerificationMeta _amountEstimatedMeta = const VerificationMeta(
+    'amountEstimated',
+  );
+  late final GeneratedColumn<int> amountEstimated = GeneratedColumn<int>(
+    'amount_estimated',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (amount_estimated IN (0, 1) AND(amount_estimated = 0 OR(original_amount_minor IS NOT NULL AND fx_rate_e9 IS NOT NULL)))',
+    defaultValue: const CustomExpression('0'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -7731,6 +7765,9 @@ class Transactions extends Table with TableInfo<Transactions, TransactionRow> {
     deletedAt,
     createdAt,
     updatedAt,
+    fxRateE9,
+    fxRateSource,
+    amountEstimated,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7997,6 +8034,30 @@ class Transactions extends Table with TableInfo<Transactions, TransactionRow> {
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('fx_rate_e9')) {
+      context.handle(
+        _fxRateE9Meta,
+        fxRateE9.isAcceptableOrUnknown(data['fx_rate_e9']!, _fxRateE9Meta),
+      );
+    }
+    if (data.containsKey('fx_rate_source')) {
+      context.handle(
+        _fxRateSourceMeta,
+        fxRateSource.isAcceptableOrUnknown(
+          data['fx_rate_source']!,
+          _fxRateSourceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('amount_estimated')) {
+      context.handle(
+        _amountEstimatedMeta,
+        amountEstimated.isAcceptableOrUnknown(
+          data['amount_estimated']!,
+          _amountEstimatedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -8130,6 +8191,18 @@ class Transactions extends Table with TableInfo<Transactions, TransactionRow> {
         DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
       )!,
+      fxRateE9: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fx_rate_e9'],
+      ),
+      fxRateSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fx_rate_source'],
+      ),
+      amountEstimated: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_estimated'],
+      )!,
     );
   }
 
@@ -8180,6 +8253,16 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   final int? deletedAt;
   final int createdAt;
   final int updatedAt;
+
+  /// T-309 (v8, D-97; added by ALTER TABLE so they are last; the
+  /// rate columns first, since amount_estimated's CHECK reads fx_rate_e9): a foreign
+  /// purchase on an account in another currency is stored in the account's
+  /// currency. amount_estimated = 1: converted at the daily rate until the
+  /// bank confirms (≈); fx_rate_e9: 1 original = rate / 1e9 of `currency`;
+  /// fx_rate_source: who gave the rate.
+  final int? fxRateE9;
+  final String? fxRateSource;
+  final int amountEstimated;
   const TransactionRow({
     required this.id,
     required this.accountId,
@@ -8212,6 +8295,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     this.deletedAt,
     required this.createdAt,
     required this.updatedAt,
+    this.fxRateE9,
+    this.fxRateSource,
+    required this.amountEstimated,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8281,6 +8367,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || fxRateE9 != null) {
+      map['fx_rate_e9'] = Variable<int>(fxRateE9);
+    }
+    if (!nullToAbsent || fxRateSource != null) {
+      map['fx_rate_source'] = Variable<String>(fxRateSource);
+    }
+    map['amount_estimated'] = Variable<int>(amountEstimated);
     return map;
   }
 
@@ -8349,6 +8442,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           : Value(deletedAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      fxRateE9: fxRateE9 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fxRateE9),
+      fxRateSource: fxRateSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fxRateSource),
+      amountEstimated: Value(amountEstimated),
     );
   }
 
@@ -8395,6 +8495,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       deletedAt: serializer.fromJson<int?>(json['deleted_at']),
       createdAt: serializer.fromJson<int>(json['created_at']),
       updatedAt: serializer.fromJson<int>(json['updated_at']),
+      fxRateE9: serializer.fromJson<int?>(json['fx_rate_e9']),
+      fxRateSource: serializer.fromJson<String?>(json['fx_rate_source']),
+      amountEstimated: serializer.fromJson<int>(json['amount_estimated']),
     );
   }
   @override
@@ -8432,6 +8535,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'deleted_at': serializer.toJson<int?>(deletedAt),
       'created_at': serializer.toJson<int>(createdAt),
       'updated_at': serializer.toJson<int>(updatedAt),
+      'fx_rate_e9': serializer.toJson<int?>(fxRateE9),
+      'fx_rate_source': serializer.toJson<String?>(fxRateSource),
+      'amount_estimated': serializer.toJson<int>(amountEstimated),
     };
   }
 
@@ -8467,6 +8573,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     Value<int?> deletedAt = const Value.absent(),
     int? createdAt,
     int? updatedAt,
+    Value<int?> fxRateE9 = const Value.absent(),
+    Value<String?> fxRateSource = const Value.absent(),
+    int? amountEstimated,
   }) => TransactionRow(
     id: id ?? this.id,
     accountId: accountId ?? this.accountId,
@@ -8515,6 +8624,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    fxRateE9: fxRateE9.present ? fxRateE9.value : this.fxRateE9,
+    fxRateSource: fxRateSource.present ? fxRateSource.value : this.fxRateSource,
+    amountEstimated: amountEstimated ?? this.amountEstimated,
   );
   TransactionRow copyWithCompanion(TransactionsCompanion data) {
     return TransactionRow(
@@ -8589,6 +8701,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      fxRateE9: data.fxRateE9.present ? data.fxRateE9.value : this.fxRateE9,
+      fxRateSource: data.fxRateSource.present
+          ? data.fxRateSource.value
+          : this.fxRateSource,
+      amountEstimated: data.amountEstimated.present
+          ? data.amountEstimated.value
+          : this.amountEstimated,
     );
   }
 
@@ -8625,7 +8744,10 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('note: $note, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('fxRateE9: $fxRateE9, ')
+          ..write('fxRateSource: $fxRateSource, ')
+          ..write('amountEstimated: $amountEstimated')
           ..write(')'))
         .toString();
   }
@@ -8663,6 +8785,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     deletedAt,
     createdAt,
     updatedAt,
+    fxRateE9,
+    fxRateSource,
+    amountEstimated,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -8698,7 +8823,10 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.note == this.note &&
           other.deletedAt == this.deletedAt &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.fxRateE9 == this.fxRateE9 &&
+          other.fxRateSource == this.fxRateSource &&
+          other.amountEstimated == this.amountEstimated);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
@@ -8733,6 +8861,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<int?> deletedAt;
   final Value<int> createdAt;
   final Value<int> updatedAt;
+  final Value<int?> fxRateE9;
+  final Value<String?> fxRateSource;
+  final Value<int> amountEstimated;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -8766,6 +8897,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.deletedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.fxRateE9 = const Value.absent(),
+    this.fxRateSource = const Value.absent(),
+    this.amountEstimated = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -8800,6 +8934,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.deletedAt = const Value.absent(),
     required int createdAt,
     required int updatedAt,
+    this.fxRateE9 = const Value.absent(),
+    this.fxRateSource = const Value.absent(),
+    this.amountEstimated = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        accountId = Value(accountId),
@@ -8844,6 +8981,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<int>? deletedAt,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
+    Expression<int>? fxRateE9,
+    Expression<String>? fxRateSource,
+    Expression<int>? amountEstimated,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8880,6 +9020,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (fxRateE9 != null) 'fx_rate_e9': fxRateE9,
+      if (fxRateSource != null) 'fx_rate_source': fxRateSource,
+      if (amountEstimated != null) 'amount_estimated': amountEstimated,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8916,6 +9059,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<int?>? deletedAt,
     Value<int>? createdAt,
     Value<int>? updatedAt,
+    Value<int?>? fxRateE9,
+    Value<String?>? fxRateSource,
+    Value<int>? amountEstimated,
     Value<int>? rowid,
   }) {
     return TransactionsCompanion(
@@ -8950,6 +9096,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       deletedAt: deletedAt ?? this.deletedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      fxRateE9: fxRateE9 ?? this.fxRateE9,
+      fxRateSource: fxRateSource ?? this.fxRateSource,
+      amountEstimated: amountEstimated ?? this.amountEstimated,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9050,6 +9199,15 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(updatedAt.value);
     }
+    if (fxRateE9.present) {
+      map['fx_rate_e9'] = Variable<int>(fxRateE9.value);
+    }
+    if (fxRateSource.present) {
+      map['fx_rate_source'] = Variable<String>(fxRateSource.value);
+    }
+    if (amountEstimated.present) {
+      map['amount_estimated'] = Variable<int>(amountEstimated.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9090,6 +9248,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('deletedAt: $deletedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('fxRateE9: $fxRateE9, ')
+          ..write('fxRateSource: $fxRateSource, ')
+          ..write('amountEstimated: $amountEstimated, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -25112,6 +25273,9 @@ typedef $TransactionsCreateCompanionBuilder = TransactionsCompanion Function({
   Value<int?> deletedAt,
   required int createdAt,
   required int updatedAt,
+  Value<int?> fxRateE9,
+  Value<String?> fxRateSource,
+  Value<int> amountEstimated,
   Value<int> rowid,
 });
 typedef $TransactionsUpdateCompanionBuilder = TransactionsCompanion Function({
@@ -25146,6 +25310,9 @@ typedef $TransactionsUpdateCompanionBuilder = TransactionsCompanion Function({
   Value<int?> deletedAt,
   Value<int> createdAt,
   Value<int> updatedAt,
+  Value<int?> fxRateE9,
+  Value<String?> fxRateSource,
+  Value<int> amountEstimated,
   Value<int> rowid,
 });
 
@@ -25441,6 +25608,21 @@ class $TransactionsFilterComposer extends Composer<_$AppSchema, Transactions> {
 
   ColumnFilters<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fxRateE9 => $composableBuilder(
+    column: $table.fxRateE9,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fxRateSource => $composableBuilder(
+    column: $table.fxRateSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountEstimated => $composableBuilder(
+    column: $table.amountEstimated,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25781,6 +25963,21 @@ class $TransactionsOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get fxRateE9 => $composableBuilder(
+    column: $table.fxRateE9,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fxRateSource => $composableBuilder(
+    column: $table.fxRateSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountEstimated => $composableBuilder(
+    column: $table.amountEstimated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $AccountsOrderingComposer get accountId {
     final $AccountsOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -25997,6 +26194,19 @@ class $TransactionsAnnotationComposer
 
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get fxRateE9 =>
+      $composableBuilder(column: $table.fxRateE9, builder: (column) => column);
+
+  GeneratedColumn<String> get fxRateSource => $composableBuilder(
+    column: $table.fxRateSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountEstimated => $composableBuilder(
+    column: $table.amountEstimated,
+    builder: (column) => column,
+  );
 
   $AccountsAnnotationComposer get accountId {
     final $AccountsAnnotationComposer composer = $composerBuilder(
@@ -26259,6 +26469,9 @@ class $TransactionsTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
+                Value<int?> fxRateE9 = const Value.absent(),
+                Value<String?> fxRateSource = const Value.absent(),
+                Value<int> amountEstimated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
@@ -26292,6 +26505,9 @@ class $TransactionsTableManager
                 deletedAt: deletedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                fxRateE9: fxRateE9,
+                fxRateSource: fxRateSource,
+                amountEstimated: amountEstimated,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -26327,6 +26543,9 @@ class $TransactionsTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
+                Value<int?> fxRateE9 = const Value.absent(),
+                Value<String?> fxRateSource = const Value.absent(),
+                Value<int> amountEstimated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
@@ -26360,6 +26579,9 @@ class $TransactionsTableManager
                 deletedAt: deletedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                fxRateE9: fxRateE9,
+                fxRateSource: fxRateSource,
+                amountEstimated: amountEstimated,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -33,8 +33,13 @@ final class ExtractedFields {
     this.minDue,
     this.dueDate,
     this.statementDate,
+    this.fee,
     this.problems = const [],
   });
+
+  /// T-309: the fee the message states beside the charge (own row, never
+  /// added to [amount]).
+  final Money? fee;
 
   final String templateId;
   final TemplateEvent event;
@@ -271,6 +276,18 @@ ExtractedFields extractFields(
 
   final minDue = money('mindue', currency, 'minDue');
 
+  Money? fee;
+  if (groups['fee'] != null) {
+    final feeCurrency = groups['feecur'] == null
+        ? currency
+        : resolve(groups['feecur']);
+    if (feeCurrency == null) {
+      problems.add('feeCurrency');
+    } else {
+      fee = money('fee', feeCurrency, 'fee');
+    }
+  }
+
   final merchantRaw = groups['merchant'];
   final merchant = merchantRaw == null
       ? null
@@ -327,6 +344,7 @@ ExtractedFields extractFields(
     minDue: minDue,
     dueDate: dueDate,
     statementDate: statementDate,
+    fee: fee,
     problems: problems,
   );
 }
