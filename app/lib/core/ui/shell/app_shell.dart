@@ -105,12 +105,13 @@ class ShellScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void select(int i) {
-      ZHaptics.selection();
+      // Re-tapping the current tab changes nothing, so it stays silent.
+      if (i != selected) ZHaptics.ui(ZUiHaptic.tap);
       onSelect(i);
     }
 
     void add() {
-      ZHaptics.medium();
+      ZHaptics.ui(ZUiHaptic.tap);
       onAdd();
     }
 

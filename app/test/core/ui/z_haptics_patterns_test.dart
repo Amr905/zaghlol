@@ -13,6 +13,7 @@ void main() {
   Object? Function(MethodCall)? nativeHandler;
 
   setUp(() {
+    ZHaptics.resetDebounce();
     native.clear();
     system.clear();
     ZHaptics.enabled = true;
@@ -72,14 +73,18 @@ void main() {
     expect(system, isEmpty);
   });
 
-  test('reduce motion: one light tick, nothing native', () async {
+  test('reduce motion: one tap beat instead of the pattern', () async {
     await ZHaptics.play(ZHapticPattern.payday, reduceMotion: true);
-    expect(native, isEmpty);
-    expect(system, ['HapticFeedbackType.lightImpact']);
+    await pumpEventQueue();
+    expect(native, hasLength(1));
+    expect(((native.single.arguments as Map)['hits'] as List), hasLength(1));
     ZHaptics.reduceMotion = true;
-    system.clear();
+    native.clear();
+    ZHaptics.resetDebounce();
     await ZHaptics.play(ZHapticPattern.oops);
-    expect(system, ['HapticFeedbackType.lightImpact']);
+    await pumpEventQueue();
+    expect(native, hasLength(1));
+    expect(((native.single.arguments as Map)['hits'] as List), hasLength(1));
   });
 
   test('channel missing: falls back without throwing', () async {

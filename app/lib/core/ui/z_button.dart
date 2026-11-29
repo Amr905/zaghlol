@@ -45,7 +45,9 @@ class ZButton extends StatelessWidget {
   /// Overrides the spoken label (already localised by the caller).
   final String? semanticsLabel;
 
-  /// Tick on tap; pass [ZHaptic.medium] for save / confirm buttons.
+  /// Default [ZHaptic.light]: the role follows [variant] (`tap`, or `warning`
+  /// for destructive). [ZHaptic.medium] marks the final Save / Submit button
+  /// and plays `confirm`; [ZHaptic.none] stays silent.
   final ZHaptic haptic;
 
   bool get _enabled => onPressed != null && !loading;
@@ -53,9 +55,19 @@ class ZButton extends StatelessWidget {
   VoidCallback? get _tap => !_enabled
       ? null
       : () {
-          ZHaptics.fire(haptic);
+          _fireHaptic();
           onPressed!();
         };
+
+  void _fireHaptic() {
+    if (haptic == ZHaptic.none) return;
+    final role = variant == ZButtonVariant.destructive
+        ? ZUiHaptic.warning
+        : haptic == ZHaptic.medium
+        ? ZUiHaptic.confirm
+        : ZUiHaptic.tap;
+    ZHaptics.ui(role);
+  }
 
   @override
   Widget build(BuildContext context) {

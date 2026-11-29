@@ -43,6 +43,21 @@ Interactive preview: `motion/zaghlol-motion.html`, also published as the "Zaghlo
 
 Rules: the app haptics setting silences everything; with reduce motion (OS or app toggle) only one light tick plays; Android honours the system touch-feedback switch; phones without a rich haptic motor fall back to plain impacts on the same beats.
 
+**UI haptics by role (T-306, D-87; PO 2026-11-29: "vibration on all buttons, as suitable to best practices").** Policy (Apple HIG "Playing haptics", Material "Haptics"): a haptic confirms a deliberate action or a change of state; one feel per role, the same everywhere; never on scroll, plain navigation taps (list rows, links, back), every keystroke, or faster than ~80 ms; errors and destructive actions feel different from success; the haptics setting turns all of it off; with the OS touch feedback off it stays silent. Reduce motion does not mute these (they are feedback, not animation). Code: `ZHaptics.ui(ZUiHaptic)` in `app/lib/core/ui/z_haptics.dart`, same native channel and beat table as the patterns; the same role inside 80 ms plays once, and `confirm` / `error` share their debounce with the `saved` / `oops` patterns so a Save button and the saved toast never stack.
+
+| Role (`ZUiHaptic`) | Where | Beats: ms (strength, intensity %) |
+|---|---|---|
+| `tap` | primary / gold / secondary / text buttons, the Add button, acting icon buttons, a bottom-bar tab change (not re-tapping the current tab), the clear (x) on a chip | 0 (click 70) |
+| `selection` | chips, segmented controls, currency switcher, pickers, slider steps, category pick | 0 (tick 70) |
+| `toggleOn` | switch / checkbox turned on, eye button hiding amounts | 0 (tick 75) |
+| `toggleOff` | switch / checkbox turned off, eye button showing amounts | 0 (click 75) |
+| `confirm` | the final Save / Submit / Done of a form (`ZButton(haptic: ZHaptic.medium)`) | the `saved` pattern |
+| `warning` | tapping a destructive action (Delete, Remove, Sign out) and its dialog confirm (`ZButtonVariant.destructive`) | 0 (thud 90) |
+| `error` | validation failure, blocked action | the `oops` pattern |
+| `longPress` | long press that opens a menu or selection mode | 0 (click 85) |
+
+Wired in shared widgets: `ZButton` (by variant; `ZHaptic.medium` = `confirm`, `ZHaptic.none` = silent; disabled or loading = nothing), `ZAddButton` and the bottom-bar tabs in `shell/app_shell.dart`, `ZChip` (and its clear x), `ZSegmentedControl` (a re-tap of the chosen segment is silent), `ZCurrencySwitcher` (through `ZChip`), `ZHideAmountsButton`, and `ZHaptics.onToggle` for every switch (on / off differ). The add-sheet tiles keep `tap`; the saved toast's Undo and extra action keep `tap`. `ZSheetBody` and list rows (`ZListRow`, `ZCard`) have no haptic by design. The old helpers `ZHaptics.light / selection / medium / fire` now play `tap` / `selection` / `tap` through `ui`, so existing call sites feel the same as new ones.
+
 **Proposed change D-35 (needs product-owner approval):** add the nine "New" moments above as extra `ZaghlolAvatar` states. They are presentation only; no new data or logic.
 
 ## 2. Bank logos
