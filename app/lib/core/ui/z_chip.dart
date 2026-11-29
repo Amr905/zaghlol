@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/z_tokens.dart';
+import 'z_haptics.dart';
 
 /// Borderless pill chip (C-06 / C-08): selected = primaryContainer.
 class ZChip extends StatelessWidget {
@@ -35,7 +36,12 @@ class ZChip extends StatelessWidget {
         decoration: BoxDecoration(color: fill, borderRadius: shape),
         child: InkWell(
           borderRadius: shape,
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  if (!selected) ZHaptics.ui(ZUiHaptic.selection);
+                  onTap!();
+                },
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 34),
             child: Padding(
@@ -64,7 +70,8 @@ class ZChip extends StatelessWidget {
                       label: clearSemanticsLabel,
                       excludeSemantics: true,
                       child: InkResponse(
-                        onTap: onClear,
+                        onTap: () =>
+                            ZHaptics.withDefault(ZUiHaptic.tap, onClear),
                         radius: 24,
                         child: Padding(
                           padding: const EdgeInsetsDirectional.only(

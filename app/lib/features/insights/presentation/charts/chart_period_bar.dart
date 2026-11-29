@@ -2,6 +2,8 @@
 // with the resolved range, previous / next buttons (next stops at today) and
 // the sheet with the presets and the custom range picker.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -16,6 +18,7 @@ import '../../application/chart_period_providers.dart';
 import '../../domain/chart_models.dart';
 import '../../domain/chart_period_selection.dart';
 import 'chart_period_text.dart';
+import '../../../../core/ui/z_haptics.dart';
 
 const List<ChartPreset> chartPresetOrder = [
   ChartPreset.thisCycle,
@@ -55,7 +58,12 @@ class ChartPeriodBar extends ConsumerWidget {
       ),
       // chevron_left / chevron_right mirror themselves in RTL.
       icon: Icon(icon, color: onPressed == null ? c.textMuted : c.text),
-      onPressed: onPressed,
+      onPressed: onPressed == null
+          ? null
+          : () {
+              unawaited(ZHaptics.ui(ZUiHaptic.selection));
+              onPressed();
+            },
     );
 
     final label = resolved == null ? '' : text.range(resolved.period);

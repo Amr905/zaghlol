@@ -7,6 +7,8 @@
 //   typed balance, true as of now).
 // Amounts are ink, never red. Nothing here logs.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -25,6 +27,7 @@ import '../../domain/account.dart';
 import '../../domain/accounts_repository.dart';
 import '../money_overview_provider.dart';
 import 'card_detail_providers.dart';
+import '../../../../core/ui/z_haptics.dart';
 
 /// The accounts a card could be linked to, best first.
 final linkTargetsProvider = FutureProvider.family<List<LinkTarget>, String>((
@@ -166,7 +169,10 @@ Future<bool?> _confirmUnlink(BuildContext context) {
         ),
         TextButton(
           key: const Key('card-unlink-yes'),
-          onPressed: () => Navigator.of(ctx).pop(true),
+          onPressed: () {
+            unawaited(ZHaptics.ui(ZUiHaptic.warning));
+            Navigator.of(ctx).pop(true);
+          },
           child: Text(l.accountsLinkUnlink),
         ),
       ],
@@ -235,6 +241,7 @@ class CardLinkSection extends ConsumerWidget {
               TextButton(
                 key: const Key('card-link-unlink'),
                 onPressed: () async {
+                  unawaited(ZHaptics.ui(ZUiHaptic.warning));
                   final ok = await _confirmUnlink(context);
                   if (ok != true || !context.mounted) return;
                   await _run(
@@ -266,8 +273,10 @@ class CardLinkSection extends ConsumerWidget {
               children: [
                 TextButton(
                   key: const Key('card-link-yes'),
-                  onPressed: () =>
-                      linkCardTo(context, ref, account, best.account.id),
+                  onPressed: () {
+                    unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                    linkCardTo(context, ref, account, best.account.id);
+                  },
                   child: Text(l.accountsLinkSuggestYes),
                 ),
                 TextButton(

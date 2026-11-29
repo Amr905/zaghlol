@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/z_tokens.dart';
+import 'z_haptics.dart';
 
 /// One segment of a [ZSegmentedControl].
 class ZSegment<T> {
@@ -42,7 +43,13 @@ class ZSegmentedControl<T> extends StatelessWidget {
                   child: _Segment(
                     label: s.label,
                     selected: s.value == selected,
-                    onTap: () => onChanged(s.value),
+                    onTap: () {
+                      // Re-tapping the chosen segment changes nothing.
+                      if (s.value != selected) {
+                        ZHaptics.ui(ZUiHaptic.selection);
+                      }
+                      onChanged(s.value);
+                    },
                   ),
                 ),
             ],

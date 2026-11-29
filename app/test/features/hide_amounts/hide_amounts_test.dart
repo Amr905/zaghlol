@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/ui/z_haptics.dart';
 import 'package:zaghlol/core/l10n/digits_mode.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/core/settings/settings_providers.dart';
@@ -74,15 +75,16 @@ void main() {
         final handle = tester.ensureSemantics();
         final ticks = <MethodCall>[];
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
+          ZHaptics.channel,
           (call) async {
             ticks.add(call);
-            return null;
+            return true;
           },
         );
+        ZHaptics.resetDebounce();
         addTearDown(
           () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-            SystemChannels.platform,
+            ZHaptics.channel,
             null,
           ),
         );
@@ -106,7 +108,7 @@ void main() {
         expect(find.bySemanticsLabel(l.commonAmountsShow), findsOneWidget);
         expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
         expect(
-          ticks.where((c) => c.method == 'HapticFeedback.vibrate'),
+          ticks.where((c) => c.method == 'play'),
           isNotEmpty,
           reason: 'haptic tick',
         );

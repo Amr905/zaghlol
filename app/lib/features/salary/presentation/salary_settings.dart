@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // T-195 (D-71): "My salary" in the payday settings: amount, currency, payday
 // and where it lands. Saving writes the plan only (a setting); nothing is
 // counted until the salary is received or confirmed. Remove deletes the
@@ -99,6 +101,7 @@ class _SalarySheetState extends ConsumerState<SalarySheet> {
         ? null
         : SalaryPlan.tryCreate(amount: money, day: day, accountId: _accountId);
     if (plan == null) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       setState(() => _invalid = true);
       return;
     }

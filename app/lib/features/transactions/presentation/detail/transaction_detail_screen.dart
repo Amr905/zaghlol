@@ -6,6 +6,8 @@
 // shown in ink, never red. The raw message ("How Zaghlol read this") is
 // sensitive: shown on screen only, never logged.
 
+import 'dart:async';
+
 import '../../../salary/presentation/salary_merged_banner.dart';
 import '../../../categorization/presentation/category_visuals.dart';
 
@@ -152,8 +154,10 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
             if (d.exchange == null) const SizedBox(width: ZSpacing.sm),
             PopupMenuButton<_Menu>(
               tooltip: l.commonActionMoreA11y,
-              onSelected: (_) =>
-                  _delete(d.record, exchange: d.exchange != null),
+              onSelected: (_) {
+                unawaited(ZHaptics.ui(ZUiHaptic.warning));
+                _delete(d.record, exchange: d.exchange != null);
+              },
               itemBuilder: (_) => [
                 PopupMenuItem<_Menu>(
                   value: _Menu.delete,
@@ -281,7 +285,7 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
         action: SnackBarAction(
           label: l.commonActionUndo,
           onPressed: () async {
-            ZHaptics.light();
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             await _run(() async {
               await actions.undo(r.batchId);
               container.invalidate(txnDetailProvider(t.id));
@@ -380,7 +384,10 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
             child: Text(l.commonActionCancel),
           ),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.warning));
+              Navigator.of(ctx).pop(true);
+            },
             child: Text(l.commonActionDelete),
           ),
         ],
@@ -411,7 +418,7 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
             action: SnackBarAction(
               label: l.commonActionUndo,
               onPressed: () async {
-                ZHaptics.light();
+                unawaited(ZHaptics.ui(ZUiHaptic.tap));
                 try {
                   await actions.undo(r.batchId);
                 } on SafeException {

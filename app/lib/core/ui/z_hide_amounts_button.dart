@@ -1,5 +1,7 @@
 // D-67 / FR-HOME-06: the eye button that hides or shows every amount.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,7 +36,7 @@ class ZHideAmountsButton extends ConsumerWidget {
           color: color ?? ZColors.of(context).textMuted,
         ),
         onPressed: () async {
-          ZHaptics.selection();
+          unawaited(ZHaptics.toggle(!hidden));
           final repo = await ref.read(settingsRepositoryProvider.future);
           await repo.set(Settings.hideAmountsApp, !hidden);
         },

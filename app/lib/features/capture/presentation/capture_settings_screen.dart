@@ -281,7 +281,10 @@ class _Body extends ConsumerWidget {
             style: TextButton.styleFrom(
               minimumSize: const Size(ZSpacing.minTarget, ZSpacing.minTarget),
             ),
-            onPressed: () => onFix!(channel),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.tap));
+              onFix!(channel);
+            },
             child: Text(l10n.commonActionFix),
           ),
       ],
@@ -537,7 +540,10 @@ class _IgnoredRow extends ConsumerWidget {
         style: TextButton.styleFrom(
           minimumSize: const Size(ZSpacing.minTarget, ZSpacing.minTarget),
         ),
-        onPressed: () => _undo(context, _title(digits.render)),
+        onPressed: () {
+          unawaited(ZHaptics.ui(ZUiHaptic.tap));
+          _undo(context, _title(digits.render));
+        },
         child: Text(l10n.commonActionUndo),
       ),
     );
@@ -669,7 +675,7 @@ class _AddIgnoreFormState extends ConsumerState<AddIgnoreForm> {
         action: SnackBarAction(
           label: l10n.commonActionUndo,
           onPressed: () async {
-            ZHaptics.light();
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             for (final id in created) {
               try {
                 await widget.controls.remove(id);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../theme/z_tokens.dart';
@@ -33,7 +35,7 @@ class ZButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback? onPressed;
+  final FutureOr<void> Function()? onPressed;
   final ZButtonVariant variant;
   final ZButtonSize size;
   final bool loading;
@@ -45,7 +47,9 @@ class ZButton extends StatelessWidget {
   /// Overrides the spoken label (already localised by the caller).
   final String? semanticsLabel;
 
-  /// Tick on tap; pass [ZHaptic.medium] for save / confirm buttons.
+  /// Default [ZHaptic.light]: the role follows [variant] (`tap`, or `warning`
+  /// for destructive). [ZHaptic.medium] marks the final Save / Submit button
+  /// and plays `confirm`; [ZHaptic.none] stays silent.
   final ZHaptic haptic;
 
   bool get _enabled => onPressed != null && !loading;
@@ -53,9 +57,17 @@ class ZButton extends StatelessWidget {
   VoidCallback? get _tap => !_enabled
       ? null
       : () {
-          ZHaptics.fire(haptic);
-          onPressed!();
+          ZHaptics.withDefault(_role, onPressed);
         };
+
+  ZUiHaptic? get _role {
+    if (haptic == ZHaptic.none) return null;
+    return variant == ZButtonVariant.destructive
+        ? ZUiHaptic.warning
+        : haptic == ZHaptic.medium
+        ? ZUiHaptic.confirm
+        : ZUiHaptic.tap;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +162,7 @@ class ZButton extends StatelessWidget {
       enabled: _enabled,
       label: semanticsLabel ?? label,
       excludeSemantics: true,
-      onTap: _enabled ? onPressed : null,
+      onTap: _enabled ? () => onPressed!() : null,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: ZSpacing.minTarget),
         child: Align(

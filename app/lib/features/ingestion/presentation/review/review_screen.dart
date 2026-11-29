@@ -90,7 +90,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             action: SnackBarAction(
               label: l10n.commonActionUndo,
               onPressed: () {
-                ZHaptics.light();
+                unawaited(ZHaptics.ui(ZUiHaptic.tap));
                 _pending.remove(itemId);
                 if (mounted) setState(() => _hidden.remove(itemId));
               },
@@ -303,10 +303,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       background: const _SwipeBg(accept: true),
       secondaryBackground: const _SwipeBg(accept: false),
       confirmDismiss: (dir) async {
-        ZHaptics.light();
         if (dir == DismissDirection.startToEnd) {
           await _now(() => _accept(card));
+          unawaited(ZHaptics.ui(ZUiHaptic.confirm));
         } else {
+          unawaited(ZHaptics.ui(ZUiHaptic.tap));
           _dismissCard(card);
         }
         return false;
@@ -400,7 +401,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         action: SnackBarAction(
           label: l10n.commonActionUndo,
           onPressed: () {
-            ZHaptics.light();
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             // Outlives the screen: no `ref` or `context` here.
             unawaited(
               actions.undoRemoveOldDue(batchId).catchError((Object _) {
@@ -1247,7 +1248,6 @@ class _ExchangeJumpCard extends StatelessWidget {
             children: [
               ZButton(
                 label: l10n.ingestionReviewExchangeJumpYes,
-                haptic: ZHaptic.medium,
                 onPressed: onRecord,
               ),
               ZButton(
@@ -1307,8 +1307,11 @@ class _OldDueCard extends StatelessWidget {
             children: [
               ZButton(
                 label: l10n.ingestionReviewOldDueRemove,
-                haptic: ZHaptic.medium,
-                onPressed: onRemove,
+                haptic: ZHaptic.none,
+                onPressed: () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.warning));
+                  onRemove();
+                },
               ),
               ZButton(
                 label: l10n.ingestionReviewOldDueKeep,

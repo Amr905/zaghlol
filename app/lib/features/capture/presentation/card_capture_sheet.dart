@@ -7,6 +7,8 @@
 // stays deleted). A channel switched off for the whole institution (S-61) is
 // shown off and cannot be switched on here; undo it in capture settings.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -173,7 +175,7 @@ class _State extends ConsumerState<CardCaptureControls> {
         action: SnackBarAction(
           label: l10n.commonActionUndo,
           onPressed: () async {
-            ZHaptics.light();
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             for (final id in created) {
               try {
                 await controls.remove(id);
@@ -412,7 +414,10 @@ class _StopDialogState extends ConsumerState<_StopDialog> {
         ),
         TextButton(
           key: const Key('stop-confirm'),
-          onPressed: () => Navigator.of(context).pop(_choice),
+          onPressed: () {
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
+            Navigator.of(context).pop(_choice);
+          },
           child: Text(l10n.captureStopTrackingConfirm),
         ),
       ],
@@ -444,7 +449,10 @@ class _DeleteSureDialog extends ConsumerWidget {
         TextButton(
           key: const Key('stop-delete-confirm'),
           style: TextButton.styleFrom(foregroundColor: c.dangerText),
-          onPressed: () => Navigator.of(context).pop(true),
+          onPressed: () {
+            unawaited(ZHaptics.ui(ZUiHaptic.warning));
+            Navigator.of(context).pop(true);
+          },
           child: Text(l10n.captureStopTrackingDeleteConfirm),
         ),
       ],

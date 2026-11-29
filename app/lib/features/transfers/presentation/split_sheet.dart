@@ -2,6 +2,8 @@
 // paid back (FR-XFR-04…09, BR-XFR-04). The user's own share and the net paid
 // figure update as they type. Spending is shown in ink, never red.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -111,7 +113,10 @@ class _SplitSheetState extends ConsumerState<SplitSheet> {
   Future<void> _save(SplitData d, TransfersFmt f) async {
     final l = AppLocalizations.of(context);
     setState(() => _submitted = true);
-    if (_validate(l, d, f) != null) return;
+    if (_validate(l, d, f) != null) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     final c = d.amount.currency;
@@ -130,9 +135,11 @@ class _SplitSheetState extends ConsumerState<SplitSheet> {
           ),
       ], _removed);
       ref.invalidate(splitSheetDataProvider(d.expenseId));
+      unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       messenger.showSnackBar(SnackBar(content: Text(l.transfersSplitSaved)));
       nav.pop(true);
     } on Object catch (e) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (!mounted) return;
       setState(() {
         _busy = false;
@@ -171,7 +178,7 @@ class _SplitSheetState extends ConsumerState<SplitSheet> {
             action: SnackBarAction(
               label: l.commonActionUndo,
               onPressed: () async {
-                ZHaptics.light();
+                unawaited(ZHaptics.ui(ZUiHaptic.tap));
                 try {
                   await port.assign(r.sourceId, [
                     AssignLine(
@@ -535,6 +542,7 @@ class _SplitSheetState extends ConsumerState<SplitSheet> {
                     ),
                     icon: Icon(Icons.close, size: 18, color: c.textMuted),
                     onPressed: () => setState(() {
+                      unawaited(ZHaptics.ui(ZUiHaptic.warning));
                       if (r.id != null) _removed.add(r.id!);
                       _rows.remove(r);
                       _gone.add(r);

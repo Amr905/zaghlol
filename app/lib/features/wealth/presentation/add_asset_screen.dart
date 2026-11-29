@@ -2,6 +2,8 @@
 // state and the paywall hook fires (S-68). Typed amounts are normalized and
 // parsed exactly (`asset_form.dart`).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -92,13 +94,17 @@ class _AddAssetScreenState extends ConsumerState<AddAssetScreen> {
       _errors = result.errors;
       _failed = false;
     });
-    if (!result.isValid) return;
+    if (!result.isValid) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
+      return;
+    }
     setState(() => _saving = true);
     try {
       final repo = await ref.read(netWorthRepositoryProvider.future);
       await repo.addAsset(result.draft!);
       ref.invalidate(assetsOverviewProvider);
       ref.invalidate(pricesScreenProvider);
+      unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).wealthAssetSaved)),
@@ -109,6 +115,7 @@ class _AddAssetScreenState extends ConsumerState<AddAssetScreen> {
         Navigator.of(context).maybePop();
       }
     } on Object {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _saving = false;

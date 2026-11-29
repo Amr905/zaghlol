@@ -23,7 +23,6 @@ import '../application/card_filter.dart';
 import '../application/home_read_model.dart';
 import 'home_format.dart';
 import '../../../core/ui/bank_name_text.dart';
-import '../../../core/ui/z_haptics.dart';
 import '../../../core/ui/z_hide_amounts_button.dart';
 import '../../../core/ui/amount_semantics.dart';
 
@@ -137,7 +136,6 @@ class HomeHero extends StatelessWidget {
               const SizedBox(height: ZSpacing.sm),
               ZButton(
                 label: l.homeHeroSetBudget,
-                haptic: ZHaptic.medium,
                 onPressed: onSetBudget,
                 size: ZButtonSize.small,
               ),
