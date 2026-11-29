@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Zaghlol.Domain;
+using Zaghlol.Infrastructure.Features;
 
 namespace Zaghlol.Api.Auth;
 
@@ -19,6 +20,7 @@ internal sealed partial class OperatorAuthStartupCheck(
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         var settings = options.Value;
+        var operatorsOn = services.GetService<FeatureSwitches>()?.Operators ?? true;
         var lenient = environment.IsDevelopment() || environment.IsEnvironment("Testing");
         var problem = settings.Enabled ? settings.Problem() : null;
 
@@ -47,9 +49,16 @@ internal sealed partial class OperatorAuthStartupCheck(
             throw new OperatorAuthConfigurationException("OperatorAuth:TestIssuer is allowed only in the Development and Testing environments.");
         }
 
+        if (!operatorsOn)
+        {
+            // T-369: Operators:Enabled=false, stated explicitly. Every /admin/v1 call answers 503 and the validator rejects all.
+            LogOperatorsOff(logger);
+            return;
+        }
+
         if (!settings.Enabled)
         {
-            throw new OperatorAuthConfigurationException("OperatorAuth:Enabled must be true outside Development and Testing.");
+            throw new OperatorAuthConfigurationException("OperatorAuth:Enabled must be true outside Development and Testing (or Operators:Enabled=false, stated explicitly).");
         }
 
         if (problem is not null)
@@ -82,6 +91,9 @@ internal sealed partial class OperatorAuthStartupCheck(
         Level = LogLevel.Warning,
         Message = "Operator auth uses the Google profile: ID tokens carry no amr, so MFA is enforced by Google Workspace 2-Step Verification policy only; the API checks the hd domain allow-list")]
     private static partial void LogGoogleMfa(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Operators:Enabled=false: operator sign-in is off and every /admin/v1 endpoint answers 503")]
+    private static partial void LogOperatorsOff(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Operator auth is enabled but not usable, so every operator call is refused: {Problem}")]
     private static partial void LogDisabled(ILogger logger, string problem);

@@ -2,6 +2,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Zaghlol.Infrastructure.Persistence;
+using Zaghlol.Infrastructure.Prices;
+using Zaghlol.Infrastructure.Purchases;
+using Zaghlol.Infrastructure.Retention;
 using Zaghlol.Workers;
 
 namespace Zaghlol.Api.Tests;
@@ -47,6 +50,31 @@ public class EmbeddedWorkersTests
 
         Assert.Contains(DatabaseRole.Worker, EmbeddedWorkers.DatabaseRoles(configuration));
         Assert.Equal(WorkerJobRegistration.JobTypes.Count, registered.Distinct().Count(WorkerJobRegistration.JobTypes.Contains));
+    }
+
+    [Fact]
+    public void SwitchedOffStoresAndAccountsRegisterNoStoreJobs()
+    {
+        var configuration = Config(
+            (EmbeddedWorkers.EnabledKey, "true"),
+            ("Purchases:Google:Enabled", "false"),
+            ("Purchases:Apple:Enabled", "false"),
+            ("Accounts:Enabled", "false"));
+        var services = new ServiceCollection();
+
+        services.AddEmbeddedWorkersIfEnabled(configuration);
+
+        var registered = HostedTypes(services);
+        Assert.Contains(typeof(PriceFetcherService), registered);
+        Assert.Contains(typeof(RetentionPurgerService), registered);
+        foreach (var store in new[]
+        {
+            typeof(PlayAckSweeperService), typeof(PlayNotificationProcessorService), typeof(PlayVoidedReconcileService), typeof(PlayExpirySweepService),
+            typeof(AppleNotificationProcessorService), typeof(AppleNotificationHistoryService), typeof(AppleExpirySweepService), typeof(AppleRevocationRetryService),
+        })
+        {
+            Assert.DoesNotContain(store, registered);
+        }
     }
 
     [Fact]

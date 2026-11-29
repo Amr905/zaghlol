@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Zaghlol.Domain;
 using Zaghlol.Infrastructure.AppStore;
+using Zaghlol.Infrastructure.Features;
 
 namespace Zaghlol.Infrastructure.Accounts;
 
@@ -25,6 +26,9 @@ public sealed partial class AccountsOptions
     public const string Section = "Accounts";
 
     public const string AppleProductionUrl = "https://appleid.apple.com";
+
+    /// <summary>False only when <c>Accounts:Enabled=false</c> (T-369): nothing else was read and no sign-in is served.</summary>
+    public bool Enabled { get; init; } = true;
 
     /// <summary>The OAuth client IDs (web, Android, iOS) Google ID tokens may carry as <c>aud</c>.</summary>
     public IReadOnlyList<string> GoogleClientIds { get; init; } = [];
@@ -50,6 +54,11 @@ public sealed partial class AccountsOptions
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(environment);
+
+        if (!FeatureSwitches.Read(configuration).Accounts)
+        {
+            return new AccountsOptions { Enabled = false };
+        }
 
         var relaxed = environment.IsDevelopment() || environment.IsEnvironment("Testing");
         var production = !relaxed;

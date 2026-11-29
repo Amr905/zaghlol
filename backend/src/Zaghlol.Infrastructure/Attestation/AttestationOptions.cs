@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Zaghlol.Domain;
+using Zaghlol.Infrastructure.Features;
 
 namespace Zaghlol.Infrastructure.Attestation;
 
@@ -87,6 +88,12 @@ public static partial class AttestationOptionsReader
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(environment);
 
+        if (!FeatureSwitches.Read(configuration).AppStore)
+        {
+            // T-369: Purchases:Apple:Enabled=false. Never reachable (restore for iOS answers 503 first); an app id nothing can match.
+            return new AppAttestOptions { AppId = "DISABLED.disabled" };
+        }
+
         var section = configuration.GetSection($"{Section}:AppAttest");
         var relaxed = Relaxed(environment);
         var teamId = section["TeamId"]?.Trim() ?? string.Empty;
@@ -141,6 +148,12 @@ public static partial class AttestationOptionsReader
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(environment);
+
+        if (!FeatureSwitches.Read(configuration).GooglePlay)
+        {
+            // T-369: Purchases:Google:Enabled=false. Never reachable (restore for Android answers 503 first).
+            return new PlayIntegrityOptions { PackageName = string.Empty, BaseUrl = new Uri(PlayIntegrityOptions.ProductionBaseUrl) };
+        }
 
         var section = configuration.GetSection($"{Section}:PlayIntegrity");
         var relaxed = Relaxed(environment);

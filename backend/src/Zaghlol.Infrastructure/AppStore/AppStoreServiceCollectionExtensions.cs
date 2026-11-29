@@ -128,6 +128,11 @@ internal sealed class AppStoreStartupCheck(IServiceProvider services, IHostEnvir
     public Task StartAsync(CancellationToken cancellationToken)
     {
         var options = services.GetRequiredService<AppStoreOptions>();
+        if (!options.Enabled)
+        {
+            return Task.CompletedTask;
+        }
+
         AppleRootCertificate.Load();
         if (environment.IsProduction())
         {
