@@ -1,1 +1,1 @@
-﻿RUNNING sha=18458f3110faef8d908ffc8cfbc191b852c01073
+﻿FAIL sha=18458f3110faef8d908ffc8cfbc191b852c01073 pipeline=quick-backend docker-not-running=1
