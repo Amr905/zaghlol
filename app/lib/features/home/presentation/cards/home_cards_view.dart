@@ -10,6 +10,8 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/z_tokens.dart';
 import '../../../../core/ui/z_button.dart';
 import '../../../../core/ui/z_card.dart';
+import '../../../accounts/data/account_review_providers.dart';
+import '../../../accounts/presentation/review/account_review_entries.dart';
 import '../../../mascot/presentation/zaghlol_avatar.dart';
 import '../../../salary/application/salary_providers.dart'
     show paydayAutoProvider;
@@ -39,10 +41,14 @@ class HomeContextualCards extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cards = ref.watch(homeCardsProvider(hasTransactions)).value;
+    final loaded = ref.watch(homeCardsProvider(hasTransactions)).value;
     final autoPayday =
         ref.watch(paydayAutoProvider).value?.bannerPending ?? false;
-    if (cards == null || (cards.isEmpty && !autoPayday)) {
+    // T-311 (D-99): the account review tip stays while anything is pending.
+    final review = ref.watch(pendingAccountReviewCountProvider) > 0;
+    if (loaded == null && !review) return const SizedBox.shrink();
+    final cards = loaded ?? const HomeCards();
+    if (cards.isEmpty && !autoPayday && !review) {
       return const SizedBox.shrink();
     }
     final s = cards.suggestion;
@@ -74,6 +80,7 @@ class HomeContextualCards extends ConsumerWidget {
             onTap: openFinishSetup,
           ),
         ],
+        if (review) const AccountReviewHomeTip(),
       ],
     );
   }

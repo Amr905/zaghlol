@@ -2976,6 +2976,141 @@ class AppLocalizationsEn extends AppLocalizations {
       'Account hidden. Its transactions still count.';
 
   @override
+  String get accountReviewTitle => 'Review your accounts and cards';
+
+  @override
+  String accountReviewProgress(String current, String total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get accountReviewIntro =>
+      'Here\'s what I found in your messages. Let\'s check it together.';
+
+  @override
+  String accountReviewActivity(int count, String n, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n transactions · last one $date',
+      one: '1 transaction · last one $date',
+      zero: 'No transactions yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountReviewTypeLabel => 'Type';
+
+  @override
+  String get accountReviewCurrencyLabel => 'Currency';
+
+  @override
+  String get accountReviewCurrencyEgp => 'Pound';
+
+  @override
+  String get accountReviewCurrencyUsd => 'Dollar';
+
+  @override
+  String get accountReviewCurrencyOther => 'Other currency';
+
+  @override
+  String get accountReviewCurrencyPickTitle => 'Choose a currency';
+
+  @override
+  String get accountReviewCurrencyLocked =>
+      'The currency is locked here because the account has a credit limit or is linked to a card.';
+
+  @override
+  String accountReviewForeignNote(String cur) {
+    String _temp0 = intl.Intl.selectLogic(cur, {
+      'USD': 'dollar',
+      'EUR': 'euro',
+      'other': 'foreign-currency',
+    });
+    return 'Its $_temp0 purchases will count in pounds because the card is in pounds.';
+  }
+
+  @override
+  String get accountReviewLinkTitle =>
+      'Which account does this card spend from?';
+
+  @override
+  String get accountReviewLinkNone => 'Not linked';
+
+  @override
+  String get accountReviewLinkSuggested => 'Suggested';
+
+  @override
+  String get accountReviewLinkHint =>
+      'Nothing is linked until you pick one and tap Next.';
+
+  @override
+  String get accountReviewNameLabel => 'Name';
+
+  @override
+  String get accountReviewNameError => 'Enter a name.';
+
+  @override
+  String get accountReviewNext => 'Looks right, next';
+
+  @override
+  String get accountReviewFinish => 'Looks right, finish';
+
+  @override
+  String get accountReviewNotMine => 'This isn\'t mine';
+
+  @override
+  String get accountReviewNotMineDone =>
+      'Hidden. Its transactions still count, and you can bring it back from hidden accounts.';
+
+  @override
+  String get accountReviewSaveFailed =>
+      'Couldn\'t save. Try again; what you typed is still here.';
+
+  @override
+  String get accountReviewLinkedBlocked =>
+      'This account is linked to a card. Unlink it first, then change the type.';
+
+  @override
+  String get accountReviewCurrencyConfirmTitle => 'Change the currency?';
+
+  @override
+  String accountReviewCurrencyConfirmBody(String from, String to) {
+    return 'Its old transactions stay in $from as they are, and nothing is converted. From now on this account is counted in $to.';
+  }
+
+  @override
+  String get accountReviewCurrencyConfirmYes => 'Yes, change it';
+
+  @override
+  String get accountReviewDoneTitle => 'All done!';
+
+  @override
+  String get accountReviewDoneBody => 'Every account and card is reviewed.';
+
+  @override
+  String accountReviewBanner(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n accounts and cards need a review',
+      one: '1 account or card needs a review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountReviewBannerAction => 'Review';
+
+  @override
+  String get accountReviewHomeTip =>
+      'I found new accounts and cards. Review them one by one?';
+
+  @override
+  String get accountReviewScanButton => 'Review your accounts one by one';
+
+  @override
   String get accountsEditDuplicate => 'This card already exists — open it?';
 
   @override

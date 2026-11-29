@@ -327,6 +327,24 @@ abstract final class Settings {
     'setup_suggestions_handled',
   );
 
+  /// T-311 (D-99): ids of the accounts and cards the user already went
+  /// through in the one-by-one review (or marked "not mine"). Account ids
+  /// are not slugs (they hold `-` and `:`), so this has its own codec.
+  static final accountReviewDone = SettingKey.custom<Set<String>>(
+    'account_review_done',
+    byDefault: const <String>{},
+    decode: (s) {
+      if (s.isEmpty) return <String>{};
+      final parts = s.split(',');
+      if (parts.length > 300 ||
+          parts.any((p) => !RegExp(r'^[A-Za-z0-9:_-]{1,64}$').hasMatch(p))) {
+        return null;
+      }
+      return parts.toSet();
+    },
+    encode: (v) => (v.toList()..sort()).join(','),
+  );
+
   /// T-279 (D-86): foreign-currency budget offers already shown or dismissed,
   /// one slug per currency per month (`usd_<cycle start epoch day>`).
   static final budgetOffersHandled = SettingKey.slugSet(
