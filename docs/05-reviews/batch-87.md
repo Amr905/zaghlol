@@ -72,3 +72,25 @@ Required change: use the default tap (drop `haptic: medium`) for the first three
 
 ## Required before merge
 F1 and F2. They touch user-facing feedback on saves, not money data, so one fix lane should be enough. A Lead delta check would do if the F1 change is about 30 lines or fewer with a failing-first test.
+
+## Delta re-review (fix87)
+
+Scope: `git diff aba955ea8 58523d664`. `flutter analyze`: no issues. Tests (`-x golden`, scoped dirs): 828 passed, 0 failed.
+
+### Verdicts
+- T-306: APPROVED
+- T-307: APPROVED (one minor, FU-412)
+
+### Checks
+- Failed write then `confirm`: not possible on the touched paths. Each catch now plays `error` before returning, `_seq` moves, and `withDefault` skips the fallback. An async throw that no handler caught plays `error` instead of `confirm` (the `failed` branch).
+- Double play on success: none. Screens that play `confirm` themselves (bill_edit, category_edit, exchange_entry) bump `_seq`, so the fallback stays silent. Screens that play nothing (salary_settings) get exactly one `confirm` after the Future completes.
+- Salary F2: invalid input plays `error` and returns, so no `confirm`.
+- Never-completing Future: the default simply never plays. The closure is held until the Future is collected, which is no leak beyond the Future itself. ZButton `loading`/`enabled` are unchanged: `_tap` still calls `withDefault` and `_enabled` is untouched. The Semantics `onTap` now wraps `onPressed!()` and skips haptics, as before.
+- Sync throw: plays `error`, then rethrows. Caller behaviour is unchanged.
+
+### Findings
+- **minor (FU-412)** `z_haptics.dart` ~L176 (`catch (_) { failed = true; }`): an async throw from a Future-returning handler is now swallowed. Before, `onPressed: _save` or `unawaited(_save())` left it uncaught, so it reached `PlatformDispatcher.onError`, which records a diag event (`early_error_handlers.dart:41`, `diag_error_handlers.dart:52`). Concrete input: `salary_settings._save` and `_remove` have no try/catch. If `service.setPlan` throws, the user now feels `error`, but the local diagnostics lose the event. Nothing is shown to the user in either version. Fix: after playing `error`, rethrow in the async branch (`Error.throwWithStackTrace` inside the unawaited closure, or `Zone.current.handleUncaughtError`). That restores the old reporting.
+- **nit (FU-413)** `bill_edit_screen.dart:375` (`onPressed: _pickDate`, a secondary button that returns the `showDatePicker` Future): the fallback `tap` now plays when the picker closes, not on press. Only the timing of one light haptic changes. Use `haptic: ZHaptic.none` or a sync wrapper if wanted.
+- **nit (FU-414)**: while an async handler is pending, any unrelated `ui`/`play` haptic, such as a ZChip tap in a long save, suppresses the fallback. This is acceptable, because the screen's own role wins by design.
+
+No blocker or major findings. No call site was found that relied on the old uncaught-error path other than the salary sheet in FU-412.
