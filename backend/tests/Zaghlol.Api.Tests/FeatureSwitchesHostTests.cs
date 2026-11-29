@@ -102,6 +102,86 @@ public sealed class FeatureSwitchesHostTests : IDisposable
     }
 
     [Fact]
+    public void ProductionStartsWithEmbeddedWorkersAndGooglePurchasesOnAndRegistersThePlayJobs()
+    {
+        using var factory = Minimal(settings =>
+        {
+            settings["Hosting:EmbeddedWorkers"] = "true";
+            settings["ConnectionStrings:Worker"] = Unreachable;
+            settings.Remove(FeatureSwitches.GooglePlayKey);
+            AddGoogle(settings);
+        });
+
+        var jobs = factory.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().Select(h => h.GetType().Name).ToList();
+
+        foreach (var job in new[] { "PlayAckSweeperService", "PlayNotificationProcessorService", "PlayVoidedReconcileService", "PlayExpirySweepService", "PriceFetcherService" })
+        {
+            Assert.Contains(job, jobs);
+        }
+
+        Assert.DoesNotContain(jobs, j => j.StartsWith("Apple", StringComparison.Ordinal));
+        var budget = factory.Services.GetRequiredService<PlayCallBudget>();
+        Assert.Equal(PlayBudgetPartition.Embedded, budget.Partition);
+        Assert.True(budget.TryAcquire(StoreLane.Verify));
+        Assert.True(budget.TryAcquire(StoreLane.Notification));
+        Assert.Single(factory.Services.GetServices<IStoreVerification>());
+    }
+
+    [Fact]
+    public void ProductionStartsWithEmbeddedWorkersAndApplePurchasesOnAndRegistersTheAppleJobs()
+    {
+        using var factory = Minimal(settings =>
+        {
+            settings["Hosting:EmbeddedWorkers"] = "true";
+            settings["ConnectionStrings:Worker"] = Unreachable;
+            settings.Remove(FeatureSwitches.AppStoreKey);
+            AddApple(settings);
+        });
+
+        var jobs = factory.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().Select(h => h.GetType().Name).ToList();
+
+        foreach (var job in new[] { "AppleNotificationProcessorService", "AppleNotificationHistoryService", "AppleExpirySweepService", "PriceFetcherService" })
+        {
+            Assert.Contains(job, jobs);
+        }
+
+        Assert.DoesNotContain(jobs, j => j.StartsWith("Play", StringComparison.Ordinal));
+        var budget = factory.Services.GetRequiredService<AppleCallBudget>();
+        Assert.Equal(AppleBudgetPartition.Embedded, budget.Partition);
+        Assert.True(budget.TryAcquire(StoreLane.Verify));
+        Assert.True(budget.TryAcquire(StoreLane.Notification));
+        Assert.Single(factory.Services.GetServices<IStoreVerification>());
+    }
+
+    private static void AddGoogle(Dictionary<string, string?> settings)
+    {
+        settings["Purchases:Google:PackageName"] = "app.zaghlol";
+        settings["Purchases:Google:CredentialSource"] = "ApplicationDefault";
+        settings["Purchases:Google:Rtdn:Audience"] = "https://api.zaghlol.app/v1/notifications/google";
+        settings["Purchases:Google:Rtdn:PushServiceAccount"] = "push@zaghlol-test.iam.gserviceaccount.com";
+        foreach (var (plan, kind) in new[] { ("monthly", "subscription"), ("yearly", "subscription"), ("lifetime", "onetime") })
+        {
+            settings[$"Purchases:Google:Products:zaghlol_gold_{plan}:Kind"] = kind;
+            settings[$"Purchases:Google:Products:zaghlol_gold_{plan}:Plan"] = plan;
+        }
+    }
+
+    private void AddApple(Dictionary<string, string?> settings)
+    {
+        settings["Purchases:Apple:BundleId"] = "app.zaghlol";
+        settings["Purchases:Apple:AllowSandbox"] = "true";
+        settings["Purchases:Apple:IssuerId"] = "57246542-96fe-1a63-e053-0824d011072a";
+        settings["Purchases:Apple:KeyId"] = "ABCDE12345";
+        settings["Purchases:Apple:PrivateKey"] = appleKey.ExportPkcs8PrivateKeyPem();
+        settings["Attestation:AppAttest:TeamId"] = "ABCDE12345";
+        foreach (var (plan, type) in new[] { ("monthly", "auto_renewable"), ("yearly", "auto_renewable"), ("lifetime", "non_consumable") })
+        {
+            settings[$"Purchases:Apple:Products:zaghlol_gold_{plan}:Type"] = type;
+            settings[$"Purchases:Apple:Products:zaghlol_gold_{plan}:Plan"] = plan;
+        }
+    }
+
+    [Fact]
     public void TheGateLeavesInstallSyncCatalogEntitlementPricesAndHealthAlone()
     {
         var allOff = new FeatureSwitches(false, false, false, false);

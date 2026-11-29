@@ -57,7 +57,7 @@ public static class PurchasesServiceCollectionExtensions
     /// (<see cref="PlayBudgetPartition.Worker"/>, T-133): <see cref="GooglePlayOptions"/> read and validated from <c>Purchases:Google</c>
     /// when the host starts, this process's partition of the Play budget, the access-token source and the typed client with the
     /// resilience pipeline (T-130 design note §2), the per-attempt budget handler and the bearer token. Idempotent for one partition;
-    /// asking for the other one throws. Call after <c>AddZaghlolTelemetry</c> (or <c>AddZaghlolApiTelemetry</c>).
+    /// asking for the other one throws, except that an <see cref="PlayBudgetPartition.Embedded"/> registration (T-371) satisfies any request. Call after <c>AddZaghlolTelemetry</c> (or <c>AddZaghlolApiTelemetry</c>).
     /// </summary>
     public static IServiceCollection AddZaghlolGooglePlay(this IServiceCollection services, PlayBudgetPartition partition = PlayBudgetPartition.Api)
     {
@@ -65,7 +65,7 @@ public static class PurchasesServiceCollectionExtensions
 
         if (services.FirstOrDefault(d => d.ServiceType == typeof(GooglePlayRegistered))?.ImplementationInstance is GooglePlayRegistered registered)
         {
-            return registered.Partition == partition
+            return registered.Partition == partition || registered.Partition == PlayBudgetPartition.Embedded
                 ? services
                 : throw new InvalidOperationException("The Google Play services are already registered for the other budget partition.");
         }

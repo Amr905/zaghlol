@@ -10,12 +10,14 @@ using Zaghlol.Api.Observability;
 using Zaghlol.Application;
 using Zaghlol.Infrastructure;
 using Zaghlol.Infrastructure.Accounts;
+using Zaghlol.Infrastructure.AppStore;
 using Zaghlol.Infrastructure.Attestation;
 using Zaghlol.Infrastructure.Catalog;
 using Zaghlol.Infrastructure.Contributions;
 using Zaghlol.Infrastructure.Entitlements;
 using Zaghlol.Infrastructure.Features;
 using Zaghlol.Infrastructure.Flags;
+using Zaghlol.Infrastructure.GooglePlay;
 using Zaghlol.Infrastructure.Kms;
 using Zaghlol.Infrastructure.Logging;
 using Zaghlol.Infrastructure.Observability;
@@ -94,7 +96,10 @@ builder.Services.AddZaghlolSync();
 // Purchase verify (T-130, T-131): the Google Play and App Store clients, verifiers and support order lookups on the App login
 // (AddZaghlolPurchaseVerification adds the App Store services). Production refuses to start while the NullVerifyGrant
 // placeholder (T-132) is registered.
-builder.Services.AddZaghlolGooglePlay();
+// With Hosting:EmbeddedWorkers=true one process runs the API and the worker jobs, so each store registers the combined budget
+// partition first (T-371); otherwise the API partition, and the separate worker registers its own.
+builder.Services.AddZaghlolGooglePlay(EmbeddedWorkers.PlayPartition(builder.Configuration));
+builder.Services.AddZaghlolAppStore(EmbeddedWorkers.ApplePartition(builder.Configuration));
 builder.Services.AddZaghlolPurchaseVerification(switches);
 // DEV ONLY (Dev:FakeStores=true, Development only): a fake Play API and POST /dev/v1/grant-gold for testing Gold without Google Play.
 builder.Services.AddZaghlolDevFakeStores(builder.Configuration, builder.Environment);
