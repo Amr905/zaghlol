@@ -43,7 +43,7 @@ Data collected by Zaghlol's backend:
 - **No SMS access on iOS.** Transactions arrive from (a) Shortcuts personal automations (Message and Wallet triggers) that the user sets up with the in-app guide and that call the app's App Intents, (b) the Share Extension, (c) camera/photo OCR on the phone (Vision), (d) PDF import, (e) voice and manual entry. Reviewers can test with the share sheet and manual entry without any automation.
 - **Sign in with Apple** is offered wherever Google sign-in is offered; sign-in is optional and exists only to carry Gold across devices.
 - **Account deletion** is in-app: Settings > Account > Delete account (FR-ACCT-04); "Delete everything" erases on-device data.
-- **Gold** is sold through StoreKit 2 (monthly, yearly, lifetime); entitlement is verified by our server. A sandbox demo path: demo Apple ID credentials to be supplied by the PO.
+- **Gold** is sold through StoreKit 2 (monthly, yearly); entitlement is verified by our server. A sandbox demo path: demo Apple ID credentials to be supplied by the PO.
 - Face ID is used only for the optional app lock (`NSFaceIDUsageDescription`); microphone and speech recognition only for voice entry, on device first; Apple's server-based recognition only after the user explicitly agrees (D-42).
 - Privacy policy: `https://zaghlol.app/privacy`; support: `https://zaghlol.app/support` (drafts in `site/`, pending legal review).
 - Encryption: standard TLS and on-device AES via system and bundled libraries; export compliance answers to be completed by the PO (`ITSAppUsesNonExemptEncryption`).

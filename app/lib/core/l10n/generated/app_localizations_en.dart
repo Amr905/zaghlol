@@ -5949,7 +5949,6 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': 'Gold · Monthly',
       'yearly': 'Gold · Yearly',
-      'lifetime': 'Gold · Lifetime',
       'other': 'Gold',
     });
     return '$_temp0';
@@ -6643,7 +6642,6 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': 'Monthly',
       'yearly': 'Yearly',
-      'lifetime': 'Lifetime',
       'other': 'Gold',
     });
     return '$_temp0';
@@ -6654,7 +6652,6 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': '$storePrice per month',
       'yearly': '$storePrice per year',
-      'lifetime': '$storePrice one time',
       'other': '$storePrice',
     });
     return '$_temp0';
@@ -6690,9 +6687,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get goldPaywallRenewalSummary =>
       'It renews by itself, and you can cancel in the store any time.';
-
-  @override
-  String get goldPaywallLifetimeNote => 'One payment, no renewal.';
 
   @override
   String get goldPaywallPricesLoading => 'Loading prices…';
@@ -6739,7 +6733,6 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': 'You have Gold: Monthly',
       'yearly': 'You have Gold: Yearly',
-      'lifetime': 'You have Gold: Lifetime',
       'other': 'You have Gold',
     });
     return '$_temp0';
@@ -6757,7 +6750,6 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': 'Gold · Monthly · renews $date',
       'yearly': 'Gold · Yearly · renews $date',
-      'lifetime': 'Gold · Lifetime',
       'other': 'Free plan',
     });
     return '$_temp0';

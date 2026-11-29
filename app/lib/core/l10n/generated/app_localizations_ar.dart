@@ -6071,7 +6071,6 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': 'جولد · شهري',
       'yearly': 'جولد · سنوي',
-      'lifetime': 'جولد · مدى الحياة',
       'other': 'جولد',
     });
     return '$_temp0';
@@ -6783,7 +6782,6 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': 'شهري',
       'yearly': 'سنوي',
-      'lifetime': 'مدى الحياة',
       'other': 'جولد',
     });
     return '$_temp0';
@@ -6794,7 +6792,6 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': '$storePrice في الشهر',
       'yearly': '$storePrice في السنة',
-      'lifetime': '$storePrice مرة واحدة',
       'other': '$storePrice',
     });
     return '$_temp0';
@@ -6830,9 +6827,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get goldPaywallRenewalSummary =>
       'بيتجدد لوحده وتقدر تلغيه من المتجر في أي وقت.';
-
-  @override
-  String get goldPaywallLifetimeNote => 'الدفع مرة واحدة ومن غير تجديد.';
 
   @override
   String get goldPaywallPricesLoading => 'بحمّل الأسعار…';
@@ -6875,7 +6869,6 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': 'إنت جولد: شهري',
       'yearly': 'إنت جولد: سنوي',
-      'lifetime': 'إنت جولد: مدى الحياة',
       'other': 'إنت جولد',
     });
     return '$_temp0';
@@ -6893,7 +6886,6 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'monthly': 'جولد · شهري · بيتجدد $date',
       'yearly': 'جولد · سنوي · بيتجدد $date',
-      'lifetime': 'جولد · مدى الحياة',
       'other': 'الباقة المجانية',
     });
     return '$_temp0';

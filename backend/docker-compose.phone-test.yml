@@ -80,8 +80,6 @@ services:
       Purchases__Google__Products__zaghlol_gold_monthly__Plan: monthly
       Purchases__Google__Products__zaghlol_gold_yearly__Kind: subscription
       Purchases__Google__Products__zaghlol_gold_yearly__Plan: yearly
-      Purchases__Google__Products__zaghlol_gold_lifetime__Kind: onetime
-      Purchases__Google__Products__zaghlol_gold_lifetime__Plan: lifetime
     volumes:
       - devkeys:/run/zaghlol-dev-keys:ro
     # Reachable from the phone over Wi-Fi: published on all interfaces (the Windows firewall decides who may connect).

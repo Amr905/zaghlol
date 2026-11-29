@@ -8650,10 +8650,10 @@ abstract class AppLocalizations {
   /// **'زغلول جولد'**
   String get settingsMainGoldCardTitle;
 
-  /// L · plan = monthly / yearly / lifetime / other
+  /// L · plan = monthly / yearly / other
   ///
   /// In ar, this message translates to:
-  /// **'{plan, select, monthly{جولد · شهري} yearly{جولد · سنوي} lifetime{جولد · مدى الحياة} other{جولد}}'**
+  /// **'{plan, select, monthly{جولد · شهري} yearly{جولد · سنوي} other{جولد}}'**
   String settingsMainGoldActive(String plan);
 
   /// L · opens S-68
@@ -9763,13 +9763,13 @@ abstract class AppLocalizations {
   /// C · C-31 plan card title
   ///
   /// In ar, this message translates to:
-  /// **'{plan, select, monthly{شهري} yearly{سنوي} lifetime{مدى الحياة} other{جولد}}'**
+  /// **'{plan, select, monthly{شهري} yearly{سنوي} other{جولد}}'**
   String goldPaywallPlanName(String plan);
 
   /// L · storePrice = the store's own formatted price
   ///
   /// In ar, this message translates to:
-  /// **'{plan, select, monthly{{storePrice} في الشهر} yearly{{storePrice} في السنة} lifetime{{storePrice} مرة واحدة} other{{storePrice}}}'**
+  /// **'{plan, select, monthly{{storePrice} في الشهر} yearly{{storePrice} في السنة} other{{storePrice}}}'**
   String goldPaywallPlanPrice(String plan, String storePrice);
 
   /// C · yearly card
@@ -9819,12 +9819,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بيتجدد لوحده وتقدر تلغيه من المتجر في أي وقت.'**
   String get goldPaywallRenewalSummary;
-
-  /// S · shown when Lifetime is selected
-  ///
-  /// In ar, this message translates to:
-  /// **'الدفع مرة واحدة ومن غير تجديد.'**
-  String get goldPaywallLifetimeNote;
 
   /// L · skeleton caption
   ///
@@ -9892,10 +9886,10 @@ abstract class AppLocalizations {
   /// **'المتجر رجّع مشكلة. جرّب تاني كمان شوية.'**
   String get goldPaywallStoreError;
 
-  /// L · plan = monthly / yearly / lifetime / other; + common_action_manage
+  /// L · plan = monthly / yearly / other; + common_action_manage
   ///
   /// In ar, this message translates to:
-  /// **'{plan, select, monthly{إنت جولد: شهري} yearly{إنت جولد: سنوي} lifetime{إنت جولد: مدى الحياة} other{إنت جولد}}'**
+  /// **'{plan, select, monthly{إنت جولد: شهري} yearly{إنت جولد: سنوي} other{إنت جولد}}'**
   String goldPaywallAlreadyGold(String plan);
 
   /// S · D-54, shown on the buying phone after success; opens gold_seat_protectTitle
@@ -9910,10 +9904,10 @@ abstract class AppLocalizations {
   /// **'جولد وحسابك'**
   String get goldAccountTitle;
 
-  /// L · plan = monthly / yearly / lifetime / other
+  /// L · plan = monthly / yearly / other
   ///
   /// In ar, this message translates to:
-  /// **'{plan, select, monthly{جولد · شهري · بيتجدد {date}} yearly{جولد · سنوي · بيتجدد {date}} lifetime{جولد · مدى الحياة} other{الباقة المجانية}}'**
+  /// **'{plan, select, monthly{جولد · شهري · بيتجدد {date}} yearly{جولد · سنوي · بيتجدد {date}} other{الباقة المجانية}}'**
   String goldAccountPlan(String plan, String date);
 
   /// B · Free, opens S-68

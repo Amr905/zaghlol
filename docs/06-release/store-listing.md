@@ -119,7 +119,7 @@ PRIVATE BY DESIGN
 ZAGHLOL GOLD (optional)
 Export to CSV and Excel, import bank statements, automatic encrypted backups to your own iCloud with five versions kept, gold, certificates and assets tracking, and your own categories and message templates. Free users get one encrypted backup.
 
-Gold is available monthly, yearly or as a one-time lifetime purchase. The subscription renews automatically unless cancelled before the period ends, in your Apple account settings.
+Gold is available monthly or yearly. The subscription renews automatically unless cancelled before the period ends, in your Apple account settings.
 
 Terms: https://zaghlol.app/terms
 Privacy: https://zaghlol.app/privacy
@@ -154,7 +154,7 @@ Privacy: https://zaghlol.app/privacy
 زغلول جولد (اختياري)
 تصدير لـ CSV وExcel، واستيراد كشوف البنوك، ونسخ احتياطي مشفّر تلقائي على iCloud بتاعك بخمس نسخ محفوظة، ومتابعة الدهب والشهادات والأصول، وتصنيفات وقوالب رسايل خاصة بيك. المجاني فيه نسخة احتياطية مشفّرة واحدة.
 
-جولد متاح شهري أو سنوي أو مدى الحياة بدفعة واحدة. يتجدد الاشتراك تلقائياً ما لم يُلغَ قبل نهاية الفترة من إعدادات حساب Apple.
+جولد متاح شهري أو سنوي. يتجدد الاشتراك تلقائياً ما لم يُلغَ قبل نهاية الفترة من إعدادات حساب Apple.
 
 الشروط: https://zaghlol.app/terms
 الخصوصية: https://zaghlol.app/privacy

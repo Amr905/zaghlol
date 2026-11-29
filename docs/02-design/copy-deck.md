@@ -168,7 +168,7 @@ Isolate = the presentation layer wraps the value in FSI U+2068 … PDI U+2069 (�
 | `years` | String | **Select** (`two` / `other`) | — | Smart ROI projection length |
 | `supportCode` | String | Data: the install ID shown as the support code (D-57(f)) | yes | Latin, LTR, never mirrored. Part 3 |
 | `storePrice` | String | Data: the store's own formatted price (`ProductDetails.price` / StoreKit `displayPrice`) | yes | never reformatted by the app. Part 3 |
-| `plan` | String | **Select** (`monthly` / `yearly` / `lifetime` / `other`) | — | Gold plan. Part 3 |
+| `plan` | String | **Select** (`monthly` / `yearly` / `other`) | — | Gold plan. Part 3 |
 | `email` | String | Data: the masked address from the ID token, e.g. `amr…@gmail.com` | yes | LTR. Part 3 |
 | `build` | String | Data: the build number, Western digits always | yes | Part 3 |
 | `banks` | String | Data: institution names (registry, per locale) joined with the locale list format | yes | may contain Latin names. Part 3 |
@@ -2241,7 +2241,7 @@ Static list. Subtitles show live status. States: all on · attention (capture of
 | `settings_main_title` | الإعدادات | Settings | T |
 | `settings_main_finishSetup` | `{count, plural, =1{فاضل خطوة واحدة في الإعداد} =2{فاضل خطوتين في الإعداد} few{فاضل {n} خطوات في الإعداد} many{فاضل {n} خطوة في الإعداد} other{فاضل {n} خطوة في الإعداد}}` | `{count, plural, =1{1 setup step left} other{{n} setup steps left}}` | L · count:int, n · FR-ONB-11, shown only while a step is skipped |
 | `settings_main_goldFree` | الباقة المجانية | Free plan | L · Gold row title for Free |
-| `settings_main_goldActive` | `{plan, select, monthly{جولد · شهري} yearly{جولد · سنوي} lifetime{جولد · مدى الحياة} other{جولد}}` | `{plan, select, monthly{Gold · Monthly} yearly{Gold · Yearly} lifetime{Gold · Lifetime} other{Gold}}` | L · plan = monthly / yearly / lifetime / other |
+| `settings_main_goldActive` | `{plan, select, monthly{جولد · شهري} yearly{جولد · سنوي} other{جولد}}` | `{plan, select, monthly{Gold · Monthly} yearly{Gold · Yearly} other{Gold}}` | L · plan = monthly / yearly / other |
 | `settings_main_seeGold` | شوف جولد | See Gold | L · opens S-68 |
 | `settings_main_sectionGeneral` | عام | General | L |
 | `settings_main_sectionData` | بياناتك | Your data | L |
@@ -2463,8 +2463,8 @@ Calm and exact: this is a payment screen (tone gate 1). The mascot appears as a 
 | `gold_paywall_benefitBackup` | نسخ تلقائي بخمس نسخ محفوظة | Automatic backups, five versions | S |
 | `gold_paywall_benefitAssets` | دهب وشهادات وأصول | Gold, certificates and assets | L |
 | `gold_paywall_benefitCustom` | تصنيفات وقوالب رسايل خاصة بيك | Your own categories and templates | S |
-| `gold_paywall_planName` | `{plan, select, monthly{شهري} yearly{سنوي} lifetime{مدى الحياة} other{جولد}}` | `{plan, select, monthly{Monthly} yearly{Yearly} lifetime{Lifetime} other{Gold}}` | C · C-31 plan card title |
-| `gold_paywall_planPrice` | `{plan, select, monthly{{storePrice} في الشهر} yearly{{storePrice} في السنة} lifetime{{storePrice} مرة واحدة} other{{storePrice}}}` | `{plan, select, monthly{{storePrice} per month} yearly{{storePrice} per year} lifetime{{storePrice} one time} other{{storePrice}}}` | L · storePrice = the store's own formatted price |
+| `gold_paywall_planName` | `{plan, select, monthly{شهري} yearly{سنوي} other{جولد}}` | `{plan, select, monthly{Monthly} yearly{Yearly} other{Gold}}` | C · C-31 plan card title |
+| `gold_paywall_planPrice` | `{plan, select, monthly{{storePrice} في الشهر} yearly{{storePrice} في السنة} other{{storePrice}}}` | `{plan, select, monthly{{storePrice} per month} yearly{{storePrice} per year} other{{storePrice}}}` | L · storePrice = the store's own formatted price |
 | `gold_paywall_bestValue` | الأوفر | Best value | C · yearly card |
 | `gold_paywall_continue` | يلا نشترك | Continue | B · Gold button, glossary. No emoji (payment) |
 | `gold_paywall_planRequired` | اختار باقة الأول | Choose a plan first | S |
@@ -2473,7 +2473,6 @@ Calm and exact: this is a payment screen (tone gate 1). The mascot appears as a 
 | `gold_paywall_privacy` | الخصوصية | Privacy | L |
 | `gold_paywall_renewal` | `{platform, select, ios{يتجدد الاشتراك تلقائياً ما لم يُلغَ قبل نهاية الفترة من إعدادات حساب Apple.} other{يتجدد الاشتراك تلقائياً ما لم يُلغَ قبل نهاية الفترة من Google Play.}}` | `{platform, select, ios{The subscription renews automatically unless cancelled before the period ends, in your Apple account settings.} other{The subscription renews automatically unless cancelled before the period ends, in Google Play.}}` | S · **simple standard Arabic** (store legal line), for monthly and yearly |
 | `gold_paywall_renewalSummary` | بيتجدد لوحده وتقدر تلغيه من المتجر في أي وقت. | It renews by itself, and you can cancel in the store any time. | S · Egyptian summary above `gold_paywall_renewal` |
-| `gold_paywall_lifetimeNote` | الدفع مرة واحدة ومن غير تجديد. | One payment, no renewal. | S · shown when Lifetime is selected |
 | `gold_paywall_pricesLoading` | بحمّل الأسعار… | Loading prices… | L · skeleton caption |
 | `gold_paywall_pricesFailed` | مش قادر أحمّل الأسعار. اتأكد من النت وجرّب تاني. | Can't load the prices. Check your connection and try again. | S · + `common_action_tryAgain` |
 | `gold_paywall_purchasing` | بفتح المتجر… | Opening the store… | L |
@@ -2485,7 +2484,7 @@ Calm and exact: this is a payment screen (tone gate 1). The mascot appears as a 
 | `gold_paywall_cancelled` | الشراء اتلغى. مفيش حاجة اتخصمت. | The purchase was cancelled. Nothing was charged. | N |
 | `gold_paywall_invalid` | مقدرناش نتأكد من الشراء. جرّب «استرجع مشترياتي»، ولو لسه كلّم الدعم. | We couldn't verify the purchase. Try "Restore purchases", and contact support if it still fails. | S · `PURCHASE_TOKEN_INVALID`, `PURCHASE_NOT_OWNED`, `PURCHASE_WRONG_APP`; no Gold |
 | `gold_paywall_storeError` | المتجر رجّع مشكلة. جرّب تاني كمان شوية. | The store reported a problem. Try again in a bit. | S |
-| `gold_paywall_alreadyGold` | `{plan, select, monthly{إنت جولد: شهري} yearly{إنت جولد: سنوي} lifetime{إنت جولد: مدى الحياة} other{إنت جولد}}` | `{plan, select, monthly{You have Gold: Monthly} yearly{You have Gold: Yearly} lifetime{You have Gold: Lifetime} other{You have Gold}}` | L · plan = monthly / yearly / lifetime / other; + `common_action_manage` |
+| `gold_paywall_alreadyGold` | `{plan, select, monthly{إنت جولد: شهري} yearly{إنت جولد: سنوي} other{إنت جولد}}` | `{plan, select, monthly{You have Gold: Monthly} yearly{You have Gold: Yearly} other{You have Gold}}` | L · plan = monthly / yearly / other; + `common_action_manage` |
 | `gold_paywall_protectNote` | بعد الشراء، سجّل دخول على الموبايل ده عشان تحمي الجولد. | After you buy, sign in on this phone to protect your Gold. | S · D-54, shown on the buying phone after success; opens `gold_seat_protectTitle` |
 
 ---
@@ -2496,7 +2495,7 @@ Sign-in is optional and only carries the Gold plan (FR-ACCT-01/02). States: Free
 | Key | AR | EN | Notes |
 |---|---|---|---|
 | `gold_account_title` | جولد وحسابك | Gold & account | T |
-| `gold_account_plan` | `{plan, select, monthly{جولد · شهري · بيتجدد {date}} yearly{جولد · سنوي · بيتجدد {date}} lifetime{جولد · مدى الحياة} other{الباقة المجانية}}` | `{plan, select, monthly{Gold · Monthly · renews {date}} yearly{Gold · Yearly · renews {date}} lifetime{Gold · Lifetime} other{Free plan}}` | L · plan = monthly / yearly / lifetime / other |
+| `gold_account_plan` | `{plan, select, monthly{جولد · شهري · بيتجدد {date}} yearly{جولد · سنوي · بيتجدد {date}} other{الباقة المجانية}}` | `{plan, select, monthly{Gold · Monthly · renews {date}} yearly{Gold · Yearly · renews {date}} other{Free plan}}` | L · plan = monthly / yearly / other |
 | `gold_account_seeGold` | شوف جولد | See Gold | B · Free, opens S-68 |
 | `gold_account_manage` | إدارة الاشتراك | Manage subscription | L · opens the store |
 | `gold_account_restore` | استرجع مشترياتي | Restore purchases | L |
@@ -3272,3 +3271,4 @@ Rive: the discovery card uses `tourGuide` still; the consent sheet header uses `
 ## 4.K Key count and changelog (Part 4)
 - 2026-11-26 — first draft (ASK-LLM UX): **105 ARB keys** in §4.1–§4.11 (input and quota 15, consent 12, status 11, what I sent 11, clarify 7, data answers 9, what-if 7, suggestions 9, investment 13, refusals 4, privacy 7 — §4.11 counts `privacy_server_itemAskLlm`). Registry: `aiProvider`, `months`. No-zero rows: `chat_quota_goldHint`, `chat_consent_quota`, `chat_unit_months`, `chat_whatIf_basis`. Parts 1–3 rows unchanged. Native-speaker review (T-058 process) and legal sign-off of `chat_invest_disclaimer`, `chat_consent_storage` and `privacy_server_itemAskLlm` pending.
 - 2026-11-26 — §4.12 automatic category (T-329, LLM-CATEGORISE): **47 ARB keys** (chip and results 9, picker and undo 4, discovery card 5, consent 14, queue and counter 8, S-71 privacy 7 including `privacy_server_itemLlmCat`). Plurals: 6 (`=0` on `categorization_aiQueue_counter`, `…counterA11y`, `privacy_llmCat_quota`; no-zero: `categorization_aiCard_title`, `categorization_aiConsent_quota`, `categorization_aiQueue_goldHint`). Registry: no new names (`max` also a quota total). Part 4 total **152 keys**. Legal sign-off pending on `categorization_aiConsent_*` and `privacy_server_itemLlmCat`.
+- 2026-11-30 — T-370 (PO: no lifetime purchase, Gold is monthly and yearly only): retired `gold_paywall_lifetimeNote`; removed the `lifetime` branch from `settings_main_goldActive`, `gold_paywall_planName`, `gold_paywall_planPrice`, `gold_paywall_alreadyGold`, `gold_account_plan` and the `plan` placeholder registry row. **-1 ARB key.**

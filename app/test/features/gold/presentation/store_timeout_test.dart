@@ -62,4 +62,36 @@ void main() {
     }
     expect(calls, 1);
   });
+
+  test('T-370: only monthly and yearly are requested; a lifetime product is '
+      'never offered even if the store returned one', () async {
+    Set<String>? asked;
+    ProductDetails product(String id) => ProductDetails(
+      id: id,
+      title: id,
+      description: id,
+      price: 'EGP 1',
+      rawPrice: 1,
+      currencyCode: 'EGP',
+    );
+    final container = ProviderContainer(
+      overrides: [
+        goldProductQueryProvider.overrideWithValue((ids) async {
+          asked = ids;
+          return ProductDetailsResponse(
+            productDetails: [
+              product('zaghlol_gold_monthly'),
+              product('zaghlol_gold_yearly'),
+              product('zaghlol_gold_lifetime'),
+            ],
+            notFoundIDs: const [],
+          );
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    final offers = await container.read(goldOffersProvider.future);
+    expect(asked, {'zaghlol_gold_monthly', 'zaghlol_gold_yearly'});
+    expect(offers.map((o) => o.plan), [GoldPlan.monthly, GoldPlan.yearly]);
+  });
 }

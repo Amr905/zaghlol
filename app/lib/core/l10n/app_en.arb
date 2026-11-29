@@ -4863,9 +4863,9 @@
   "@settingsMainGoldCardTitle": {
     "description": "L · Gold row title for Free"
   },
-  "settingsMainGoldActive": "{plan, select, monthly{Gold · Monthly} yearly{Gold · Yearly} lifetime{Gold · Lifetime} other{Gold}}",
+  "settingsMainGoldActive": "{plan, select, monthly{Gold · Monthly} yearly{Gold · Yearly} other{Gold}}",
   "@settingsMainGoldActive": {
-    "description": "L · plan = monthly / yearly / lifetime / other",
+    "description": "L · plan = monthly / yearly / other",
     "placeholders": {
       "plan": {
         "type": "String"
@@ -5744,7 +5744,7 @@
   "@goldPaywallBenefitCustom": {
     "description": "S"
   },
-  "goldPaywallPlanName": "{plan, select, monthly{Monthly} yearly{Yearly} lifetime{Lifetime} other{Gold}}",
+  "goldPaywallPlanName": "{plan, select, monthly{Monthly} yearly{Yearly} other{Gold}}",
   "@goldPaywallPlanName": {
     "description": "C · C-31 plan card title",
     "placeholders": {
@@ -5753,7 +5753,7 @@
       }
     }
   },
-  "goldPaywallPlanPrice": "{plan, select, monthly{{storePrice} per month} yearly{{storePrice} per year} lifetime{{storePrice} one time} other{{storePrice}}}",
+  "goldPaywallPlanPrice": "{plan, select, monthly{{storePrice} per month} yearly{{storePrice} per year} other{{storePrice}}}",
   "@goldPaywallPlanPrice": {
     "description": "L · storePrice = the store's own formatted price",
     "placeholders": {
@@ -5802,10 +5802,6 @@
   "@goldPaywallRenewalSummary": {
     "description": "S · Egyptian summary above gold_paywall_renewal"
   },
-  "goldPaywallLifetimeNote": "One payment, no renewal.",
-  "@goldPaywallLifetimeNote": {
-    "description": "S · shown when Lifetime is selected"
-  },
   "goldPaywallPricesLoading": "Loading prices…",
   "@goldPaywallPricesLoading": {
     "description": "L · skeleton caption"
@@ -5850,9 +5846,9 @@
   "@goldPaywallStoreError": {
     "description": "S"
   },
-  "goldPaywallAlreadyGold": "{plan, select, monthly{You have Gold: Monthly} yearly{You have Gold: Yearly} lifetime{You have Gold: Lifetime} other{You have Gold}}",
+  "goldPaywallAlreadyGold": "{plan, select, monthly{You have Gold: Monthly} yearly{You have Gold: Yearly} other{You have Gold}}",
   "@goldPaywallAlreadyGold": {
-    "description": "L · plan = monthly / yearly / lifetime / other; + common_action_manage",
+    "description": "L · plan = monthly / yearly / other; + common_action_manage",
     "placeholders": {
       "plan": {
         "type": "String"
@@ -5867,9 +5863,9 @@
   "@goldAccountTitle": {
     "description": "T"
   },
-  "goldAccountPlan": "{plan, select, monthly{Gold · Monthly · renews {date}} yearly{Gold · Yearly · renews {date}} lifetime{Gold · Lifetime} other{Free plan}}",
+  "goldAccountPlan": "{plan, select, monthly{Gold · Monthly · renews {date}} yearly{Gold · Yearly · renews {date}} other{Free plan}}",
   "@goldAccountPlan": {
-    "description": "L · plan = monthly / yearly / lifetime / other",
+    "description": "L · plan = monthly / yearly / other",
     "placeholders": {
       "plan": {
         "type": "String"
