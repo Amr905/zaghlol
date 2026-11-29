@@ -52,6 +52,43 @@ abstract interface class IngestStorePort {
 
   Future<void> insertTxn(TxnInsert row);
 
+  /// T-309 (D-97): live or deleted expense/refund/fee rows of [institution]
+  /// in [direction] whose original amount is exactly [originalCurrency] /
+  /// [originalMinor] and whose amount is in another currency, `occurred_at`
+  /// in [fromMs, toMs].
+  Future<List<TxnCandidate>> foreignTwinCandidates({
+    required String institution,
+    required String direction,
+    required String originalCurrency,
+    required int originalMinor,
+    required int fromMs,
+    required int toMs,
+  });
+
+  /// T-309: the daily rate `1 [base] = result / 1e9 [quote]` from
+  /// `fx_rates` (the direct row, else the inverse of the reverse row),
+  /// when its `as_of` is at least [notBeforeMs]; null otherwise.
+  Future<int?> dailyRateE9({
+    required String base,
+    required String quote,
+    required int notBeforeMs,
+  });
+
+  /// T-309: inserts an already-resolved review item (an audit entry, never
+  /// shown as a card).
+  Future<void> insertResolvedReview({
+    required String id,
+    required String kind,
+    required String resolution,
+    required int atMs,
+    String? rawMessageId,
+    String? txnId,
+    Map<String, Object?>? payload,
+  });
+
+  /// T-309: whether a live category [id] exists.
+  Future<bool> categoryExists(String id);
+
   /// T-272: pairs the two legs of one conversion message as an
   /// `fx_conversion` transfer pair and marks both internal. Both legs must
   /// be live and unpaired (they were inserted in this savepoint); otherwise

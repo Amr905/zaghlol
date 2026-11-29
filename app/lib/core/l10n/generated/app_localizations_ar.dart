@@ -1856,6 +1856,74 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String transactionsFxApproxAmount(String amount) {
+    return '≈ $amount';
+  }
+
+  @override
+  String transactionsFxRateLine(String original, String rate) {
+    return '$original × $rate';
+  }
+
+  @override
+  String get transactionsFxEstimateChip => 'تقريبي لحد ما البنك يأكد';
+
+  @override
+  String get transactionsDetailFieldOriginal => 'الأصلي';
+
+  @override
+  String get transactionsDetailFieldRate => 'السعر';
+
+  @override
+  String transactionsFxRateValue(String rate, String source, String date) {
+    return '$rate · $source · $date';
+  }
+
+  @override
+  String get transactionsFxSourceBank => 'سعر البنك';
+
+  @override
+  String get transactionsFxSourceDaily => 'سعر النهارده';
+
+  @override
+  String get transactionsFxSourceUser => 'سعرك';
+
+  @override
+  String get transactionsDetailFieldFee => 'الرسوم';
+
+  @override
+  String get transactionsFxRateMissing =>
+      'ما عرفناش السعر، اكتب المبلغ بالجنيه';
+
+  @override
+  String get transactionsFxActionBilled => 'عندي المبلغ بالجنيه';
+
+  @override
+  String transactionsFxActionBilledOther(String currency) {
+    return 'عندي المبلغ بالـ$currency';
+  }
+
+  @override
+  String get transactionsFxActionRate => 'غيّر السعر';
+
+  @override
+  String get transactionsFxBilledTitle => 'البنك خصم كام؟';
+
+  @override
+  String transactionsFxRateTitle(String from, String to) {
+    return '١ $from بكام $to؟';
+  }
+
+  @override
+  String get transactionsFxRateInvalid => 'اكتب السعر صح، زي ٥٠٫٢٥';
+
+  @override
+  String get transactionsFxSaved => 'تمام، المبلغ بقى مظبوط';
+
+  @override
+  String get transactionsListDayApproxA11y => 'فيه مبالغ تقريبية';
+
+  @override
   String get transactionsDetailFieldCard => 'الكارت';
 
   @override

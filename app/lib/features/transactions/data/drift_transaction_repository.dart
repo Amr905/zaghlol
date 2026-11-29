@@ -173,7 +173,8 @@ class DriftTransactionRepository implements TransactionRepository {
       final current = await _dao.byId(id);
       if (current == null || current.deletedAt != null) _notFound();
       var removed = const <String>[];
-      final newAmount = edit.amount;
+      final fx = _fxOf(current, edit);
+      final newAmount = fx?.$1 ?? edit.amount;
       if (newAmount != null &&
           _onAmountChange != null &&
           newAmount.minor != current.amountMinor) {
@@ -218,10 +219,76 @@ class DriftTransactionRepository implements TransactionRepository {
         isUserVerified: const Value(1),
         updatedAt: Value(now),
       );
-      if (edit.amount != null) patch = patch.withAmount(edit.amount!);
+      if (newAmount != null) patch = patch.withAmount(newAmount);
+      if (fx != null) {
+        // T-309: the user's amount or rate is exact (never ≈ again).
+        patch = patch.copyWith(
+          amountEstimated: const Value(0),
+          fxRateE9: Value(fx.$2),
+          fxRateSource: Value(FxRateSource.user.code),
+        );
+        if (fx.$3 != null) patch = patch.withOriginalAmount(fx.$3);
+      }
       if ((await _dao.updateById(id, patch)) != 1) _notFound();
       return EditOutcome(_toRecord((await _dao.byId(id))!), removed);
     });
+  }
+
+  /// T-309 (D-97): the new amount and rate of an edit of a row with a
+  /// foreign original amount, or null when the edit does not touch the
+  /// conversion. [TransactionEdit.fx] needs a stored original in another
+  /// currency and gives an amount in the row's currency (else
+  /// `TXN_INVALID`). A plain amount edit of such a row (same currency)
+  /// counts as the user's billed amount: exact, source `user`.
+  (Money, int, Money?)? _fxOf(TransactionRow current, TransactionEdit edit) {
+    final original = current.originalAmount;
+    final rowCurrency = Currency.tryOf(current.currency);
+    final fx = edit.fx;
+    final foreign =
+        original != null &&
+        rowCurrency != null &&
+        original.currency != rowCurrency;
+    if (fx == null) {
+      final amount = edit.amount;
+      if (amount == null || !foreign || amount.currency != rowCurrency) {
+        return null;
+      }
+      if (current.amountEstimated == 0 && current.fxRateSource == null) {
+        return null;
+      }
+      final rate = impliedRateE9(original, amount);
+      return rate == null ? null : (amount, rate, null);
+    }
+    if (!foreign) {
+      // T-309: a row kept in the purchase's currency (no rate was known):
+      // the user's billed amount in another currency makes the stored
+      // amount the original.
+      final kept = rowCurrency == null
+          ? null
+          : Money.tryMinor(rowCurrency, current.amountMinor);
+      if (original == null &&
+          kept != null &&
+          kept.isPositive &&
+          fx is FxBilledAmount &&
+          fx.billed.isPositive &&
+          fx.billed.currency != rowCurrency) {
+        final rate = impliedRateE9(kept, fx.billed);
+        if (rate == null) _invalid();
+        return (fx.billed, rate, kept);
+      }
+      _invalid();
+    }
+    switch (fx) {
+      case FxBilledAmount(:final billed):
+        if (billed.currency != rowCurrency || !billed.isPositive) _invalid();
+        final rate = impliedRateE9(original, billed);
+        if (rate == null) _invalid();
+        return (billed, rate, null);
+      case FxUserRate(:final rateE9):
+        final billed = convertAtRate(original, rowCurrency, rateE9);
+        if (billed == null) _invalid();
+        return (billed, rateE9, null);
+    }
   }
 
   @override
@@ -308,6 +375,9 @@ class DriftTransactionRepository implements TransactionRepository {
     counterpartyKind: r.counterpartyKind,
     counterpartyValue: r.counterpartyValue,
     transferPairId: r.transferPairId,
+    amountEstimated: r.amountEstimated == 1,
+    fxRateE9: r.fxRateE9,
+    fxRateSource: FxRateSource.tryCode(r.fxRateSource),
     deletedAt: r.deletedAt == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(r.deletedAt!, isUtc: true),

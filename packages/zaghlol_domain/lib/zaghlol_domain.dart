@@ -17,6 +17,7 @@ export 'core/failure.dart';
 export 'core/result.dart';
 export 'core/safe_exception.dart';
 export 'money/currency.dart';
+export 'money/fx_billing.dart';
 export 'money/money.dart';
 export 'money/money_errors.dart';
 export 'money/multi_currency_total.dart';

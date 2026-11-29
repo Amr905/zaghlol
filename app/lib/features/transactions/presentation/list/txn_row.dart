@@ -43,6 +43,47 @@ Money signedAmount(TransactionRecord t) {
   };
 }
 
+/// T-309 (D-97): the signed amount as shown, with "≈" while it is a
+/// daily-rate estimate (never an estimate without it).
+String amountTextOf(AppLocalizations l, TxnFmt fmt, TransactionRecord t) {
+  final s = fmt.money(signedAmount(t));
+  return t.amountEstimated ? l.transactionsFxApproxAmount(s) : s;
+}
+
+/// T-309: the amount for screen readers: «تقريباً» first for an estimate.
+String amountA11yOf(AppLocalizations l, TxnFmt fmt, TransactionRecord t) {
+  final s = fmt.money(signedAmount(t));
+  return t.amountEstimated ? '${l.commonCurrencyApproxA11y} $s' : s;
+}
+
+/// T-309: a rate as text in the user's digits (`50.00`, `٥٠٫٠٠`).
+/// [short]: at most 2 decimals (the list row); else the stored precision.
+String rateTextOf(TxnFmt fmt, int rateE9, {bool short = false}) {
+  if (fmt.hidden) return '****';
+  final t = rateE9Text(rateE9, maxDecimals: short ? 2 : 9);
+  return fmt.digits == DigitsMode.western
+      ? t
+      : fmt.digits.render(t).replaceAll('.', '\u066B');
+}
+
+/// T-309: the line under a converted amount: `USD 31.00 × 50.00`, or
+/// "Original: USD 31.00" when no rate is stored. Null for no foreign original.
+String? fxSublineOf(
+  AppLocalizations l,
+  TxnFmt fmt,
+  TransactionRecord t, {
+  bool short = false,
+}) {
+  final o = t.originalAmount;
+  if (o == null || o.currency == t.amount.currency) return null;
+  final r = t.fxRateE9;
+  if (r == null) return l.transactionsDetailOriginal(fmt.money(o));
+  return l.transactionsFxRateLine(
+    fmt.money(o),
+    rateTextOf(fmt, r, short: short),
+  );
+}
+
 /// Whether the row counts toward the day total.
 bool countsInTotal(TransactionRecord t) =>
     !t.isInternal && t.status == TxnStatus.posted;
@@ -128,7 +169,8 @@ class TxnRow extends StatelessWidget {
               time,
             ),
           );
-    final amountText = fmt.money(signedAmount(txn));
+    final amountText = amountTextOf(l, fmt, txn);
+    final fxLine = fxSublineOf(l, fmt, txn, short: true);
     final catName = cat == null ? '' : categoryName(cat, fmt.lang);
     final Widget leading = selecting
         ? Icon(
@@ -153,7 +195,13 @@ class TxnRow extends StatelessWidget {
       onLongPress: onLongPress,
       label: a11yAmounts(
         l,
-        l.transactionsRowLabelA11y(amountText, cardName, catName, title, time),
+        l.transactionsRowLabelA11y(
+          [amountA11yOf(l, fmt, txn), ?fxLine].join(' · '),
+          cardName,
+          catName,
+          title,
+          time,
+        ),
       ),
       excludeSemantics: true,
       onTap: onTap,
@@ -188,11 +236,32 @@ class TxnRow extends StatelessWidget {
                       style: ZType.bodySmall.copyWith(color: c.textMuted),
                     ),
               leading: leading,
-              trailing: ZMoneyText(
-                text: amountText,
-                kind: moneyKindOf(txn),
-                size: ZMoneySize.body,
-              ),
+              trailing: fxLine == null
+                  ? ZMoneyText(
+                      text: amountText,
+                      kind: moneyKindOf(txn),
+                      size: ZMoneySize.body,
+                    )
+                  : ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 168),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          ZMoneyText(
+                            text: amountText,
+                            kind: moneyKindOf(txn),
+                            size: ZMoneySize.body,
+                          ),
+                          Text(
+                            fxLine,
+                            maxLines: 2,
+                            textAlign: TextAlign.end,
+                            style: ZType.caption.copyWith(color: c.textMuted),
+                          ),
+                        ],
+                      ),
+                    ),
               onTap: onTap,
             ),
           ],
@@ -210,11 +279,15 @@ class TxnDayHeader extends StatelessWidget {
     required this.label,
     required this.totals,
     required this.fmt,
+    this.approx = false,
   });
 
   final String label;
   final List<Money> totals;
   final TxnFmt fmt;
+
+  /// T-309: a counted row of the day is an estimate: every total shows ≈.
+  final bool approx;
 
   @override
   Widget build(BuildContext context) {
@@ -243,10 +316,15 @@ class TxnDayHeader extends StatelessWidget {
             children: [
               for (final m in totals)
                 ZMoneyText(
-                  text: fmt.money(m),
+                  text: approx
+                      ? l.transactionsFxApproxAmount(fmt.money(m))
+                      : fmt.money(m),
                   kind: m.isNegative ? ZMoneyKind.expense : ZMoneyKind.income,
                   size: ZMoneySize.caption,
-                  semanticsLabel: l.transactionsListDayTotalA11y(fmt.money(m)),
+                  semanticsLabel: [
+                    l.transactionsListDayTotalA11y(fmt.money(m)),
+                    if (approx) l.transactionsListDayApproxA11y,
+                  ].join(' · '),
                 ),
             ],
           ),

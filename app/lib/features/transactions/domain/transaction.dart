@@ -60,6 +60,11 @@ enum TxnStatus {
   );
 }
 
+/// T-309 (D-97): the `dedupe_key` of the fee row of purchase [purchaseId]:
+/// the link between them, and why a second copy of the message adds no
+/// second fee. Never a `d1|` key, so no fee message ever merges into it.
+String fxFeeKeyOf(String purchaseId) => 'fxfee|$purchaseId';
+
 /// Who chose the category.
 enum CategorySource {
   user('user'),
@@ -106,6 +111,9 @@ final class TransactionRecord {
     this.counterpartyValue,
     this.transferPairId,
     this.deletedAt,
+    this.amountEstimated = false,
+    this.fxRateE9,
+    this.fxRateSource,
   });
 
   final String id;
@@ -119,6 +127,18 @@ final class TransactionRecord {
 
   /// The foreign amount stated in the message, if any (FR-TXN-04).
   final Money? originalAmount;
+
+  /// T-309 (D-97): [amount] was converted from [originalAmount] at the
+  /// daily rate and the bank has not confirmed it yet. Every screen shows
+  /// it with "≈" (never as an exact figure).
+  final bool amountEstimated;
+
+  /// T-309: `1 originalAmount.currency = fxRateE9 / 1e9 amount.currency`,
+  /// when a conversion rate is known.
+  final int? fxRateE9;
+
+  /// T-309: who gave [fxRateE9] (bank, daily feed or the user).
+  final FxRateSource? fxRateSource;
 
   /// UTC.
   final DateTime occurredAt;
@@ -257,6 +277,7 @@ final class TransactionEdit {
     this.categoryId,
     this.merchant,
     this.note,
+    this.fx,
   });
 
   final String? accountId;
@@ -268,6 +289,32 @@ final class TransactionEdit {
   final Maybe<String?>? categoryId;
   final Maybe<String?>? merchant;
   final Maybe<String?>? note;
+
+  /// T-309 (D-97): the user's own conversion of a row with a foreign
+  /// original amount. Wins over [amount].
+  final FxCorrection? fx;
+}
+
+/// T-309: «عندي المبلغ بالجنيه» (the billed amount the user typed) or
+/// «غيّر السعر» (a rate the user typed). Either way the amount becomes
+/// exact, with rate source `user`.
+sealed class FxCorrection {
+  const FxCorrection();
+}
+
+/// The billed amount, in the row's (account) currency. For a row kept in
+/// the purchase's currency because no rate was known (`fxRateMissing`), the
+/// billed amount is in the account's currency and the stored amount becomes
+/// the original.
+final class FxBilledAmount extends FxCorrection {
+  const FxBilledAmount(this.billed);
+  final Money billed;
+}
+
+/// A rate: 1 original = [rateE9] / 1e9 of the row's currency.
+final class FxUserRate extends FxCorrection {
+  const FxUserRate(this.rateE9);
+  final int rateE9;
 }
 
 /// A failure of the repository itself (not the database). Constant code
