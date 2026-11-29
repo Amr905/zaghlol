@@ -7,31 +7,18 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 import 'account.dart';
 import 'card_link.dart';
 
-/// Accounts created before this day are not queued for review: they existed
-/// before the review flow did, and nagging about them would be noise. A fixed
-/// day (not a per-creation hook) keeps the rule pure and testable.
-final DateTime accountReviewSince = DateTime.utc(2026, 11, 30);
-
-/// The accounts still waiting for the user, oldest first. A live (not merged,
-/// not hidden, not cash) account created on or after [since] whose id is not
-/// in [done].
-List<Account> pendingReview(
-  Iterable<Account> accounts,
-  Set<String> done, {
-  DateTime? since,
-}) {
-  final from = since ?? accountReviewSince;
-  return [
-    for (final a in accounts)
-      if (!a.isMerged &&
-          !a.isHidden &&
-          a.kind != AccountKind.cash &&
-          !a.isDefaultCash &&
-          !done.contains(a.id) &&
-          !a.createdAt.isBefore(from))
-        a,
-  ];
-}
+/// The accounts still waiting for the user, oldest first: every live (not
+/// merged, not hidden, not cash) account whose id is not in [done]. Existing
+/// accounts count once after an update; later only new ones appear.
+List<Account> pendingReview(Iterable<Account> accounts, Set<String> done) => [
+  for (final a in accounts)
+    if (!a.isMerged &&
+        !a.isHidden &&
+        a.kind != AccountKind.cash &&
+        !a.isDefaultCash &&
+        !done.contains(a.id))
+      a,
+];
 
 /// What the review step shows about an account, from its stored
 /// transactions (the raw messages are never kept).

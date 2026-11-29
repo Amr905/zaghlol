@@ -45,7 +45,7 @@ void main() {
       expect([for (final a in r) a.id], ['a', 'b']);
     });
 
-    test('leaves out reviewed, hidden, merged, cash and old accounts', () {
+    test('leaves out reviewed, hidden, merged and cash accounts', () {
       final r = pendingReview(
         [
           acc('done'),
@@ -53,15 +53,18 @@ void main() {
           acc('mer', merged: true),
           acc('cash', kind: AccountKind.cash),
           acc('dc', defaultCash: true),
-          acc('old', created: DateTime.utc(2026, 11, 1)),
-          acc('keep'),
+            acc('keep'),
         ],
         {'done'},
       );
       expect([for (final a in r) a.id], ['keep']);
     });
 
-    test('a new account later is one more pending item, once', () {
+    test('existing accounts are pending once; a new one later adds one', () {
+      expect(
+        [for (final a in pendingReview([acc('a', created: DateTime.utc(2026, 1, 1))], {}),) a.id],
+        ['a'],
+      );
       final before = pendingReview([acc('a')], {'a'});
       expect(before, isEmpty);
       final later = pendingReview([acc('a'), acc('n')], {'a'});

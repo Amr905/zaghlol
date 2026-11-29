@@ -184,10 +184,7 @@ void main() {
       final back = (await repo.byId(a.id))!;
       expect(back.isHidden, isFalse);
       expect(done, {a.id}, reason: 'stays reviewed, no second prompt');
-      expect(
-        pendingReview([back], done, since: DateTime.utc(2026, 1, 1)),
-        isEmpty,
-      );
+      expect(pendingReview([back], done), isEmpty);
     },
   );
 
