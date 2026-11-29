@@ -880,6 +880,39 @@
   "accountsLinkFailed": "Couldn't save the link. Try again.",
   "accountsLinkBlocked": "This would break a card's link to its account. Unlink the card first, then try again.",
   "accountsCardsOnAccount": "Cards on this account",
+  "accountsMonthTitle": "This month",
+  "accountsMonthIn": "Money in",
+  "accountsMonthOut": "Money out",
+  "accountsMonthLeft": "Left",
+  "accountsCardsDrawFrom": "Spends from this account",
+  "accountsCurrencyGroup": "{code, select, EGP{In Egyptian pounds} USD{In US dollars} EUR{In euros} other{In {code}}}",
+  "@accountsCurrencyGroup": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsCurrencyIs": "{code, select, EGP{in Egyptian pounds} USD{in US dollars} EUR{in euros} other{in {code}}}",
+  "@accountsCurrencyIs": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsLinkCurrencyMismatch": "This card is {card} and the account is {account}",
+  "@accountsLinkCurrencyMismatch": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOverviewAddOtherCurrency": "Add an account or card in another currency",
   "accountsSetCurrentAmount": "Set current amount",
   "accountsOverviewLinkedTo": "Card on {account}",
   "accountsDetailDue": "Statement due {date}",

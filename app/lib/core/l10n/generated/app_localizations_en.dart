@@ -2808,6 +2808,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsCardsOnAccount => 'Cards on this account';
 
   @override
+  String get accountsMonthTitle => 'This month';
+
+  @override
+  String get accountsMonthIn => 'Money in';
+
+  @override
+  String get accountsMonthOut => 'Money out';
+
+  @override
+  String get accountsMonthLeft => 'Left';
+
+  @override
+  String get accountsCardsDrawFrom => 'Spends from this account';
+
+  @override
+  String accountsCurrencyGroup(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'EGP': 'In Egyptian pounds',
+      'USD': 'In US dollars',
+      'EUR': 'In euros',
+      'other': 'In $code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String accountsCurrencyIs(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'EGP': 'in Egyptian pounds',
+      'USD': 'in US dollars',
+      'EUR': 'in euros',
+      'other': 'in $code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String accountsLinkCurrencyMismatch(String card, String account) {
+    return 'This card is $card and the account is $account';
+  }
+
+  @override
+  String get accountsOverviewAddOtherCurrency =>
+      'Add an account or card in another currency';
+
+  @override
   String get accountsSetCurrentAmount => 'Set current amount';
 
   @override

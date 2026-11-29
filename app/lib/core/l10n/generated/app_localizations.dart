@@ -4309,6 +4309,60 @@ abstract class AppLocalizations {
   /// **'الكروت على الحساب ده'**
   String get accountsCardsOnAccount;
 
+  /// T · T-310 · account detail: this cycle's in / out / left
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر ده'**
+  String get accountsMonthTitle;
+
+  /// L · T-310
+  ///
+  /// In ar, this message translates to:
+  /// **'داخل'**
+  String get accountsMonthIn;
+
+  /// L · T-310
+  ///
+  /// In ar, this message translates to:
+  /// **'خارج'**
+  String get accountsMonthOut;
+
+  /// L · T-310
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل'**
+  String get accountsMonthLeft;
+
+  /// C · T-310 · under an account on the Money tab: its linked cards
+  ///
+  /// In ar, this message translates to:
+  /// **'بتسحب من الحساب ده'**
+  String get accountsCardsDrawFrom;
+
+  /// T · T-310 · Money tab group header per currency
+  ///
+  /// In ar, this message translates to:
+  /// **'{code, select, EGP{بالجنيه} USD{بالدولار} EUR{باليورو} other{بـ{code}}}'**
+  String accountsCurrencyGroup(String code);
+
+  /// C · T-310 · 'in <currency>' inside a sentence
+  ///
+  /// In ar, this message translates to:
+  /// **'{code, select, EGP{بالجنيه} USD{بالدولار} EUR{باليورو} other{بـ{code}}}'**
+  String accountsCurrencyIs(String code);
+
+  /// S · T-310 · ACC_CURRENCY_MISMATCH: card and account are in different currencies
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت ده {card} والحساب {account}'**
+  String accountsLinkCurrencyMismatch(String card, String account);
+
+  /// B · T-310 · opens the add-account flow with a currency picker
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف حساب أو كارت بعملة تانية'**
+  String get accountsOverviewAddOtherCurrency;
+
   /// B · T-266
   ///
   /// In ar, this message translates to:

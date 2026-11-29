@@ -2886,6 +2886,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountsCardsOnAccount => 'الكروت على الحساب ده';
 
   @override
+  String get accountsMonthTitle => 'الشهر ده';
+
+  @override
+  String get accountsMonthIn => 'داخل';
+
+  @override
+  String get accountsMonthOut => 'خارج';
+
+  @override
+  String get accountsMonthLeft => 'فاضل';
+
+  @override
+  String get accountsCardsDrawFrom => 'بتسحب من الحساب ده';
+
+  @override
+  String accountsCurrencyGroup(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'EGP': 'بالجنيه',
+      'USD': 'بالدولار',
+      'EUR': 'باليورو',
+      'other': 'بـ$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String accountsCurrencyIs(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'EGP': 'بالجنيه',
+      'USD': 'بالدولار',
+      'EUR': 'باليورو',
+      'other': 'بـ$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String accountsLinkCurrencyMismatch(String card, String account) {
+    return 'الكارت ده $card والحساب $account';
+  }
+
+  @override
+  String get accountsOverviewAddOtherCurrency => 'ضيف حساب أو كارت بعملة تانية';
+
+  @override
   String get accountsSetCurrentAmount => 'حط المبلغ اللي في الحساب دلوقتي';
 
   @override

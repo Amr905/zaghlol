@@ -77,7 +77,9 @@ abstract interface class AccountsRepository {
   /// unlinked first (see [unlinkCard]). Linking to the same account again
   /// changes nothing. Never called without the user's tap. Throws
   /// `ACC_NOT_LINKABLE` for a wrong kind or itself, `ACC_NOT_FOUND` /
-  /// `ACC_MERGED` for a missing or merged account.
+  /// `ACC_MERGED` for a missing or merged account, and (T-310)
+  /// `ACC_CURRENCY_MISMATCH` when the account is in another currency than the
+  /// card (a multi-currency account takes any card).
   Future<Account> linkCard({required String cardId, required String accountId});
 
   /// T-266: unlinks [cardId], in one transaction. Where the card's
