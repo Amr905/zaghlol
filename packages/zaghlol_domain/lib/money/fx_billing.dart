@@ -42,7 +42,13 @@ const int maxFxRateE9 = Money.maxMinor;
 
 final BigInt _e9 = BigInt.from(1000000000);
 
-BigInt _pow10(int n) => BigInt.from(10).pow(n);
+BigInt _pow10(int n) {
+  var v = BigInt.one;
+  for (var i = 0; i < n; i++) {
+    v *= BigInt.from(10);
+  }
+  return v;
+}
 
 /// [original] converted to [target] at [rateE9], rounded half up (away from
 /// zero) to [target]'s exponent. Null when the rate is not positive, the
@@ -51,12 +57,12 @@ BigInt _pow10(int n) => BigInt.from(10).pow(n);
 Money? convertAtRate(Money original, Currency target, int rateE9) {
   if (rateE9 <= 0 || rateE9 > maxFxRateE9) return null;
   if (original.currency == target || !original.isPositive) return null;
-  final num =
+  final numerator =
       BigInt.from(original.minor) *
       BigInt.from(rateE9) *
       _pow10(target.exponent);
   final den = _pow10(original.currency.exponent) * _e9;
-  final q = roundDiv(num, den, MoneyRounding.halfAwayFromZero);
+  final q = roundDiv(numerator, den, MoneyRounding.halfAwayFromZero);
   if (q <= BigInt.zero || q > BigInt.from(Money.maxMinor)) return null;
   return Money(target, q.toInt());
 }
@@ -95,7 +101,7 @@ String rateE9Text(int rateE9, {int minDecimals = 2, int maxDecimals = 9}) {
   final cut = maxDecimals.clamp(0, 9);
   var v = rateE9;
   if (cut < 9) {
-    final step = BigInt.from(10).pow(9 - cut).toInt();
+    final step = _pow10(9 - cut).toInt();
     v =
         roundDiv(
           BigInt.from(rateE9),
