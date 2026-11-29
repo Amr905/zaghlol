@@ -389,7 +389,7 @@ Added 2026-11-19 at the PO's request (SRS v1.9, D-67…D-69). Bottom-bar and dar
 | [T-305](tasks/T-305.md) | Payday sheet: bird and coins centred as in design B | D-87 | Standard (C2) | Sonnet | flutter-ui-engineer | — | U2 | 86 | DONE (batch 86) |
 | [T-306](tasks/T-306.md) | Haptic roles for all shared buttons and controls (core UI) | D-87 | Medium (C3) | Sonnet | flutter-ui-engineer | — | U | 87 | DONE (batch 87) |
 | [T-307](tasks/T-307.md) | Haptics on feature screens' own buttons, long presses, deletes, form errors | D-87 | Standard (C2) | Sonnet | flutter-ui-engineer | T-306 API | U2 | 87 | DONE (batch 87) |
-| [T-308](tasks/T-308.md) | Haptics and payday-sheet leftovers (FU-406/407/411/412/413) | D-87 | Standard (C2) | Sonnet | flutter-ui-engineer | — | U | 88 | TODO |
+| [T-308](tasks/T-308.md) | Haptics and payday-sheet leftovers (FU-406/407/411/412/413) | D-87 | Standard (C2) | Sonnet | flutter-ui-engineer | — | U | 88 | DONE (batch 88) |
 | [T-263](tasks/T-263.md) | Sharing an image to Zaghlol opens the scan, never "not implemented" | US-P02 | High | Sonnet | native-platform-engineer | — | — | 77 | DONE (batch 76) |
 | [T-266](tasks/T-266.md) | Link a debit card to its bank account (one balance, set by the user) | US-P05 | High | Sonnet | flutter-core-engineer | — | — | 77 | DONE (batch 77) |
 | [T-268](tasks/T-268.md) | Mascot animation matches the approved art; left hand not cut | US-P07 | Medium | Sonnet | flutter-ui-engineer | — | — | 77 | SUPERSEDED by T-274 (not merged) |
