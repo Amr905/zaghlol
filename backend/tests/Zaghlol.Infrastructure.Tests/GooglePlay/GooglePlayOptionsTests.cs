@@ -254,6 +254,20 @@ public sealed class PlayCallBudgetTests
         Assert.False(worker.TryAcquire(StoreLane.Restore));
     }
 
+    /// <summary>T-371: one process hosting the API and the worker jobs holds both shares and serves every lane.</summary>
+    [Fact]
+    public void TheEmbeddedPartitionHoldsBothSharesAndServesEveryLane()
+    {
+        var options = new PlayBudgetOptions(1000, 100, TimeSpan.FromHours(1));
+        using var embedded = new PlayCallBudget(options, PlayBudgetPartition.Embedded);
+
+        Assert.Equal(options.PerReplicaLimit + options.WorkerLimit, embedded.Limit);
+        foreach (var lane in Enum.GetValues<StoreLane>())
+        {
+            Assert.True(embedded.TryAcquire(lane), lane.ToString());
+        }
+    }
+
     /// <summary>T-133 §6: in the worker partition, Notification stops at 25 % left; the acknowledge sweeper may still spend it.</summary>
     [Fact]
     public void TheAckReserveKeepsAQuarterOfTheWorkerBucketForAcknowledge()

@@ -12,6 +12,9 @@ public enum AppleBudgetPartition
 
     /// <summary>The worker: notification processing and reconciliation only (<see cref="StoreLane.Notification"/>).</summary>
     Worker,
+
+    /// <summary>One process that is both (<c>Hosting:EmbeddedWorkers=true</c>, T-371): the API's and the worker's shares in one bucket, every lane.</summary>
+    Embedded,
 }
 
 /// <summary>
@@ -38,9 +41,12 @@ public sealed class AppleCallBudget : IStoreCallBudget, IDisposable
         ArgumentNullException.ThrowIfNull(options);
 
         Partition = partition;
-        var (limit, perPeriod) = partition == AppleBudgetPartition.Worker
-            ? (options.WorkerLimit, options.WorkerPerPeriod)
-            : (options.PerReplicaLimit, options.PerReplicaPerPeriod);
+        var (limit, perPeriod) = partition switch
+        {
+            AppleBudgetPartition.Worker => (options.WorkerLimit, options.WorkerPerPeriod),
+            AppleBudgetPartition.Embedded => (options.PerReplicaLimit + options.WorkerLimit, options.PerReplicaPerPeriod + options.WorkerPerPeriod),
+            _ => (options.PerReplicaLimit, options.PerReplicaPerPeriod),
+        };
         Limit = limit;
         shared = Bucket(limit, perPeriod, options.Period);
         restore = Bucket(Math.Max(1, (int)(limit * RestoreShare)), Math.Max(1, (int)(perPeriod * RestoreShare)), options.Period);
@@ -55,7 +61,7 @@ public sealed class AppleCallBudget : IStoreCallBudget, IDisposable
     public bool TryAcquire(StoreLane lane)
     {
         // A lane the partition doesn't serve is a programming error: refused, never sent.
-        if ((lane == StoreLane.Notification) != (Partition == AppleBudgetPartition.Worker))
+        if (Partition != AppleBudgetPartition.Embedded && (lane == StoreLane.Notification) != (Partition == AppleBudgetPartition.Worker))
         {
             return false;
         }

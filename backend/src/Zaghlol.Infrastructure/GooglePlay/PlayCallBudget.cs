@@ -11,6 +11,12 @@ public enum PlayBudgetPartition
 
     /// <summary>The worker: the acknowledge sweeper and the RTDN lanes (<see cref="StoreLane.Ack"/>, <see cref="StoreLane.Notification"/>).</summary>
     Worker,
+
+    /// <summary>
+    /// One process that is both (<c>Hosting:EmbeddedWorkers=true</c>, T-371): the API's share plus the worker's share in one bucket,
+    /// serving every lane. The restore and acknowledge reserves apply as in the two separate partitions.
+    /// </summary>
+    Embedded,
 }
 
 /// <summary>
@@ -38,26 +44,28 @@ public sealed class PlayCallBudget : IStoreCallBudget, IDisposable
     private readonly TokenBucketRateLimiter shared;
     private readonly TokenBucketRateLimiter? restore;
     private readonly int reserve;
+    private readonly int ackReserve;
 
     public PlayCallBudget(PlayBudgetOptions options, PlayBudgetPartition partition = PlayBudgetPartition.Api)
     {
         ArgumentNullException.ThrowIfNull(options);
 
         Partition = partition;
-        var (limit, perPeriod) = partition == PlayBudgetPartition.Worker
-            ? (options.WorkerLimit, options.WorkerPerPeriod)
-            : (options.PerReplicaLimit, options.PerReplicaPerPeriod);
+        var (limit, perPeriod) = partition switch
+        {
+            PlayBudgetPartition.Worker => (options.WorkerLimit, options.WorkerPerPeriod),
+            PlayBudgetPartition.Embedded => (options.PerReplicaLimit + options.WorkerLimit, options.PerReplicaPerPeriod + options.WorkerPerPeriod),
+            _ => (options.PerReplicaLimit, options.PerReplicaPerPeriod),
+        };
         Limit = limit;
         shared = Bucket(limit, perPeriod, options.Period);
-        if (partition == PlayBudgetPartition.Api)
+        if (partition != PlayBudgetPartition.Worker)
         {
             restore = Bucket(Math.Max(1, (int)(limit * RestoreShare)), Math.Max(1, (int)(perPeriod * RestoreShare)), options.Period);
             reserve = (int)(limit * RestoreShare);
         }
-        else
-        {
-            reserve = (int)(limit * AckReserveShare);
-        }
+
+        ackReserve = (int)(limit * AckReserveShare);
     }
 
     public PlayBudgetPartition Partition { get; }
@@ -75,7 +83,7 @@ public sealed class PlayCallBudget : IStoreCallBudget, IDisposable
         lock (gate)
         {
             var available = shared.GetStatistics()?.CurrentAvailablePermits ?? 0;
-            if (Partition == PlayBudgetPartition.Worker && lane == StoreLane.Notification && available <= reserve)
+            if (lane == StoreLane.Notification && available <= ackReserve)
             {
                 return false;
             }
@@ -113,9 +121,12 @@ public sealed class PlayCallBudget : IStoreCallBudget, IDisposable
         restore?.Dispose();
     }
 
-    private bool Serves(StoreLane lane) => Partition == PlayBudgetPartition.Worker
-        ? lane is StoreLane.Ack or StoreLane.Notification
-        : lane is StoreLane.Verify or StoreLane.Ack or StoreLane.Support or StoreLane.Restore;
+    private bool Serves(StoreLane lane) => Partition switch
+    {
+        PlayBudgetPartition.Worker => lane is StoreLane.Ack or StoreLane.Notification,
+        PlayBudgetPartition.Embedded => true,
+        _ => lane is StoreLane.Verify or StoreLane.Ack or StoreLane.Support or StoreLane.Restore,
+    };
 
     private static TokenBucketRateLimiter Bucket(int limit, int perPeriod, TimeSpan period) => new(new TokenBucketRateLimiterOptions
     {

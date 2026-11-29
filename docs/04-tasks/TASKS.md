@@ -447,6 +447,7 @@ Batch order, lanes, PO-blocked items and the critical path: [`m9-llm-plan.md`](m
 | [T-364](tasks/T-364.md) | Docs: API/schema, BR-SYNC-03, ADR-027 amendment, privacy policy, store drafts | ASK-LLM / LLM-CAT | Docs | Sonnet | solution-architect | T-349, T-352, T-353 | Doc | 98 | TODO |
 | [T-365](tasks/T-365.md) | Launch checklist for the three LLM flags | ASK-LLM / LLM-CAT | Docs/ops | — | Lead | T-348, T-351, T-354, T-363, T-364 | — | — | BLOCKED (PO: legal, provider, store accounts) |
 | [T-369](tasks/T-369.md) | First Production deploy with stores, accounts and operators explicitly off (feature switches) | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-205, T-206, T-207 | backend | — | BUILT |
+| [T-371](tasks/T-371.md) | Embedded workers with a store switched on: one coherent budget partition | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-206, T-369 | backend | — | BUILT |
 
 ## Blocked or external items
 | ID | Task | Waiting for |
