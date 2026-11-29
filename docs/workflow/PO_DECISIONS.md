@@ -8,6 +8,7 @@ Compiled 2026-11-13. On 2026-11-13 the PO delegated every decision with a sound 
 
 | ID | Decision | Why |
 |---|---|---|
+| GOLD-PRICES (PO, 2026-11-30; OQ-11) | Zaghlol Gold costs **49 EGP a month** and **499 EGP a year**. The lifetime product (seed 899 EGP) is not priced yet: the PO to confirm its price or drop it. Store products are created at these prices; the app shows the store's localized price. | Play/App Store products, paywall |
 | MERGE (PO, 2026-11-21) | The Lead merges each batch PR into `main` (merge commit) once its review is APPROVED and its GitHub CI is green, **without asking the PO**. | PO: "merge any required branches and dont ask me again about merging branches". |
 | FU-109 M-1 (T-048) | Phone-number senders the user adds: **live capture only**, and only messages that look financial (amount + currency or bank keywords); a consent line when the sender is added; a **separate opt-in "scan the last 3 months"**, never 25 months; their unparsed messages never go to the review queue. | Personal SMS must not be swept in by default (non-negotiable 1/6 spirit). |
 | FU-112 Q1 (T-132) | T-132 **backfills** a seat for every purchase verified before it, bound to the install that bought it, with no event-row cooldown and the reclaim unused. | Otherwise early buyers burn their move window and reclaim for nothing. |
@@ -99,7 +100,7 @@ T-035 Q1–Q6 (keep with bundled rules; drop OTP+transaction messages, as the re
 | T-136 Q1 | Support staff sign-in: Microsoft Entra ID (fits the design; needs a ≤ 60-min token policy) or Google Workspace (needs a design change). Pick the one your company already uses. | T-136 close, T-186 go-live |
 | T-136 Q2 | The tenant that owns the sign-in app registrations, and how many support staff (fewer than 2 means unfreeze uses break-glass, R6-1). | T-136, T-186 |
 | D-41 | Local gold-price provider and FX data licence (a contract). The fake provider covers development. | T-127 go-live |
-| OQ-11 | Final Gold prices (seed: 49 / 399 / 899 EGP monthly / yearly / lifetime). | launch |
+| OQ-11 | **Monthly and yearly decided (GOLD-PRICES, Part 1).** Still open: the lifetime price (seed 899 EGP), or drop the lifetime product. | launch |
 | OQ-16 / BLK-04 | Hosting provider and region, and the PDPL licence decision (needs legal advice). | T-140 |
 | OQ-09 | Trademark clearance for bank names and logos; until cleared, logos stay out. | launch |
 | Q-36 | Legal sign-off on the subscription-renewal wording and placement (draft `gold_paywall_renewal`). | S-68 |
