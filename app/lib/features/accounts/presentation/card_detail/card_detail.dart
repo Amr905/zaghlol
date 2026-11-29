@@ -44,6 +44,7 @@ import '../edit_card/merge_flow.dart';
 import '../../../recurring/data/card_dues_providers.dart';
 import '../../domain/card_due.dart';
 import 'card_detail_providers.dart';
+import 'account_month_card.dart';
 import 'card_link_section.dart';
 import '../../../../core/settings/settings_providers.dart';
 import '../../../../core/ui/z_hide_amounts_button.dart';
@@ -272,6 +273,12 @@ class _State extends ConsumerState<CardDetailScreen> {
             ),
           ),
         ),
+        // T-310: this cycle's in / out / left of an account (a linked card's
+        // spending counts there), in the shown currency.
+        if (account.linkedAccountId == null &&
+            account.kind != AccountKind.credit &&
+            account.kind != AccountKind.bnpl)
+          AccountMonthCard(accountId: account.id, cur: cur, fmt: fmt),
         const SizedBox(height: ZSpacing.lg),
         ...data.when(
           loading: () => [const _Loading(key: Key('card-detail-data-loading'))],

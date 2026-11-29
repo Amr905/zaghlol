@@ -3949,6 +3949,60 @@
   "@accountsCardsOnAccount": {
     "description": "T · T-266"
   },
+  "accountsMonthTitle": "الشهر ده",
+  "@accountsMonthTitle": {
+    "description": "T · T-310 · account detail: this cycle's in / out / left"
+  },
+  "accountsMonthIn": "داخل",
+  "@accountsMonthIn": {
+    "description": "L · T-310"
+  },
+  "accountsMonthOut": "خارج",
+  "@accountsMonthOut": {
+    "description": "L · T-310"
+  },
+  "accountsMonthLeft": "فاضل",
+  "@accountsMonthLeft": {
+    "description": "L · T-310"
+  },
+  "accountsCardsDrawFrom": "بتسحب من الحساب ده",
+  "@accountsCardsDrawFrom": {
+    "description": "C · T-310 · under an account on the Money tab: its linked cards"
+  },
+  "accountsCurrencyGroup": "{code, select, EGP{بالجنيه} USD{بالدولار} EUR{باليورو} other{بـ{code}}}",
+  "@accountsCurrencyGroup": {
+    "description": "T · T-310 · Money tab group header per currency",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsCurrencyIs": "{code, select, EGP{بالجنيه} USD{بالدولار} EUR{باليورو} other{بـ{code}}}",
+  "@accountsCurrencyIs": {
+    "description": "C · T-310 · 'in <currency>' inside a sentence",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsLinkCurrencyMismatch": "الكارت ده {card} والحساب {account}",
+  "@accountsLinkCurrencyMismatch": {
+    "description": "S · T-310 · ACC_CURRENCY_MISMATCH: card and account are in different currencies",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOverviewAddOtherCurrency": "ضيف حساب أو كارت بعملة تانية",
+  "@accountsOverviewAddOtherCurrency": {
+    "description": "B · T-310 · opens the add-account flow with a currency picker"
+  },
   "accountsSetCurrentAmount": "حط المبلغ اللي في الحساب دلوقتي",
   "@accountsSetCurrentAmount": {
     "description": "B · T-266"

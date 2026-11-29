@@ -358,6 +358,11 @@ class DriftAccountsRepository implements AccountsRepository {
         _notLinkable();
       }
       if (card.linkedAccountId == accountId) return _toAccount(card);
+      // T-310 (D-98): the card spends from the account in the account's
+      // currency, so the two must match (a multi-currency account takes any).
+      if (linkCurrencyMismatch(_toAccount(card), _toAccount(target))) {
+        throw AccountsException(AccountsException.currencyMismatch);
+      }
       if (card.linkedAccountId != null) await _unlinkIn(card);
       final now = _nowMs();
       // The card's balances are its account's: move them, newer wins per

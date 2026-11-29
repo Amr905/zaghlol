@@ -236,6 +236,8 @@ String normalizeDigits(String input) {
 /// card link (retyping a linked card, or an account with linked cards, to a
 /// kind that can't keep the link); unlink first. `ACC_NOT_LINKABLE`: the
 /// card or the target can't be linked (kinds, itself, merged).
+/// `ACC_CURRENCY_MISMATCH` (T-310): the card and the account are in different
+/// currencies.
 final class AccountsException extends SafeException {
   AccountsException(super.code);
 
@@ -246,4 +248,5 @@ final class AccountsException extends SafeException {
   static const String corruptRow = 'ACC_CORRUPT_ROW';
   static const String linked = 'ACC_LINKED';
   static const String notLinkable = 'ACC_NOT_LINKABLE';
+  static const String currencyMismatch = 'ACC_CURRENCY_MISMATCH';
 }

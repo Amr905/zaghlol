@@ -17,6 +17,7 @@ final class MoneyOverview {
     required this.hiddenCount,
     required this.totals,
     this.lines = const {},
+    this.linkedCards = const {},
   });
 
   final List<AccountWithBalances> visible;
@@ -29,6 +30,9 @@ final class MoneyOverview {
   /// The balance lines of each account (effective balance and its source),
   /// by account id, ordered by currency code.
   final Map<String, List<BreakdownLine>> lines;
+
+  /// T-310: the visible cards linked to each account, by account id.
+  final Map<String, List<Account>> linkedCards;
 
   bool get isEmpty => visible.isEmpty && hiddenCount == 0;
 }
@@ -45,7 +49,15 @@ final moneyOverviewProvider = FutureProvider<MoneyOverview>((ref) async {
   for (final v in lines.values) {
     v.sort((a, b) => a.unit.compareTo(b.unit));
   }
+  final linkedCards = <String, List<Account>>{};
+  for (final a in all) {
+    final target = a.account.linkedAccountId;
+    if (target != null && !a.account.isHidden) {
+      (linkedCards[target] ??= []).add(a.account);
+    }
+  }
   return MoneyOverview(
+    linkedCards: linkedCards,
     visible: [
       for (final a in all)
         if (!a.account.isHidden) a,
