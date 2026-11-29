@@ -56,6 +56,8 @@ Rules: the app haptics setting silences everything; with reduce motion (OS or ap
 | `error` | validation failure, blocked action | the `oops` pattern |
 | `longPress` | long press that opens a menu or selection mode | 0 (click 85) |
 
+A shared component's role is a fallback: `ZHaptics.withDefault` runs the handler first and plays the component's role only if the handler played no `ui` / `play` haptic (now, or before the next frame), so a screen's own role replaces the button's default (a failed Save plays `error` only).
+
 Wired in shared widgets: `ZButton` (by variant; `ZHaptic.medium` = `confirm`, `ZHaptic.none` = silent; disabled or loading = nothing), `ZAddButton` and the bottom-bar tabs in `shell/app_shell.dart`, `ZChip` (and its clear x), `ZSegmentedControl` (a re-tap of the chosen segment is silent), `ZCurrencySwitcher` (through `ZChip`), `ZHideAmountsButton`, and `ZHaptics.onToggle` for every switch (on / off differ). The add-sheet tiles keep `tap`; the saved toast's Undo and extra action keep `tap`. `ZSheetBody` and list rows (`ZListRow`, `ZCard`) have no haptic by design. The old helpers `ZHaptics.light / selection / medium / fire` now play `tap` / `selection` / `tap` through `ui`, so existing call sites feel the same as new ones.
 
 **Proposed change D-35 (needs product-owner approval):** add the nine "New" moments above as extra `ZaghlolAvatar` states. They are presentation only; no new data or logic.

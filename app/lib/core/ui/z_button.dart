@@ -55,18 +55,16 @@ class ZButton extends StatelessWidget {
   VoidCallback? get _tap => !_enabled
       ? null
       : () {
-          _fireHaptic();
-          onPressed!();
+          ZHaptics.withDefault(_role, onPressed);
         };
 
-  void _fireHaptic() {
-    if (haptic == ZHaptic.none) return;
-    final role = variant == ZButtonVariant.destructive
+  ZUiHaptic? get _role {
+    if (haptic == ZHaptic.none) return null;
+    return variant == ZButtonVariant.destructive
         ? ZUiHaptic.warning
         : haptic == ZHaptic.medium
         ? ZUiHaptic.confirm
         : ZUiHaptic.tap;
-    ZHaptics.ui(role);
   }
 
   @override

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart';
 
 /// Strength of a haptic tick.
@@ -136,6 +137,7 @@ abstract final class ZHaptics {
   /// their key with the `saved` / `oops` patterns, so a Save button and the
   /// saved toast never stack.
   static Future<void> ui(ZUiHaptic role) async {
+    _seq++;
     if (!enabled) return;
     final key = switch (role) {
       ZUiHaptic.confirm => ZHapticPattern.saved.name,
@@ -144,6 +146,26 @@ abstract final class ZHaptics {
     };
     if (_debounced(key)) return;
     await _playBeats(_uiTable[role]!);
+  }
+
+  static int _seq = 0;
+
+  /// Runs [handler], then plays [role] only if the handler (or anything else)
+  /// played no [ui] / [play] haptic meanwhile, now or before the next frame.
+  /// The component's role is a fallback: a screen's own role replaces it, so a
+  /// failed save never feels like success.
+  static void withDefault(ZUiHaptic? role, VoidCallback? handler) {
+    final before = _seq;
+    handler?.call();
+    if (role == null) return;
+    if (_seq != before) return;
+    // One frame later, so a handler that plays right after a microtask hop
+    // still supersedes the default. No timer: nothing is left pending.
+    final b = SchedulerBinding.instance;
+    b.addPostFrameCallback((_) {
+      if (_seq == before) unawaited(ui(role));
+    });
+    b.scheduleFrame();
   }
 
   /// Switch / checkbox change: [ZUiHaptic.toggleOn] or [ZUiHaptic.toggleOff].
@@ -163,6 +185,7 @@ abstract final class ZHaptics {
   /// Never throws: a missing or failing native side falls back to Flutter's
   /// [HapticFeedback] on a timer.
   static Future<void> play(ZHapticPattern p, {bool? reduceMotion}) async {
+    _seq++;
     if (!enabled) return;
     if (p == ZHapticPattern.saved || p == ZHapticPattern.oops) {
       if (_debounced(p.name)) return;

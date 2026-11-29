@@ -70,10 +70,8 @@ class ZChip extends StatelessWidget {
                       label: clearSemanticsLabel,
                       excludeSemantics: true,
                       child: InkResponse(
-                        onTap: () {
-                          ZHaptics.ui(ZUiHaptic.tap);
-                          onClear!();
-                        },
+                        onTap: () =>
+                            ZHaptics.withDefault(ZUiHaptic.tap, onClear),
                         radius: 24,
                         child: Padding(
                           padding: const EdgeInsetsDirectional.only(

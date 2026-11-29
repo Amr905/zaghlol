@@ -178,10 +178,12 @@ void main() {
       );
       for (final l in ['a', 'd', 's', 'c']) {
         await tester.tap(find.text(l));
+        await tester.pump();
         await tester.runAsync(pumpEventQueue);
         ZHaptics.resetDebounce();
       }
       await tester.tap(find.byType(ZButton).last);
+      await tester.pump();
       await tester.runAsync(pumpEventQueue);
       expect(roles, [ZUiHaptic.tap, ZUiHaptic.warning, ZUiHaptic.confirm]);
     },
@@ -218,6 +220,7 @@ void main() {
     );
     Future<void> tapText(String t) async {
       await tester.tap(find.text(t));
+      await tester.pump();
       await tester.runAsync(pumpEventQueue);
       ZHaptics.resetDebounce();
     }
@@ -252,12 +255,15 @@ void main() {
       ),
     );
     await tester.tap(find.text('a'));
+    await tester.pump();
     await tester.runAsync(pumpEventQueue);
     expect(roles, isEmpty);
     await tester.tap(find.byType(ZAddButton));
+    await tester.pump();
     await tester.runAsync(pumpEventQueue);
     ZHaptics.resetDebounce();
     await tester.tap(find.text('c'));
+    await tester.pump();
     await tester.runAsync(pumpEventQueue);
     expect(added, 1);
     expect(picked, 2);
