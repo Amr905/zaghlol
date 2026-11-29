@@ -24,6 +24,7 @@ import '../domain/account.dart';
 import 'account_type.dart';
 import 'card_detail/card_detail_providers.dart' show cardDetailAccountProvider;
 import 'money_overview_provider.dart';
+import 'review/account_review_entries.dart';
 import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_providers.dart';
 import '../../../core/ui/z_hide_amounts_button.dart';
@@ -139,6 +140,7 @@ class MoneyTab extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: ZSpacing.lg),
+            const AccountReviewBanner(),
             ...overview.when(
               loading: () => [_Skeleton(key: const Key('money-loading'))],
               error: (_, _) => [

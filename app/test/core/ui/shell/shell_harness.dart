@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
@@ -43,8 +44,10 @@ class ShellApp extends StatelessWidget {
     required this.platform,
     this.dark = false,
     this.textScale = 1.0,
+    this.overrides = const [],
   });
 
+  final List<Override> overrides;
   final GoRouter router;
   final Locale locale;
   final TargetPlatform platform;
@@ -55,6 +58,7 @@ class ShellApp extends StatelessWidget {
   Widget build(BuildContext context) {
     // The Add sheet reads the entitlement (T-082).
     return ProviderScope(
+      overrides: overrides,
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
         locale: locale,
@@ -81,6 +85,7 @@ Future<GoRouter> pumpShell(
   TabRoots? roots,
   bool dark = false,
   double textScale = 1.0,
+  List<Override> overrides = const [],
 }) async {
   final router = buildAppRouter(roots ?? counterRoots());
   addTearDown(router.dispose);
@@ -91,6 +96,7 @@ Future<GoRouter> pumpShell(
       platform: platform,
       dark: dark,
       textScale: textScale,
+      overrides: overrides,
     ),
   );
   await tester.pumpAndSettle();

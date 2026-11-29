@@ -5,8 +5,10 @@
 // The first tab is on the right in Arabic; everything uses start/end.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../features/accounts/data/account_review_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../routing/app_routes.dart';
 import '../../theme/z_tokens.dart';
@@ -33,7 +35,7 @@ List<String> _labels(AppLocalizations l10n) => [
   l10n.commonNavZaghlol,
 ];
 
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
@@ -48,8 +50,11 @@ class AppShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // T-311 (D-99): the Money tab (index 2) shows how many accounts and cards
+    // still wait for the one-by-one review.
+    final reviewCount = ref.watch(pendingAccountReviewCountProvider);
     // N-02: on a tab root, back goes to Home first, then exits.
     final body = PopScope(
       canPop: shell.currentIndex == 0,
@@ -66,6 +71,7 @@ class AppShell extends StatelessWidget {
       labels: _labels(l10n),
       addLabel: l10n.commonNavAddA11y,
       addCaption: l10n.commonNavAddLabel,
+      badges: {if (reviewCount > 0) 2: reviewCount},
     );
   }
 }

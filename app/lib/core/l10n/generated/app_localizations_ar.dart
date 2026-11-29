@@ -3171,6 +3171,146 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountsEditHidden => 'الحساب اتخفى. حركاته لسه محسوبة.';
 
   @override
+  String get accountReviewTitle => 'راجع حساباتك وكروتك';
+
+  @override
+  String accountReviewProgress(String current, String total) {
+    return '$current من $total';
+  }
+
+  @override
+  String get accountReviewIntro =>
+      'ده اللي لقيته في رسايلك. راجعه معايا في ثواني.';
+
+  @override
+  String accountReviewActivity(int count, String n, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n حركة · آخر واحدة $date',
+      many: '$n حركة · آخر واحدة $date',
+      few: '$n حركات · آخر واحدة $date',
+      two: 'حركتين · آخر واحدة $date',
+      one: 'حركة واحدة · آخر واحدة $date',
+      zero: 'لسه مفيش حركات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountReviewTypeLabel => 'النوع';
+
+  @override
+  String get accountReviewCurrencyLabel => 'العملة';
+
+  @override
+  String get accountReviewCurrencyEgp => 'جنيه';
+
+  @override
+  String get accountReviewCurrencyUsd => 'دولار';
+
+  @override
+  String get accountReviewCurrencyOther => 'عملة تانية';
+
+  @override
+  String get accountReviewCurrencyPickTitle => 'اختار العملة';
+
+  @override
+  String get accountReviewCurrencyLocked =>
+      'العملة مقفولة هنا لأن الحساب ليه حد ائتماني أو مربوط بكارت.';
+
+  @override
+  String accountReviewForeignNote(String cur) {
+    String _temp0 = intl.Intl.selectLogic(cur, {
+      'USD': 'بالدولار',
+      'EUR': 'باليورو',
+      'other': 'بعملة تانية',
+    });
+    return 'مشترياته $_temp0 هتتحسب بالجنيه لأن الكارت جنيه.';
+  }
+
+  @override
+  String get accountReviewLinkTitle => 'الكارت ده بيصرف من أنهي حساب؟';
+
+  @override
+  String get accountReviewLinkNone => 'مش مربوط';
+
+  @override
+  String get accountReviewLinkSuggested => 'مقترح';
+
+  @override
+  String get accountReviewLinkHint =>
+      'مش هنربطه غير لما تختار وتدوس «تمام، اللي بعده».';
+
+  @override
+  String get accountReviewNameLabel => 'الاسم';
+
+  @override
+  String get accountReviewNameError => 'اكتب اسم للحساب.';
+
+  @override
+  String get accountReviewNext => 'تمام، اللي بعده';
+
+  @override
+  String get accountReviewFinish => 'تمام، خلصت';
+
+  @override
+  String get accountReviewNotMine => 'ده مش بتاعي';
+
+  @override
+  String get accountReviewNotMineDone =>
+      'اخفيته. حركاته لسه محسوبة، وتقدر ترجعه من الحسابات المخفية.';
+
+  @override
+  String get accountReviewSaveFailed =>
+      'مقدرتش أحفظ. جرّب تاني، واللي كتبته لسه موجود.';
+
+  @override
+  String get accountReviewLinkedBlocked =>
+      'الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.';
+
+  @override
+  String get accountReviewCurrencyConfirmTitle => 'نغيّر العملة؟';
+
+  @override
+  String accountReviewCurrencyConfirmBody(String from, String to) {
+    return 'حركاته القديمة هتفضل بـ$from زي ما هي، ومفيش حاجة هتتحوّل. من دلوقتي الحساب ده بيتحسب بـ$to.';
+  }
+
+  @override
+  String get accountReviewCurrencyConfirmYes => 'أيوه، غيّر';
+
+  @override
+  String get accountReviewDoneTitle => 'خلصنا!';
+
+  @override
+  String get accountReviewDoneBody => 'كل حساباتك وكروتك اتراجعت.';
+
+  @override
+  String accountReviewBanner(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فيه $n حساب وكارت محتاجين مراجعة',
+      many: 'فيه $n حساب وكارت محتاجين مراجعة',
+      few: 'فيه $n حسابات وكروت محتاجة مراجعة',
+      two: 'فيه حسابين أو كروتين محتاجين مراجعة',
+      one: 'فيه حساب أو كارت محتاج مراجعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountReviewBannerAction => 'راجعهم';
+
+  @override
+  String get accountReviewHomeTip =>
+      'لقيت حسابات وكروت جديدة. تراجعهم معايا واحد واحد؟';
+
+  @override
+  String get accountReviewScanButton => 'راجع حساباتك واحد واحد';
+
+  @override
   String get accountsEditDuplicate => 'الكارت ده موجود، افتحه؟';
 
   @override

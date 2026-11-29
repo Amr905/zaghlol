@@ -4741,6 +4741,204 @@ abstract class AppLocalizations {
   /// **'الحساب اتخفى. حركاته لسه محسوبة.'**
   String get accountsEditHidden;
 
+  /// T · T-311
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع حساباتك وكروتك'**
+  String get accountReviewTitle;
+
+  /// L · step progress, digits rendered by the caller
+  ///
+  /// In ar, this message translates to:
+  /// **'{current} من {total}'**
+  String accountReviewProgress(String current, String total);
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'ده اللي لقيته في رسايلك. راجعه معايا في ثواني.'**
+  String get accountReviewIntro;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لسه مفيش حركات} =1{حركة واحدة · آخر واحدة {date}} =2{حركتين · آخر واحدة {date}} few{{n} حركات · آخر واحدة {date}} many{{n} حركة · آخر واحدة {date}} other{{n} حركة · آخر واحدة {date}}}'**
+  String accountReviewActivity(int count, String n, String date);
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get accountReviewTypeLabel;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get accountReviewCurrencyLabel;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'جنيه'**
+  String get accountReviewCurrencyEgp;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'دولار'**
+  String get accountReviewCurrencyUsd;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'عملة تانية'**
+  String get accountReviewCurrencyOther;
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار العملة'**
+  String get accountReviewCurrencyPickTitle;
+
+  /// H
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة مقفولة هنا لأن الحساب ليه حد ائتماني أو مربوط بكارت.'**
+  String get accountReviewCurrencyLocked;
+
+  /// N · cur = ISO code when there is one foreign currency, else other
+  ///
+  /// In ar, this message translates to:
+  /// **'مشترياته {cur, select, USD{بالدولار} EUR{باليورو} other{بعملة تانية}} هتتحسب بالجنيه لأن الكارت جنيه.'**
+  String accountReviewForeignNote(String cur);
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت ده بيصرف من أنهي حساب؟'**
+  String get accountReviewLinkTitle;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مربوط'**
+  String get accountReviewLinkNone;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'مقترح'**
+  String get accountReviewLinkSuggested;
+
+  /// H
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هنربطه غير لما تختار وتدوس «تمام، اللي بعده».'**
+  String get accountReviewLinkHint;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get accountReviewNameLabel;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم للحساب.'**
+  String get accountReviewNameError;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، اللي بعده'**
+  String get accountReviewNext;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، خلصت'**
+  String get accountReviewFinish;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش بتاعي'**
+  String get accountReviewNotMine;
+
+  /// N + common_action_undo · D-69
+  ///
+  /// In ar, this message translates to:
+  /// **'اخفيته. حركاته لسه محسوبة، وتقدر ترجعه من الحسابات المخفية.'**
+  String get accountReviewNotMineDone;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أحفظ. جرّب تاني، واللي كتبته لسه موجود.'**
+  String get accountReviewSaveFailed;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.'**
+  String get accountReviewLinkedBlocked;
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'نغيّر العملة؟'**
+  String get accountReviewCurrencyConfirmTitle;
+
+  /// D · from/to = currency codes
+  ///
+  /// In ar, this message translates to:
+  /// **'حركاته القديمة هتفضل بـ{from} زي ما هي، ومفيش حاجة هتتحوّل. من دلوقتي الحساب ده بيتحسب بـ{to}.'**
+  String accountReviewCurrencyConfirmBody(String from, String to);
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، غيّر'**
+  String get accountReviewCurrencyConfirmYes;
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصنا!'**
+  String get accountReviewDoneTitle;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'كل حساباتك وكروتك اتراجعت.'**
+  String get accountReviewDoneBody;
+
+  /// B · Money tab
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فيه حساب أو كارت محتاج مراجعة} =2{فيه حسابين أو كروتين محتاجين مراجعة} few{فيه {n} حسابات وكروت محتاجة مراجعة} many{فيه {n} حساب وكارت محتاجين مراجعة} other{فيه {n} حساب وكارت محتاجين مراجعة}}'**
+  String accountReviewBanner(int count, String n);
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'راجعهم'**
+  String get accountReviewBannerAction;
+
+  /// B · Home
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيت حسابات وكروت جديدة. تراجعهم معايا واحد واحد؟'**
+  String get accountReviewHomeTip;
+
+  /// B · S-06
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع حساباتك واحد واحد'**
+  String get accountReviewScanButton;
+
   /// S · same bank + last-4
   ///
   /// In ar, this message translates to:

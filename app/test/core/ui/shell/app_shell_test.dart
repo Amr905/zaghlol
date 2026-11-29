@@ -7,6 +7,7 @@ import 'package:zaghlol/core/theme/app_theme.dart';
 import 'package:zaghlol/core/theme/z_tokens.dart';
 import 'package:zaghlol/core/ui/shell/add_sheet.dart';
 import 'package:zaghlol/core/ui/shell/app_shell.dart';
+import 'package:zaghlol/features/accounts/data/account_review_providers.dart';
 
 import 'shell_harness.dart';
 
@@ -452,4 +453,22 @@ void main() {
       });
     }
   }
+
+  group('T-311 review badge on the Money tab', () {
+    testWidgets('shows how many accounts wait for review (en)', (tester) async {
+      await pumpShell(
+        tester,
+        overrides: [pendingAccountReviewCountProvider.overrideWithValue(3)],
+      );
+      expect(find.text('3'), findsOneWidget);
+    });
+
+    testWidgets('no badge at zero', (tester) async {
+      await pumpShell(
+        tester,
+        overrides: [pendingAccountReviewCountProvider.overrideWithValue(0)],
+      );
+      expect(find.text('0'), findsNothing);
+    });
+  });
 }
