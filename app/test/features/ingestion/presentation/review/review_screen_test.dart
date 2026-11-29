@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/ui/z_empty_state.dart';
+import 'package:zaghlol/core/ui/z_haptics.dart';
 import 'package:zaghlol/features/ingestion/presentation/review/review_header.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
@@ -471,6 +472,44 @@ void main() {
         expect(find.text(l.commonActionConfirm), findsNothing);
         expect(find.text(l.ingestionReviewUnreadEnter), findsOneWidget);
         expect(find.text(l.ingestionReviewGenLowConfidence), findsOneWidget);
+      });
+
+      testWidgets('a failed swipe-accept plays error, not confirm', (
+        tester,
+      ) async {
+        final roles = <ZUiHaptic>[];
+        ZHaptics.enabled = true;
+        ZHaptics.resetDebounce();
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(ZHaptics.channel, (c) async {
+              final hits = ((c.arguments as Map)['hits'] as List).toString();
+              for (final r in [ZUiHaptic.confirm, ZUiHaptic.error]) {
+                final exp = [
+                  for (final h in ZHaptics.uiHits(r))
+                    [h.atMs, h.strength.index, h.intensityPct],
+                ].toString();
+                if (exp == hits) roles.add(r);
+              }
+              return true;
+            });
+        addTearDown(
+          () => TestDefaultBinaryMessengerBinding
+              .instance
+              .defaultBinaryMessenger
+              .setMockMethodCallHandler(ZHaptics.channel, null),
+        );
+        final actions = FakeActions()..failWith = StateError('x');
+        await pumpReview(
+          tester,
+          reviewApp(
+            actions: actions,
+            queue: [sampleCards.whereType<SubscriptionCardModel>().first],
+          ),
+        );
+        await tester.drag(find.byType(Dismissible), const Offset(500, 0));
+        await tester.pumpAndSettle();
+        expect(roles.contains(ZUiHaptic.confirm), isFalse);
+        expect(roles, contains(ZUiHaptic.error));
       });
 
       testWidgets('a swipe on an incomplete suggestion saves nothing', (

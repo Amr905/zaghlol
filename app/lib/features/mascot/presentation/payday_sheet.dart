@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 // T-294: the payday celebration sheet (mockup B). Bottom sheet over Home with
 // the Rive bird in the payday moment, falling coins, the amount in its own
 // currency, an optional per-day line and two buttons. Coins and haptic beats
@@ -24,6 +25,8 @@ final Currency _egp = Currency.of('EGP');
 /// Length of the coin fall (08-mascot-motion: payday 1.6 s).
 const Duration kPaydayCoinsDuration = Duration(milliseconds: 1600);
 
+/// Largest bird box. On short screens or large text the box shrinks first
+/// (see `birdBox` in build), so the title stays in view above the fold.
 const double _birdBox = 170;
 
 /// Opens the sheet; [openBudget] runs after it closes from "Plan the month".
@@ -100,6 +103,11 @@ class _PaydaySheetState extends ConsumerState<PaydaySheet>
         perDay != null &&
         perDay.minor > 0;
     final reduce = _reduce;
+    final mq = MediaQuery.of(context);
+    final birdBox = math.min(
+      _birdBox,
+      mq.size.height / mq.textScaler.scale(1) * 0.4,
+    );
     // Design B order: bird, title, amount, per-day, buttons. ZSheetBody's title
     // slot sits above the body, so the sheet lays itself out here.
     final actions = Row(
@@ -131,13 +139,13 @@ class _PaydaySheetState extends ConsumerState<PaydaySheet>
         Center(
           child: SizedBox.square(
             key: const ValueKey('payday-bird-box'),
-            dimension: _birdBox,
+            dimension: birdBox,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const ZaghlolAvatar(
+                ZaghlolAvatar(
                   moment: ZaghlolMoment.payday,
-                  size: _birdBox,
+                  size: birdBox,
                   trimHeadroom: true,
                 ),
                 if (!reduce)

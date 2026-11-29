@@ -118,16 +118,19 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         });
   }
 
-  Future<void> _now(Future<void> Function() run) async {
+  /// Runs [run]; returns false (after a snackbar) when it failed.
+  Future<bool> _now(Future<void> Function() run) async {
     try {
       await run();
+      return true;
     } on Object {
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context).reviewErrorSaveFailed),
         ),
       );
+      return false;
     }
   }
 
@@ -304,8 +307,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       secondaryBackground: const _SwipeBg(accept: false),
       confirmDismiss: (dir) async {
         if (dir == DismissDirection.startToEnd) {
-          await _now(() => _accept(card));
-          unawaited(ZHaptics.ui(ZUiHaptic.confirm));
+          final ok = await _now(() => _accept(card));
+          unawaited(ZHaptics.ui(ok ? ZUiHaptic.confirm : ZUiHaptic.error));
         } else {
           unawaited(ZHaptics.ui(ZUiHaptic.tap));
           _dismissCard(card);

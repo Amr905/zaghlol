@@ -157,7 +157,11 @@ abstract final class ZHaptics {
   /// A sync handler decides one frame later (no timer). If it returns a
   /// [Future] this awaits it: success plays [role] (unless something played),
   /// a throw plays [ZUiHaptic.error] (unless something played) and is not
-  /// rethrown here beyond what the handler already handled.
+  /// rethrown here beyond what the handler already handled: the error is
+  /// reported to the zone so `PlatformDispatcher.onError` still sees it.
+  ///
+  /// `_seq` is global: any unrelated haptic in the window (e.g. a mascot
+  /// `oops`) also cancels the default. Harmless by design.
   static void withDefault(ZUiHaptic? role, FutureOr<void> Function()? handler) {
     final before = _seq;
     Object? result;
@@ -171,14 +175,18 @@ abstract final class ZHaptics {
     if (pending is Future) {
       unawaited(() async {
         var failed = false;
+        (Object, StackTrace)? error;
         try {
           await pending;
-        } catch (_) {
+        } catch (e, st) {
           failed = true;
+          error = (e, st);
         }
+        if (_seq == before && failed) unawaited(ui(ZUiHaptic.error));
+        // Keep the failure visible (PlatformDispatcher.onError diag event).
+        if (error != null) Zone.current.handleUncaughtError(error.$1, error.$2);
         if (_seq != before) return;
         if (failed) {
-          unawaited(ui(ZUiHaptic.error));
         } else if (role != null) {
           unawaited(ui(role));
         }
