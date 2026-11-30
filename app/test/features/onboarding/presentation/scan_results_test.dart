@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/features/accounts/data/account_review_providers.dart';
 import 'package:zaghlol/core/l10n/card_number.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/core/settings/settings_keys.dart';
@@ -103,6 +104,39 @@ Widget host(
 );
 
 void main() {
+  for (final pending in [0, 2]) {
+    testWidgets('T-311: review button only while $pending pending', (t) async {
+      await t.binding.setSurfaceSize(const Size(390, 900));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [
+            scanResultsProvider.overrideWith((ref) async => sample),
+            pendingAccountReviewCountProvider.overrideWithValue(pending),
+            languageProvider.overrideWith(
+              (ref) => Stream.value(LanguagePref.ar),
+            ),
+            digitsProvider.overrideWith((ref) => Stream.value(DigitsPref.auto)),
+          ],
+          child: MaterialApp(
+            theme: ZaghlolTheme.light,
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ScanResultsScreen(onDone: () {}),
+          ),
+        ),
+      );
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 300));
+      expect(
+        find.byKey(const ValueKey('scan-review-accounts')),
+        pending > 0 ? findsOneWidget : findsNothing,
+      );
+      expect(find.byKey(const ValueKey('scan-show-me')), findsOneWidget);
+    });
+  }
+
   testWidgets('embedded in a scroll view: no layout exception', (t) async {
     await t.pumpWidget(
       ProviderScope(

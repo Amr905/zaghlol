@@ -58,6 +58,13 @@ void _refresh(WidgetRef ref) {
 
 String _name(Account a) => formatAccountWithCard(a.label, a.last4);
 
+/// T-310: "this card is in EGP and the account is in USD" (short reason).
+String _mismatchText(AppLocalizations l, Account card, Account account) =>
+    l.accountsLinkCurrencyMismatch(
+      l.accountsCurrencyIs(card.defaultCurrency.code),
+      l.accountsCurrencyIs(account.defaultCurrency.code),
+    );
+
 Future<void> _run(
   BuildContext context,
   WidgetRef ref,
@@ -140,9 +147,28 @@ class _LinkPicker extends ConsumerWidget {
                       ),
                       title: Text(
                         _name(t.account),
-                        style: ZType.body.copyWith(color: c.text),
+                        style: ZType.body.copyWith(
+                          color: t.currencyMismatch ? c.textMuted : c.text,
+                        ),
                       ),
+                      // T-310 (D-98): another currency can't be linked; say
+                      // why instead of doing nothing.
+                      subtitle: t.currencyMismatch
+                          ? Text(
+                              _mismatchText(l, card, t.account),
+                              key: Key('card-link-mismatch-${t.account.id}'),
+                              style: ZType.caption.copyWith(color: c.textMuted),
+                            )
+                          : null,
                       onTap: () async {
+                        if (t.currencyMismatch) {
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            SnackBar(
+                              content: Text(_mismatchText(l, card, t.account)),
+                            ),
+                          );
+                          return;
+                        }
                         Navigator.of(context).pop();
                         await linkCardTo(context, ref, card, t.account.id);
                       },

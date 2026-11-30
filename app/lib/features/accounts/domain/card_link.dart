@@ -11,6 +11,7 @@ final class LinkTarget {
     this.account, {
     required this.sameBank,
     this.sameBalance = false,
+    this.currencyMismatch = false,
   });
 
   final Account account;
@@ -22,9 +23,20 @@ final class LinkTarget {
   /// currency): the messages show the same balance sequence.
   final bool sameBalance;
 
+  /// T-310: the account is in another currency than the card, so the card
+  /// can't spend from it (see [linkCurrencyMismatch]).
+  final bool currencyMismatch;
+
   /// Worth asking "Is this card on your (bank) account?" about.
-  bool get isSuggestion => sameBank;
+  bool get isSuggestion => sameBank && !currencyMismatch;
 }
+
+/// T-310 (D-98): a card spends from its account in that account's currency,
+/// so it can only be linked to an account of its own billing currency. A
+/// multi-currency account (one balance per currency) takes any card.
+bool linkCurrencyMismatch(Account card, Account account) =>
+    account.kind != AccountKind.multiCurrency &&
+    account.defaultCurrency != card.defaultCurrency;
 
 /// The latest reported balance of an account in one currency.
 typedef ReportedFigure = ({Money amount, DateTime asOf});
@@ -57,10 +69,16 @@ List<LinkTarget> orderLinkTargets({
       if (t != null && t.amount == e.value.amount) sameBalance = true;
     }
     out.add(
-      LinkTarget(a, sameBank: sameBank, sameBalance: sameBank && sameBalance),
+      LinkTarget(
+        a,
+        sameBank: sameBank,
+        sameBalance: sameBank && sameBalance,
+        currencyMismatch: linkCurrencyMismatch(card, a),
+      ),
     );
   }
-  int rank(LinkTarget t) => t.sameBalance ? 0 : (t.sameBank ? 1 : 2);
+  int rank(LinkTarget t) =>
+      t.currencyMismatch ? 3 : (t.sameBalance ? 0 : (t.sameBank ? 1 : 2));
   final indexed = [for (var i = 0; i < out.length; i++) (i, out[i])]
     ..sort((x, y) {
       final r = rank(x.$2).compareTo(rank(y.$2));

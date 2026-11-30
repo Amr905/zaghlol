@@ -35,6 +35,8 @@ const Set<String> _expectKeys = {
   'minDue',
   'dueDate',
   'statementDate',
+  'fee',
+  'feeCurrency',
   'problems',
   ...pipelineExpectKeys,
 };
@@ -228,6 +230,8 @@ FixtureOutcome runFixture(
     'currency': fields.amount?.currency.code,
     'originalAmount': fields.originalAmount?.toCanonicalString(),
     'originalCurrency': fields.originalAmount?.currency.code,
+    'fee': fields.fee?.toCanonicalString(),
+    'feeCurrency': fields.fee?.currency.code,
     'last4': fields.last4,
     'merchantClean': fields.merchant?.display,
     'merchantKey': fields.merchant?.key,

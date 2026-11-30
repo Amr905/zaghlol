@@ -141,7 +141,8 @@ final class DriftIngestStore implements IngestStorePort {
       'r.received_at AS raw_rx, t.is_user_verified, t.deleted_at, '
       't.category_source, t.merchant_raw, t.merchant_norm, '
       't.counterparty_kind, t.counterparty_value, t.reference_no, '
-      't.balance_after_minor, t.parse_confidence';
+      't.balance_after_minor, t.parse_confidence, t.amount_estimated, '
+      't.fx_rate_e9, t.fx_rate_source';
 
   static const String _candidateFrom =
       'FROM transactions t JOIN accounts a ON a.id = t.account_id '
@@ -197,7 +198,11 @@ final class DriftIngestStore implements IngestStorePort {
     return [for (final r in rows) _candidate(r)];
   });
 
-  TxnCandidate _candidate(QueryRow r) {
+  TxnCandidate _candidate(
+    QueryRow r, {
+    String? accountCurrency,
+    bool fxRateMissing = false,
+  }) {
     final currency = r.read<String>('currency');
     final originalMinor = r.readNullable<int>('original_amount_minor');
     final originalCurrency = r.readNullable<String>('original_currency');
@@ -232,8 +237,158 @@ final class DriftIngestStore implements IngestStorePort {
       parseConfidencePermille: confidence == null
           ? null
           : (confidence * 1000).round(),
+      amountEstimated: r.read<int>('amount_estimated') != 0,
+      fxRateE9: r.readNullable<int>('fx_rate_e9'),
+      fxRateSource: FxRateSource.tryCode(
+        r.readNullable<String>('fx_rate_source'),
+      ),
+      accountCurrency: accountCurrency,
+      fxRateMissing: fxRateMissing,
     );
   }
+
+  @override
+  Future<List<TxnCandidate>> foreignTwinCandidates({
+    required String institution,
+    required String direction,
+    required String originalCurrency,
+    required int originalMinor,
+    required int fromMs,
+    required int toMs,
+    bool includeRateMissing = false,
+  }) => guardRead(() async {
+    // FU-416: a row kept in the purchase's currency (no rate was known) is
+    // the same purchase by its amount; only while its fxRateMissing item is
+    // open (the user has not answered it).
+    const missing =
+        '(t.original_amount_minor IS NULL AND t.original_currency IS NULL '
+        'AND t.currency = ?3 AND t.amount_minor = ?4 '
+        'AND a.default_currency <> ?3 AND EXISTS (SELECT 1 FROM review_items '
+        'i WHERE i.txn_id = t.id AND i.resolved_at IS NULL AND i.kind = ?8 '
+        "AND json_valid(i.payload) AND json_extract(i.payload, '\$.reason') "
+        '= ?9))';
+    final rows = await _db
+        .customSelect(
+          'SELECT $_candidateColumns, a.default_currency AS acc_cur, '
+          '$missing AS fx_missing $_candidateFrom '
+          'WHERE a.institution_code = ?1 AND t.direction = ?2 '
+          'AND ((t.original_currency = ?3 AND t.original_amount_minor = ?4 '
+          'AND t.currency <> ?3) OR (?7 = 1 AND $missing)) '
+          'AND t.occurred_at BETWEEN ?5 AND ?6 '
+          'ORDER BY t.occurred_at, t.id LIMIT $_maxCandidates',
+          variables: [
+            Variable.withString(institution),
+            Variable.withString(direction),
+            Variable.withString(originalCurrency),
+            Variable.withInt(originalMinor),
+            Variable.withInt(fromMs),
+            Variable.withInt(toMs),
+            Variable.withInt(includeRateMissing ? 1 : 0),
+            Variable.withString(ReviewKind.lowConfidence),
+            Variable.withString(ReviewReason.fxRateMissing),
+          ],
+          readsFrom: {
+            _db.transactions,
+            _db.accounts,
+            _db.rawMessages,
+            _db.reviewItems,
+          },
+        )
+        .get();
+    return [
+      for (final r in rows)
+        _candidate(
+          r,
+          accountCurrency: r.read<String>('acc_cur'),
+          fxRateMissing: r.read<int>('fx_missing') != 0,
+        ),
+    ];
+  });
+
+  @override
+  Future<int> resolveOpenReviewsOf({
+    required String txnId,
+    required String reason,
+    required String resolution,
+    required int atMs,
+  }) => guardWrite(
+    () => _db.customUpdate(
+      'UPDATE review_items SET resolved_at = ?2, resolution = ?3 '
+      'WHERE txn_id = ?1 AND resolved_at IS NULL AND kind = ?4 '
+      "AND json_valid(payload) AND json_extract(payload, '\$.reason') = ?5",
+      variables: [
+        Variable.withString(txnId),
+        Variable.withInt(atMs),
+        Variable.withString(resolution),
+        Variable.withString(ReviewKind.lowConfidence),
+        Variable.withString(reason),
+      ],
+      updates: {_db.reviewItems},
+    ),
+  );
+
+  @override
+  Future<int?> dailyRateE9({
+    required String base,
+    required String quote,
+    required int notBeforeMs,
+  }) => guardRead(() async {
+    if (base == quote) return null;
+    final r = await _db
+        .customSelect(
+          'SELECT base, rate_e9 FROM fx_rates '
+          'WHERE ((base = ?1 AND quote = ?2) OR (base = ?2 AND quote = ?1)) '
+          'AND as_of >= ?3 ORDER BY (base = ?2) LIMIT 1',
+          variables: [
+            Variable.withString(base),
+            Variable.withString(quote),
+            Variable.withInt(notBeforeMs),
+          ],
+          readsFrom: {_db.fxRates},
+        )
+        .getSingleOrNull();
+    if (r == null) return null;
+    final rate = r.read<int>('rate_e9');
+    return r.read<String>('base') == base ? rate : inverseRateE9(rate);
+  });
+
+  @override
+  Future<void> insertResolvedReview({
+    required String id,
+    required String kind,
+    required String resolution,
+    required int atMs,
+    String? rawMessageId,
+    String? txnId,
+    Map<String, Object?>? payload,
+  }) => guardWrite(
+    () => _db
+        .into(_db.reviewItems)
+        .insert(
+          ReviewItemsCompanion.insert(
+            id: id,
+            kind: kind,
+            rawMessageId: Value(rawMessageId),
+            txnId: Value(txnId),
+            payload: Value(payload == null ? null : jsonEncode(payload)),
+            createdAt: atMs,
+            resolvedAt: Value(atMs),
+            resolution: Value(resolution),
+          ),
+        ),
+  );
+
+  @override
+  Future<bool> categoryExists(String id) => guardRead(() async {
+    final r = await _db
+        .customSelect(
+          'SELECT 1 AS x FROM categories WHERE id = ?1 AND is_archived = 0',
+          variables: [Variable.withString(id)],
+          readsFrom: {_db.categories},
+        )
+        .getSingleOrNull();
+    return r != null;
+  });
 
   @override
   Future<void> insertTxn(TxnInsert t) {
@@ -266,6 +421,9 @@ final class DriftIngestStore implements IngestStorePort {
         templateId: Value(t.templateId),
         parseConfidence: Value(_confidence(t.parseConfidencePermille)),
         dedupeKey: Value(t.dedupeKey),
+        amountEstimated: Value(t.amountEstimated ? 1 : 0),
+        fxRateE9: Value(t.fxRateE9),
+        fxRateSource: Value(t.fxRateSource?.code),
         createdAt: t.createdAtMs,
         updatedAt: t.createdAtMs,
       ),
@@ -513,6 +671,13 @@ final class DriftIngestStore implements IngestStorePort {
         categorySource: v(p.categorySource?.code),
         catalogMerchantId: v(p.catalogMerchantId),
         dedupeKey: v(p.dedupeKey),
+        amountEstimated: p.confirmFx == null
+            ? const Value.absent()
+            : const Value(0),
+        fxRateE9: v(p.confirmFx),
+        fxRateSource: p.confirmFx == null
+            ? const Value.absent()
+            : Value(FxRateSource.bank.code),
         updatedAt: Value(atMs),
       ),
     );

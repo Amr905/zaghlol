@@ -92,7 +92,16 @@ final class ImportedTxn {
     this.categoryId,
     this.note,
     this.source = TxnSource.csv,
+    this.amountEstimated = false,
+    this.fxRateE9,
+    this.fxRateSource,
   });
+
+  /// T-309: read from the FX columns of a current export (else defaults).
+  /// Only with an original amount and a rate (the table refuses otherwise).
+  final bool amountEstimated;
+  final int? fxRateE9;
+  final FxRateSource? fxRateSource;
 
   final String accountId;
   final TxnSource source;
@@ -439,9 +448,24 @@ class ImportCsvUseCase {
       if (original == null) return (ImportRowProblem.badOriginalAmount, null);
     }
     final categoryId = r[11].trim();
+    // T-309: the FX columns, when the file has them. A rate needs an
+    // original amount in another currency; an estimate needs both.
+    int? rate;
+    FxRateSource? rateSource;
+    var estimated = false;
+    if (r.length >= 20 &&
+        original != null &&
+        original.currency != amount.currency) {
+      rate = parseRateE9(_digits(r[18].trim()));
+      rateSource = rate == null ? null : FxRateSource.tryCode(r[19].trim());
+      estimated = rate != null && r[17].trim() == '1';
+    }
     return (
       null,
       ImportedTxn(
+        amountEstimated: estimated,
+        fxRateE9: rate,
+        fxRateSource: rateSource,
         accountId: accountId,
         direction: direction,
         status: status,

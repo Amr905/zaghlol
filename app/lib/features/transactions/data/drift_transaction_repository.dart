@@ -173,7 +173,10 @@ class DriftTransactionRepository implements TransactionRepository {
       final current = await _dao.byId(id);
       if (current == null || current.deletedAt != null) _notFound();
       var removed = const <String>[];
-      final newAmount = edit.amount;
+      final accountId = edit.accountId ?? current.accountId;
+      final accountCurrency = await _dao.accountCurrencyOf(accountId);
+      final fx = _fxOf(current, edit, accountCurrency);
+      final newAmount = fx?.amount ?? edit.amount;
       if (newAmount != null &&
           _onAmountChange != null &&
           newAmount.minor != current.amountMinor) {
@@ -218,10 +221,106 @@ class DriftTransactionRepository implements TransactionRepository {
         isUserVerified: const Value(1),
         updatedAt: Value(now),
       );
-      if (edit.amount != null) patch = patch.withAmount(edit.amount!);
+      if (newAmount != null) patch = patch.withAmount(newAmount);
+      if (fx != null) {
+        // T-309: the user's amount or rate is exact (never ≈ again).
+        patch = patch.copyWith(
+          amountEstimated: const Value(0),
+          fxRateE9: Value(fx.rateE9),
+          fxRateSource: Value(
+            fx.rateE9 == null ? null : FxRateSource.user.code,
+          ),
+        );
+        if (fx.dropOriginal) {
+          patch = patch.withOriginalAmount(null);
+        } else if (fx.original != null) {
+          patch = patch.withOriginalAmount(fx.original);
+        }
+      }
       if ((await _dao.updateById(id, patch)) != 1) _notFound();
-      return EditOutcome(_toRecord((await _dao.byId(id))!), removed);
+      final updated = (await _dao.byId(id))!;
+      if (accountCurrency != null && updated.currency == accountCurrency) {
+        // FU-418: the row is in its account's currency now: the
+        // «ما عرفناش السعر» item is answered.
+        await _dao.resolveOpenReviewsOf(
+          id,
+          reason: _fxRateMissingReason,
+          resolution: _fxRateMissingUserResolution,
+          at: now,
+        );
+      }
+      return EditOutcome(_toRecord(updated), removed);
     });
+  }
+
+  /// T-309 (D-97): the new amount and rate of an edit of a row with a
+  /// foreign original amount, or null when the edit does not touch the
+  /// conversion. [TransactionEdit.fx] needs a stored original in another
+  /// currency and gives an amount in the row's currency (else
+  /// `TXN_INVALID`). A plain amount edit of a converted row counts as the
+  /// user's amount: exact, never ≈ again; in the row's (or any other
+  /// currency than the original's) it is the billed amount (source `user`,
+  /// implied rate); in the original's own currency nothing is converted
+  /// any more (original, rate and source cleared).
+  ///
+  /// A row kept in the purchase's currency (no rate was known) takes an
+  /// [FxBilledAmount] only in its account's currency [accountCurrency]
+  /// (FU-418); the kept amount becomes the original.
+  _FxEdit? _fxOf(
+    TransactionRow current,
+    TransactionEdit edit,
+    String? accountCurrency,
+  ) {
+    final original = current.originalAmount;
+    final rowCurrency = Currency.tryOf(current.currency);
+    final fx = edit.fx;
+    final foreign =
+        original != null &&
+        rowCurrency != null &&
+        original.currency != rowCurrency;
+    if (fx == null) {
+      final amount = edit.amount;
+      if (amount == null || !foreign) return null;
+      if (current.amountEstimated == 0 && current.fxRateSource == null) {
+        return null;
+      }
+      if (amount.currency == original.currency) {
+        return _FxEdit(amount, dropOriginal: true);
+      }
+      final rate = impliedRateE9(original, amount);
+      return rate == null ? null : _FxEdit(amount, rateE9: rate);
+    }
+    if (!foreign) {
+      // T-309: a row kept in the purchase's currency (no rate was known):
+      // the user's billed amount in the account's currency makes the
+      // stored amount the original.
+      final kept = rowCurrency == null
+          ? null
+          : Money.tryMinor(rowCurrency, current.amountMinor);
+      if (original == null &&
+          kept != null &&
+          kept.isPositive &&
+          fx is FxBilledAmount &&
+          fx.billed.isPositive &&
+          fx.billed.currency != rowCurrency &&
+          fx.billed.currency.code == accountCurrency) {
+        final rate = impliedRateE9(kept, fx.billed);
+        if (rate == null) _invalid();
+        return _FxEdit(fx.billed, rateE9: rate, original: kept);
+      }
+      _invalid();
+    }
+    switch (fx) {
+      case FxBilledAmount(:final billed):
+        if (billed.currency != rowCurrency || !billed.isPositive) _invalid();
+        final rate = impliedRateE9(original, billed);
+        if (rate == null) _invalid();
+        return _FxEdit(billed, rateE9: rate);
+      case FxUserRate(:final rateE9):
+        final billed = convertAtRate(original, rowCurrency, rateE9);
+        if (billed == null) _invalid();
+        return _FxEdit(billed, rateE9: rateE9);
+    }
   }
 
   @override
@@ -308,6 +407,9 @@ class DriftTransactionRepository implements TransactionRepository {
     counterpartyKind: r.counterpartyKind,
     counterpartyValue: r.counterpartyValue,
     transferPairId: r.transferPairId,
+    amountEstimated: r.amountEstimated == 1,
+    fxRateE9: r.fxRateE9,
+    fxRateSource: FxRateSource.tryCode(r.fxRateSource),
     deletedAt: r.deletedAt == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(r.deletedAt!, isUtc: true),
@@ -350,4 +452,32 @@ class DriftTransactionRepository implements TransactionRepository {
         ? t
         : String.fromCharCodes(runes.take(maxRunes));
   }
+}
+
+/// `review_items` payload reason / resolution of the T-309 rate-missing
+/// item (`ReviewReason` in the review DAO; repeated to keep this layer off
+/// the review DAO).
+const String _fxRateMissingReason = 'fxRateMissing';
+const String _fxRateMissingUserResolution = 'fx_user_amount';
+
+/// T-309: what an edit writes to the conversion of a row.
+final class _FxEdit {
+  const _FxEdit(
+    this.amount, {
+    this.rateE9,
+    this.original,
+    this.dropOriginal = false,
+  });
+
+  final Money amount;
+
+  /// Null with [dropOriginal]: nothing is converted any more.
+  final int? rateE9;
+
+  /// Set as the new original (a kept row's amount).
+  final Money? original;
+  final bool dropOriginal;
+
+  @override
+  String toString() => '_FxEdit';
 }

@@ -1804,6 +1804,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String transactionsFxApproxAmount(String amount) {
+    return '≈ $amount';
+  }
+
+  @override
+  String transactionsFxRateLine(String original, String rate) {
+    return '$original × $rate';
+  }
+
+  @override
+  String get transactionsFxEstimateChip =>
+      'Approximate until the bank confirms';
+
+  @override
+  String get transactionsDetailFieldOriginal => 'Original';
+
+  @override
+  String get transactionsDetailFieldRate => 'Rate';
+
+  @override
+  String transactionsFxRateValue(String rate, String source, String date) {
+    return '$rate · $source · $date';
+  }
+
+  @override
+  String get transactionsFxSourceBank => 'Bank rate';
+
+  @override
+  String get transactionsFxSourceDaily => 'Today\'s rate';
+
+  @override
+  String get transactionsFxSourceUser => 'Your rate';
+
+  @override
+  String get transactionsDetailFieldFee => 'Fee';
+
+  @override
+  String get transactionsFxRateMissing =>
+      'We don\'t know the rate. Enter the amount in EGP';
+
+  @override
+  String get transactionsFxActionBilled => 'I have the amount in EGP';
+
+  @override
+  String transactionsFxActionBilledOther(String currency) {
+    return 'I have the amount in $currency';
+  }
+
+  @override
+  String get transactionsFxActionRate => 'Change the rate';
+
+  @override
+  String get transactionsFxBilledTitle => 'How much did the bank charge?';
+
+  @override
+  String transactionsFxRateTitle(String from, String to) {
+    return '1 $from in $to?';
+  }
+
+  @override
+  String get transactionsFxRateInvalid => 'Enter a valid rate, like 50.25';
+
+  @override
+  String get transactionsFxSaved => 'Done, the amount is exact now';
+
+  @override
+  String get transactionsListDayApproxA11y => 'Includes approximate amounts';
+
+  @override
   String get transactionsDetailFieldCard => 'Card';
 
   @override
@@ -2808,6 +2877,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsCardsOnAccount => 'Cards on this account';
 
   @override
+  String get accountsMonthTitle => 'This month';
+
+  @override
+  String get accountsMonthIn => 'Money in';
+
+  @override
+  String get accountsMonthOut => 'Money out';
+
+  @override
+  String get accountsMonthLeft => 'Left';
+
+  @override
+  String get accountsCardsDrawFrom => 'Spends from this account';
+
+  @override
+  String accountsCurrencyGroup(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'EGP': 'In Egyptian pounds',
+      'USD': 'In US dollars',
+      'EUR': 'In euros',
+      'other': 'In $code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String accountsCurrencyIs(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'EGP': 'in Egyptian pounds',
+      'USD': 'in US dollars',
+      'EUR': 'in euros',
+      'other': 'in $code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String accountsLinkCurrencyMismatch(String card, String account) {
+    return 'This card is $card and the account is $account';
+  }
+
+  @override
+  String get accountsOverviewAddOtherCurrency =>
+      'Add an account or card in another currency';
+
+  @override
   String get accountsSetCurrentAmount => 'Set current amount';
 
   @override
@@ -2974,6 +3089,141 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountsEditHidden =>
       'Account hidden. Its transactions still count.';
+
+  @override
+  String get accountReviewTitle => 'Review your accounts and cards';
+
+  @override
+  String accountReviewProgress(String current, String total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get accountReviewIntro =>
+      'Here\'s what I found in your messages. Let\'s check it together.';
+
+  @override
+  String accountReviewActivity(int count, String n, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n transactions · last one $date',
+      one: '1 transaction · last one $date',
+      zero: 'No transactions yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountReviewTypeLabel => 'Type';
+
+  @override
+  String get accountReviewCurrencyLabel => 'Currency';
+
+  @override
+  String get accountReviewCurrencyEgp => 'Pound';
+
+  @override
+  String get accountReviewCurrencyUsd => 'Dollar';
+
+  @override
+  String get accountReviewCurrencyOther => 'Other currency';
+
+  @override
+  String get accountReviewCurrencyPickTitle => 'Choose a currency';
+
+  @override
+  String get accountReviewCurrencyLocked =>
+      'The currency is locked here because the account has a credit limit or is linked to a card.';
+
+  @override
+  String accountReviewForeignNote(String cur) {
+    String _temp0 = intl.Intl.selectLogic(cur, {
+      'USD': 'dollar',
+      'EUR': 'euro',
+      'other': 'foreign-currency',
+    });
+    return 'Its $_temp0 purchases will count in pounds because the card is in pounds.';
+  }
+
+  @override
+  String get accountReviewLinkTitle =>
+      'Which account does this card spend from?';
+
+  @override
+  String get accountReviewLinkNone => 'Not linked';
+
+  @override
+  String get accountReviewLinkSuggested => 'Suggested';
+
+  @override
+  String get accountReviewLinkHint =>
+      'Nothing is linked until you pick one and tap Next.';
+
+  @override
+  String get accountReviewNameLabel => 'Name';
+
+  @override
+  String get accountReviewNameError => 'Enter a name.';
+
+  @override
+  String get accountReviewNext => 'Looks right, next';
+
+  @override
+  String get accountReviewFinish => 'Looks right, finish';
+
+  @override
+  String get accountReviewNotMine => 'This isn\'t mine';
+
+  @override
+  String get accountReviewNotMineDone =>
+      'Hidden. Its transactions still count, and you can bring it back from hidden accounts.';
+
+  @override
+  String get accountReviewSaveFailed =>
+      'Couldn\'t save. Try again; what you typed is still here.';
+
+  @override
+  String get accountReviewLinkedBlocked =>
+      'This account is linked to a card. Unlink it first, then change the type.';
+
+  @override
+  String get accountReviewCurrencyConfirmTitle => 'Change the currency?';
+
+  @override
+  String accountReviewCurrencyConfirmBody(String from, String to) {
+    return 'Its old transactions stay in $from as they are, and nothing is converted. From now on this account is counted in $to.';
+  }
+
+  @override
+  String get accountReviewCurrencyConfirmYes => 'Yes, change it';
+
+  @override
+  String get accountReviewDoneTitle => 'All done!';
+
+  @override
+  String get accountReviewDoneBody => 'Every account and card is reviewed.';
+
+  @override
+  String accountReviewBanner(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n accounts and cards need a review',
+      one: '1 account or card needs a review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountReviewBannerAction => 'Review';
+
+  @override
+  String get accountReviewHomeTip =>
+      'I found new accounts and cards. Review them one by one?';
+
+  @override
+  String get accountReviewScanButton => 'Review your accounts one by one';
 
   @override
   String get accountsEditDuplicate => 'This card already exists — open it?';

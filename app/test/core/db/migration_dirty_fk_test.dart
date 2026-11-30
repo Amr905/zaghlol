@@ -61,7 +61,7 @@ void main() {
       final db = (result as DbOpened<AppDatabase>).db;
       addTearDown(db.close);
       expect(result.migratedFrom, 6);
-      expect(await userVersionOf(db), 7);
+      expect(await userVersionOf(db), appSchemaVersion);
       expect(world.files.migrateTmp.existsSync(), isFalse);
 
       final rows = await db

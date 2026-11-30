@@ -109,6 +109,10 @@ const Set<String> templateGroupNames = {
   'mindue',
   'duedate',
   'stmtdate',
+  // T-309: a conversion / foreign-transaction fee in the same message, in
+  // `feecur` (absent: the charge's currency). Never added to the amount.
+  'fee',
+  'feecur',
 };
 
 /// A pattern compiled once at load. [source] is the text as written in the

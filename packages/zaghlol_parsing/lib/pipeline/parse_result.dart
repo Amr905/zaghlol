@@ -141,7 +141,12 @@ final class ParsedFields {
     required this.time,
     required this.occurredAt,
     required this.occurredAtSource,
+    this.fee,
   });
+
+  /// T-309: a conversion / foreign-transaction fee stated beside the charge.
+  /// Stored as its own fee row, never added to [amount].
+  final Money? fee;
 
   /// Amount in the account currency (the billed amount for a foreign-currency
   /// purchase). Null only for balance-only notices.

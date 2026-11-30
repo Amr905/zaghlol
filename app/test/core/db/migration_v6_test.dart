@@ -20,6 +20,7 @@ import '../../support/file_snapshot.dart';
 import 'db_open_harness.dart';
 import 'financial_fixtures.dart' show failureOf;
 import 'migration_harness_test.dart' show settle;
+import 'v8_columns.dart';
 import 'migration_v2_test.dart' show dumpShape, freshShape;
 import 'migration_v3_test.dart' show dumpEntries;
 import 'migration_v4_test.dart' show rowsOf;
@@ -134,6 +135,8 @@ void main() {
             for (final r in rows) {...r}..remove('linked_account_id'),
           ];
         }
+        // v8 (T-309) added the FX columns to `transactions`.
+        if (t == 'transactions') rows = withoutV8Columns(rows);
         expect(rows, before[t], reason: t);
       }
 

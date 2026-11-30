@@ -153,6 +153,9 @@ String dedupeKeyOf(String institution, TxnDirection direction, Money amount) {
   return 'd1|$institution|${direction.code}|${s.currency}|${s.minor}';
 }
 
+/// T-309: the category of a fee row («رسوم»), used when the catalog has it.
+const String kFxFeeCategoryId = 'sys:fees';
+
 /// Dedupe 2 compares within a status class: `declined` only with
 /// `declined`; `pending` and `posted` with each other.
 String statusClassOf(TxnStatus status) => switch (status) {

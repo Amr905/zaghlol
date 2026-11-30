@@ -31,10 +31,33 @@ final class TxnCandidate {
     this.referenceNo,
     this.balanceAfterMinor,
     this.parseConfidencePermille,
+    this.amountEstimated = false,
+    this.fxRateE9,
+    this.fxRateSource,
+    this.accountCurrency,
+    this.fxRateMissing = false,
   });
 
   final String id;
   final String accountId;
+
+  /// T-309 (FU-416): the account's `default_currency`, when the query
+  /// reads it (foreign-twin candidates only).
+  final String? accountCurrency;
+
+  /// T-309 (FU-416): a purchase kept in its own currency on an account in
+  /// another one because no rate was known (no original, an open
+  /// `fxRateMissing` item); a copy with the bank's amount converts it.
+  final bool fxRateMissing;
+
+  /// T-309: the amount is a daily-rate estimate (≈) awaiting the bank.
+  final bool amountEstimated;
+
+  /// T-309: `transactions.fx_rate_e9`.
+  final int? fxRateE9;
+
+  /// T-309: `transactions.fx_rate_source` (null: none).
+  final FxRateSource? fxRateSource;
 
   /// The last-4 of the transaction's account (transactions have none).
   final String? accountLast4;
@@ -133,11 +156,19 @@ final class TxnInsert {
     this.templateId,
     this.parseConfidencePermille,
     this.dedupeKey,
+    this.amountEstimated = false,
+    this.fxRateE9,
+    this.fxRateSource,
   });
 
   final String id;
   final String accountId;
   final String rawMessageId;
+
+  /// T-309 (D-97): see `transactions.amount_estimated` / `fx_rate_*`.
+  final bool amountEstimated;
+  final int? fxRateE9;
+  final FxRateSource? fxRateSource;
   final TxnSource source;
   final TxnDirection direction;
   final TxnStatus status;
@@ -183,7 +214,12 @@ final class TxnPatch {
     this.categorySource,
     this.catalogMerchantId,
     this.dedupeKey,
+    this.confirmFx,
   });
+
+  /// T-309: the bank's amount replaced an estimate: `amount_estimated` = 0,
+  /// `fx_rate_source` = bank and this rate (with [amount]).
+  final int? confirmFx;
 
   final String? accountId;
   final TxnStatus? status;
@@ -216,7 +252,8 @@ final class TxnPatch {
       categoryId == null &&
       categorySource == null &&
       catalogMerchantId == null &&
-      dedupeKey == null;
+      dedupeKey == null &&
+      confirmFx == null;
 
   @override
   String toString() => 'TxnPatch';

@@ -2391,6 +2391,119 @@
       }
     }
   },
+  "transactionsFxApproxAmount": "≈ {amount}",
+  "@transactionsFxApproxAmount": {
+    "description": "L · T-309 an estimated amount (daily rate, the bank hasn't confirmed)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxRateLine": "{original} × {rate}",
+  "@transactionsFxRateLine": {
+    "description": "L · T-309 under a converted amount: original × rate",
+    "placeholders": {
+      "original": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxEstimateChip": "تقريبي لحد ما البنك يأكد",
+  "@transactionsFxEstimateChip": {
+    "description": "C · T-309 detail chip on an estimate"
+  },
+  "transactionsDetailFieldOriginal": "الأصلي",
+  "@transactionsDetailFieldOriginal": {
+    "description": "L · T-309"
+  },
+  "transactionsDetailFieldRate": "السعر",
+  "@transactionsDetailFieldRate": {
+    "description": "L · T-309"
+  },
+  "transactionsFxRateValue": "{rate} · {source} · {date}",
+  "@transactionsFxRateValue": {
+    "description": "L · T-309 rate, where it came from, its date",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxSourceBank": "سعر البنك",
+  "@transactionsFxSourceBank": {
+    "description": "L · T-309"
+  },
+  "transactionsFxSourceDaily": "سعر النهارده",
+  "@transactionsFxSourceDaily": {
+    "description": "L · T-309"
+  },
+  "transactionsFxSourceUser": "سعرك",
+  "@transactionsFxSourceUser": {
+    "description": "L · T-309"
+  },
+  "transactionsDetailFieldFee": "الرسوم",
+  "@transactionsDetailFieldFee": {
+    "description": "L · T-309 the fee row linked to the purchase"
+  },
+  "transactionsFxRateMissing": "ما عرفناش السعر، اكتب المبلغ بالجنيه",
+  "@transactionsFxRateMissing": {
+    "description": "L · T-309 banner on a purchase kept in its own currency"
+  },
+  "transactionsFxActionBilled": "عندي المبلغ بالجنيه",
+  "@transactionsFxActionBilled": {
+    "description": "B · T-309 type the billed amount"
+  },
+  "transactionsFxActionBilledOther": "عندي المبلغ بالـ{currency}",
+  "@transactionsFxActionBilledOther": {
+    "description": "B · T-309 same, account not in EGP",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxActionRate": "غيّر السعر",
+  "@transactionsFxActionRate": {
+    "description": "B · T-309 type the rate"
+  },
+  "transactionsFxBilledTitle": "البنك خصم كام؟",
+  "@transactionsFxBilledTitle": {
+    "description": "T · T-309 sheet title"
+  },
+  "transactionsFxRateTitle": "١ {from} بكام {to}؟",
+  "@transactionsFxRateTitle": {
+    "description": "T · T-309 sheet title; codes",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFxRateInvalid": "اكتب السعر صح، زي ٥٠٫٢٥",
+  "@transactionsFxRateInvalid": {
+    "description": "E · T-309"
+  },
+  "transactionsFxSaved": "تمام، المبلغ بقى مظبوط",
+  "@transactionsFxSaved": {
+    "description": "S · T-309 toast"
+  },
+  "transactionsListDayApproxA11y": "فيه مبالغ تقريبية",
+  "@transactionsListDayApproxA11y": {
+    "description": "A · T-309 day header with an estimate"
+  },
   "transactionsDetailFieldCard": "الكارت",
   "@transactionsDetailFieldCard": {
     "description": "L · opens S-41"
@@ -3836,6 +3949,60 @@
   "@accountsCardsOnAccount": {
     "description": "T · T-266"
   },
+  "accountsMonthTitle": "الشهر ده",
+  "@accountsMonthTitle": {
+    "description": "T · T-310 · account detail: this cycle's in / out / left"
+  },
+  "accountsMonthIn": "داخل",
+  "@accountsMonthIn": {
+    "description": "L · T-310"
+  },
+  "accountsMonthOut": "خارج",
+  "@accountsMonthOut": {
+    "description": "L · T-310"
+  },
+  "accountsMonthLeft": "فاضل",
+  "@accountsMonthLeft": {
+    "description": "L · T-310"
+  },
+  "accountsCardsDrawFrom": "بتسحب من الحساب ده",
+  "@accountsCardsDrawFrom": {
+    "description": "C · T-310 · under an account on the Money tab: its linked cards"
+  },
+  "accountsCurrencyGroup": "{code, select, EGP{بالجنيه} USD{بالدولار} EUR{باليورو} other{بـ{code}}}",
+  "@accountsCurrencyGroup": {
+    "description": "T · T-310 · Money tab group header per currency",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsCurrencyIs": "{code, select, EGP{بالجنيه} USD{بالدولار} EUR{باليورو} other{بـ{code}}}",
+  "@accountsCurrencyIs": {
+    "description": "C · T-310 · 'in <currency>' inside a sentence",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsLinkCurrencyMismatch": "الكارت ده {card} والحساب {account}",
+  "@accountsLinkCurrencyMismatch": {
+    "description": "S · T-310 · ACC_CURRENCY_MISMATCH: card and account are in different currencies",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOverviewAddOtherCurrency": "ضيف حساب أو كارت بعملة تانية",
+  "@accountsOverviewAddOtherCurrency": {
+    "description": "B · T-310 · opens the add-account flow with a currency picker"
+  },
   "accountsSetCurrentAmount": "حط المبلغ اللي في الحساب دلوقتي",
   "@accountsSetCurrentAmount": {
     "description": "B · T-266"
@@ -4058,6 +4225,178 @@
   "accountsEditHidden": "الحساب اتخفى. حركاته لسه محسوبة.",
   "@accountsEditHidden": {
     "description": "N + common_action_undo · D-69"
+  },
+  "accountReviewTitle": "راجع حساباتك وكروتك",
+  "@accountReviewTitle": {
+    "description": "T · T-311"
+  },
+  "accountReviewProgress": "{current} من {total}",
+  "@accountReviewProgress": {
+    "description": "L · step progress, digits rendered by the caller",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "accountReviewIntro": "ده اللي لقيته في رسايلك. راجعه معايا في ثواني.",
+  "@accountReviewIntro": {
+    "description": "B"
+  },
+  "accountReviewActivity": "{count, plural, =0{لسه مفيش حركات} =1{حركة واحدة · آخر واحدة {date}} =2{حركتين · آخر واحدة {date}} few{{n} حركات · آخر واحدة {date}} many{{n} حركة · آخر واحدة {date}} other{{n} حركة · آخر واحدة {date}}}",
+  "@accountReviewActivity": {
+    "description": "L",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accountReviewTypeLabel": "النوع",
+  "@accountReviewTypeLabel": {
+    "description": "L"
+  },
+  "accountReviewCurrencyLabel": "العملة",
+  "@accountReviewCurrencyLabel": {
+    "description": "L"
+  },
+  "accountReviewCurrencyEgp": "جنيه",
+  "@accountReviewCurrencyEgp": {
+    "description": "C"
+  },
+  "accountReviewCurrencyUsd": "دولار",
+  "@accountReviewCurrencyUsd": {
+    "description": "C"
+  },
+  "accountReviewCurrencyOther": "عملة تانية",
+  "@accountReviewCurrencyOther": {
+    "description": "C"
+  },
+  "accountReviewCurrencyPickTitle": "اختار العملة",
+  "@accountReviewCurrencyPickTitle": {
+    "description": "T"
+  },
+  "accountReviewCurrencyLocked": "العملة مقفولة هنا لأن الحساب ليه حد ائتماني أو مربوط بكارت.",
+  "@accountReviewCurrencyLocked": {
+    "description": "H"
+  },
+  "accountReviewForeignNote": "مشترياته {cur, select, USD{بالدولار} EUR{باليورو} other{بعملة تانية}} هتتحسب بالجنيه لأن الكارت جنيه.",
+  "@accountReviewForeignNote": {
+    "description": "N · cur = ISO code when there is one foreign currency, else other",
+    "placeholders": {
+      "cur": {
+        "type": "String"
+      }
+    }
+  },
+  "accountReviewLinkTitle": "الكارت ده بيصرف من أنهي حساب؟",
+  "@accountReviewLinkTitle": {
+    "description": "L"
+  },
+  "accountReviewLinkNone": "مش مربوط",
+  "@accountReviewLinkNone": {
+    "description": "C"
+  },
+  "accountReviewLinkSuggested": "مقترح",
+  "@accountReviewLinkSuggested": {
+    "description": "C"
+  },
+  "accountReviewLinkHint": "مش هنربطه غير لما تختار وتدوس «تمام، اللي بعده».",
+  "@accountReviewLinkHint": {
+    "description": "H"
+  },
+  "accountReviewNameLabel": "الاسم",
+  "@accountReviewNameLabel": {
+    "description": "L"
+  },
+  "accountReviewNameError": "اكتب اسم للحساب.",
+  "@accountReviewNameError": {
+    "description": "E"
+  },
+  "accountReviewNext": "تمام، اللي بعده",
+  "@accountReviewNext": {
+    "description": "B"
+  },
+  "accountReviewFinish": "تمام، خلصت",
+  "@accountReviewFinish": {
+    "description": "B"
+  },
+  "accountReviewNotMine": "ده مش بتاعي",
+  "@accountReviewNotMine": {
+    "description": "B"
+  },
+  "accountReviewNotMineDone": "اخفيته. حركاته لسه محسوبة، وتقدر ترجعه من الحسابات المخفية.",
+  "@accountReviewNotMineDone": {
+    "description": "N + common_action_undo · D-69"
+  },
+  "accountReviewSaveFailed": "مقدرتش أحفظ. جرّب تاني، واللي كتبته لسه موجود.",
+  "@accountReviewSaveFailed": {
+    "description": "E"
+  },
+  "accountReviewLinkedBlocked": "الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.",
+  "@accountReviewLinkedBlocked": {
+    "description": "E"
+  },
+  "accountReviewCurrencyConfirmTitle": "نغيّر العملة؟",
+  "@accountReviewCurrencyConfirmTitle": {
+    "description": "T"
+  },
+  "accountReviewCurrencyConfirmBody": "حركاته القديمة هتفضل بـ{from} زي ما هي، ومفيش حاجة هتتحوّل. من دلوقتي الحساب ده بيتحسب بـ{to}.",
+  "@accountReviewCurrencyConfirmBody": {
+    "description": "D · from/to = currency codes",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "accountReviewCurrencyConfirmYes": "أيوه، غيّر",
+  "@accountReviewCurrencyConfirmYes": {
+    "description": "B"
+  },
+  "accountReviewDoneTitle": "خلصنا!",
+  "@accountReviewDoneTitle": {
+    "description": "T"
+  },
+  "accountReviewDoneBody": "كل حساباتك وكروتك اتراجعت.",
+  "@accountReviewDoneBody": {
+    "description": "B"
+  },
+  "accountReviewBanner": "{count, plural, =1{فيه حساب أو كارت محتاج مراجعة} =2{فيه حسابين أو كروتين محتاجين مراجعة} few{فيه {n} حسابات وكروت محتاجة مراجعة} many{فيه {n} حساب وكارت محتاجين مراجعة} other{فيه {n} حساب وكارت محتاجين مراجعة}}",
+  "@accountReviewBanner": {
+    "description": "B · Money tab",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "accountReviewBannerAction": "راجعهم",
+  "@accountReviewBannerAction": {
+    "description": "B"
+  },
+  "accountReviewHomeTip": "لقيت حسابات وكروت جديدة. تراجعهم معايا واحد واحد؟",
+  "@accountReviewHomeTip": {
+    "description": "B · Home"
+  },
+  "accountReviewScanButton": "راجع حساباتك واحد واحد",
+  "@accountReviewScanButton": {
+    "description": "B · S-06"
   },
   "accountsEditDuplicate": "الكارت ده موجود، افتحه؟",
   "@accountsEditDuplicate": {
