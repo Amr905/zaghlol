@@ -186,6 +186,7 @@ final class FaultyStore implements IngestStorePort {
     required int originalMinor,
     required int fromMs,
     required int toMs,
+    bool includeRateMissing = false,
   }) => _step(
     () => _inner.foreignTwinCandidates(
       institution: institution,
@@ -194,6 +195,21 @@ final class FaultyStore implements IngestStorePort {
       originalMinor: originalMinor,
       fromMs: fromMs,
       toMs: toMs,
+      includeRateMissing: includeRateMissing,
+    ),
+  );
+  @override
+  Future<int> resolveOpenReviewsOf({
+    required String txnId,
+    required String reason,
+    required String resolution,
+    required int atMs,
+  }) => _step(
+    () => _inner.resolveOpenReviewsOf(
+      txnId: txnId,
+      reason: reason,
+      resolution: resolution,
+      atMs: atMs,
     ),
   );
   @override

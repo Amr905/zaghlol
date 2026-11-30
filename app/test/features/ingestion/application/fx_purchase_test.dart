@@ -62,7 +62,8 @@ final String _bank =
     ${_t('fxa.sms', 'card_purchase_fx', '^zbank: purchase (?<ocur>usd) $_oamt$_m$_card$_billed$_fee$_ref\$')},
     ${_t('hold.sms', 'pending_auth', '^zbank: hold (?<cur>usd) $_amt$_m$_card\$')},
     ${_t('fxa.notif', 'card_purchase_fx', '^purchase (?<ocur>usd) $_oamt$_m$_billed$_fee$_ref\$', channel: 'notification')},
-    ${_t('fxb.notif', 'card_purchase_fx', '^purchase (?<cur>usd) $_amt$_m$_ref\$', channel: 'notification')}
+    ${_t('fxb.notif', 'card_purchase_fx', '^purchase (?<cur>usd) $_amt$_m$_ref\$', channel: 'notification')},
+    ${_t('fxb.bal.sms', 'card_purchase_fx', '^zbank: purchase (?<cur>usd) $_amt$_m$_card bal (?<acur>usd|egp) (?<balance>[\\\\d,.]+)\$')}
   ]
 }
 ''';
@@ -122,11 +123,13 @@ void main() {
   ];
 
   /// Negative proof 1: never a foreign amount on an EGP account without
-  /// its conversion (unless flagged for review).
+  /// its conversion (unless flagged for review). (An EGP purchase on a USD
+  /// card is the documented exception: kept in EGP, exact; see "M1".)
   Future<void> noSilentForeignOnEgp() async {
     final bad = await w.rows(
       'SELECT t.id FROM transactions t JOIN accounts a ON a.id = t.account_id '
-      'WHERE t.currency <> a.default_currency AND NOT EXISTS (SELECT 1 FROM '
+      "WHERE a.default_currency = 'EGP' AND t.currency <> a.default_currency "
+      'AND NOT EXISTS (SELECT 1 FROM '
       'review_items r WHERE r.txn_id = t.id AND r.resolved_at IS NULL AND '
       "json_extract(r.payload, '\$.reason') = 'fxRateMissing')",
     );
@@ -430,6 +433,175 @@ void main() {
       expect(t['amount_minor'], 155000);
       expect(t['amount_estimated'], 1);
       expect(await reviewsWith('settledAmountDiffers'), hasLength(1));
+    });
+  });
+
+  group('M1: a home-currency purchase is never converted', () {
+    test('first message for card *5555 is USD only: the card is created in '
+        'EGP (the institution\'s home currency) and the USD converted (≈); '
+        'the later EGP 200.00 purchase is stored exact in EGP', () async {
+      await rate(_r50);
+      await run([
+        sms('n1', 'ZBANK: Purchase USD 31.00 at netflix card *5555'),
+        sms(
+          'e1',
+          'ZBANK: Purchase EGP 200.00 at shop card *5555',
+          rx: t0 + 10 * _min,
+        ),
+      ]);
+      final card = (await w.rows(
+        "SELECT id, default_currency FROM accounts WHERE last4 = '5555'",
+      )).single;
+      expect(card['default_currency'], 'EGP');
+      final all = await rows();
+      expect(all, hasLength(2));
+      final usd = all.firstWhere((t) => t['original_currency'] == 'USD');
+      expect(usd['account_id'], card['id']);
+      expect(usd['currency'], 'EGP');
+      expect(usd['amount_minor'], 155000);
+      expect(usd['original_amount_minor'], 3100);
+      expect(usd['amount_estimated'], 1);
+      expect(usd['fx_rate_source'], 'daily');
+      final egp = all.firstWhere((t) => t['id'] != usd['id']);
+      expect(egp['account_id'], card['id']);
+      expect(egp['currency'], 'EGP');
+      expect(egp['amount_minor'], 20000);
+      expect(egp['original_amount_minor'], isNull);
+      expect(egp['original_currency'], isNull);
+      expect(egp['amount_estimated'], 0);
+      expect(egp['fx_rate_e9'], isNull);
+      expect(egp['fx_rate_source'], isNull);
+      await noSilentForeignOnEgp();
+    });
+
+    test('an EGP purchase on a real USD card stays EGP 200.00, exact: never '
+        'a USD estimate (documented exception, no review item)', () async {
+      await rate(_r50);
+      await run([sms('e1', 'ZBANK: Purchase EGP 200.00 at shop card *7777')]);
+      final t = (await rows()).single;
+      expect(t['account_id'], 'usd');
+      expect(t['currency'], 'EGP');
+      expect(t['amount_minor'], 20000);
+      expect(t['original_amount_minor'], isNull);
+      expect(t['amount_estimated'], 0);
+      expect(t['fx_rate_e9'], isNull);
+      expect(t['fx_rate_source'], isNull);
+      expect(await reviewsWith(ReviewReason.fxRateMissing), isEmpty);
+      expect(await w.count('transactions', 'amount_estimated = 1'), 0);
+    });
+
+    test('a new card seen through a USD-only purchase with no rate: created '
+        'in EGP, the USD kept with an open fxRateMissing item', () async {
+      await run([sms('n1', 'ZBANK: Purchase USD 31.00 at netflix card *5555')]);
+      final card = (await w.rows(
+        "SELECT id, default_currency FROM accounts WHERE last4 = '5555'",
+      )).single;
+      expect(card['default_currency'], 'EGP');
+      final t = (await rows()).single;
+      expect(t['currency'], 'USD');
+      expect(t['amount_minor'], 3100);
+      expect(
+        (await reviewsWith(ReviewReason.fxRateMissing)).single['txn_id'],
+        t['id'],
+      );
+      await noSilentForeignOnEgp();
+    });
+
+    test('a USD purchase stating a USD balance creates the card in USD (the '
+        'message states the account currency): nothing converted', () async {
+      await rate(_r50);
+      await run([
+        sms(
+          'n1',
+          'ZBANK: Purchase USD 31.00 at shop card *5555 bal USD 900.00',
+        ),
+      ]);
+      final card = (await w.rows(
+        "SELECT id, default_currency FROM accounts WHERE last4 = '5555'",
+      )).single;
+      expect(card['default_currency'], 'USD');
+      final t = (await rows()).single;
+      expect(t['currency'], 'USD');
+      expect(t['amount_minor'], 3100);
+      expect(t['original_amount_minor'], isNull);
+      expect(t['amount_estimated'], 0);
+    });
+  });
+
+  group('FU-416: a row kept in USD (no rate) is reconciled', () {
+    Future<Map<String, Object?>> keptRow() async {
+      await run([sms('b1', 'ZBANK: Purchase USD 31.00 at shop card *1234')]);
+      final kept = (await rows()).single;
+      expect(kept['currency'], 'USD');
+      expect(kept['original_amount_minor'], isNull);
+      return kept;
+    }
+
+    test('the notification copy with EGP 1,550.00 a minute later converts '
+        'the kept row (bank amount, source bank, USD the original, item '
+        'resolved): one row, never a second one', () async {
+      final kept = await keptRow();
+      await run([
+        notif('a1', 'Purchase USD 31.00 at shop (EGP 1,550.00)', rx: t0 + _min),
+      ]);
+      final t = (await rows()).single;
+      expect(t['id'], kept['id']);
+      expect(t['account_id'], 'egp');
+      expect(t['currency'], 'EGP');
+      expect(t['amount_minor'], 155000);
+      expect(t['original_amount_minor'], 3100);
+      expect(t['original_currency'], 'USD');
+      expect(t['amount_estimated'], 0);
+      expect(t['fx_rate_source'], 'bank');
+      expect(t['fx_rate_e9'], _r50);
+      final item = (await reviewsWith(ReviewReason.fxRateMissing)).single;
+      expect(item['resolved_at'], isNotNull);
+      expect(item['resolution'], ReviewReason.fxRateMissingBankResolution);
+      expect(await w.count('accounts', "id = 'inst:zbank'"), 0);
+      await noSilentForeignOnEgp();
+    });
+
+    test('two kept USD 31.00 purchases at the same shop are never merged: '
+        'the bank amount is a new row with a possible-duplicate item, both '
+        'kept rows untouched', () async {
+      await run([
+        sms('b1', 'ZBANK: Purchase USD 31.00 at shop card *1234 ref 1'),
+        sms('b2', 'ZBANK: Purchase USD 31.00 at shop card *1234 ref 2'),
+      ]);
+      await run([
+        notif('a1', 'Purchase USD 31.00 at shop (EGP 1,550.00)', rx: t0 + _min),
+      ]);
+      final all = await rows();
+      expect(all, hasLength(3));
+      expect(all.where((t) => t['currency'] == 'USD'), hasLength(2));
+      expect(
+        [
+          for (final i in await reviewsWith(ReviewReason.fxRateMissing))
+            i['resolved_at'],
+        ],
+        [isNull, isNull],
+      );
+      expect(await reviewsWith('possibleDuplicate'), hasLength(1));
+    });
+
+    test('a bank amount for another shop never touches the kept row', () async {
+      final kept = await keptRow();
+      await run([
+        notif(
+          'a1',
+          'Purchase USD 31.00 at other (EGP 1,550.00)',
+          rx: t0 + _min,
+        ),
+      ]);
+      final all = await rows();
+      expect(all, hasLength(2));
+      final k = all.firstWhere((t) => t['id'] == kept['id']);
+      expect(k['currency'], 'USD');
+      expect(k['amount_minor'], 3100);
+      expect(
+        (await reviewsWith(ReviewReason.fxRateMissing)).single['resolved_at'],
+        isNull,
+      );
     });
   });
 }

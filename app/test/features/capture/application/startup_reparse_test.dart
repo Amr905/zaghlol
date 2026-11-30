@@ -58,7 +58,25 @@ void main() {
       expect(first, isNotNull);
       expect(first!.converted, 1);
       expect(await w.count('transactions'), 1);
-      expect(await w.count('review_items', 'resolved_at IS NULL'), 0);
+      // T-309 (Lead 2026-11-30): the card's limit is in EGP, so the card is
+      // EGP and the USD purchase, with no daily rate stored, keeps an open
+      // fxRateMissing item; every other item is resolved.
+      expect(
+        await w.count(
+          'review_items',
+          "resolved_at IS NULL AND json_extract(payload, '\$.reason') <> "
+              "'fxRateMissing'",
+        ),
+        0,
+      );
+      expect(
+        await w.count(
+          'review_items',
+          "resolved_at IS NULL AND json_extract(payload, '\$.reason') = "
+              "'fxRateMissing'",
+        ),
+        1,
+      );
 
       // The next start finds nothing to do and adds nothing.
       final second = await reparseOnStart(w.db, registry);

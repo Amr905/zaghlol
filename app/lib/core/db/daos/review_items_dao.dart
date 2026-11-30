@@ -58,6 +58,14 @@ abstract final class ReviewReason {
   /// (the account's).
   static const String fxRateMissing = 'fxRateMissing';
 
+  /// The `resolution` of a [fxRateMissing] item when the bank's billed
+  /// amount arrived in a later copy of the purchase (FU-416).
+  static const String fxRateMissingBankResolution = 'fx_bank_amount';
+
+  /// The `resolution` of a [fxRateMissing] item when the user typed the
+  /// amount in the account's currency (FU-418).
+  static const String fxRateMissingUserResolution = 'fx_user_amount';
+
   /// T-309: not a card. An already-resolved `low_confidence` item (resolution
   /// [fxEstimateConfirmedResolution]) written when the bank's billed amount
   /// replaced a daily-rate estimate: the audit of the old estimate. Payload:

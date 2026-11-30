@@ -55,7 +55,10 @@ abstract interface class IngestStorePort {
   /// T-309 (D-97): live or deleted expense/refund/fee rows of [institution]
   /// in [direction] whose original amount is exactly [originalCurrency] /
   /// [originalMinor] and whose amount is in another currency, `occurred_at`
-  /// in [fromMs, toMs].
+  /// in [fromMs, toMs]. With [includeRateMissing] (FU-416) also the rows
+  /// kept in exactly that amount, with no original, on an account in
+  /// another currency and with an open `fxRateMissing` item
+  /// ([TxnCandidate.fxRateMissing]).
   Future<List<TxnCandidate>> foreignTwinCandidates({
     required String institution,
     required String direction,
@@ -63,6 +66,16 @@ abstract interface class IngestStorePort {
     required int originalMinor,
     required int fromMs,
     required int toMs,
+    bool includeRateMissing = false,
+  });
+
+  /// T-309: resolves the open `low_confidence` items of [txnId] whose
+  /// payload reason is [reason], with [resolution]. Returns how many.
+  Future<int> resolveOpenReviewsOf({
+    required String txnId,
+    required String reason,
+    required String resolution,
+    required int atMs,
   });
 
   /// T-309: the daily rate `1 [base] = result / 1e9 [quote]` from

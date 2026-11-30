@@ -5,6 +5,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/db/daos/accounts_dao.dart';
+import 'package:zaghlol/core/db/daos/review_items_dao.dart';
 import 'package:zaghlol/core/db/daos/transactions_dao.dart';
 import 'package:zaghlol/features/transactions/data/drift_transaction_repository.dart';
 import 'package:zaghlol/features/transactions/domain/transaction.dart';
@@ -14,6 +15,7 @@ import '../../../core/db/financial_fixtures.dart';
 
 final Currency egp = Currency.of('EGP');
 final Currency usd = Currency.of('USD');
+final Currency gbp = Currency.of('GBP');
 
 Future<String?> txnCode(Future<Object?> f) async {
   try {
@@ -132,5 +134,93 @@ void main() {
     final t = (await repo.byId('est'))!;
     expect(t.amountEstimated, isTrue);
     expect(t.amount, Money(egp, 155000));
+  });
+
+  group('FU-418', () {
+    Future<void> openItem() => ReviewItemsDao(edb.db).insert(
+      id: 'rv1',
+      kind: ReviewKind.lowConfidence,
+      txnId: 'kept',
+      payload: {'reason': ReviewReason.fxRateMissing, 'currency': 'EGP'},
+      createdAt: t0,
+    );
+
+    test('«عندي المبلغ بالجنيه» on a kept row resolves its open '
+        'fxRateMissing item in the same edit', () async {
+      await openItem();
+      await repo.edit(
+        'kept',
+        TransactionEdit(fx: FxBilledAmount(Money(egp, 155000))),
+      );
+      final item = (await ReviewItemsDao(edb.db).byId('rv1'))!;
+      expect(item.resolvedAt, t0 + 1000);
+      expect(item.resolution, ReviewReason.fxRateMissingUserResolution);
+    });
+
+    test('a typed amount not in the account\'s currency is refused and the '
+        'item stays open', () async {
+      await openItem();
+      expect(
+        await txnCode(
+          repo.edit(
+            'kept',
+            TransactionEdit(fx: FxBilledAmount(Money(gbp, 2500))),
+          ),
+        ),
+        TransactionsException.invalid,
+      );
+      final t = (await repo.byId('kept'))!;
+      expect(t.amount, Money(usd, 3100));
+      expect(t.originalAmount, isNull);
+      expect((await ReviewItemsDao(edb.db).byId('rv1'))!.resolvedAt, isNull);
+    });
+
+    test('a plain EGP edit of an estimate stored in USD (original EGP 200, '
+        'the M1 state) on the EGP account ends the ≈: EGP, exact, nothing '
+        'converted any more', () async {
+      await TransactionsDao(edb.db).insert(
+        txn('m1', amountMinor: 400, currency: 'USD').copyWith(
+          originalAmountMinor: const Value(20000),
+          originalCurrency: const Value('EGP'),
+          amountEstimated: const Value(1),
+          fxRateE9: const Value(20000000),
+          fxRateSource: const Value('daily'),
+        ),
+      );
+      final t = await repo.edit(
+        'm1',
+        TransactionEdit(amount: Money(egp, 20000)),
+      );
+      expect(t.amount, Money(egp, 20000));
+      expect(t.amountEstimated, isFalse);
+      expect(t.originalAmount, isNull);
+      expect(t.fxRateE9, isNull);
+      expect(t.fxRateSource, isNull);
+    });
+
+    test(
+      'a plain EGP edit of an estimate stored in USD with a GBP original '
+      'is the user\'s billed amount: exact, source user, implied rate',
+      () async {
+        await TransactionsDao(edb.db).insert(
+          txn('g1', amountMinor: 3100, currency: 'USD').copyWith(
+            originalAmountMinor: const Value(2500),
+            originalCurrency: const Value('GBP'),
+            amountEstimated: const Value(1),
+            fxRateE9: const Value(1240000000),
+            fxRateSource: const Value('daily'),
+          ),
+        );
+        final t = await repo.edit(
+          'g1',
+          TransactionEdit(amount: Money(egp, 162500)),
+        );
+        expect(t.amount, Money(egp, 162500));
+        expect(t.amountEstimated, isFalse);
+        expect(t.originalAmount, Money(gbp, 2500));
+        expect(t.fxRateSource, FxRateSource.user);
+        expect(t.fxRateE9, 65000000000); // 1,625.00 / 25.00
+      },
+    );
   });
 }

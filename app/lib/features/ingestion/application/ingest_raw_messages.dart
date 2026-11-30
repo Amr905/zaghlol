@@ -1187,11 +1187,12 @@ final class IngestRawMessages {
     }
 
     // (8) Account.
+    final home = _homeOf(inst);
     final account = await _resolve(
       local,
       institution: inst,
       last4: f.last4,
-      currency: amount.currency,
+      currency: _newAccountCurrency(home, f, amount, direction),
       label: labels.institutionLabel(_pipeline.registry, inst),
       kind: inferAccountKind(
         event: r.event.wire,
@@ -1200,7 +1201,13 @@ final class IngestRawMessages {
       ),
     );
     // (8b) T-309 (D-97): stored in the account's currency.
-    final fx = await _fxPlan(account, amount, f.originalAmount, direction);
+    final fx = await _fxPlan(
+      account,
+      amount,
+      f.originalAmount,
+      direction,
+      home: home,
+    );
     final stored = fx.amount;
     // (9) Categorize.
     final counterparty = _counterpartyOf(f.counterparty);
@@ -1345,23 +1352,57 @@ final class IngestRawMessages {
     if (o != null && o.currency != amount.currency) {
       return o.isPositive ? o : null;
     }
-    final home = _pipeline.registry.byCode(inst)?.defaultCurrency;
+    final home = _homeOf(inst);
     if (home != null && amount.currency != home && amount.isPositive) {
       return amount;
     }
     return null;
   }
 
+  /// The institution's home currency (EGP for an Egyptian bank), if known.
+  Currency? _homeOf(String inst) =>
+      _pipeline.registry.byCode(inst)?.defaultCurrency;
+
+  /// The currency an account first seen through this message is created in
+  /// (T-309 assumption 3, Lead 2026-11-30): a purchase or refund stated
+  /// only in a currency foreign to the institution does not say the card's
+  /// currency, so the card is created in the institution's [home] currency
+  /// (and the purchase converted, ≈), unless the message states a balance
+  /// or limit, whose currency is the account's. Otherwise the message
+  /// amount's currency (today's rule).
+  Currency _newAccountCurrency(
+    Currency? home,
+    ParsedFields f,
+    Money amount,
+    TxnDirection direction,
+  ) {
+    if (home == null ||
+        !_fxDirections.contains(direction) ||
+        f.originalAmount != null ||
+        amount.currency == home) {
+      return amount.currency;
+    }
+    return f.balance?.currency ?? f.available?.currency ?? home;
+  }
+
   /// How a purchase is stored on [account]: in the account's currency, the
   /// bank's amount when the message has it (exact, rate implied), else
   /// converted at the daily rate (estimated). No usable rate: as the
   /// message says, flagged [_FxPlan.rateMissing] (never silent).
+  ///
+  /// Only a message amount foreign to the institution ([home]) is
+  /// converted (the same test as [_foreignAmountOf], M1): a home-currency
+  /// purchase on an account in another currency (EGP on a USD card) is the
+  /// bank's own amount and is kept as stated, exact, never turned into an
+  /// estimate in the account's currency (documented exception to "stored in
+  /// the account's currency"; it counts in the EGP totals).
   Future<_FxPlan> _fxPlan(
     Account account,
     Money amount,
     Money? original,
-    TxnDirection direction,
-  ) async {
+    TxnDirection direction, {
+    required Currency? home,
+  }) async {
     final plain = _FxPlan(amount, original);
     if (!_fxDirections.contains(direction)) return plain;
     final acct = account.defaultCurrency;
@@ -1378,6 +1419,7 @@ final class IngestRawMessages {
     // The message is in another currency than the account. An original in a
     // third currency is not ours to guess: keep the message as it is.
     if (original != null || !amount.isPositive) return plain;
+    if (home != null && amount.currency == home) return plain;
     final rate = await _store.dailyRateE9(
       base: amount.currency.code,
       quote: acct.code,
@@ -1423,6 +1465,10 @@ final class IngestRawMessages {
       originalMinor: foreign.minor,
       fromMs: occurredMs - kPendingWindowMs,
       toMs: occurredMs + kPendingWindowMs,
+      // FU-416: only a message with the bank's billed amount can convert a
+      // row kept in the purchase's currency.
+      includeRateMissing:
+          f.originalAmount == foreign && f.amount?.currency != foreign.currency,
     );
     final source = p.txnSource!.code;
     bool crossChannel(TxnCandidate c) =>
@@ -1517,19 +1563,28 @@ final class IngestRawMessages {
     final now = _nowMs();
     // The bank's amount: this message names [foreign] as the original and
     // charges in the stored row's currency.
+    // FU-416: a row kept in [foreign] (no rate was known) takes the bank's
+    // amount in its account's currency; [foreign] becomes its original.
+    final kept = target.fxRateMissing && target.amount == foreign;
+    final billedCurrency = kept
+        ? target.accountCurrency
+        : target.amount.currency.code;
     final billed =
-        f.originalAmount == foreign && amount.currency == target.amount.currency
+        f.originalAmount == foreign &&
+            amount.currency != foreign.currency &&
+            amount.currency.code == billedCurrency
         ? amount
         : null;
     final rate = billed == null ? null : impliedRateE9(foreign, billed);
     final replace =
         !target.isUserVerified &&
-        target.amountEstimated &&
+        (target.amountEstimated || kept) &&
         billed != null &&
         rate != null;
     final patch = TxnPatch(
       status: settle ? TxnStatus.posted : null,
       amount: replace && billed != target.amount ? billed : null,
+      originalAmount: replace && kept ? foreign : null,
       confirmFx: replace ? rate : null,
     );
     if (!patch.isEmpty) {
@@ -1541,7 +1596,15 @@ final class IngestRawMessages {
         target.tzOffsetMin,
       );
     }
-    if (replace) {
+    if (replace && kept) {
+      // The open «ما عرفناش السعر» item is answered by the bank.
+      await _store.resolveOpenReviewsOf(
+        txnId: target.id,
+        reason: ReviewReason.fxRateMissing,
+        resolution: ReviewReason.fxRateMissingBankResolution,
+        atMs: now,
+      );
+    } else if (replace) {
       await _store.insertResolvedReview(
         id: _newId(),
         kind: ReviewKind.lowConfidence,

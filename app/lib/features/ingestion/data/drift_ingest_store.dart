@@ -198,7 +198,11 @@ final class DriftIngestStore implements IngestStorePort {
     return [for (final r in rows) _candidate(r)];
   });
 
-  TxnCandidate _candidate(QueryRow r) {
+  TxnCandidate _candidate(
+    QueryRow r, {
+    String? accountCurrency,
+    bool fxRateMissing = false,
+  }) {
     final currency = r.read<String>('currency');
     final originalMinor = r.readNullable<int>('original_amount_minor');
     final originalCurrency = r.readNullable<String>('original_currency');
@@ -238,6 +242,8 @@ final class DriftIngestStore implements IngestStorePort {
       fxRateSource: FxRateSource.tryCode(
         r.readNullable<String>('fx_rate_source'),
       ),
+      accountCurrency: accountCurrency,
+      fxRateMissing: fxRateMissing,
     );
   }
 
@@ -249,13 +255,26 @@ final class DriftIngestStore implements IngestStorePort {
     required int originalMinor,
     required int fromMs,
     required int toMs,
+    bool includeRateMissing = false,
   }) => guardRead(() async {
+    // FU-416: a row kept in the purchase's currency (no rate was known) is
+    // the same purchase by its amount; only while its fxRateMissing item is
+    // open (the user has not answered it).
+    const missing =
+        '(t.original_amount_minor IS NULL AND t.original_currency IS NULL '
+        'AND t.currency = ?3 AND t.amount_minor = ?4 '
+        'AND a.default_currency <> ?3 AND EXISTS (SELECT 1 FROM review_items '
+        'i WHERE i.txn_id = t.id AND i.resolved_at IS NULL AND i.kind = ?8 '
+        "AND json_valid(i.payload) AND json_extract(i.payload, '\$.reason') "
+        '= ?9))';
     final rows = await _db
         .customSelect(
-          'SELECT $_candidateColumns $_candidateFrom '
+          'SELECT $_candidateColumns, a.default_currency AS acc_cur, '
+          '$missing AS fx_missing $_candidateFrom '
           'WHERE a.institution_code = ?1 AND t.direction = ?2 '
-          'AND t.original_currency = ?3 AND t.original_amount_minor = ?4 '
-          'AND t.currency <> ?3 AND t.occurred_at BETWEEN ?5 AND ?6 '
+          'AND ((t.original_currency = ?3 AND t.original_amount_minor = ?4 '
+          'AND t.currency <> ?3) OR (?7 = 1 AND $missing)) '
+          'AND t.occurred_at BETWEEN ?5 AND ?6 '
           'ORDER BY t.occurred_at, t.id LIMIT $_maxCandidates',
           variables: [
             Variable.withString(institution),
@@ -264,12 +283,49 @@ final class DriftIngestStore implements IngestStorePort {
             Variable.withInt(originalMinor),
             Variable.withInt(fromMs),
             Variable.withInt(toMs),
+            Variable.withInt(includeRateMissing ? 1 : 0),
+            Variable.withString(ReviewKind.lowConfidence),
+            Variable.withString(ReviewReason.fxRateMissing),
           ],
-          readsFrom: {_db.transactions, _db.accounts, _db.rawMessages},
+          readsFrom: {
+            _db.transactions,
+            _db.accounts,
+            _db.rawMessages,
+            _db.reviewItems,
+          },
         )
         .get();
-    return [for (final r in rows) _candidate(r)];
+    return [
+      for (final r in rows)
+        _candidate(
+          r,
+          accountCurrency: r.read<String>('acc_cur'),
+          fxRateMissing: r.read<int>('fx_missing') != 0,
+        ),
+    ];
   });
+
+  @override
+  Future<int> resolveOpenReviewsOf({
+    required String txnId,
+    required String reason,
+    required String resolution,
+    required int atMs,
+  }) => guardWrite(
+    () => _db.customUpdate(
+      'UPDATE review_items SET resolved_at = ?2, resolution = ?3 '
+      'WHERE txn_id = ?1 AND resolved_at IS NULL AND kind = ?4 '
+      "AND json_valid(payload) AND json_extract(payload, '\$.reason') = ?5",
+      variables: [
+        Variable.withString(txnId),
+        Variable.withInt(atMs),
+        Variable.withString(resolution),
+        Variable.withString(ReviewKind.lowConfidence),
+        Variable.withString(reason),
+      ],
+      updates: {_db.reviewItems},
+    ),
+  );
 
   @override
   Future<int?> dailyRateE9({

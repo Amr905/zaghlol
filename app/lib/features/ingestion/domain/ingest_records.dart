@@ -34,10 +34,21 @@ final class TxnCandidate {
     this.amountEstimated = false,
     this.fxRateE9,
     this.fxRateSource,
+    this.accountCurrency,
+    this.fxRateMissing = false,
   });
 
   final String id;
   final String accountId;
+
+  /// T-309 (FU-416): the account's `default_currency`, when the query
+  /// reads it (foreign-twin candidates only).
+  final String? accountCurrency;
+
+  /// T-309 (FU-416): a purchase kept in its own currency on an account in
+  /// another one because no rate was known (no original, an open
+  /// `fxRateMissing` item); a copy with the bank's amount converts it.
+  final bool fxRateMissing;
 
   /// T-309: the amount is a daily-rate estimate (≈) awaiting the bank.
   final bool amountEstimated;
