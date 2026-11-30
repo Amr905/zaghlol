@@ -138,3 +138,39 @@ FU-416 (m1), FU-417 (m2, PO), FU-418 (m3 + n2), FU-419 (m4, PO/docs), FU-420 (n1
 ## Notes for the Lead
 - Fix round: M1 only (T-309 lane; small, about 10 lines plus two tests). A Lead delta check is enough if it stays under ~30 lines with a failing-without test.
 - Unverified here: db-platform v7→v8 on device, goldens, Android/iOS builds.
+
+---
+
+## Delta re-review (fix89)
+
+Scope: `git diff 6670aea36 ba87f54d0` (13 files, production: review DAO constants, transactions DAO, `ingest_raw_messages.dart`, ingest store port/impl, `ingest_records.dart`, `drift_transaction_repository.dart`). Reviewer: Opus, read the production diff and traced the paths below; ran the checks.
+
+**Verdict T-309: APPROVED.** No blocker or major.
+
+| Check | Result |
+|---|---|
+| `flutter analyze` (app) | No issues |
+| `flutter test -x golden test/features/ingestion test/features/transactions test/features/accounts test/core/db test/features/capture test/ingestion` | +2205 ~1, all passed |
+
+### Traced
+
+- **M1 closed.** `_fxPlan` returns the message as stated when `amount.currency == home` (same test as `_foreignAmountOf`): EGP 200 on a USD card is stored EGP, exact, no original/rate/estimate/item. A foreign-to-institution amount still converts. `_newAccountCurrency` creates a card first seen by a foreign-only expense/refund in the home currency unless the message states a balance/limit (that currency wins); messages with an original, home-currency messages and non-FX directions keep today's rule. Home lookup is `registry.byCode(inst)?.defaultCurrency`; `defaultCurrency` is a required field of every registry institution (`registry_schema.dart:365`), so a non-Egyptian institution (SAR bank etc.) uses its own currency. Unknown institution (null): `_newAccountCurrency` falls back to the message currency, `_foreignAmountOf` needs an explicit original, and `_fxPlan` converts only a non-account currency (today's behaviour). Acceptable fallback.
+- **FU-416 cannot merge two purchases.** The rate-missing candidate needs: same institution and direction, no original, currency and minor equal to the foreign amount, account currency different from it, an open `fxRateMissing` item, time window, and then the unchanged gates (`last4Compatible`, `merchantCompatible`, cross-channel/pending-settle windows, `hasCrossChannelCopy`, exactly one match). Traced inputs: same amount, different merchant: merchant incompatible, no merge. Different card (last4): incompatible. Two kept rows, same amount and merchant: two matches, no merge, `possibleDuplicate`. Same merchant, second real purchase from the same source and both posted: neither cross-channel nor settle, no merge (a different-source second purchase within the cross-channel window is the existing T-286 rule, unchanged). `includeRateMissing` is only true for a message that carries the bank's amount in another currency. A user-verified kept row: `replace` false, status only, `settledAmountDiffers` item. A billed amount not in the account's currency: merged as a copy, no amount change, item stays open. Money stays integer (`impliedRateE9`, `Money`).
+- **Resolution scope.** Both `resolveOpenReviewsOf` (DAO and store) filter by `txn_id`, open, `low_confidence`, payload reason `fxRateMissing`; the bank path runs after the row update in the ingest batch, the edit path inside `_dao.inTransaction`. An already-resolved item is not rewritten; no other row's item can be touched.
+- **FU-418.** A kept row accepts an `FxBilledAmount` only in the account's own currency (`fx.billed.currency.code == accountCurrency`), else `TXN_INVALID`; the kept amount becomes the original; item resolved with `fx_user_amount` when the row ends in the account's currency. Plain edit of a converted row clears `amount_estimated`, sets source `user` with the implied rate; an edit in the original's own currency drops original, rate and source (M1 leftover cleared). Account currency is read for the edited-to account (`edit.accountId ?? current.accountId`).
+- **Privacy.** Payloads carry amounts, rate and codes only; no message text added to payloads, logs or diag.
+
+### Findings
+
+| # | Severity | File:line | Issue | Required change |
+|---|---|---|---|---|
+| m10 | minor | `drift_transaction_repository.dart` `_fxOf`, plain-amount branch | The plain amount edit of a converted row now accepts any currency other than the original's, not only the row's/account's. Input: USD-stored estimate (account USD, original EGP 200), user types EUR 5.00: the row becomes EUR on a USD account with source `user` and an EGP→EUR implied rate. Documented in T-309 assumption 11, so by design, but it leaves a row in a currency that is neither the account's nor the original's. | None before merge. Follow-up FU-426: restrict to the account's currency or the original's (else `TXN_INVALID`), or confirm the PO wants it. |
+| n3 | nit | `drift_transaction_repository.dart` end of file | The reason/resolution strings are repeated as private constants to keep the layer off the review DAO; they can drift from `ReviewReason`. | FU-427: a test asserting equality with `ReviewReason.fxRateMissing` / `fxRateMissingUserResolution`, or import the constants. |
+
+### Follow-ups proposed (next free after FU-425)
+
+FU-426 (m10), FU-427 (n3). The Lead adds them to `docs/implementation-status.md`.
+
+### Not verified here
+
+db-platform on device, goldens, Android/iOS builds.
