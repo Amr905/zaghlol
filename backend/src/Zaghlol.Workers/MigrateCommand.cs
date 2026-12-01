@@ -49,11 +49,8 @@ internal static class MigrateCommand
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            // Type and SQLSTATE only: driver messages can contain connection details.
-            logger.Error(
-                "Database migration failed ({ExceptionType}, SQLSTATE {SqlState})",
-                ex.GetType().Name,
-                (ex as PostgresException)?.SqlState ?? "n/a");
+            // Reason word and exception types only (the formatter drops messages): driver messages can contain connection details.
+            logger.Error(ex, "Database migration failed: {Reason}", MigrationFailure.Reason(ex));
             return 1;
         }
     }
