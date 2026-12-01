@@ -9,6 +9,7 @@ import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/features/accounts/domain/account.dart';
 import 'package:zaghlol/features/accounts/domain/account_review.dart';
 import 'package:zaghlol/features/accounts/domain/card_link.dart';
+import 'package:zaghlol/core/settings/setting_key.dart';
 import 'package:zaghlol/features/accounts/presentation/review/account_review_screen.dart';
 
 import 'review_host.dart';
@@ -179,6 +180,131 @@ void main() {
         account('a', kind: AccountKind.credit),
       ], actions: FakeActions(targets: targets()));
       expect(find.byKey(const ValueKey('review-link-bank')), findsNothing);
+    });
+  });
+
+  group('T-312 specific failures, skip, default name', () {
+    Future<void> failsWith(
+      WidgetTester t,
+      Object error,
+      String Function(AppLocalizations) message, {
+      String tapKey = 'review-next',
+      Locale locale = const Locale('en'),
+    }) async {
+      final a = await _open(
+        t,
+        three,
+        actions: FakeActions(failWith: error),
+        locale: locale,
+      );
+      await _tap(t, tapKey);
+      expect(find.byKey(const ValueKey('review-save-error')), findsOneWidget);
+      expect(find.text(message(_l(t))), findsOneWidget);
+      expect(
+        find.text(_l(t).accountReviewSaveFailed),
+        findsNothing,
+        reason: 'never the generic message for a known failure',
+      );
+      expect(a.saved, isEmpty);
+      expect(find.byKey(const ValueKey('review-step-a')), findsOneWidget);
+    }
+
+    for (final locale in [const Locale('en'), _ar]) {
+      final lang = locale.languageCode;
+      testWidgets('$lang linked account names the link', (t) async {
+        await failsWith(
+          t,
+          AccountsException(AccountsException.linked),
+          (l) => l.accountReviewLinkedBlocked,
+          locale: locale,
+        );
+      });
+      testWidgets('$lang currency mismatch is named', (t) async {
+        await failsWith(
+          t,
+          AccountsException(AccountsException.currencyMismatch),
+          (l) => l.accountReviewCurrencyMismatch,
+          locale: locale,
+        );
+      });
+      testWidgets('$lang a vanished account is named (not mine too)', (
+        t,
+      ) async {
+        await failsWith(
+          t,
+          AccountsException(AccountsException.merged),
+          (l) => l.accountReviewGone,
+          tapKey: 'review-not-mine',
+          locale: locale,
+        );
+      });
+      testWidgets('$lang a reviewed-mark failure is named', (t) async {
+        await failsWith(
+          t,
+          SettingsException(SettingsException.invalidValue),
+          (l) => l.accountReviewRememberFailed,
+          tapKey: 'review-not-mine',
+          locale: locale,
+        );
+      });
+    }
+
+    testWidgets('an unknown failure keeps the generic message', (t) async {
+      final a = await _open(
+        t,
+        three,
+        actions: FakeActions(failWith: StateError('x')),
+      );
+      await _tap(t, 'review-next');
+      expect(find.text(_l(t).accountReviewSaveFailed), findsOneWidget);
+      expect(a.saved, isEmpty);
+    });
+
+    testWidgets('Skip moves to the next without saving or marking', (t) async {
+      final a = await _open(t, three);
+      await _tap(t, 'review-skip');
+      expect(find.text('2 of 3'), findsOneWidget);
+      expect(a.saved, isEmpty);
+      expect(a.ignored, isEmpty);
+    });
+
+    testWidgets('Skip on the last one closes the flow', (t) async {
+      final a = await _open(t, [account('a')]);
+      await _tap(t, 'review-skip');
+      expect(find.byType(AccountReviewScreen), findsOneWidget);
+      expect(a.saved, isEmpty);
+    });
+
+    testWidgets('the name starts as the English short name + last 4', (
+      t,
+    ) async {
+      final a = FakeActions();
+      await t.binding.setSurfaceSize(const Size(390, 900));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(
+        host(
+          const AccountReviewScreen(),
+          actions: a,
+          items: [
+            account(
+              'n',
+              label: 'البنك الأهلي المصري',
+              inst: 'nbe',
+              last4: '4321',
+            ),
+          ],
+          names: (_) =>
+              (nameEn: 'National Bank of Egypt', nameAr: 'البنك الأهلي المصري'),
+          locale: _ar,
+        ),
+      );
+      await t.pumpAndSettle();
+      final field = t.widget<TextField>(
+        find.byKey(const ValueKey('review-name')),
+      );
+      expect(field.controller!.text, 'NBE ••4321');
+      await _tap(t, 'review-next');
+      expect(a.saved.single.$2.label, 'NBE ••4321');
     });
   });
 

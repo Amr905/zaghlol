@@ -116,3 +116,41 @@ Account asKind(Account a, AccountKind kind, Currency currency) => Account(
   mergedIntoId: a.mergedIntoId,
   linkedAccountId: a.linkedAccountId,
 );
+
+/// The registry's names of one institution.
+typedef InstitutionNames = ({String nameEn, String nameAr});
+
+/// Longest stored label, in code points (the schema's CHECK).
+const int _labelMax = 30;
+
+/// Short English names for institutions whose registry name is long.
+const Map<String, String> _shortEnglish = {'nbe': 'NBE'};
+
+/// The institution's short English name: the registry's own for most, the
+/// part before " / " for combined names, an override for a few long ones.
+String englishShortName(String code, String nameEn) {
+  final over = _shortEnglish[code];
+  if (over != null) return over;
+  final first = nameEn.split(' / ').first.trim();
+  return first.isEmpty ? code.toUpperCase() : first;
+}
+
+/// T-312: the name a found account starts with: the institution's English
+/// short name and the masked number (`NBE ••4321`). A label the user set
+/// themselves is kept. [names] is null for an institution the registry does
+/// not know (the stored label stays).
+String defaultAccountName(Account a, InstitutionNames? names) {
+  if (names == null) return a.label;
+  final short = englishShortName(a.institutionCode ?? '', names.nameEn);
+  final own = a.label.trim();
+  final generated = {'', names.nameAr, names.nameEn, short, a.institutionCode};
+  if (!generated.contains(own)) return a.label;
+  final last4 = a.last4;
+  if (last4 == null || last4.trim().isEmpty) return short;
+  final tail = ' ••${last4.trim()}';
+  final room = _labelMax - tail.runes.length;
+  final base = short.runes.length <= room
+      ? short
+      : String.fromCharCodes(short.runes.take(room)).trim();
+  return '$base$tail';
+}

@@ -15,6 +15,7 @@ import '../../../../core/l10n/card_number.dart';
 import '../../../../core/l10n/date_format.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/l10n/locale_providers.dart';
+import '../../../../core/settings/setting_key.dart' show SettingsException;
 import '../../../../core/theme/z_tokens.dart';
 import '../../../../core/ui/institution_avatar.dart';
 import '../../../../core/ui/z_banner.dart';
@@ -74,7 +75,11 @@ class _ReviewState extends ConsumerState<AccountReviewScreen> {
     ref.invalidate(pendingAccountReviewProvider);
   }
 
-  void _later() => Navigator.of(context).maybePop();
+  // Always closes the flow: a plain pop, so nothing can veto it.
+  void _later() {
+    final nav = Navigator.of(context);
+    if (nav.canPop()) nav.pop();
+  }
 
   void _advance() => setState(() => _index++);
 
@@ -125,6 +130,12 @@ class _ReviewState extends ConsumerState<AccountReviewScreen> {
                       actionLabel: l.commonActionTryAgain,
                       onAction: _retry,
                     ),
+                    const SizedBox(height: ZSpacing.md),
+                    TextButton(
+                      key: const ValueKey('review-error-close'),
+                      onPressed: _later,
+                      child: Text(l.commonActionClose),
+                    ),
                   ],
                 ),
               );
@@ -143,7 +154,14 @@ class _ReviewState extends ConsumerState<AccountReviewScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(index: _index, total: items.length, onLater: _later),
+                _Header(
+                  index: _index,
+                  total: items.length,
+                  onLater: _later,
+                  // Skipping the last one ends the flow; nothing is saved
+                  // or marked reviewed either way.
+                  onSkip: _index == items.length - 1 ? _later : _advance,
+                ),
                 Expanded(
                   child: _Step(
                     key: ValueKey('review-step-${items[_index].id}'),
@@ -168,11 +186,13 @@ class _Header extends ConsumerWidget {
     required this.index,
     required this.total,
     required this.onLater,
+    required this.onSkip,
   });
 
   final int index;
   final int total;
   final VoidCallback onLater;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -207,6 +227,17 @@ class _Header extends ConsumerWidget {
                     style: ZType.label.copyWith(color: c.textMuted),
                   ),
                 ),
+              ),
+              TextButton(
+                key: const ValueKey('review-skip'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(
+                    ZSpacing.minTarget,
+                    ZSpacing.minTarget,
+                  ),
+                ),
+                onPressed: onSkip,
+                child: Text(l.commonActionSkip),
               ),
               TextButton(
                 key: const ValueKey('review-later'),
@@ -334,7 +365,10 @@ class _StepState extends ConsumerState<_Step> {
     _kind = _acc.kind;
     _kinds = _typeChoices(_acc.kind);
     _currency = _acc.defaultCurrency;
-    _name = TextEditingController(text: _acc.label);
+    final names = ref.read(institutionNamesProvider)(
+      _acc.institutionCode ?? '',
+    );
+    _name = TextEditingController(text: defaultAccountName(_acc, names));
     unawaited(_loadFacts());
     unawaited(_loadTargets());
   }
@@ -472,12 +506,29 @@ class _StepState extends ConsumerState<_Step> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = e is AccountsException && e.code == AccountsException.linked
-            ? l.accountReviewLinkedBlocked
-            : l.accountReviewSaveFailed;
+        _error = _messageFor(l, e);
       });
     }
   }
+
+  /// A specific message per failure; the generic one only for the unknown.
+  String _messageFor(AppLocalizations l, Object e) => switch (e) {
+    AccountsException(:final code) when code == AccountsException.linked =>
+      l.accountReviewLinkedBlocked,
+    AccountsException(:final code) when code == AccountsException.invalid =>
+      _currency != _acc.defaultCurrency
+          ? l.accountReviewCurrencyBlocked
+          : l.accountReviewNameError,
+    AccountsException(:final code)
+        when code == AccountsException.currencyMismatch =>
+      l.accountReviewCurrencyMismatch,
+    AccountsException(:final code)
+        when code == AccountsException.notFound ||
+            code == AccountsException.merged =>
+      l.accountReviewGone,
+    SettingsException() => l.accountReviewRememberFailed,
+    _ => l.accountReviewSaveFailed,
+  };
 
   Future<void> _notMine() async {
     if (_saving) return;
@@ -491,11 +542,11 @@ class _StepState extends ConsumerState<_Step> {
       await a.ignore(_acc);
       if (!mounted) return;
       widget.onIgnored();
-    } on Object {
+    } on Object catch (e) {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = l.accountReviewSaveFailed;
+        _error = _messageFor(l, e);
       });
     }
   }
@@ -586,105 +637,116 @@ class _StepState extends ConsumerState<_Step> {
                 ),
               ),
               const SizedBox(height: ZSpacing.lg),
-              _Label(l.accountReviewTypeLabel),
-              Wrap(
-                spacing: ZSpacing.sm,
-                runSpacing: ZSpacing.sm,
-                children: [
-                  for (final k in _kinds)
-                    _Choice(
-                      key: ValueKey('review-type-${k.code}'),
-                      label: accountKindLabel(l, k),
-                      selected: k == _kind,
-                      onTap: () => _pickKind(k),
-                    ),
-                ],
-              ),
-              const SizedBox(height: ZSpacing.lg),
-              _Label(l.accountReviewCurrencyLabel),
-              Wrap(
-                spacing: ZSpacing.sm,
-                runSpacing: ZSpacing.sm,
-                children: [
-                  _Choice(
-                    key: const ValueKey('review-currency-egp'),
-                    label: l.accountReviewCurrencyEgp,
-                    selected: isEgp,
-                    onTap: _canChangeCurrency
-                        ? () => setState(() => _currency = _egp)
-                        : null,
-                  ),
-                  _Choice(
-                    key: const ValueKey('review-currency-usd'),
-                    label: l.accountReviewCurrencyUsd,
-                    selected: _currency == _usd,
-                    onTap: _canChangeCurrency
-                        ? () => setState(() => _currency = _usd)
-                        : null,
-                  ),
-                  _Choice(
-                    key: const ValueKey('review-currency-other'),
-                    label: other
-                        ? _currencyWord(l, _currency.code)
-                        : l.accountReviewCurrencyOther,
-                    selected: other,
-                    onTap: _canChangeCurrency
-                        ? () => unawaited(_pickOtherCurrency())
-                        : null,
-                  ),
-                ],
-              ),
-              if (!_canChangeCurrency) ...[
-                const SizedBox(height: ZSpacing.xs),
-                Text(
-                  l.accountReviewCurrencyLocked,
-                  style: ZType.caption.copyWith(color: c.textMuted),
-                ),
-              ],
-              if (showForeign) ...[
-                const SizedBox(height: ZSpacing.md),
-                ZBanner(
-                  key: const ValueKey('review-foreign-note'),
-                  message: l.accountReviewForeignNote(
-                    facts.foreignCodes.length == 1
-                        ? facts.foreignCodes.first
-                        : _selectOther,
-                  ),
-                ),
-              ],
-              if (_kind.canBeLinked && _targets.isNotEmpty) ...[
-                const SizedBox(height: ZSpacing.lg),
-                _Label(l.accountReviewLinkTitle),
-                Wrap(
-                  spacing: ZSpacing.sm,
-                  runSpacing: ZSpacing.sm,
+              // Chips sit on a surface card (theme §4: chips on surface), so
+              // the selected mint reads against the unselected one.
+              ZCard(
+                key: const ValueKey('review-choices'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Choice(
-                      key: const ValueKey('review-link-none'),
-                      label: l.accountReviewLinkNone,
-                      selected: _linkTo == null,
-                      onTap: () => setState(() => _linkTo = null),
+                    _Label(l.accountReviewTypeLabel),
+                    Wrap(
+                      spacing: ZSpacing.sm,
+                      runSpacing: ZSpacing.sm,
+                      children: [
+                        for (final k in _kinds)
+                          _Choice(
+                            key: ValueKey('review-type-${k.code}'),
+                            label: accountKindLabel(l, k),
+                            selected: k == _kind,
+                            onTap: () => _pickKind(k),
+                          ),
+                      ],
                     ),
-                    for (final t in _targets)
-                      _Choice(
-                        key: ValueKey('review-link-${t.account.id}'),
-                        label: t == suggested
-                            ? '${formatAccountWithCard(t.account.label, t.account.last4)} · ${l.accountReviewLinkSuggested}'
-                            : formatAccountWithCard(
-                                t.account.label,
-                                t.account.last4,
-                              ),
-                        selected: _linkTo == t.account.id,
-                        onTap: () => setState(() => _linkTo = t.account.id),
+                    const SizedBox(height: ZSpacing.lg),
+                    _Label(l.accountReviewCurrencyLabel),
+                    Wrap(
+                      spacing: ZSpacing.sm,
+                      runSpacing: ZSpacing.sm,
+                      children: [
+                        _Choice(
+                          key: const ValueKey('review-currency-egp'),
+                          label: l.accountReviewCurrencyEgp,
+                          selected: isEgp,
+                          onTap: _canChangeCurrency
+                              ? () => setState(() => _currency = _egp)
+                              : null,
+                        ),
+                        _Choice(
+                          key: const ValueKey('review-currency-usd'),
+                          label: l.accountReviewCurrencyUsd,
+                          selected: _currency == _usd,
+                          onTap: _canChangeCurrency
+                              ? () => setState(() => _currency = _usd)
+                              : null,
+                        ),
+                        _Choice(
+                          key: const ValueKey('review-currency-other'),
+                          label: other
+                              ? _currencyWord(l, _currency.code)
+                              : l.accountReviewCurrencyOther,
+                          selected: other,
+                          onTap: _canChangeCurrency
+                              ? () => unawaited(_pickOtherCurrency())
+                              : null,
+                        ),
+                      ],
+                    ),
+                    if (!_canChangeCurrency) ...[
+                      const SizedBox(height: ZSpacing.xs),
+                      Text(
+                        l.accountReviewCurrencyLocked,
+                        style: ZType.caption.copyWith(color: c.textMuted),
                       ),
+                    ],
+                    if (showForeign) ...[
+                      const SizedBox(height: ZSpacing.md),
+                      ZBanner(
+                        key: const ValueKey('review-foreign-note'),
+                        message: l.accountReviewForeignNote(
+                          facts.foreignCodes.length == 1
+                              ? facts.foreignCodes.first
+                              : _selectOther,
+                        ),
+                      ),
+                    ],
+                    if (_kind.canBeLinked && _targets.isNotEmpty) ...[
+                      const SizedBox(height: ZSpacing.lg),
+                      _Label(l.accountReviewLinkTitle),
+                      Wrap(
+                        spacing: ZSpacing.sm,
+                        runSpacing: ZSpacing.sm,
+                        children: [
+                          _Choice(
+                            key: const ValueKey('review-link-none'),
+                            label: l.accountReviewLinkNone,
+                            selected: _linkTo == null,
+                            onTap: () => setState(() => _linkTo = null),
+                          ),
+                          for (final t in _targets)
+                            _Choice(
+                              key: ValueKey('review-link-${t.account.id}'),
+                              label: t == suggested
+                                  ? '${formatAccountWithCard(t.account.label, t.account.last4)} · ${l.accountReviewLinkSuggested}'
+                                  : formatAccountWithCard(
+                                      t.account.label,
+                                      t.account.last4,
+                                    ),
+                              selected: _linkTo == t.account.id,
+                              onTap: () =>
+                                  setState(() => _linkTo = t.account.id),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: ZSpacing.xs),
+                      Text(
+                        l.accountReviewLinkHint,
+                        style: ZType.caption.copyWith(color: c.textMuted),
+                      ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: ZSpacing.xs),
-                Text(
-                  l.accountReviewLinkHint,
-                  style: ZType.caption.copyWith(color: c.textMuted),
-                ),
-              ],
+              ),
               const SizedBox(height: ZSpacing.lg),
               TextField(
                 key: const ValueKey('review-name'),

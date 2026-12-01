@@ -41,12 +41,16 @@ class FakeActions implements AccountReviewActions {
     this.targets = const [],
     this.canChange = true,
     this.failSave = false,
+    this.failWith,
   });
 
   ReviewFacts facts;
   List<LinkTarget> targets;
   bool canChange;
   bool failSave;
+
+  /// Thrown by save and ignore when set (a specific failure).
+  Object? failWith;
   final saved = <(String, ReviewDecision)>[];
   final ignored = <String>[];
   final restored = <String>[];
@@ -66,12 +70,16 @@ class FakeActions implements AccountReviewActions {
 
   @override
   Future<void> save(Account account, ReviewDecision decision) async {
+    if (failWith != null) throw failWith!;
     if (failSave) throw StateError('x');
     saved.add((account.id, decision));
   }
 
   @override
-  Future<void> ignore(Account account) async => ignored.add(account.id);
+  Future<void> ignore(Account account) async {
+    if (failWith != null) throw failWith!;
+    ignored.add(account.id);
+  }
 
   @override
   Future<void> restore(Account account) async => restored.add(account.id);
@@ -84,6 +92,7 @@ Widget host(
   List<Account> items = const [],
   Locale locale = const Locale('en'),
   bool dark = false,
+  InstitutionNames? Function(String)? names,
   double scale = 1.0,
 }) => ProviderScope(
   overrides: [
@@ -91,6 +100,7 @@ Widget host(
       (ref) => pending ?? Stream.value(items),
     ),
     accountReviewActionsProvider.overrideWith((ref) async => actions),
+    institutionNamesProvider.overrideWithValue(names ?? (_) => null),
     // The still pose: a looping animation would keep pumpAndSettle waiting.
     reduceMotionProvider.overrideWith(_Still.new),
   ],

@@ -151,4 +151,67 @@ void main() {
       expect(k.parse('bad id!'), isEmpty);
     });
   });
+
+  group('T-312 default name', () {
+    Account acc({String label = 'x', String inst = 'nbe', String? last4}) =>
+        Account(
+          id: 'a',
+          kind: AccountKind.debit,
+          label: label,
+          defaultCurrency: Currency.of('EGP'),
+          isHidden: false,
+          isDefaultCash: false,
+          createdAt: DateTime.utc(2026, 12, 1),
+          updatedAt: DateTime.utc(2026, 12, 1),
+          institutionCode: inst,
+          last4: last4,
+        );
+    const nbe = (
+      nameEn: 'National Bank of Egypt',
+      nameAr: 'البنك الأهلي المصري',
+    );
+
+    test('registry label becomes the English short name + masked last 4', () {
+      expect(
+        defaultAccountName(acc(label: nbe.nameAr, last4: '4321'), nbe),
+        'NBE ••4321',
+      );
+      expect(
+        defaultAccountName(acc(label: nbe.nameEn, last4: '0912'), nbe),
+        'NBE ••0912',
+      );
+      expect(
+        defaultAccountName(acc(label: 'CIB', inst: 'cib', last4: '1111'), (
+          nameEn: 'CIB',
+          nameAr: 'البنك التجاري الدولي',
+        )),
+        'CIB ••1111',
+      );
+    });
+
+    test('combined and long names are shortened to fit 30', () {
+      expect(englishShortName('kfh', 'KFH / AUB'), 'KFH');
+      final cut = defaultAccountName(
+        acc(label: 'A' * 40, inst: 'c', last4: '1234'),
+        (nameEn: 'A' * 40, nameAr: 'x'),
+      );
+      expect(cut.runes.length, lessThanOrEqualTo(30));
+      expect(cut.endsWith(' ••1234'), isTrue);
+    });
+
+    test('no last 4: the short name alone; a renamed label is kept', () {
+      expect(defaultAccountName(acc(label: nbe.nameAr), nbe), 'NBE');
+      expect(
+        defaultAccountName(acc(label: 'My salary', last4: '4321'), nbe),
+        'My salary',
+      );
+    });
+
+    test('an unknown institution keeps its label', () {
+      expect(
+        defaultAccountName(acc(label: 'Whatever', last4: '1'), null),
+        'Whatever',
+      );
+    });
+  });
 }

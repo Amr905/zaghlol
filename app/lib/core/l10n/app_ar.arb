@@ -4342,6 +4342,22 @@
   "@accountReviewSaveFailed": {
     "description": "E"
   },
+  "accountReviewCurrencyBlocked": "مينفعش تغيّر عملة الحساب ده لأنه ليه حد ائتمان أو متربط بكارت.",
+  "@accountReviewCurrencyBlocked": {
+    "description": "E"
+  },
+  "accountReviewCurrencyMismatch": "الكارت والحساب اللي بيصرف منه لازم يكونوا بنفس العملة.",
+  "@accountReviewCurrencyMismatch": {
+    "description": "E"
+  },
+  "accountReviewGone": "الحساب ده مبقاش موجود (اتدمج أو اتشال). كمّل على اللي بعده.",
+  "@accountReviewGone": {
+    "description": "E"
+  },
+  "accountReviewRememberFailed": "اتحفظ، بس معرفتش أفتكر إنك راجعته. دوس الزرار تاني.",
+  "@accountReviewRememberFailed": {
+    "description": "E"
+  },
   "accountReviewLinkedBlocked": "الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.",
   "@accountReviewLinkedBlocked": {
     "description": "E"
