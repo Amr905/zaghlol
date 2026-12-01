@@ -17,6 +17,7 @@ import '../../../core/db/daos/transactions_dao.dart';
 import '../../../core/db/daos/transfers_dao.dart';
 import '../../../core/db/daos/write_errors.dart';
 import '../../../core/db/db_errors.dart';
+import '../../../core/settings/settings_keys.dart' as keys;
 import '../../transactions/domain/transaction.dart';
 import '../application/ingest_store_port.dart';
 import '../domain/ingest_records.dart';
@@ -202,6 +203,7 @@ final class DriftIngestStore implements IngestStorePort {
     QueryRow r, {
     String? accountCurrency,
     bool fxRateMissing = false,
+    int? copyRxMs,
   }) {
     final currency = r.read<String>('currency');
     final originalMinor = r.readNullable<int>('original_amount_minor');
@@ -244,6 +246,7 @@ final class DriftIngestStore implements IngestStorePort {
       ),
       accountCurrency: accountCurrency,
       fxRateMissing: fxRateMissing,
+      copyRxMs: copyRxMs,
     );
   }
 
@@ -270,7 +273,7 @@ final class DriftIngestStore implements IngestStorePort {
     final rows = await _db
         .customSelect(
           'SELECT $_candidateColumns, a.default_currency AS acc_cur, '
-          '$missing AS fx_missing $_candidateFrom '
+          '$missing AS fx_missing, $_copyRx AS copy_rx $_candidateFrom '
           'WHERE a.institution_code = ?1 AND t.direction = ?2 '
           'AND ((t.original_currency = ?3 AND t.original_amount_minor = ?4 '
           'AND t.currency <> ?3) OR (?7 = 1 AND $missing)) '
@@ -286,6 +289,7 @@ final class DriftIngestStore implements IngestStorePort {
             Variable.withInt(includeRateMissing ? 1 : 0),
             Variable.withString(ReviewKind.lowConfidence),
             Variable.withString(ReviewReason.fxRateMissing),
+            Variable.withString(ReviewReason.crossChannelCopy),
           ],
           readsFrom: {
             _db.transactions,
@@ -301,8 +305,213 @@ final class DriftIngestStore implements IngestStorePort {
           r,
           accountCurrency: r.read<String>('acc_cur'),
           fxRateMissing: r.read<int>('fx_missing') != 0,
+          copyRxMs: r.readNullable<int>('copy_rx'),
         ),
     ];
+  });
+
+  /// T-372 (FU-417): `received_at` of the newest raw merged into `t` as a
+  /// copy (a `crossChannelCopy` mark; `?10` is its reason).
+  static const String _copyRx =
+      '(SELECT max(cr.received_at) FROM review_items ci '
+      'JOIN raw_messages cr ON cr.id = ci.raw_message_id '
+      'WHERE ci.txn_id = t.id AND ci.kind = ?8 AND json_valid(ci.payload) '
+      "AND json_extract(ci.payload, '\$.reason') = ?10)";
+
+  @override
+  Future<Map<String, String>> assumedCurrencies() => guardRead(() async {
+    final row =
+        await (_db.select(_db.settings)
+              ..where((s) => s.key.equals(keys.accountCurrencyAssumedKey)))
+            .getSingleOrNull();
+    return keys.Settings.accountCurrencyAssumed.parse(row?.value);
+  });
+
+  @override
+  Future<void> writeAssumedCurrencies(
+    Map<String, String> value, {
+    required int atMs,
+  }) => guardWrite(() async {
+    if (value.isEmpty) {
+      await (_db.delete(
+        _db.settings,
+      )..where((s) => s.key.equals(keys.accountCurrencyAssumedKey))).go();
+      return;
+    }
+    await _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: keys.accountCurrencyAssumedKey,
+            value: keys.Settings.accountCurrencyAssumed.format(value),
+            updatedAt: atMs,
+          ),
+        );
+  });
+
+  @override
+  Future<AccountCurrencyFacts?> accountCurrencyFacts(String accountId) =>
+      guardRead(() async {
+        final r = await _db
+            .customSelect(
+              'SELECT a.default_currency AS cur, a.institution_code AS inst, '
+              '(a.credit_limit_minor IS NOT NULL '
+              'OR a.linked_account_id IS NOT NULL '
+              'OR a.merged_into_id IS NOT NULL '
+              'OR EXISTS (SELECT 1 FROM accounts c '
+              'WHERE c.linked_account_id = a.id)) AS owned '
+              'FROM accounts a WHERE a.id = ?1',
+              variables: [Variable.withString(accountId)],
+              readsFrom: {_db.accounts},
+            )
+            .getSingleOrNull();
+        if (r == null) return null;
+        final done =
+            await (_db.select(_db.settings)..where(
+                  (s) => s.key.equals(keys.Settings.accountReviewDone.name),
+                ))
+                .getSingleOrNull();
+        final reviewed = keys.Settings.accountReviewDone
+            .parse(done?.value)
+            .contains(accountId);
+        return AccountCurrencyFacts(
+          currency: r.read<String>('cur'),
+          institutionCode: r.readNullable<String>('inst'),
+          userOwned: reviewed || r.read<int>('owned') != 0,
+        );
+      });
+
+  @override
+  Future<void> setAccountCurrency(
+    String accountId,
+    String currency, {
+    required int atMs,
+  }) => guardWrite(
+    () => _db.customUpdate(
+      'UPDATE accounts SET default_currency = ?2, updated_at = ?3 '
+      'WHERE id = ?1',
+      variables: [
+        Variable.withString(accountId),
+        Variable.withString(currency),
+        Variable.withInt(atMs),
+      ],
+      updates: {_db.accounts},
+    ),
+  );
+
+  /// Most rows one correction re-stores (a card's history); older ones past
+  /// this stay as they are.
+  static const int _maxRestoreRows = 5000;
+
+  @override
+  Future<List<RestoreCandidate>> restoreCandidates(
+    String accountId,
+  ) => guardRead(() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT t.id, t.amount_minor, t.currency, '
+          't.original_amount_minor, t.original_currency, t.occurred_at, '
+          't.occurred_tz_offset_min, t.amount_estimated, t.fx_rate_e9, '
+          't.fx_rate_source, t.is_user_verified, '
+          '(EXISTS (SELECT 1 FROM transfer_pairs p '
+          'WHERE p.out_txn_id = t.id OR p.in_txn_id = t.id) '
+          'OR EXISTS (SELECT 1 FROM offset_links o '
+          'WHERE o.expense_txn_id = t.id OR o.source_txn_id = t.id) '
+          'OR EXISTS (SELECT 1 FROM split_participants s '
+          'WHERE s.expense_txn_id = t.id)) AS locked, '
+          'EXISTS (SELECT 1 FROM review_items i WHERE i.txn_id = t.id '
+          'AND i.resolved_at IS NULL AND i.kind = ?2 '
+          "AND json_valid(i.payload) AND json_extract(i.payload, '\$.reason') "
+          '= ?3) AS ask '
+          'FROM transactions t WHERE t.account_id = ?1 '
+          "AND t.deleted_at IS NULL AND t.direction IN ('expense', 'refund') "
+          'ORDER BY t.occurred_at, t.id LIMIT $_maxRestoreRows',
+          variables: [
+            Variable.withString(accountId),
+            Variable.withString(ReviewKind.lowConfidence),
+            Variable.withString(ReviewReason.fxRateMissing),
+          ],
+          readsFrom: {
+            _db.transactions,
+            _db.transferPairs,
+            _db.offsetLinks,
+            _db.splitParticipants,
+            _db.reviewItems,
+          },
+        )
+        .get();
+    return [
+      for (final r in rows)
+        RestoreCandidate(
+          id: r.read<String>('id'),
+          amount: Money.fromStorage(
+            r.read<int>('amount_minor'),
+            r.read<String>('currency'),
+          ),
+          original: _moneyOrNull(
+            r.readNullable<int>('original_amount_minor'),
+            r.readNullable<String>('original_currency'),
+          ),
+          occurredAtMs: r.read<int>('occurred_at'),
+          tzOffsetMin: r.read<int>('occurred_tz_offset_min'),
+          estimated: r.read<int>('amount_estimated') != 0,
+          rateE9: r.readNullable<int>('fx_rate_e9'),
+          rateSource: FxRateSource.tryCode(
+            r.readNullable<String>('fx_rate_source'),
+          ),
+          userVerified: r.read<int>('is_user_verified') != 0,
+          locked: r.read<int>('locked') != 0,
+          hasOpenRateItem: r.read<int>('ask') != 0,
+        ),
+    ];
+  });
+
+  static Money? _moneyOrNull(int? minor, String? currency) =>
+      minor == null || currency == null
+      ? null
+      : Money.fromStorage(minor, currency);
+
+  @override
+  Future<int> restoreFx(
+    String txnId, {
+    required Money amount,
+    required Money? original,
+    required bool estimated,
+    required int? rateE9,
+    required FxRateSource? rateSource,
+    required int atMs,
+  }) {
+    final a = amount.toStorage();
+    final o = original?.toStorage();
+    return _txns.updateById(
+      txnId,
+      TransactionsCompanion(
+        amountMinor: Value(a.minor),
+        currency: Value(a.currency),
+        originalAmountMinor: Value(o?.minor),
+        originalCurrency: Value(o?.currency),
+        amountEstimated: Value(estimated ? 1 : 0),
+        fxRateE9: Value(rateE9),
+        fxRateSource: Value(rateSource?.code),
+        updatedAt: Value(atMs),
+      ),
+    );
+  }
+
+  @override
+  Future<int> offsetLinkedMinor(String txnId) => guardRead(() async {
+    final r = await _db
+        .customSelect(
+          'SELECT max('
+          '(SELECT coalesce(sum(amount_minor), 0) FROM offset_links '
+          'WHERE expense_txn_id = ?1), '
+          '(SELECT coalesce(sum(amount_minor), 0) FROM offset_links '
+          'WHERE source_txn_id = ?1)) AS m',
+          variables: [Variable.withString(txnId)],
+          readsFrom: {_db.offsetLinks},
+        )
+        .getSingle();
+    return r.read<int>('m');
   });
 
   @override

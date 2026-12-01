@@ -242,6 +242,49 @@ final class FaultyStore implements IngestStorePort {
     ),
   );
   @override
+  Future<Map<String, String>> assumedCurrencies() =>
+      _step(_inner.assumedCurrencies);
+  @override
+  Future<void> writeAssumedCurrencies(
+    Map<String, String> value, {
+    required int atMs,
+  }) => _step(() => _inner.writeAssumedCurrencies(value, atMs: atMs));
+  @override
+  Future<AccountCurrencyFacts?> accountCurrencyFacts(String accountId) =>
+      _step(() => _inner.accountCurrencyFacts(accountId));
+  @override
+  Future<void> setAccountCurrency(
+    String accountId,
+    String currency, {
+    required int atMs,
+  }) => _step(() => _inner.setAccountCurrency(accountId, currency, atMs: atMs));
+  @override
+  Future<List<RestoreCandidate>> restoreCandidates(String accountId) =>
+      _step(() => _inner.restoreCandidates(accountId));
+  @override
+  Future<int> restoreFx(
+    String txnId, {
+    required Money amount,
+    required Money? original,
+    required bool estimated,
+    required int? rateE9,
+    required FxRateSource? rateSource,
+    required int atMs,
+  }) => _step(
+    () => _inner.restoreFx(
+      txnId,
+      amount: amount,
+      original: original,
+      estimated: estimated,
+      rateE9: rateE9,
+      rateSource: rateSource,
+      atMs: atMs,
+    ),
+  );
+  @override
+  Future<int> offsetLinkedMinor(String txnId) =>
+      _step(() => _inner.offsetLinkedMinor(txnId));
+  @override
   Future<bool> categoryExists(String id) =>
       _step(() => _inner.categoryExists(id));
   @override
