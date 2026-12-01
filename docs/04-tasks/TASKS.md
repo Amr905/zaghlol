@@ -449,8 +449,8 @@ Batch order, lanes, PO-blocked items and the critical path: [`m9-llm-plan.md`](m
 | [T-363](tasks/T-363.md) | Device E2E: automatic category with a fake backend | LLM-CAT | Medium | Sonnet | flutter-core-engineer | T-361, T-362 | A | 98 | TODO |
 | [T-364](tasks/T-364.md) | Docs: API/schema, BR-SYNC-03, ADR-027 amendment, privacy policy, store drafts | ASK-LLM / LLM-CAT | Docs | Sonnet | solution-architect | T-349, T-352, T-353 | Doc | 98 | TODO |
 | [T-365](tasks/T-365.md) | Launch checklist for the three LLM flags | ASK-LLM / LLM-CAT | Docs/ops | — | Lead | T-348, T-351, T-354, T-363, T-364 | — | — | BLOCKED (PO: legal, provider, store accounts) |
-| [T-369](tasks/T-369.md) | First Production deploy with stores, accounts and operators explicitly off (feature switches) | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-205, T-206, T-207 | backend | — | BUILT |
-| [T-371](tasks/T-371.md) | Embedded workers with a store switched on: one coherent budget partition | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-206, T-369 | backend | — | BUILT |
+| [T-369](tasks/T-369.md) | First Production deploy with stores, accounts and operators explicitly off (feature switches) | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-205, T-206, T-207 | backend | — | DONE (#144) |
+| [T-371](tasks/T-371.md) | Embedded workers with a store switched on: one coherent budget partition | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-206, T-369 | backend | — | DONE (#145) |
 
 ## Blocked or external items
 | ID | Task | Waiting for |
@@ -460,7 +460,7 @@ Batch order, lanes, PO-blocked items and the critical path: [`m9-llm-plan.md`](m
 | [T-366](tasks/T-366.md) | Provider id and display names in the signed sync `config` block (spec gap FU-425, 1a) | ASK-LLM / LLM-CAT | Medium | Sonnet | backend-engineer | T-334 | B | 97 | DONE (batch 97) |
 | [T-367](tasks/T-367.md) | App: one terms provider from the synced config; 409 handling (spec gap FU-425/FU-431, 1b) | ASK-LLM / LLM-CAT | High | Sonnet | flutter-core-engineer | T-366 | A | 97 | DONE (batch 97) |
 | [T-368](tasks/T-368.md) | Plan validators: strip placeholders before amounts; refuse `\p{N}` in mentions (spec gap FU-409, 2.0) | ASK-LLM | High | Sonnet | backend-engineer / parsing-engine-engineer | T-330, T-331 | B/P | 97 | DONE (batch 97) |
-| [T-370](tasks/T-370.md) | Remove the lifetime product from the Gold offer (GOLD-PRICES) | GOLD | Medium | Sonnet | flutter-core-engineer / backend-engineer | T-145, T-130 | G | 98 | BUILT |
+| [T-370](tasks/T-370.md) | Remove the lifetime product from the Gold offer (GOLD-PRICES) | GOLD | Medium | Sonnet | flutter-core-engineer / backend-engineer | T-145, T-130 | G | 98 | DONE (M9 merge) |
 | [T-031](tasks/T-031.md) | Convert real SMS/notification/statement samples into synthetic fixtures (OQ-04/18) | Waiting for samples from product owner (OQ-04/OQ-18) |
 | [T-127](tasks/T-127.md) | Price service: local Egyptian gold-market adapter, FX adapter, worker, override | Provider contract for local gold feed (D-41) needed before go-live; build continues with fakes |
 | [T-140](tasks/T-140.md) | Infrastructure as code and deployment pipeline (staging, prod) | CR-03 / OQ-16: hosting provider & region + PDPL licence decision |
