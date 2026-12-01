@@ -1,1 +1,1 @@
-﻿RUNNING sha=a0c8a66c311f4035e3acdb6ba12908991534fdd8
+﻿PASS sha=a0c8a66c311f4035e3acdb6ba12908991534fdd8 pipeline=quick-backend dotnet-build=0 dotnet-format=0 dotnet-test=0
