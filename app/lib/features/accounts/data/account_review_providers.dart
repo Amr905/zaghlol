@@ -14,6 +14,8 @@ import '../../../core/db/daos/accounts_dao.dart';
 import '../../../core/db/app_database.dart' show AccountsCompanion;
 import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_providers.dart';
+import '../../capture/application/capture_providers.dart'
+    show captureRegistryLoaderProvider;
 import '../../transactions/data/transactions_providers.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/domain/transaction_repository.dart';
@@ -214,3 +216,19 @@ final pendingAccountReviewCountProvider = Provider<int>(
   (ref) => ref.watch(pendingAccountReviewProvider).value?.length ?? 0,
   name: 'pendingAccountReviewCountProvider',
 );
+
+/// The registry's names of an institution code (null when unknown or the
+/// registry cannot be read). Feeds the default name of a found account.
+final institutionNamesProvider = Provider<InstitutionNames? Function(String)>((
+  ref,
+) {
+  final load = ref.watch(captureRegistryLoaderProvider);
+  return (code) {
+    try {
+      final i = load().byCode(code);
+      return i == null ? null : (nameEn: i.nameEn, nameAr: i.nameAr);
+    } on Object {
+      return null;
+    }
+  };
+}, name: 'institutionNamesProvider');

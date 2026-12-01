@@ -27,8 +27,16 @@ enum BackupDestinationPref { none, drive, icloud }
 /// institution-only account (the review setting's codec).
 final RegExp _accountIdPattern = RegExp(
   r'^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
-  r'|inst:[A-Za-z0-9_]{2,32})$',
+  r'|inst:.{1,32})$',
+  dotAll: true,
+  unicode: true,
 );
+
+/// T-312: an `inst:<code>` id holds the institution code as the sender or
+/// the registry gave it (`CIB-EG`, `bank.misr`, Arabic...), so `,` and `%`
+/// are escaped in the stored list.
+String _escapeId(String id) => id.replaceAll('%', '%25').replaceAll(',', '%2C');
+String _unescapeId(String s) => s.replaceAll('%2C', ',').replaceAll('%25', '%');
 
 /// The settings. Defaults are the SRS assumptions named beside them.
 abstract final class Settings {
@@ -342,14 +350,14 @@ abstract final class Settings {
     byDefault: const <String>{},
     decode: (s) {
       if (s.isEmpty) return <String>{};
-      final parts = s.split(',');
+      final parts = [for (final p in s.split(',')) _unescapeId(p)];
       if (parts.length > 300 ||
           parts.any((p) => !_accountIdPattern.hasMatch(p))) {
         return null;
       }
       return parts.toSet();
     },
-    encode: (v) => (v.toList()..sort()).join(','),
+    encode: (v) => ([for (final id in v) _escapeId(id)]..sort()).join(','),
   );
 
   /// T-279 (D-86): foreign-currency budget offers already shown or dismissed,

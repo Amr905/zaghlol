@@ -3266,6 +3266,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'مقدرتش أحفظ. جرّب تاني، واللي كتبته لسه موجود.';
 
   @override
+  String get accountReviewCurrencyBlocked =>
+      'مينفعش تغيّر عملة الحساب ده لأنه ليه حد ائتمان أو متربط بكارت.';
+
+  @override
+  String get accountReviewCurrencyMismatch =>
+      'الكارت والحساب اللي بيصرف منه لازم يكونوا بنفس العملة.';
+
+  @override
+  String get accountReviewGone =>
+      'الحساب ده مبقاش موجود (اتدمج أو اتشال). كمّل على اللي بعده.';
+
+  @override
+  String get accountReviewRememberFailed =>
+      'اتحفظ، بس معرفتش أفتكر إنك راجعته. دوس الزرار تاني.';
+
+  @override
   String get accountReviewLinkedBlocked =>
       'الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.';
 

@@ -4882,6 +4882,30 @@ abstract class AppLocalizations {
   /// E
   ///
   /// In ar, this message translates to:
+  /// **'مينفعش تغيّر عملة الحساب ده لأنه ليه حد ائتمان أو متربط بكارت.'**
+  String get accountReviewCurrencyBlocked;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت والحساب اللي بيصرف منه لازم يكونوا بنفس العملة.'**
+  String get accountReviewCurrencyMismatch;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ده مبقاش موجود (اتدمج أو اتشال). كمّل على اللي بعده.'**
+  String get accountReviewGone;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ، بس معرفتش أفتكر إنك راجعته. دوس الزرار تاني.'**
+  String get accountReviewRememberFailed;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
   /// **'الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.'**
   String get accountReviewLinkedBlocked;
 
