@@ -84,7 +84,7 @@ S-20 Charts → a chart → S-21 Chart detail → **Explain it to me (اشرحل
 **Proves:** FR-CHT-01…06, FR-CHAT-01…05, FR-MAS-01/02.
 
 ## J-14 Upgrade to Gold; Gold on both phones
-Any Gold lock → S-68 Paywall (monthly / yearly / lifetime from store) → store sheet → "Verifying…" → Gold active (FR-GOLD-02). Pending payment → "Payment pending" state (BR-GOLD-05). Later on iPhone: S-69 Account → **Sign in with Google/Apple** → Gold from Android appears (FR-GOLD-07). **Restore purchases** on S-68/S-69 (FR-GOLD-03).
+Any Gold lock → S-68 Paywall (monthly / yearly from store) → store sheet → "Verifying…" → Gold active (FR-GOLD-02). Pending payment → "Payment pending" state (BR-GOLD-05). Later on iPhone: S-69 Account → **Sign in with Google/Apple** → Gold from Android appears (FR-GOLD-07). **Restore purchases** on S-68/S-69 (FR-GOLD-03).
 **Proves:** FR-GOLD-01…07, FR-ACCT-01…04.
 
 ## J-15 Back up (Free) and export (Gold)

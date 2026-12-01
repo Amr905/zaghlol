@@ -10,8 +10,10 @@ internal static class Registry
         .. SessionCommands.Specs,
         .. CatalogCommands.Specs,
         .. FlagCommands.Specs,
+        .. ConfigCommands.Specs,
         .. PriceCommands.Specs,
         .. ContributionCommands.Specs,
+        .. LlmCatCommands.Specs,
         .. SupportCommands.Specs,
         .. ReportCommands.Specs,
     ];

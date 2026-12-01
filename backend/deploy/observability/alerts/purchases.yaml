@@ -83,7 +83,7 @@ groups:
           severity: page
         annotations:
           summary: "A {{ $labels.store }} notification was dead-lettered"
-          description: "Inspect the dead-letter queue; the notification was not applied. apple: store_notifications rows with processed_at set and last_error in the failure codes (error-handling section 2); the hourly expiry sweep still repairs subscriptions, a dead-lettered lifetime REFUND needs a human. play (T-133): the same columns with store google_play; the hourly sweep re-enqueues a subscription only after a renewal, a dead-lettered VOIDED_PURCHASE needs a human."
+          description: "Inspect the dead-letter queue; the notification was not applied. apple: store_notifications rows with processed_at set and last_error in the failure codes (error-handling section 2); the hourly expiry sweep still repairs subscriptions, a dead-lettered REFUND needs a human. play (T-133): the same columns with store google_play; the hourly sweep re-enqueues a subscription only after a renewal, a dead-lettered VOIDED_PURCHASE needs a human."
 
       # T-134: App Store Server Notifications V2.
       - alert: ZaghlolAssnBacklogOld

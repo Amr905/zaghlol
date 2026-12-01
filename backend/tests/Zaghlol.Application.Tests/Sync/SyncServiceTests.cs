@@ -1,5 +1,7 @@
 using Zaghlol.Application.Catalog;
+using Zaghlol.Application.Config;
 using Zaghlol.Application.Flags;
+using Zaghlol.Application.Llm.Categorise.Feedback;
 using Zaghlol.Application.Prices;
 using Zaghlol.Application.Sync;
 using Zaghlol.Application.Tests.Prices;
@@ -22,8 +24,10 @@ public class SyncServiceTests
     private readonly FakeHasher hasher = new();
     private readonly RecordingTelemetry telemetry = new();
 
+    private readonly FakeConfigReader configRows = new();
+
     private SyncService Service => new(
-        store, catalog, flags, new PriceReadService(prices, clock), entitlement, hasher, telemetry, SyncOptions.Default, clock);
+        store, catalog, flags, new PriceReadService(prices, clock), entitlement, hasher, telemetry, SyncOptions.Default, clock, new RemoteConfigService(configRows), new FakeIdentity());
 
     private static SyncRequestData Request(
         int catalogVersion = 0,
@@ -31,8 +35,10 @@ public class SyncServiceTests
         DateTimeOffset? pricesAsOf = null,
         DateTimeOffset? entitlementIssuedAt = null,
         IReadOnlyList<SyncContribution>? contributions = null,
-        IReadOnlyList<SyncBankRequest>? bankRequests = null) =>
-        new(catalogVersion, flagsVersion, pricesAsOf, entitlementIssuedAt, contributions ?? [], bankRequests ?? []);
+        IReadOnlyList<SyncBankRequest>? bankRequests = null,
+        int configVersion = 0,
+        IReadOnlyList<SyncLlmCatFeedback>? feedback = null) =>
+        new(catalogVersion, flagsVersion, pricesAsOf, entitlementIssuedAt, contributions ?? [], bankRequests ?? [], ConfigVersion: configVersion, LlmCatFeedback: feedback);
 
     private Task<SyncResult> SyncAsync(SyncRequestData request, string appVersion = "1.0.0") =>
         Service.SyncAsync(Id, appVersion, request, CancellationToken.None);
@@ -202,6 +208,63 @@ public class SyncServiceTests
     }
 
     [Fact]
+    public async Task TheConfigBlockIsSentOnlyWhenItsVersionDiffersFromTheApps()
+    {
+        configRows.Rows =
+        [
+            new(RemoteConfigKeys.AskQuotaFree, "7", 2, T0),
+            new(RemoteConfigKeys.LlmProvider, "p1", 4, T0),
+        ];
+
+        var first = Assert.IsType<SyncCompleted>(await SyncAsync(Request(configVersion: 0)));
+        Assert.Equal(6, first.Config!.Version);
+        Assert.Equal("7", first.Config.Values[RemoteConfigKeys.AskQuotaFree]);
+        Assert.False(first.UpToDate);
+
+        store.Install = store.Install! with { LastSyncAt = null };
+        var same = Assert.IsType<SyncCompleted>(await SyncAsync(Request(configVersion: 6)));
+        Assert.Null(same.Config);
+    }
+
+    private sealed class FakeIdentity : Zaghlol.Application.Llm.ILlmProviderIdentity
+    {
+        public string EffectiveId(RemoteConfigSnapshot snapshot) => snapshot.Get(RemoteConfigKeys.LlmProvider);
+
+        public ProviderName? Names(string providerId) => providerId == "secret-id" ? new ProviderName("المساعد", "Online helper") : null;
+    }
+
+    [Fact]
+    public async Task ServerOnlyKeysNeverReachTheAppButTheProviderIdWithItsNamesDoes()
+    {
+        configRows.Rows =
+        [
+            new(RemoteConfigKeys.LlmProvider, "secret-id", 1, T0),
+            new(RemoteConfigKeys.LlmSpendCapUsd, "12.00", 1, T0),
+            new(RemoteConfigKeys.CatConfirmN, "4", 1, T0),
+        ];
+
+        var config = Assert.IsType<SyncCompleted>(await SyncAsync(Request())).Config!;
+
+        Assert.DoesNotContain(RemoteConfigKeys.LlmSpendCapUsd, config.Values.Keys);
+        Assert.DoesNotContain(RemoteConfigKeys.CatConfirmN, config.Values.Keys);
+        Assert.Equal("secret-id", config.Values[RemoteConfigKeys.LlmProvider]);
+        Assert.Equal(new ProviderName("المساعد", "Online helper"), config.ProviderName);
+        Assert.Equal(1, config.Version);
+    }
+
+    [Fact]
+    public async Task AConfigReadFailureDropsTheBlockButTheSyncSucceeds()
+    {
+        configRows.Throws = true;
+
+        var result = Assert.IsType<SyncCompleted>(await SyncAsync(Request()));
+
+        Assert.Null(result.Config);
+        Assert.Single(store.Claims);
+        Assert.Equal(SyncTags.ConfigBlockTag, Assert.Single(telemetry.Failures));
+    }
+
+    [Fact]
     public async Task APriceFailureDegradesToNullPrices()
     {
         var result = Assert.IsType<SyncCompleted>(await new SyncService(
@@ -338,6 +401,69 @@ public class SyncServiceTests
         Assert.Equal(0, hasher.Calls);
     }
 
+    // T-353
+
+    private static readonly SyncLlmCatFeedback Right = new("zawya coffee", "right", "dining", "dining", "llm");
+    private static readonly SyncLlmCatFeedback Wrong = new("maktabet elnour", "wrong", "dining", "custom", "cache");
+
+    private void FeedbackFlag(bool on)
+    {
+        catalog.Categories = new HashSet<string>(["dining", "groceries"], StringComparer.Ordinal);
+        flags.Stored = [new FlagState("llm_categorise", on, FlagRules.None, 1, T0)];
+    }
+
+    // AC 1: stored with the keyed install hash, counted in accepted.llmCatFeedback
+    [Fact]
+    public async Task FeedbackIsStoredWithTheInstallHashOnlyAndCountedWhileTheFlagIsOn()
+    {
+        FeedbackFlag(true);
+
+        var result = Assert.IsType<SyncCompleted>(await SyncAsync(Request(feedback: [Right, Wrong])));
+
+        var claim = Assert.Single(store.Claims);
+        Assert.Equal(FakeHasher.Hash, claim.InstallHash!.Value.ToArray());
+        Assert.Equal("zawya coffee", Assert.Single(claim.Feedback!.Confirmations).MerchantNorm);
+        Assert.Equal("custom", Assert.Single(claim.Feedback.Corrections).UserCategory);
+        Assert.Equal(2, result.Accepted.LlmCatFeedback);
+        Assert.Contains((SyncTags.LlmCatConfirmation, SyncTags.Accepted, 1), telemetry.Intakes);
+    }
+
+    // AC 2
+    [Fact]
+    public async Task WithTheFlagOffFeedbackIsIgnoredNothingIsHashedAndTheCountIsZero()
+    {
+        FeedbackFlag(false);
+
+        var result = Assert.IsType<SyncCompleted>(await SyncAsync(Request(feedback: [Right, Wrong])));
+
+        Assert.True(Assert.Single(store.Claims).Feedback!.IsEmpty);
+        Assert.Equal(0, hasher.Calls);
+        Assert.Equal(0, result.Accepted.LlmCatFeedback);
+    }
+
+    [Fact]
+    public async Task WithoutTheMemberTheAcceptedCountIsAbsent()
+    {
+        FeedbackFlag(true);
+
+        var result = Assert.IsType<SyncCompleted>(await SyncAsync(Request()));
+
+        Assert.Null(result.Accepted.LlmCatFeedback);
+    }
+
+    [Fact]
+    public async Task AKmsOutageDropsTheFeedbackAndTheSyncStillSucceeds()
+    {
+        FeedbackFlag(true);
+        hasher.Throws = true;
+
+        var result = Assert.IsType<SyncCompleted>(await SyncAsync(Request(feedback: [Right, Wrong])));
+
+        Assert.True(Assert.Single(store.Claims).Feedback!.IsEmpty);
+        Assert.Equal(0, result.Accepted.LlmCatFeedback);
+        Assert.Contains((SyncTags.LlmCatConfirmation, SyncTags.DroppedHasher, 1), telemetry.Intakes);
+    }
+
     private static CatalogOp Op(string code) =>
         new(new CatalogEntryKey { Entity = CatalogEntity.Categories, PathId = code, StorageKey = code, Code = code }, false, new CatalogFields { NameAr = "x", NameEn = "x" });
 
@@ -369,7 +495,7 @@ public class SyncServiceTests
 
             Claims.Add(claim);
             var contributions = InsertedContributions >= 0 ? InsertedContributions : claim.Contributions.Count;
-            return Task.FromResult(new SyncClaimResult(true, contributions, claim.BankRequests.Count));
+            return Task.FromResult(new SyncClaimResult(true, contributions, claim.BankRequests.Count, claim.Feedback?.Confirmations.Count ?? 0, claim.Feedback?.Corrections.Count ?? 0));
         }
     }
 
@@ -409,6 +535,16 @@ public class SyncServiceTests
 
         public Task<IReadOnlyList<FlagState>> ListAsync(CancellationToken cancellationToken) =>
             Throws ? throw new InvalidOperationException("flags down") : Task.FromResult(Stored);
+    }
+
+    private sealed class FakeConfigReader : IRemoteConfigReader
+    {
+        public bool Throws { get; set; }
+
+        public IReadOnlyList<RemoteConfigRow> Rows { get; set; } = [];
+
+        public Task<IReadOnlyList<RemoteConfigRow>> ListAsync(CancellationToken cancellationToken) =>
+            Throws ? throw new InvalidOperationException("config down") : Task.FromResult(Rows);
     }
 
     private sealed class ThrowingPriceReader : IPriceReader

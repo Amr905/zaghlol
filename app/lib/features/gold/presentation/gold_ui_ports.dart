@@ -19,8 +19,7 @@ import '../domain/restore_outcome.dart';
 
 enum GoldPlan {
   monthly,
-  yearly,
-  lifetime;
+  yearly;
 
   /// The select value used by the `goldPaywall*`/`goldAccount*` strings.
   String get key => name;
@@ -28,12 +27,9 @@ enum GoldPlan {
   String get productId => switch (this) {
     GoldPlan.monthly => GoldProducts.monthly,
     GoldPlan.yearly => GoldProducts.yearly,
-    GoldPlan.lifetime => GoldProducts.lifetime,
   };
 
   static String selectKey(GoldPlan? p) => p?.key ?? 'other';
-
-  bool get renews => this != GoldPlan.lifetime;
 
   static GoldPlan? fromWire(String? s) {
     for (final p in values) {

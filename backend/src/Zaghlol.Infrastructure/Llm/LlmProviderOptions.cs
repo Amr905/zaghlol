@@ -4,10 +4,12 @@ using Zaghlol.Application.Llm;
 
 namespace Zaghlol.Infrastructure.Llm;
 
-/// <summary>The kinds of provider adapter. Vertex Gemini arrives with T-338.</summary>
+/// <summary>The kinds of provider adapter.</summary>
 public enum LlmProviderKind
 {
     OpenAiResponses,
+    VertexGemini,
+    AnthropicMessages,
 }
 
 /// <summary>
@@ -23,7 +25,10 @@ public sealed record LlmProviderOptions(
     TimeSpan AttemptTimeout,
     decimal PriceInPerMTok,
     decimal PriceCachedPerMTok,
-    decimal PriceOutPerMTok)
+    decimal PriceOutPerMTok,
+    string? Project = null,
+    string? DisplayNameAr = null,
+    string? DisplayNameEn = null)
 {
     public const string SectionName = "Llm";
     public const string ActiveKey = "Llm:ActiveProvider";
@@ -66,6 +71,19 @@ public sealed record LlmProviderOptions(
             throw new LlmConfigurationException($"Llm:Providers:{id}:TimeoutMs must be 100..8000.");
         }
 
+        var project = section["Project"];
+        if (kind == LlmProviderKind.VertexGemini
+            && (!VertexGeminiProvider.PathPart().IsMatch(project ?? string.Empty)
+                || !VertexGeminiProvider.PathPart().IsMatch(section["Region"] ?? string.Empty)))
+        {
+            throw new LlmConfigurationException($"Llm:Providers:{id}:Project and :Region are required for a Vertex provider.");
+        }
+
+        if (kind != LlmProviderKind.OpenAiResponses && !VertexGeminiProvider.PathPart().IsMatch(model))
+        {
+            throw new LlmConfigurationException($"Llm:Providers:{id}:Model has characters a model id cannot have.");
+        }
+
         return new LlmProviderOptions(
             id,
             kind,
@@ -73,18 +91,30 @@ public sealed record LlmProviderOptions(
             endpoint,
             section["Region"],
             TimeSpan.FromMilliseconds(timeoutMs),
-            Price(section, id, "PriceInPerMTok"),
-            Price(section, id, "PriceCachedPerMTok"),
-            Price(section, id, "PriceOutPerMTok"));
+            Price(section, id, "PriceInPerMTok", mustBePositive: true),
+            Price(section, id, "PriceCachedPerMTok", mustBePositive: false),
+            Price(section, id, "PriceOutPerMTok", mustBePositive: true),
+            project,
+            Name(section, id, "DisplayNameAr"),
+            Name(section, id, "DisplayNameEn"));
     }
+
+    // FU-425: absent is allowed here (the startup check refuses it); a present value must match the name pattern.
+    private static string? Name(IConfigurationSection section, string id, string name) =>
+        section[name] is not { } value
+            ? null
+            : System.Text.RegularExpressions.Regex.IsMatch(value, Zaghlol.Application.Config.RemoteConfigKeys.ProviderNamePattern, System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250)) && !value.EndsWith('\n')
+                ? value
+                : throw new LlmConfigurationException($"Llm:Providers:{id}:{name} must be 1 to 64 letters, digits, spaces or . _ -.");
 
     private static int ParseInt(string value, string id, string name) =>
         int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var n)
             ? n
             : throw new LlmConfigurationException($"Llm:Providers:{id}:{name} must be a whole number.");
 
-    private static decimal Price(IConfigurationSection section, string id, string name) =>
-        decimal.TryParse(section[name], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var price) && price >= 0
+    // B94-m4: a zero in/out price would make every call free and the cap would never trip, so those two must be > 0 (cached may be 0).
+    private static decimal Price(IConfigurationSection section, string id, string name, bool mustBePositive) =>
+        decimal.TryParse(section[name], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var price) && (mustBePositive ? price > 0 : price >= 0)
             ? price
-            : throw new LlmConfigurationException($"Llm:Providers:{id}:{name} must be a non-negative decimal.");
+            : throw new LlmConfigurationException($"Llm:Providers:{id}:{name} must be a {(mustBePositive ? "positive" : "non-negative")} decimal.");
 }

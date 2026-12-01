@@ -87,7 +87,7 @@ internal static partial class DevFakeStores
     {
         context.Response.Headers.CacheControl = "no-store";
 
-        // Body (optional): {"plan":"monthly|yearly|lifetime","installId":"<uuid>"}. Default: yearly, the newest install.
+        // Body (optional): {"plan":"monthly|yearly","installId":"<uuid>"}. Default: yearly, the newest install.
         var plan = GoldPlan.Yearly;
         InstallId? target = null;
         if (context.Request.ContentLength is > 0)
@@ -110,9 +110,9 @@ internal static partial class DevFakeStores
 
             if (root.TryGetProperty("plan", out var planText))
             {
-                if (planText.ValueKind != JsonValueKind.String || !Enum.TryParse(planText.GetString(), ignoreCase: true, out plan) || !Enum.IsDefined(plan))
+                if (planText.ValueKind != JsonValueKind.String || !Enum.TryParse(planText.GetString(), ignoreCase: true, out plan) || !Enum.IsDefined(plan) || plan == GoldPlan.Lifetime)
                 {
-                    return Text(StatusCodes.Status400BadRequest, "plan must be monthly, yearly or lifetime");
+                    return Text(StatusCodes.Status400BadRequest, "plan must be monthly or yearly");
                 }
             }
 

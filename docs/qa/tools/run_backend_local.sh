@@ -30,7 +30,6 @@ Dev__KeyEnvFile=$K/kms.env; Dev__FakeStores=true
 Purchases__Google__PackageName=app.zaghlol.dev; Purchases__Google__CredentialSource=None
 Purchases__Google__Products__zaghlol_gold_monthly__Kind=subscription; Purchases__Google__Products__zaghlol_gold_monthly__Plan=monthly
 Purchases__Google__Products__zaghlol_gold_yearly__Kind=subscription; Purchases__Google__Products__zaghlol_gold_yearly__Plan=yearly
-Purchases__Google__Products__zaghlol_gold_lifetime__Kind=onetime; Purchases__Google__Products__zaghlol_gold_lifetime__Plan=lifetime
 set +a
 for kv in ${EXTRA_ENV:-}; do export "$kv"; done
 (cd $R/src/Zaghlol.Api/bin/Release/net10.0 && exec dotnet Zaghlol.Api.dll) > $HOME/qa/out/api.log 2>&1 &

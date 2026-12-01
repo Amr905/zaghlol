@@ -23,6 +23,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
+import 'package:zaghlol_parsing/zaghlol_parsing.dart' show merchantKey;
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/cash_cover_sql.dart';
@@ -710,6 +711,38 @@ class ChartRepository {
 
   // --------------------------------------- Ask Zaghlol point reads (T-110)
 
+  /// SQL for "the merchant is one of [norms]" (T-343 fix B94-M2). Rows whose
+  /// `merchant_norm` is NULL (manual entries, edited merchants) match by
+  /// their `merchant_raw`, keyed at read time with [merchantKey], the same
+  /// rule the masker's sources use for their ids.
+  Future<({String sql, List<Variable> args})> _merchantMatch(
+    List<String> norms,
+  ) async {
+    final rows = await _select(
+      'SELECT DISTINCT merchant_raw AS r FROM transactions '
+      'WHERE merchant_norm IS NULL AND merchant_raw IS NOT NULL',
+      const [],
+      reads: {_db.transactions},
+    );
+    final want = norms.toSet();
+    final raws = [
+      for (final r in rows)
+        if (want.contains(merchantKey(r.read<String>('r'))))
+          r.read<String>('r'),
+    ];
+    final marks = List.filled(norms.length, '?').join(',');
+    return (
+      sql: raws.isEmpty
+          ? 't.merchant_norm IN ($marks)'
+          : '(t.merchant_norm IN ($marks) OR (t.merchant_norm IS NULL AND '
+                't.merchant_raw IN (${List.filled(raws.length, '?').join(',')})))',
+      args: [
+        for (final m in norms) Variable.withString(m),
+        for (final r in raws) Variable.withString(r),
+      ],
+    );
+  }
+
   /// Net spend at the merchants [merchantNorms] (at most 20 are used), or
   /// null when it is zero or less. One currency, memoized like the charts.
   Future<({Money amount, int count})?> merchantSpend(
@@ -721,11 +754,11 @@ class ChartRepository {
     if (norms.isEmpty) throw ArgumentError('no merchants');
     return _memoized(_key('merchSpend', p, f, norms.join(',')), () async {
       final s = _spend(p, f);
+      final mm = await _merchantMatch(norms);
       final rows = await _select(
         'SELECT coalesce(sum($_netSpend), 0) AS s, count(*) AS n '
-        'FROM transactions t WHERE ${s.where} '
-        'AND t.merchant_norm IN (${List.filled(norms.length, '?').join(',')})',
-        [...s.args, for (final m in norms) Variable.withString(m)],
+        'FROM transactions t WHERE ${s.where} AND ${mm.sql}',
+        [...s.args, ...mm.args],
       );
       final sum = rows.single.read<int>('s');
       if (sum <= 0) return null;
@@ -746,18 +779,19 @@ class ChartRepository {
       _key('biggest', p, f, '${categoryId ?? ''}|${norms.join(',')}'),
       () async {
         final s = _spend(p, f);
+        final mm = norms.isEmpty ? null : await _merchantMatch(norms);
         final rows = await _select(
           'SELECT t.id AS id, ($_netSpend) AS s, '
           'coalesce(t.merchant_raw, t.merchant_norm) AS m, '
           't.category_id AS cid, $_localDay AS d '
           'FROM transactions t WHERE ${s.where} '
           '${categoryId == null ? '' : 'AND t.category_id = ? '}'
-          '${norms.isEmpty ? '' : 'AND t.merchant_norm IN (${List.filled(norms.length, '?').join(',')}) '}'
+          '${mm == null ? '' : 'AND ${mm.sql} '}'
           'AND ($_netSpend) > 0 ORDER BY s DESC, t.id LIMIT 1',
           [
             ...s.args,
             if (categoryId != null) Variable.withString(categoryId),
-            for (final m in norms) Variable.withString(m),
+            ...?mm?.args,
           ],
         );
         if (rows.isEmpty) return null;
@@ -773,6 +807,86 @@ class ChartRepository {
     );
   }
 
+  // ------------------------------- Ask online-helper reads (T-342)
+
+  /// Net spend per category id in [p] (positive sums only; uncategorized is
+  /// the key `''`). One currency. The same counting as [categoryDonut].
+  Future<Map<String, int>> categoryTotals(ChartPeriod p, ChartFilter f) =>
+      _memoized(_key('catTotals', p, f), () async {
+        final all = await _byCategory(p, f);
+        return {
+          for (final r in all)
+            if (r.minor > 0) r.id ?? '': r.minor,
+        };
+      });
+
+  /// The [limit] expenses with the largest net amount in [p], biggest first
+  /// (ties by id). One currency.
+  Future<List<BiggestExpense>> topExpenses(
+    ChartPeriod p,
+    ChartFilter f, {
+    int limit = 5,
+  }) {
+    final n = limit < 1 ? 1 : (limit > 50 ? 50 : limit);
+    return _memoized(_key('topExp', p, f, '$n'), () async {
+      final s = _spend(p, f);
+      final rows = await _select(
+        'SELECT t.id AS id, ($_netSpend) AS s, '
+        'coalesce(t.merchant_raw, t.merchant_norm) AS m, '
+        't.category_id AS cid, $_localDay AS d '
+        'FROM transactions t WHERE ${s.where} AND ($_netSpend) > 0 '
+        'ORDER BY s DESC, t.id LIMIT ?',
+        [...s.args, Variable.withInt(n)],
+      );
+      return [
+        for (final r in rows)
+          BiggestExpense(
+            id: r.read<String>('id'),
+            amount: _m(r.read<int>('s'), f),
+            merchant: r.readNullable<String>('m'),
+            categoryId: r.readNullable<String>('cid'),
+            date: CivilDate.fromEpochDay(r.read<int>('d')),
+          ),
+      ];
+    });
+  }
+
+  /// Cash withdrawn in [p] (rows in category `sys:cash`) and the part of the
+  /// CAT-CASH pool no category has claimed yet. One currency.
+  Future<({Money withdrawn, Money unattributed})> cashPool(
+    ChartPeriod p,
+    ChartFilter f,
+  ) => _memoized(_key('cashPool', p, f), () async {
+    final s = _spend(p, f);
+    final rows = await _select(
+      'SELECT coalesce(sum(t.amount_minor), 0) AS w FROM transactions t '
+      "WHERE ${s.where} AND t.category_id = 'sys:cash'",
+      s.args,
+    );
+    final withdrawn = rows.single.read<int>('w');
+    final left = (await _byCategory(
+      p,
+      f,
+    )).where((r) => r.id == 'sys:cash').fold<int>(0, (a, r) => a + r.minor);
+    return (
+      withdrawn: _m(withdrawn < 0 ? 0 : withdrawn, f),
+      unattributed: _m(left < 0 ? 0 : (left > withdrawn ? withdrawn : left), f),
+    );
+  });
+
+  /// The cycle budgets set on category [categoryId], per currency.
+  Future<Map<Currency, Money>> categoryBudgets(String categoryId) async {
+    final rows =
+        await (_db.select(_db.budgets)..where(
+              (b) => b.period.equals('cycle') & b.categoryId.equals(categoryId),
+            ))
+            .get();
+    return {
+      for (final b in rows)
+        Currency.of(b.currency): Money.fromStorage(b.limitMinor, b.currency),
+    };
+  }
+
   // ------------------------------------------------------ 6 top merchants
 
   /// The [limit] merchants with the most net spend. Free users get
@@ -784,16 +898,8 @@ class ChartRepository {
   }) {
     final n = limit < 1 ? 1 : (limit > 50 ? 50 : limit);
     return _memoized(_key('merchants', p, f, '$n'), () async {
-      final s = _spend(p, f);
-      final rows = await _select(
-        'SELECT t.merchant_norm AS m, '
-        'max(coalesce(t.merchant_raw, t.merchant_norm)) AS name, '
-        'sum($_netSpend) AS s, count(*) AS n FROM transactions t '
-        'WHERE ${s.where} AND t.merchant_norm IS NOT NULL '
-        'GROUP BY t.merchant_norm HAVING sum($_netSpend) > 0 '
-        'ORDER BY s DESC, m LIMIT ?',
-        [...s.args, Variable.withInt(n)],
-      );
+      final all = await _rankedMerchants(_spend(p, f));
+      final rows = all.take(n).toList();
       if (rows.isEmpty) {
         return const ChartNotEnoughData<List<MerchantSpend>>(
           NotEnoughReason.noData,
@@ -804,13 +910,56 @@ class ChartRepository {
       return ChartReady([
         for (final r in rows)
           MerchantSpend(
-            merchantNorm: r.read<String>('m'),
-            name: r.read<String>('name'),
-            amount: _m(r.read<int>('s'), f),
-            count: r.read<int>('n'),
+            merchantNorm: r.key,
+            name: r.name,
+            amount: _m(r.sum, f),
+            count: r.count,
           ),
       ]);
     });
+  }
+
+  /// Merchants ranked by net spend (> 0), best first. Rows whose
+  /// `merchant_norm` is NULL (manual entries, edited merchants) are grouped
+  /// by [merchantKey] of their `merchant_raw` at read time (B98 bug A, the
+  /// same fallback as [_merchantMatch]); the name shown is the greatest
+  /// `coalesce(merchant_raw, merchant_norm)` of the group.
+  Future<List<({String key, String name, int sum, int count})>>
+  _rankedMerchants(_Sql s) async {
+    final rows = await _select(
+      'SELECT t.merchant_norm AS m, '
+      'CASE WHEN t.merchant_norm IS NULL THEN t.merchant_raw END AS g, '
+      'max(coalesce(t.merchant_raw, t.merchant_norm)) AS name, '
+      'sum($_netSpend) AS s, count(*) AS n FROM transactions t '
+      'WHERE ${s.where} AND (t.merchant_norm IS NOT NULL '
+      'OR t.merchant_raw IS NOT NULL) '
+      'GROUP BY t.merchant_norm, g',
+      s.args,
+    );
+    final by = <String, ({String name, int sum, int count})>{};
+    for (final r in rows) {
+      final norm = r.readNullable<String>('m');
+      final key = norm ?? merchantKey(r.read<String>('g'));
+      if (key.isEmpty) continue;
+      final name = r.read<String>('name');
+      final old = by[key];
+      by[key] = (
+        name: old == null || name.compareTo(old.name) > 0 ? name : old.name,
+        sum: (old?.sum ?? 0) + r.read<int>('s'),
+        count: (old?.count ?? 0) + r.read<int>('n'),
+      );
+    }
+    final out = [
+      for (final e in by.entries)
+        if (e.value.sum > 0)
+          (
+            key: e.key,
+            name: e.value.name,
+            sum: e.value.sum,
+            count: e.value.count,
+          ),
+    ]..sort((a, b) => a.sum != b.sum ? b.sum - a.sum : a.key.compareTo(b.key));
+    return out;
   }
 
   /// T-223: the merchants beyond the top [shown], folded into one "Other"
@@ -823,19 +972,13 @@ class ChartRepository {
   }) {
     final n = shown < 1 ? 1 : (shown > 50 ? 50 : shown);
     return _memoized(_key('merchantsOther', p, f, '$n'), () async {
-      final s = _spend(p, f);
-      final rows = await _select(
-        'SELECT coalesce(sum(s), 0) AS s, coalesce(sum(n), 0) AS n FROM ('
-        'SELECT t.merchant_norm AS m, sum($_netSpend) AS s, count(*) AS n '
-        'FROM transactions t '
-        'WHERE ${s.where} AND t.merchant_norm IS NOT NULL '
-        'GROUP BY t.merchant_norm HAVING sum($_netSpend) > 0 '
-        'ORDER BY s DESC, m LIMIT -1 OFFSET ?)',
-        [...s.args, Variable.withInt(n)],
-      );
-      final minor = rows.single.read<int>('s');
+      final rest = (await _rankedMerchants(_spend(p, f))).skip(n).toList();
+      final minor = rest.fold<int>(0, (a, r) => a + r.sum);
       if (minor <= 0) return null;
-      return (amount: _m(minor, f), count: rows.single.read<int>('n'));
+      return (
+        amount: _m(minor, f),
+        count: rest.fold<int>(0, (a, r) => a + r.count),
+      );
     });
   }
 

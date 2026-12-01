@@ -44,12 +44,11 @@ public sealed partial class AppStoreOptions
     public const string ProductionBaseUrl = "https://api.storekit.apple.com";
     public const string SandboxBaseUrl = "https://api.storekit-sandbox.apple.com";
 
-    /// <summary>The three Gold products and the App Store kind each one must be (backend-api §4.3).</summary>
+    /// <summary>The monthly and yearly Gold products and the App Store kind each one must be (backend-api §4.3).</summary>
     public static IReadOnlyDictionary<GoldPlan, AppleProductType> PlanTypes { get; } = new Dictionary<GoldPlan, AppleProductType>
     {
         [GoldPlan.Monthly] = AppleProductType.AutoRenewable,
         [GoldPlan.Yearly] = AppleProductType.AutoRenewable,
-        [GoldPlan.Lifetime] = AppleProductType.NonConsumable,
     };
 
     /// <summary>
@@ -128,15 +127,19 @@ public sealed partial class AppStoreOptions
         var products = ReadProducts(section.GetSection("Products"));
         if (products.Count == 0 && !relaxed)
         {
-            throw new AppStoreConfigurationException("Purchases:Apple:Products must list the three Gold products.");
+            throw new AppStoreConfigurationException("Purchases:Apple:Products must list the monthly and yearly Gold products.");
         }
 
         if (products.Count > 0)
         {
-            if (products.Count != 3 || PlanTypes.Any(p => products.Values.Count(d => d.Plan == p.Key && d.Type == p.Value) != 1))
+            // T-370 (PO 2026-11-30): monthly and yearly only; a lifetime product is tolerated, never required.
+            var lifetimeCount = products.Values.Count(d => d.Plan == GoldPlan.Lifetime);
+            if (products.Count != 2 + lifetimeCount || lifetimeCount > 1
+                || products.Values.Any(d => d.Plan == GoldPlan.Lifetime && d.Type != AppleProductType.NonConsumable)
+                || PlanTypes.Any(p => products.Values.Count(d => d.Plan == p.Key && d.Type == p.Value) != 1))
             {
                 throw new AppStoreConfigurationException(
-                    "Purchases:Apple:Products must hold exactly three products: monthly and yearly auto-renewable subscriptions and a lifetime non-consumable.");
+                    "Purchases:Apple:Products must hold exactly the monthly and the yearly auto-renewable subscription (no lifetime product is sold).");
             }
 
             if (bundleId.Length == 0)

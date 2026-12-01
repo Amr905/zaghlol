@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -102,6 +103,14 @@ public sealed partial class PlanValidator
 
         // Step 2: every ref occurs verbatim; no plain registry name in any string of p.
         var p = plan["p"];
+
+        // FU-404: .NET's `$` in the schema patterns also matches before a trailing "\n" (ECMA-262 does not). No valid string of p holds a
+        // control character, so one anywhere is a schema failure.
+        if (Objects(p).Any(o => o.Any(member => member.Value is JsonValue v && v.TryGetValue<string>(out var text) && text.Any(char.IsControl))))
+        {
+            return PlanReason.SchemaInvalid;
+        }
+
         var refs = new List<string>();
         var strings = new List<string>();
         var mentions = new List<string>();
@@ -133,14 +142,16 @@ public sealed partial class PlanValidator
         var foldedSent = PlanText.Fold(sent);
         foreach (var mention in mentions)
         {
+            // No number character of any category (Nd, Nl, No: "½", "①", "Ⅻ"), wider than the schema pattern (FU-409, T-368).
             var folded = PlanText.Fold(mention);
-            if (folded.Length == 0 || !foldedSent.Contains(folded, StringComparison.Ordinal))
+            if (mention.EnumerateRunes().Any(Rune.IsNumber) || folded.Length == 0 || !foldedSent.Contains(folded, StringComparison.Ordinal))
             {
                 return PlanReason.MentionNotInText;
             }
         }
 
         // Step 4: amounts come from the question.
+        string? numbersText = null;
         HashSet<decimal>? known = null;
         HashSet<decimal>? words = null;
         foreach (var obj in Objects(p))
@@ -150,8 +161,11 @@ public sealed partial class PlanValidator
                 continue;
             }
 
-            known ??= NumbersIn(foldedSent);
-            words ??= numberWords.ValuesIn(foldedSent);
+            // Placeholders carry no numbers: every ⟦…⟧ token is cut out (a space is left, so its neighbours never join) before the
+            // numbers and number words are read (FU-409, T-368).
+            numbersText ??= PlaceholderRegex().Replace(foldedSent, " ");
+            known ??= NumbersIn(numbersText);
+            words ??= numberWords.ValuesIn(numbersText);
             if (!decimal.TryParse(amount, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) || !(known.Contains(number) || words.Contains(number)))
             {
                 return PlanReason.AmountNotInText;
@@ -217,7 +231,8 @@ public sealed partial class PlanValidator
             return PlanReason.InstrumentsDuplicate;
         }
 
-        if (p["target"]?["currency"] is not null)
+        // PL-WHATIF-CUT.target, and the what-if nested in PL-INVEST.source (FU-404).
+        if (p["target"]?["currency"] is not null || p["source"]?["whatIf"]?["target"]?["currency"] is not null)
         {
             return PlanReason.TargetCurrencySet;
         }
@@ -351,4 +366,7 @@ public sealed partial class PlanValidator
 
     [GeneratedRegex(@"[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?", RegexOptions.None, matchTimeoutMilliseconds: 200)]
     private static partial Regex NumberRegex();
+
+    [GeneratedRegex(@"\u27e6[^\u27e6\u27e7]*\u27e7", RegexOptions.None, matchTimeoutMilliseconds: 200)]
+    private static partial Regex PlaceholderRegex();
 }

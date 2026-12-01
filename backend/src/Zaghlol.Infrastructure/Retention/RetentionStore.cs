@@ -53,6 +53,21 @@ internal sealed class RetentionStore(IZaghlolDbContextFactory contexts) : IReten
         [RetentionRules.ReplayGuard] = Delete("replay_guard", "expires_at < @now"),
         [RetentionRules.SeatClaimants] = Delete("seat_claimants", "claimed_at < @now - interval '7 days'"),
         [RetentionRules.IdempotencyRecords] = Delete("idempotency_records", "expires_at < @now"),
+
+        // T-335: only the current and the previous Cairo month are kept; the cut-off key is computed by CairoMonth (one definition).
+        [RetentionRules.LlmQuotaMonths] = Delete("llm_quota_counters", "month_key < @llmcutoff"),
+
+        // T-339: the spend ledger keeps 13 months (FR-LLM-62): a UTC day older than today minus 13 calendar months goes. The alert marker rows share the table and age out with it.
+        [RetentionRules.LlmSpendDaily] = Delete("llm_spend_daily", "day < ((@now AT TIME ZONE 'UTC')::date - interval '13 months')"),
+
+        // T-353 (FR-LCAT-34): a confirmation goes after 365 days or once its review is settled (promoted / rejected); a correction
+        // 90 days after the operator resolved it, or 180 days after it was written whichever comes first.
+        [RetentionRules.LlmCatConfirmations] = Delete("llm_cat_confirmations", "created_at < @now - interval '365 days' OR status IN ('promoted', 'rejected')"),
+        [RetentionRules.LlmCatCorrections] = Delete("llm_cat_corrections", "(resolved_at IS NOT NULL AND resolved_at < @now - interval '90 days') OR created_at < @now - interval '180 days'"),
+
+        // B98-m2 (llm-categorise.md retention): a shared category answer goes at its expires_at (written 90 days after created_at),
+        // so the privacy policy's "kept 90 days" holds.
+        [RetentionRules.LlmCatAnswerCache] = Delete("llm_cat_answer_cache", "expires_at < @now"),
     };
 
     public async Task<int> PurgeBatchAsync(string rule, DateTimeOffset now, int batchSize, CancellationToken cancellationToken)
@@ -72,6 +87,7 @@ internal sealed class RetentionStore(IZaghlolDbContextFactory contexts) : IReten
 #pragma warning restore CA2100
         command.Parameters.Add(new NpgsqlParameter("now", NpgsqlDbType.TimestampTz) { Value = now.ToUniversalTime() });
         command.Parameters.Add(new NpgsqlParameter("batch", NpgsqlDbType.Integer) { Value = batchSize });
+        command.Parameters.Add(new NpgsqlParameter("llmcutoff", NpgsqlDbType.Integer) { Value = Zaghlol.Application.Llm.Quota.CairoMonth.PreviousKey(now) });
 
         // The install rules select the number of installs removed (their statement also deletes idempotency rows).
         return rule is RetentionRules.TombstonedInstalls or RetentionRules.InactiveInstalls
@@ -90,7 +106,9 @@ internal sealed class RetentionStore(IZaghlolDbContextFactory contexts) : IReten
           WHERE ctid IN (SELECT ctid FROM zaghlol.installs WHERE ({condition}) LIMIT @batch)
           RETURNING id),
         idem AS (
-          DELETE FROM zaghlol.idempotency_records WHERE install_id IN (SELECT id FROM gone) RETURNING 1)
+          DELETE FROM zaghlol.idempotency_records WHERE install_id IN (SELECT id FROM gone) RETURNING 1),
+        quota AS (
+          DELETE FROM zaghlol.llm_quota_counters WHERE subject_kind = 'install' AND subject_id IN (SELECT id FROM gone) RETURNING 1)
         SELECT count(*)::int FROM gone
         """;
 }
