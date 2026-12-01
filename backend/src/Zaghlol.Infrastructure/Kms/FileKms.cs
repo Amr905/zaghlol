@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Buffers.Text;
+using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -507,7 +508,14 @@ internal sealed partial class FileKms : IKmsBackend, IDisposable
                 throw new KmsConfigurationException(messages.NotEcPem);
             }
 
-            key.ImportFromPem(chars);
+            try
+            {
+                key.ImportFromPem(chars);
+            }
+            catch (CryptographicException first)
+            {
+                ImportFromDer(key, chars, fields, first, messages);
+            }
 
             // Review C2: a key with explicit curve parameters has no OID; it is refused like any non-P-256 key.
             var curve = key.ExportParameters(includePrivateParameters: false).Curve;
@@ -643,6 +651,39 @@ internal sealed partial class FileKms : IKmsBackend, IDisposable
         {
             CryptographicOperations.ZeroMemory(buffer);
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Second way in when the platform import fails (seen on a shared IIS host, where Windows CNG refused the PKCS#8 import for
+    /// the app-pool identity): the DER is read by <see cref="EcPrivateKeyDer"/> and imported as raw parameters. If that fails
+    /// too, the message carries both HRESULTs (codes only, never key material) so the host's refusal can be told apart.
+    /// </summary>
+    internal static void ImportFromDer(ECDsa key, ReadOnlySpan<char> chars, PemFields fields, CryptographicException first, FileFormatMessages messages)
+    {
+        var base64 = chars[fields.Base64Data];
+        var der = GC.AllocateArray<byte>(fields.DecodedDataLength, pinned: true);
+        try
+        {
+            if (!Convert.TryFromBase64Chars(base64, der, out var written))
+            {
+                throw new KmsConfigurationException(messages.NotEcPem);
+            }
+
+            EcPrivateKeyDer.ImportInto(key, der.AsMemory(0, written), chars[fields.Label].SequenceEqual("PRIVATE KEY"));
+        }
+        catch (AsnContentException)
+        {
+            throw new KmsConfigurationException(messages.NotEcPem);
+        }
+        catch (CryptographicException second)
+        {
+            throw new KmsConfigurationException(
+                FormattableString.Invariant($"{messages.NotEcPem} (platform import failed: 0x{first.HResult:x8}, 0x{second.HResult:x8})"));
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(der);
         }
     }
 
