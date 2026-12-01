@@ -22,4 +22,4 @@ Checked:
 4. **nit** — Skip on the last item closes the flow silently. This matches the task's stated assumption.
 
 ### Follow-ups
-- FU-428: make the review `save` atomic, or validate the link before writing the currency (finding 1). Owner: next accounts task.
+- FU-454: make the review `save` atomic, or validate the link before writing the currency (finding 1). Owner: next accounts task.
