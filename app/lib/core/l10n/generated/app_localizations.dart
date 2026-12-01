@@ -4555,7 +4555,7 @@ abstract class AppLocalizations {
   /// **'ادمجه مع كارت تاني'**
   String get accountsDetailMenuMerge;
 
-  /// L · D-69: hides from lists and pickers only
+  /// L · D-100 (2): hidden = excluded from totals
   ///
   /// In ar, this message translates to:
   /// **'اخفي الحساب'**
@@ -4578,6 +4578,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تابعه تاني'**
   String get accountsDetailTrackAgain;
+
+  /// N · D-100 (2)
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ده مش بيتحسب: حركاته مش داخلة في أرقامك ولا ميزانيتك ولا شارتاتك.'**
+  String get accountsDetailExcludedBanner;
+
+  /// B · D-100 (2)
+  ///
+  /// In ar, this message translates to:
+  /// **'ده بتاعي'**
+  String get accountsDetailInclude;
 
   /// T
   ///
@@ -4729,16 +4741,16 @@ abstract class AppLocalizations {
   /// **'اخفي الحساب ده'**
   String get accountsEditHide;
 
-  /// S · D-69
+  /// S · D-100 (2)
   ///
   /// In ar, this message translates to:
-  /// **'مش هيظهر في القوايم، بس حركاته لسه محسوبة في الأرقام والميزانية والشارتات.'**
+  /// **'مش هيظهر في القوايم، وحركاته مش هتتحسب في الأرقام والميزانية والشارتات. اقفل الزرار ده وهترجع تتحسب.'**
   String get accountsEditHideHint;
 
-  /// N + common_action_undo · D-69
+  /// N + common_action_undo · D-100 (2)
   ///
   /// In ar, this message translates to:
-  /// **'الحساب اتخفى. حركاته لسه محسوبة.'**
+  /// **'الحساب اتخفى. حركاته مش بتتحسب دلوقتي.'**
   String get accountsEditHidden;
 
   /// T · T-311
@@ -4870,7 +4882,7 @@ abstract class AppLocalizations {
   /// N + common_action_undo · D-69
   ///
   /// In ar, this message translates to:
-  /// **'اخفيته. حركاته لسه محسوبة، وتقدر ترجعه من الحسابات المخفية.'**
+  /// **'تمام، مش هنحسب معاملات الكارت ده في مصاريفك. تقدر ترجعه من الحسابات.'**
   String get accountReviewNotMineDone;
 
   /// E
