@@ -14,6 +14,8 @@ public sealed class LlmGatewayConfigurationTests
 
     private static (string, string?)[] OpenAi(string id = "p1", string kind = "OpenAiResponses") =>
     [
+        ($"Llm:Providers:{id}:DisplayNameAr", "مساعد"),
+        ($"Llm:Providers:{id}:DisplayNameEn", "Helper"),
         ($"Llm:Providers:{id}:Kind", kind),
         ($"Llm:Providers:{id}:Model", "some-model"),
         ($"Llm:Providers:{id}:Endpoint", "https://llm.example.test/"),
@@ -67,6 +69,8 @@ public sealed class LlmGatewayConfigurationTests
 
     [Theory]
     [InlineData("PriceInPerMTok", "-1")]
+    [InlineData("PriceInPerMTok", "0")]
+    [InlineData("PriceOutPerMTok", "0")]
     [InlineData("PriceInPerMTok", "1e3")]
     [InlineData("PriceInPerMTok", "abc")]
     [InlineData("Endpoint", "https://user:pw@llm.example.test/")]
@@ -109,7 +113,7 @@ public sealed class LlmGatewayConfigurationTests
 
         await using var fine = Build("Production", OpenAi().Append(("Llm:ActiveProvider", (string?)"p1")).ToArray());
         await Start(fine);
-        Assert.Equal("p1", fine.GetRequiredService<ILlmProviderRegistry>().Active.Id);
+        Assert.Equal("p1", (await fine.GetRequiredService<ILlmProviderRegistry>().ActiveAsync(CancellationToken.None)).Id);
     }
 
     [Fact]
@@ -120,16 +124,17 @@ public sealed class LlmGatewayConfigurationTests
         var b = new FakeLlmProvider("b", []);
         var registry = new LlmProviderRegistry([a, b], active);
 
-        Assert.Same(a, registry.Active);
+        Assert.Same(a, await registry.ActiveAsync(CancellationToken.None));
         active.Current = "b";
-        Assert.Same(b, registry.Active);
+        Assert.Same(b, await registry.ActiveAsync(CancellationToken.None));
         active.Current = "zzz";
-        Assert.Throws<LlmConfigurationException>(() => registry.Active);
-        await Task.CompletedTask;
+        await Assert.ThrowsAsync<LlmConfigurationException>(async () => await registry.ActiveAsync(CancellationToken.None));
     }
 
     private sealed class MutableActive(string id) : IActiveLlmProviderId
     {
         public string Current { get; set; } = id;
+
+        public ValueTask<string> CurrentAsync(CancellationToken cancellationToken) => ValueTask.FromResult(Current);
     }
 }

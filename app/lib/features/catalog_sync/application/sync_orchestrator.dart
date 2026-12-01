@@ -25,6 +25,7 @@ import 'dart:typed_data';
 
 import 'package:zaghlol_domain/zaghlol_domain.dart' show SafeException;
 
+import '../../../core/llm/llm_quota_snapshot.dart' show LlmQuotaStore;
 import '../../../core/backend/backend_failure.dart';
 import '../../../core/backend/backend_state.dart';
 import '../../../core/backend/generated/api_models.g.dart';
@@ -33,6 +34,8 @@ import '../../../core/db/app_database.dart' hide Settings;
 import '../../../core/db/daos/catalog_dao.dart';
 import '../../../core/db/daos/misc_daos.dart' show DiagLevel;
 import '../../../core/db/daos/outbox_dao.dart';
+import '../../../core/config/remote_config_service.dart';
+import '../../../core/flags/feature_flags.dart';
 import '../../../core/flags/flags_service.dart';
 import '../../../core/logging/diag_code.dart';
 import '../../../core/logging/diag_event.dart';
@@ -52,6 +55,13 @@ const Duration syncLeaseTtl = Duration(minutes: 5);
 
 const int maxSyncContributions = 50;
 const int maxSyncBankRequests = 10;
+const int maxSyncLlmCatFeedback = 50;
+
+/// T-359 / FU-412: whether auto-category feedback (`llmCatFeedback`,
+/// D-96) may leave the phone. Compile-time false until the PO approves the
+/// BR-SYNC-03 wording; flipping it (and adding the member to the privacy
+/// allow-list, `test/privacy/support/br_sync_03.dart`) is the whole change.
+const bool kSendLlmCatFeedback = false;
 
 /// The backend calls the sync needs (BackendClient implements them).
 abstract interface class SyncBackend {
@@ -127,6 +137,9 @@ class SyncOrchestrator {
     this._diag,
     this._registryVersion,
     this._pauseGate,
+    this._config,
+    this._llmCatFeedbackConsent,
+    this._sendLlmCatFeedback = kSendLlmCatFeedback,
   }) : _now = now ?? (() => DateTime.now().toUtc().millisecondsSinceEpoch),
        _applier = CatalogApplier(_db);
 
@@ -135,6 +148,7 @@ class SyncOrchestrator {
   final SyncAnchor _anchor;
   final BackendStateStore _store;
   final FlagsService _flags;
+  final RemoteConfigService? _config;
   final PricesRepository _prices;
   final SettingsRepository _settings;
   final Future<void> Function()? _recategorize;
@@ -145,6 +159,11 @@ class SyncOrchestrator {
   /// Closed by the restore flow: no run starts and a running one is awaited.
   final IngestionPauseGate? _pauseGate;
   final CatalogApplier _applier;
+
+  /// T-359: true while the auto-category consent is on (the same consent as
+  /// the names, OQ-LCAT-04). Null means "no consent": nothing is sent.
+  final Future<bool> Function()? _llmCatFeedbackConsent;
+  final bool _sendLlmCatFeedback;
 
   Future<SyncOutcome>? _inFlight;
 
@@ -285,7 +304,7 @@ class SyncOrchestrator {
           pendingFull = plan.toVersion;
         }
       }
-      final changed = await _applyAll(response, plan, snapshot, sent);
+      final changed = await _applyAll(response, plan, snapshot, sent, request);
       await _saveState(
         state.copyWith(
           lastOkWallMs: received,
@@ -300,6 +319,7 @@ class SyncOrchestrator {
         ),
       );
       await _record(DiagCodes.syncOk, DiagLevel.info);
+      await _resumeLlm();
       if (changed) await _afterCatalog();
       return SyncOutcome(SyncOutcomeKind.applied, catalogChanged: changed);
     } on BackendFailure catch (e) {
@@ -317,6 +337,7 @@ class SyncOrchestrator {
       r.accepted == null &&
       r.catalog == null &&
       r.flags == null &&
+      r.config == null &&
       r.prices == null &&
       r.entitlement == null;
 
@@ -356,6 +377,16 @@ class SyncOrchestrator {
     } on Object {
       // Re-categorization is a follow-up: the next catalog change repeats it.
       await _record(DiagCodes.syncFailed, DiagLevel.warn);
+    }
+  }
+
+  /// FU-415: a good sync means the flags are fresh again, so a `503
+  /// LLM_SERVICE_PAUSED` mark ends. A failure leaves the pause (fail closed).
+  Future<void> _resumeLlm() async {
+    try {
+      await LlmQuotaStore(_settings).resumeAll();
+    } on Object {
+      // The feature stays paused until the next sync; sync itself succeeded.
     }
   }
 
@@ -439,14 +470,18 @@ class SyncOrchestrator {
       sent.add(_Sent(r.id));
     }
 
+    final feedback = await _llmCatFeedback(dao, now, sent);
+
     final request = SyncRequest(
       catalogVersion: meta?.version ?? 0,
       flagsVersion: _flags.current.version,
+      configVersion: (_config?.version ?? 0) > 0 ? _config!.version : null,
       pricesAsOf: price == null ? null : _iso(price),
       entitlementIssuedAt: iat == null ? null : _iso(iat),
       registryVersion: _registryVersion,
       contributions: contributions.isEmpty ? null : contributions,
       bankRequests: banks.isEmpty ? null : banks,
+      llmCatFeedback: feedback.isEmpty ? null : feedback,
     );
     try {
       request.toJson(); // fail before anything is sent
@@ -457,6 +492,71 @@ class SyncOrchestrator {
       throw SyncException(SyncException.badRequest);
     }
     return request;
+  }
+
+  /// T-359: up to [maxSyncLlmCatFeedback] queued Right/Wrong items, only
+  /// while the send switch, the `llm_categorise` flag and the consent are
+  /// all on; otherwise they stay in the outbox untouched.
+  Future<List<LlmCatFeedbackItem>> _llmCatFeedback(
+    OutboxDao dao,
+    int now,
+    List<_Sent> sent,
+  ) async {
+    if (!_sendLlmCatFeedback ||
+        !_flags.isOn(FeatureFlag.llmCategorise) ||
+        !await (_llmCatFeedbackConsent?.call() ?? Future.value(false))) {
+      return const [];
+    }
+    const keys = {
+      'merchantNorm',
+      'verdict',
+      'aiCategory',
+      'userCategory',
+      'source',
+    };
+    final out = <LlmCatFeedbackItem>[];
+    final rows =
+        [
+          ...await dao.due(now: now, kind: OutboxKind.llmCatConfirmation),
+          ...await dao.due(now: now, kind: OutboxKind.llmCatCorrection),
+        ]..sort(
+          (a, b) => a.createdAt != b.createdAt
+              ? a.createdAt.compareTo(b.createdAt)
+              : a.id.compareTo(b.id),
+        );
+    for (final r in rows) {
+      if (out.length >= maxSyncLlmCatFeedback) break;
+      final m = _payload(r.payload, keys);
+      final verdict = switch (m?['verdict']) {
+        'right' => LlmCatFeedbackItemVerdict.right,
+        'wrong' => LlmCatFeedbackItemVerdict.wrong,
+        _ => null,
+      };
+      final source = switch (m?['source']) {
+        'llm' => LlmCatFeedbackItemSource.llm,
+        'cache' => LlmCatFeedbackItemSource.cache,
+        'catalog' => LlmCatFeedbackItemSource.catalog,
+        _ => null,
+      };
+      if (m == null || verdict == null || source == null) {
+        await dao.deleteIds([r.id]); // never sendable
+        continue;
+      }
+      final item = LlmCatFeedbackItem(
+        merchantNorm: m['merchantNorm']!,
+        verdict: verdict,
+        aiCategory: m['aiCategory']!,
+        userCategory: m['userCategory']!,
+        source: source,
+      );
+      if (!_valid(item.toJson)) {
+        await dao.deleteIds([r.id]); // only this row is bad
+        continue;
+      }
+      out.add(item);
+      sent.add(_Sent(r.id));
+    }
+    return out;
   }
 
   static bool _valid(void Function() check) {
@@ -524,6 +624,7 @@ class SyncOrchestrator {
     _CatalogPlan plan,
     CatalogSnapshot? snapshot,
     List<_Sent> sent,
+    SyncRequest request,
   ) async {
     var changed = false;
     try {
@@ -551,6 +652,22 @@ class SyncOrchestrator {
         final f = r.flags;
         if (f != null) {
           await _flags.apply(RemoteFlags(version: f.version, values: f.values));
+        } else {
+          // The server omits `flags` when our version is current: that
+          // confirms the held snapshot, so it stays fresh (B92-M2 family).
+          await _flags.confirm(request.flagsVersion);
+        }
+        final c = r.config;
+        if (c != null) {
+          await _config?.apply(
+            version: c.version,
+            values: c.values,
+            providerName: c.providerName == null
+                ? null
+                : {'ar': c.providerName!.ar, 'en': c.providerName!.en},
+          );
+        } else if (request.configVersion != null) {
+          await _config?.confirm(request.configVersion!);
         }
       });
     } on Object {

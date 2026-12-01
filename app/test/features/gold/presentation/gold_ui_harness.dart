@@ -66,7 +66,6 @@ class _StateNotifier extends EntitlementNotifier {
 const offers = [
   GoldPlanOffer(plan: GoldPlan.monthly, storePrice: 'EGP 49.99'),
   GoldPlanOffer(plan: GoldPlan.yearly, storePrice: 'EGP 399.99'),
-  GoldPlanOffer(plan: GoldPlan.lifetime, storePrice: 'EGP 899.99'),
 ];
 
 List<Override> goldOverrides(

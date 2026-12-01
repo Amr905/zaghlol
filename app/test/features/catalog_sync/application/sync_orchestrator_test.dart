@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/backend/backend_failure.dart';
 import 'package:zaghlol/core/backend/generated/api_models.g.dart';
 import 'package:zaghlol/core/backend/ids.dart';
+import 'package:zaghlol/core/config/remote_config_service.dart';
 import 'package:zaghlol/core/db/app_database.dart' hide Settings;
 import 'package:zaghlol/core/db/daos/accounts_dao.dart';
 import 'package:zaghlol/core/db/daos/catalog_dao.dart';
@@ -21,6 +22,8 @@ import 'package:zaghlol/core/db/daos/outbox_dao.dart';
 import 'package:zaghlol/core/db/daos/settings_dao.dart';
 import 'package:zaghlol/core/flags/feature_flags.dart';
 import 'package:zaghlol/core/flags/flags_service.dart';
+import 'package:zaghlol/core/llm/llm_feature.dart';
+import 'package:zaghlol/core/llm/llm_quota_snapshot.dart';
 import 'package:zaghlol/core/settings/settings_keys.dart';
 import 'package:zaghlol/core/settings/settings_repository.dart';
 import 'package:zaghlol/features/catalog_sync/application/sync_adapters.dart';
@@ -97,12 +100,14 @@ SyncResponse effective({
   int serverAt = 0,
   CatalogDelta? catalog,
   FlagsBlock? flags,
+  ConfigBlock? config,
   PricesBlock? prices,
 }) => SyncResponse(
   serverTime: isoZ(serverAt),
   nextSyncNotBefore: isoZ(serverAt + 24 * hr),
   catalog: catalog,
   flags: flags,
+  config: config,
   prices: prices,
   accepted: const AcceptedCounts(contributions: 0, bankRequests: 0),
 );
@@ -140,7 +145,9 @@ void main() {
     SyncAnchor? a,
     Future<void> Function()? recat,
     IngestionPauseGate? gate,
+    RemoteConfigService? config,
   }) => SyncOrchestrator(
+    config: config,
     db: db,
     backend: backend,
     anchor: a ?? anchor,
@@ -228,6 +235,25 @@ void main() {
     backend.script.add(effective(serverAt: clock));
     expect((await o.run()).kind, SyncOutcomeKind.applied);
     expect(backend.requests.length, 2);
+  });
+
+  test('FU-415: a good sync ends the LLM pause; a failed or throttled one '
+      'does not', () async {
+    final q = LlmQuotaStore(settings);
+    await q.pause(LlmFeature.ask);
+    await q.pause(LlmFeature.categorise);
+    final o = make();
+    backend.script.add(BackendFailure(BackendFailureKind.offline));
+    await o.run(force: true);
+    clock += 21 * hr;
+    backend.script.add(throttled(clock, clock + 20 * hr));
+    await o.run(force: true);
+    expect(await q.isPaused(LlmFeature.ask), isTrue);
+    clock += 21 * hr;
+    backend.script.add(effective(serverAt: clock));
+    expect((await o.run(force: true)).kind, SyncOutcomeKind.applied);
+    expect(await q.isPaused(LlmFeature.ask), isFalse);
+    expect(await q.isPaused(LlmFeature.categorise), isFalse);
   });
 
   test('R4-2: fresh nonce per request; answers (throttle too) are handed to '
@@ -558,6 +584,62 @@ void main() {
     expect(backend.requests.last.pricesAsOf, isNotNull);
   });
 
+  test('a sync that confirms flags and config versions keeps them fresh '
+      '(B92-M2, AC3)', () async {
+    DateTime now() => DateTime.fromMillisecondsSinceEpoch(clock, isUtc: true);
+    final cfg = RemoteConfigService(dao: SecureStateDao(db), clock: now);
+    await cfg.load();
+    backend.script.add(
+      effective(
+        serverAt: clock,
+        flags: const FlagsBlock(version: 4, values: {'zakah': true}),
+        config: const ConfigBlock(version: 7, values: {'ask.quota_free': '9'}),
+      ),
+    );
+    await make(config: cfg).run();
+    expect(backend.requests.last.configVersion, isNull);
+    // Ten days of daily syncs that omit both blocks (versions unchanged).
+    for (var d = 0; d < 20; d++) {
+      clock += 25 * hr;
+      backend.script.add(effective(serverAt: clock));
+      await make(config: cfg).run();
+      expect(backend.requests.last.configVersion, 7);
+      expect(backend.requests.last.flagsVersion, 4);
+    }
+    expect(flags.isOn(FeatureFlag.zakah), isTrue); // 20+ days after last edit
+    expect(cfg.current.askQuotaFree, 9);
+  });
+
+  test('a failed sync or an older config does not refresh freshness', () async {
+    DateTime now() => DateTime.fromMillisecondsSinceEpoch(clock, isUtc: true);
+    final cfg = RemoteConfigService(dao: SecureStateDao(db), clock: now);
+    await cfg.load();
+    backend.script.add(
+      effective(
+        serverAt: clock,
+        flags: const FlagsBlock(version: 4, values: {'zakah': true}),
+        config: const ConfigBlock(version: 7, values: {'ask.quota_free': '9'}),
+      ),
+    );
+    await make(config: cfg).run();
+    clock += 25 * hr;
+    backend.script.add(BackendFailure(BackendFailureKind.offline));
+    await make(config: cfg).run(force: true);
+    clock += 25 * hr;
+    backend.script.add(
+      effective(
+        serverAt: clock,
+        flags: const FlagsBlock(version: 3, values: {'zakah': false}),
+        config: const ConfigBlock(version: 6, values: {'ask.quota_free': '1'}),
+      ),
+    );
+    await make(config: cfg).run(force: true);
+    clock += 13 * 24 * hr;
+    expect(flags.isOn(FeatureFlag.zakah), isFalse);
+    expect(cfg.current.askQuotaFree, 5);
+    expect(cfg.version, 7);
+  });
+
   test('two runners never sync at once (lease); the same instance shares '
       'one run', () async {
     backend.gate = Completer<void>();
@@ -628,5 +710,177 @@ void main() {
     gate.resume();
     backend.script.add(effective(serverAt: clock));
     expect((await o.run(force: true)).kind, isNot(SyncOutcomeKind.paused));
+  });
+
+  group('T-359 llmCatFeedback (FU-412)', () {
+    var consent = true;
+
+    SyncOrchestrator makeFb({bool send = true, bool withConsent = true}) =>
+        SyncOrchestrator(
+          db: db,
+          backend: backend,
+          anchor: anchor,
+          store: store,
+          flags: flags,
+          prices: PricesRepository(
+            db: db,
+            clock: () =>
+                DateTime.fromMillisecondsSinceEpoch(clock, isUtc: true),
+          ),
+          settings: settings,
+          now: () => clock,
+          llmCatFeedbackConsent: withConsent ? () async => consent : null,
+          sendLlmCatFeedback: send,
+        );
+
+    Future<void> flagOn(bool on) =>
+        flags.apply(RemoteFlags(version: 9, values: {'llm_categorise': on}));
+
+    Future<void> fb(
+      String id,
+      int at, {
+      String merchant = 'zawya cinema',
+      String verdict = 'right',
+      String user = 'food',
+      String kind = 'llm_cat_confirmation',
+    }) => OutboxDao(db).enqueue(
+      id: id,
+      kind: kind,
+      payload: {
+        'merchantNorm': merchant,
+        'verdict': verdict,
+        'aiCategory': 'food',
+        'userCategory': user,
+        'source': 'llm',
+      },
+      createdAt: at,
+    );
+
+    setUp(() => consent = true);
+
+    test('the shipped switch is off: nothing leaves, rows stay', () async {
+      expect(kSendLlmCatFeedback, isFalse);
+      await flagOn(true);
+      await fb('f1', base);
+      backend.script.add(effective(serverAt: clock));
+      // Default switch, consent on, flag on.
+      final o = SyncOrchestrator(
+        db: db,
+        backend: backend,
+        anchor: anchor,
+        store: store,
+        flags: flags,
+        prices: PricesRepository(
+          db: db,
+          clock: () => DateTime.fromMillisecondsSinceEpoch(clock, isUtc: true),
+        ),
+        settings: settings,
+        now: () => clock,
+        llmCatFeedbackConsent: () async => true,
+      );
+      await o.run(force: true);
+      expect(backend.requests.single.llmCatFeedback, isNull);
+      expect(
+        backend.requests.single.toJson().containsKey('llmCatFeedback'),
+        isFalse,
+      );
+      expect(await outboxCount(), 1);
+    });
+
+    test('AC1/5: switch, flag and consent on: carried once with the five '
+        'closed fields, then removed', () async {
+      await flagOn(true);
+      await fb('f1', base);
+      backend.script.add(effective(serverAt: clock));
+      await makeFb().run(force: true);
+      final item = backend.requests.single.llmCatFeedback!.single;
+      expect(item.toJson(), {
+        'merchantNorm': 'zawya cinema',
+        'verdict': 'right',
+        'aiCategory': 'food',
+        'userCategory': 'food',
+        'source': 'llm',
+      });
+      expect(await outboxCount(), 0);
+      clock += 25 * hr;
+      backend.script.add(effective(serverAt: clock));
+      await makeFb().run(force: true);
+      expect(backend.requests.last.llmCatFeedback, isNull);
+    });
+
+    test(
+      'AC2: a custom category is sent as custom and its name nowhere',
+      () async {
+        await flagOn(true);
+        await fb(
+          'f1',
+          base,
+          verdict: 'wrong',
+          user: 'custom',
+          kind: 'llm_cat_correction',
+        );
+        backend.script.add(effective(serverAt: clock));
+        await makeFb().run(force: true);
+        final body = backend.requests.single.toJson().toString();
+        expect(body, contains('custom'));
+        expect(body, isNot(contains('كتب')));
+      },
+    );
+
+    test(
+      'AC4: flag off, consent cleared or no consent hook: stays local',
+      () async {
+        await fb('f1', base);
+        for (final c in [
+          (flag: false, consent: true, hook: true),
+          (flag: true, consent: false, hook: true),
+          (flag: true, consent: true, hook: false),
+        ]) {
+          await flagOn(c.flag);
+          consent = c.consent;
+          clock += 25 * hr;
+          backend.script.add(effective(serverAt: clock));
+          await makeFb(withConsent: c.hook).run(force: true);
+          expect(backend.requests.last.llmCatFeedback, isNull);
+          expect(await outboxCount(), 1);
+        }
+      },
+    );
+
+    test('AC4: more than 50 items go out across calls, oldest first', () async {
+      await flagOn(true);
+      for (var i = 0; i < 120; i++) {
+        await fb(
+          'f${i.toString().padLeft(3, '0')}',
+          base + i,
+          merchant: 'shop ${String.fromCharCode(97 + i % 26)}x$i',
+        );
+      }
+      for (var n = 0; n < 3; n++) {
+        clock += 25 * hr;
+        backend.script.add(effective(serverAt: clock));
+        await makeFb().run(force: true);
+      }
+      expect(
+        [for (final r in backend.requests) r.llmCatFeedback?.length],
+        [50, 50, 20],
+      );
+      expect(await outboxCount(), 0);
+    });
+
+    test('a malformed queued row is dropped, not sent', () async {
+      await flagOn(true);
+      await OutboxDao(db).enqueue(
+        id: 'bad',
+        kind: 'llm_cat_correction',
+        payload: {'merchantNorm': 'x', 'verdict': 'maybe'},
+        createdAt: base,
+      );
+      await fb('ok', base + 1);
+      backend.script.add(effective(serverAt: clock));
+      await makeFb().run(force: true);
+      expect(backend.requests.single.llmCatFeedback!.length, 1);
+      expect(await outboxCount(), 0);
+    });
   });
 }

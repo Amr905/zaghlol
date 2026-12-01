@@ -21,9 +21,14 @@ import '../../../core/backend/response_signature.dart';
 import '../../../core/backend/transport.dart';
 import '../../../core/db/app_database_providers.dart';
 import '../../../core/db/daos/settings_dao.dart';
+import '../../../core/config/remote_config_providers.dart';
 import '../../../core/flags/flags_providers.dart';
 import '../../../core/settings/settings_providers.dart';
+import '../../../core/llm/llm_feature.dart';
 import '../../categorization/data/categorizer_ports.dart';
+import '../../categorization/data/llm_cat_providers.dart'
+    show llmCatTermsProvider;
+import '../../../core/llm/llm_gateway_client.dart' show llmConsentStoreProvider;
 import '../../categorization/data/recategorizer.dart';
 import '../../categorization/data/rules_providers.dart';
 import '../../gold/application/entitlement.dart';
@@ -166,9 +171,19 @@ final syncOrchestratorProvider = FutureProvider<SyncOrchestrator>((ref) async {
     anchor: EntitlementSyncAnchor(ref.watch(entitlementServiceProvider)),
     store: ref.watch(backendStateStoreProvider),
     flags: flags,
+    config: await ref.watch(remoteConfigServiceProvider.future),
     prices: PricesRepository(db: db, clock: clock),
     settings: settings,
     pauseGate: ref.watch(syncPauseGateProvider),
+    // T-359: the same consent as the auto-category names; sending itself
+    // stays off behind kSendLlmCatFeedback (FU-412).
+    llmCatFeedbackConsent: () async {
+      final t = ref.read(llmCatTermsProvider);
+      if (t == null) return false;
+      final consent = await ref.read(llmConsentStoreProvider.future);
+      return await consent.grantFor(LlmFeature.categorise, t.provider, t.v) !=
+          null;
+    },
     // A fresh memoizing categorizer per run: the catalog just changed.
     recategorize: () async {
       final c = Categorizer(driftCategorizerPorts(db, rules), memoize: true);
@@ -176,6 +191,33 @@ final syncOrchestratorProvider = FutureProvider<SyncOrchestrator>((ref) async {
     },
   );
 }, name: 'syncOrchestratorProvider');
+
+/// FU-425 safety net, both LLM features: after a `409 LLM_CONSENT_REQUIRED`
+/// the next sync omits `configVersion`, so the server sends its block again.
+/// It runs no sync and sends nothing.
+final llmConfigCursorResetProvider = Provider<Future<void> Function()>(
+  (ref) => () async {
+    final c = await ref.read(remoteConfigServiceProvider.future);
+    c.resetCursor();
+  },
+  name: 'llmConfigCursorResetProvider',
+);
+
+/// FU-425 safety net, Ask: reset the cursor, run ONE sync (it carries no
+/// question and no merchant name, only what every sync sends) and re-read the
+/// config, so the flow sees the provider the server has now. A failed or
+/// paused sync leaves the old terms (the flow then answers with the paused
+/// copy and sends nothing).
+final llmConfigResyncProvider = Provider<Future<void> Function()>(
+  (ref) => () async {
+    await ref.read(llmConfigCursorResetProvider)();
+    final o = await ref.read(syncOrchestratorProvider.future);
+    await o.run(force: true);
+    ref.invalidate(remoteConfigProvider);
+    await ref.read(remoteConfigProvider.future);
+  },
+  name: 'llmConfigResyncProvider',
+);
 
 /// Data for the About status line (T-146 owns the strings).
 final syncStatusProvider = FutureProvider<SyncStatus>((ref) async {

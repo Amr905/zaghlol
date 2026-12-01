@@ -64,6 +64,17 @@ public sealed class AppStoreOptionsTests
         Assert.Equal("***", options.PrivateKey.ToString());
     }
 
+    [Fact]
+    public void ProductionWithoutALifetimeProductIsAcceptedAndALifetimeProductIdIsNotInTheCatalog()
+    {
+        var settings = Production().Where(p => !p.Key.Contains("zaghlol_gold_lifetime", StringComparison.Ordinal)).ToDictionary(p => p.Key, p => p.Value);
+
+        var options = AppStoreOptions.Read(Config(settings), new Env("Production"));
+
+        Assert.Equal(2, options.Catalog.Products.Count);
+        Assert.False(options.Catalog.TryGet("zaghlol_gold_lifetime", out _));
+    }
+
     [Theory]
     [InlineData("Purchases:Apple:BundleId", null)]
     [InlineData("Purchases:Apple:BundleId", "app.zaghlol.dev")]

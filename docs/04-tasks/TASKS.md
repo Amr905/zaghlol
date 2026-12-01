@@ -408,55 +408,59 @@ Batch order, lanes, PO-blocked items and the critical path: [`m9-llm-plan.md`](m
 | [T-322](tasks/T-322.md) | LLM contracts: plan schema, categorise result schema, shared vectors, API contract, fake fixtures | ASK-LLM / LLM-CAT | High | Sonnet | backend-engineer | — | B | 90 | DONE (batch 90) |
 | [T-323](tasks/T-323.md) | Backend migration: LLM quota, spend, remote config, categorise tables | ASK-LLM / LLM-CAT | High (C4) | Sonnet | backend-engineer | — | B | 90 | DONE (batch 90) |
 | [T-324](tasks/T-324.md) | ARB strings: copy-deck Part 4 (105 keys) | ASK-LLM | Low | Haiku | boilerplate-engineer | — | U | 90 | DONE (batch 90) |
-| [T-325](tasks/T-325.md) | Given-name, honorific and business-word lists (assets) | LLM-CAT | Low | Haiku | boilerplate-engineer | — | P | 92 | TODO |
+| [T-325](tasks/T-325.md) | Given-name, honorific and business-word lists (assets) | LLM-CAT | Low | Haiku | boilerplate-engineer | — | P | 92 | DONE (batch 92) |
 | [T-326](tasks/T-326.md) | What-if and saving-suggestion calculators (pure) | ASK-LLM | High (C4) | Sonnet | flutter-core-engineer | — | Q | 90 | DONE (batch 90) |
 | [T-327](tasks/T-327.md) | Investment illustrations and D-93 bands (pure) | ASK-LLM / D-93 | High (C4) | Sonnet | flutter-core-engineer | — | Q | 91 | DONE (batch 91) |
 | [T-328](tasks/T-328.md) | Client scrub and reference masker (pure) | ASK-LLM / D-92 | High (C4) | Sonnet | parsing-engine-engineer | — | P | 90 | DONE (batch 90) |
-| [T-329](tasks/T-329.md) | Copy deck §4.12: automatic-category strings | LLM-CAT | Docs | Sonnet | ux-designer | — | Doc | 93 | TODO |
+| [T-329](tasks/T-329.md) | Copy deck §4.12: automatic-category strings | LLM-CAT | Docs | Sonnet | ux-designer | — | Doc | 93 | DONE (batch 93) |
 | [T-330](tasks/T-330.md) | Backend plan validator and template grammar | ASK-LLM | High | Sonnet | backend-engineer | T-322 | B | 91 | DONE (batch 91) |
 | [T-331](tasks/T-331.md) | Dart plan types, phone validator, template grammar, number words | ASK-LLM | High | Sonnet | parsing-engine-engineer | T-322 | P | 91 | DONE (batch 91) |
 | [T-332](tasks/T-332.md) | LLM gateway core, `Sensitive<T>`, OpenAI adapter, fake provider, resilience | ASK-LLM / LLM-CAT | High | Sonnet | backend-engineer | T-322 | B | 91 | DONE (batch 91) |
-| [T-333](tasks/T-333.md) | Provider API keys from KMS secret stores | ASK-LLM | High (C4) | Opus | backend-engineer | T-332 | B | 93 | TODO |
-| [T-334](tasks/T-334.md) | LLM flags, remote config, admin endpoint, ops CLI, sync `config` block (backend) | ASK-LLM / LLM-CAT | Medium | Sonnet | backend-engineer | T-322, T-323 | B | 92 | TODO |
-| [T-335](tasks/T-335.md) | LLM quota store: Cairo month, tiers, account, idempotent commit, purge | ASK-LLM / LLM-CAT | High (C4) | Sonnet | backend-engineer | T-323 | B | 92 | TODO |
-| [T-336](tasks/T-336.md) | Attestation for LLM endpoints: binding, staged modes, production guard | ASK-LLM / LLM-CAT | High (C4) | Opus | backend-engineer | T-322 | B | 93 | TODO |
-| [T-337](tasks/T-337.md) | App: LLM flags and remote config store | ASK-LLM / LLM-CAT | Medium | Sonnet | flutter-core-engineer | T-322 | A | 92 | TODO |
-| [T-338](tasks/T-338.md) | Vertex Gemini and Anthropic adapters | ASK-LLM | High | Sonnet | backend-engineer | T-332 | B | 94 | TODO |
-| [T-339](tasks/T-339.md) | Spend ledger, USD 10 cap, 80 % alert, pause, metrics | ASK-LLM / LLM-CAT | High | Sonnet | backend-engineer | T-332, T-323, T-334 | B | 94 | TODO |
-| [T-340](tasks/T-340.md) | App core/llm: consent, quota snapshot, attestation binding, gateway client | ASK-LLM / LLM-CAT | High (C4) | Opus | flutter-core-engineer | T-322, T-337, T-341 | A | 93 | TODO |
-| [T-341](tasks/T-341.md) | Native: Play Integrity standard request + App Attest assertion over a hash | ASK-LLM / LLM-CAT | High (C4) | Sonnet | native-platform-engineer | — | N | 92 | TODO |
-| [T-342](tasks/T-342.md) | Plan executor over repositories, per currency | ASK-LLM | High | Sonnet | flutter-core-engineer | T-331, T-326, T-327 | A | 93 | TODO |
-| [T-343](tasks/T-343.md) | Ask flow orchestrator with outgoing-request proofs | ASK-LLM | High (C4) | Sonnet | flutter-core-engineer | T-328, T-331, T-340, T-342 | A | 94 | TODO |
-| [T-344](tasks/T-344.md) | Template filler and app answer templates | ASK-LLM | Medium | Sonnet | flutter-core-engineer | T-331, T-324, T-342 | A | 95 | TODO |
-| [T-345](tasks/T-345.md) | UI: consent sheet, "What I sent", S-71 row | ASK-LLM | Medium | Sonnet | flutter-ui-engineer | T-324, T-328, T-340 | U | 94 | TODO |
-| [T-346](tasks/T-346.md) | UI: S-50 online-helper states | ASK-LLM | Medium | Sonnet | flutter-ui-engineer | T-324, T-343 | U | 95 | TODO |
-| [T-347](tasks/T-347.md) | UI: answer views per plan, investment bands + disclaimer | ASK-LLM | Medium | Sonnet | flutter-ui-engineer | T-324, T-344 | U | 96 | TODO |
+| [T-333](tasks/T-333.md) | Provider API keys from KMS secret stores | ASK-LLM | High (C4) | Opus | backend-engineer | T-332 | B | 93 | DONE (batch 93) |
+| [T-334](tasks/T-334.md) | LLM flags, remote config, admin endpoint, ops CLI, sync `config` block (backend) | ASK-LLM / LLM-CAT | Medium | Sonnet | backend-engineer | T-322, T-323 | B | 92 | DONE (batch 92) |
+| [T-335](tasks/T-335.md) | LLM quota store: Cairo month, tiers, account, idempotent commit, purge | ASK-LLM / LLM-CAT | High (C4) | Sonnet | backend-engineer | T-323 | B | 92 | DONE (batch 92) |
+| [T-336](tasks/T-336.md) | Attestation for LLM endpoints: binding, staged modes, production guard | ASK-LLM / LLM-CAT | High (C4) | Opus | backend-engineer | T-322 | B | 93 | DONE (batch 93) |
+| [T-337](tasks/T-337.md) | App: LLM flags and remote config store | ASK-LLM / LLM-CAT | Medium | Sonnet | flutter-core-engineer | T-322 | A | 92 | DONE (batch 92) |
+| [T-338](tasks/T-338.md) | Vertex Gemini and Anthropic adapters | ASK-LLM | High | Sonnet | backend-engineer | T-332 | B | 94 | DONE (batch 94) |
+| [T-339](tasks/T-339.md) | Spend ledger, USD 10 cap, 80 % alert, pause, metrics | ASK-LLM / LLM-CAT | High | Sonnet | backend-engineer | T-332, T-323, T-334 | B | 94 | DONE (batch 94) |
+| [T-340](tasks/T-340.md) | App core/llm: consent, quota snapshot, attestation binding, gateway client | ASK-LLM / LLM-CAT | High (C4) | Opus | flutter-core-engineer | T-322, T-337, T-341 | A | 93 | DONE (batch 93) |
+| [T-341](tasks/T-341.md) | Native: Play Integrity standard request + App Attest assertion over a hash | ASK-LLM / LLM-CAT | High (C4) | Sonnet | native-platform-engineer | — | N | 92 | DONE (batch 92) |
+| [T-342](tasks/T-342.md) | Plan executor over repositories, per currency | ASK-LLM | High | Sonnet | flutter-core-engineer | T-331, T-326, T-327 | A | 93 | DONE (batch 93) |
+| [T-343](tasks/T-343.md) | Ask flow orchestrator with outgoing-request proofs | ASK-LLM | High (C4) | Sonnet | flutter-core-engineer | T-328, T-331, T-340, T-342 | A | 94 | DONE (batch 94) |
+| [T-344](tasks/T-344.md) | Template filler and app answer templates | ASK-LLM | Medium | Sonnet | flutter-core-engineer | T-331, T-324, T-342 | A | 95 | DONE (batch 95) |
+| [T-345](tasks/T-345.md) | UI: consent sheet, "What I sent", S-71 row | ASK-LLM | Medium | Sonnet | flutter-ui-engineer | T-324, T-328, T-340 | U | 94 | DONE (batch 94) |
+| [T-346](tasks/T-346.md) | UI: S-50 online-helper states | ASK-LLM | Medium | Sonnet | flutter-ui-engineer | T-324, T-343 | U | 95 | DONE (batch 95) |
+| [T-347](tasks/T-347.md) | UI: answer views per plan, investment bands + disclaimer | ASK-LLM | Medium | Sonnet | flutter-ui-engineer | T-324, T-344 | U | 96 | DONE (batch 96) |
 | [T-348](tasks/T-348.md) | Device E2E: online helper with a fake backend | ASK-LLM | Medium | Sonnet | flutter-core-engineer | T-345, T-346, T-347 | A | 97 | TODO |
-| [T-349](tasks/T-349.md) | `POST /v1/ask/plan` pipeline, prompt, error codes, scrub tests | ASK-LLM | High (C4) | Sonnet | backend-engineer | T-330, T-332, T-334, T-335, T-336, T-339 | B | 95 | TODO |
-| [T-350](tasks/T-350.md) | Evaluation harness: 40 questions, recorded CI run, live workflow | ASK-LLM / D-91 | High | Sonnet | backend-engineer | T-349, T-338 | B | 96 | TODO |
+| [T-349](tasks/T-349.md) | `POST /v1/ask/plan` pipeline, prompt, error codes, scrub tests | ASK-LLM | High (C4) | Sonnet | backend-engineer | T-330, T-332, T-334, T-335, T-336, T-339 | B | 95 | DONE (batch 95) |
+| [T-350](tasks/T-350.md) | Evaluation harness: 40 questions, recorded CI run, live workflow | ASK-LLM / D-91 | High | Sonnet | backend-engineer | T-349, T-338 | B | 96 | DONE (batch 96) |
 | [T-351](tasks/T-351.md) | Live provider evaluation run and provider choice | ASK-LLM / D-91 | Medium | Sonnet | backend-engineer (Lead triggers) | T-350, T-333 | B | — | BLOCKED (PO: provider accounts + keys) |
-| [T-352](tasks/T-352.md) | `POST /v1/categorise` with answer cache | LLM-CAT | High (C4) | Sonnet | backend-engineer | T-349, T-323 | B | 96 | TODO |
-| [T-353](tasks/T-353.md) | Feedback intake through sync, corrections review table, retention | LLM-CAT | High (C4) | Sonnet | backend-engineer | T-352, T-334 | B | 97 | TODO |
+| [T-352](tasks/T-352.md) | `POST /v1/categorise` with answer cache | LLM-CAT | High (C4) | Sonnet | backend-engineer | T-349, T-323 | B | 96 | DONE (batch 96) |
+| [T-353](tasks/T-353.md) | Feedback intake through sync, corrections review table, retention | LLM-CAT | High (C4) | Sonnet | backend-engineer | T-352, T-334 | B | 97 | DONE (batch 97) |
 | [T-354](tasks/T-354.md) | Operator review admin endpoints and `zaghlol-ops llmcat` | LLM-CAT | Medium | Sonnet | backend-engineer | T-353 | B | 98 | TODO |
-| [T-355](tasks/T-355.md) | Categorise eligibility rule (pure) | LLM-CAT | High (C4) | Sonnet | parsing-engine-engineer | T-325 | P | 94 | TODO |
+| [T-355](tasks/T-355.md) | Categorise eligibility rule (pure) | LLM-CAT | High (C4) | Sonnet | parsing-engine-engineer | T-325 | P | 94 | DONE (batch 94) |
 | [T-356](tasks/T-356.md) | Drift migration: AI suggestions, queue, outbox kinds, `CategorySource.ai`, export | LLM-CAT | High (C4) | Opus | flutter-core-engineer | — | A | 91 | DONE (batch 91) |
-| [T-357](tasks/T-357.md) | Categorizer AI tier and recategorizer | LLM-CAT | High (C4) | Opus | flutter-core-engineer | T-356 | A | 95 | TODO |
-| [T-358](tasks/T-358.md) | Categorise queue and sender with outgoing-body proofs | LLM-CAT | High (C4) | Sonnet | flutter-core-engineer | T-355, T-356, T-340 | A | 96 | TODO |
-| [T-359](tasks/T-359.md) | Right/Wrong actions, Undo, `llmCatFeedback` through sync | LLM-CAT | High | Sonnet | flutter-core-engineer | T-356, T-357, T-322 | A | 96 | TODO |
-| [T-360](tasks/T-360.md) | ARB strings: automatic category (§4.12) | LLM-CAT | Low | Haiku | boilerplate-engineer | T-329 | U | 95 | TODO |
-| [T-361](tasks/T-361.md) | UI: AI chip, ✓/✗ controls, picker, Undo | LLM-CAT | Medium | Sonnet | flutter-ui-engineer | T-359, T-360 | U | 97 | TODO |
-| [T-362](tasks/T-362.md) | UI: discovery card, consent sheet, Settings row, counter | LLM-CAT | Medium | Sonnet | flutter-ui-engineer | T-358, T-360 | U | 97 | TODO |
+| [T-357](tasks/T-357.md) | Categorizer AI tier and recategorizer | LLM-CAT | High (C4) | Opus | flutter-core-engineer | T-356 | A | 95 | DONE (batch 95) |
+| [T-358](tasks/T-358.md) | Categorise queue and sender with outgoing-body proofs | LLM-CAT | High (C4) | Sonnet | flutter-core-engineer | T-355, T-356, T-340 | A | 96 | DONE (batch 96) |
+| [T-359](tasks/T-359.md) | Right/Wrong actions, Undo, `llmCatFeedback` through sync | LLM-CAT | High | Sonnet | flutter-core-engineer | T-356, T-357, T-322 | A | 96 | DONE (batch 96) |
+| [T-360](tasks/T-360.md) | ARB strings: automatic category (§4.12) | LLM-CAT | Low | Haiku | boilerplate-engineer | T-329 | U | 95 | DONE (batch 95) |
+| [T-361](tasks/T-361.md) | UI: AI chip, ✓/✗ controls, picker, Undo | LLM-CAT | Medium | Sonnet | flutter-ui-engineer | T-359, T-360 | U | 97 | DONE (batch 97) |
+| [T-362](tasks/T-362.md) | UI: discovery card, consent sheet, Settings row, counter | LLM-CAT | Medium | Sonnet | flutter-ui-engineer | T-358, T-360 | U | 97 | DONE (batch 97) |
 | [T-363](tasks/T-363.md) | Device E2E: automatic category with a fake backend | LLM-CAT | Medium | Sonnet | flutter-core-engineer | T-361, T-362 | A | 98 | TODO |
 | [T-364](tasks/T-364.md) | Docs: API/schema, BR-SYNC-03, ADR-027 amendment, privacy policy, store drafts | ASK-LLM / LLM-CAT | Docs | Sonnet | solution-architect | T-349, T-352, T-353 | Doc | 98 | TODO |
 | [T-365](tasks/T-365.md) | Launch checklist for the three LLM flags | ASK-LLM / LLM-CAT | Docs/ops | — | Lead | T-348, T-351, T-354, T-363, T-364 | — | — | BLOCKED (PO: legal, provider, store accounts) |
-| [T-369](tasks/T-369.md) | First Production deploy with stores, accounts and operators explicitly off (feature switches) | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-205, T-206, T-207 | backend | — | BUILT |
-| [T-371](tasks/T-371.md) | Embedded workers with a store switched on: one coherent budget partition | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-206, T-369 | backend | — | BUILT |
+| [T-369](tasks/T-369.md) | First Production deploy with stores, accounts and operators explicitly off (feature switches) | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-205, T-206, T-207 | backend | — | DONE (#144) |
+| [T-371](tasks/T-371.md) | Embedded workers with a store switched on: one coherent budget partition | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-206, T-369 | backend | — | DONE (#145) |
 
 ## Blocked or external items
 | ID | Task | Waiting for |
 |---|---|---|
 | [T-351](tasks/T-351.md) | Live LLM provider evaluation and choice | PO: provider accounts (OpenAI EU, Vertex AI EU, Anthropic) and keys as `llm-eval` environment secrets |
 | [T-365](tasks/T-365.md) | LLM launch checklist (flags on in production) | PO/legal: OQ-ASK-01, OQ-ASK-03, OQ-LCAT-08, zero-retention grant, provider key in production KMS, Play Console + Integrity quota, App Store Connect |
+| [T-366](tasks/T-366.md) | Provider id and display names in the signed sync `config` block (spec gap FU-425, 1a) | ASK-LLM / LLM-CAT | Medium | Sonnet | backend-engineer | T-334 | B | 97 | DONE (batch 97) |
+| [T-367](tasks/T-367.md) | App: one terms provider from the synced config; 409 handling (spec gap FU-425/FU-431, 1b) | ASK-LLM / LLM-CAT | High | Sonnet | flutter-core-engineer | T-366 | A | 97 | DONE (batch 97) |
+| [T-368](tasks/T-368.md) | Plan validators: strip placeholders before amounts; refuse `\p{N}` in mentions (spec gap FU-409, 2.0) | ASK-LLM | High | Sonnet | backend-engineer / parsing-engine-engineer | T-330, T-331 | B/P | 97 | DONE (batch 97) |
+| [T-370](tasks/T-370.md) | Remove the lifetime product from the Gold offer (GOLD-PRICES) | GOLD | Medium | Sonnet | flutter-core-engineer / backend-engineer | T-145, T-130 | G | 98 | DONE (M9 merge) |
 | [T-031](tasks/T-031.md) | Convert real SMS/notification/statement samples into synthetic fixtures (OQ-04/18) | Waiting for samples from product owner (OQ-04/OQ-18) |
 | [T-127](tasks/T-127.md) | Price service: local Egyptian gold-market adapter, FX adapter, worker, override | Provider contract for local gold feed (D-41) needed before go-live; build continues with fakes |
 | [T-140](tasks/T-140.md) | Infrastructure as code and deployment pipeline (staging, prod) | CR-03 / OQ-16: hosting provider & region + PDPL licence decision |

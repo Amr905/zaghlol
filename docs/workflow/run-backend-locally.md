@@ -65,11 +65,11 @@ Open the app once so it registers an install, then grant Gold from the PC:
 
 ```powershell
 curl -X POST http://localhost:8080/dev/v1/grant-gold                       # yearly, newest install
-curl -X POST http://localhost:8080/dev/v1/grant-gold -H "Content-Type: application/json" -d '{"plan":"lifetime"}'
+curl -X POST http://localhost:8080/dev/v1/grant-gold -H "Content-Type: application/json" -d '{"plan":"yearly"}'
 curl -X POST http://localhost:8080/dev/v1/grant-gold -H "Content-Type: application/json" -d '{"plan":"monthly","installId":"<uuid>"}'
 ```
 
-Plans: `monthly`, `yearly` (default), `lifetime`. The response is `{"installId":...,"plan":...,"status":"active","entitlementIssued":true,"devOnly":true}`. The call runs the real verification, seat and entitlement code against a fake Play answer, so the app's next entitlement fetch (reopen the app; if Gold still shows locked, use the app's restore/refresh action) returns a dev-signed token and Gold unlocks. Real Play tokens are rejected in this mode (fake store only).
+Plans: `monthly`, `yearly` (default). The response is `{"installId":...,"plan":...,"status":"active","entitlementIssued":true,"devOnly":true}`. The call runs the real verification, seat and entitlement code against a fake Play answer, so the app's next entitlement fetch (reopen the app; if Gold still shows locked, use the app's restore/refresh action) returns a dev-signed token and Gold unlocks. Real Play tokens are rejected in this mode (fake store only).
 
 ## Troubleshooting
 

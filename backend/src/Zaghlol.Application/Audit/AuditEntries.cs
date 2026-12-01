@@ -57,6 +57,23 @@ public sealed record FlagUpdateAudit(string Key, bool Value, int Version, string
     }
 }
 
+/// <summary>
+/// <c>config_update</c>: the key, its new canonical value (validated against the closed key set, so no free text and no <c>@</c>)
+/// and the key's new version (T-334).
+/// </summary>
+public sealed record ConfigUpdateAudit(string Key, string Value, long Version) : AuditEntry
+{
+    public override string Action => "config_update";
+
+    public override string Target => "config:" + Key;
+
+    private protected override void WriteDetails(Utf8JsonWriter writer)
+    {
+        writer.WriteString("value", Value);
+        writer.WriteNumber("version", Version);
+    }
+}
+
 /// <summary>The three draft edits of the catalog admin API (T-125).</summary>
 public enum CatalogDraftAction
 {
@@ -226,6 +243,55 @@ public sealed record ContributionDecisionAudit(
         if (CategoryCode is not null)
         {
             writer.WriteString("category", CategoryCode);
+        }
+    }
+}
+
+/// <summary>The operator decisions on AI-category review groups (T-354).</summary>
+public enum LlmCatReviewKind
+{
+    CorrectionPromote,
+    CorrectionReject,
+    CorrectionPromptIssue,
+    ConfirmedPromote,
+    ConfirmedReject,
+}
+
+/// <summary>
+/// <c>llmcat_*</c>: the merchant text as <c>b64u</c> (kept encoded, like an alias path id), the category codes, the number of rows
+/// the decision moved and, for a promote, the draft merchant. Never an install hash: the rows hold none that the service reads.
+/// </summary>
+public sealed record LlmCatReviewAudit(
+    LlmCatReviewKind Kind,
+    string MerchantNormB64,
+    string? AiCategory,
+    string Category,
+    int Rows,
+    int? MerchantId) : AuditEntry
+{
+    public override string Action => Kind switch
+    {
+        LlmCatReviewKind.CorrectionPromote => "llmcat_correction_promote",
+        LlmCatReviewKind.CorrectionReject => "llmcat_correction_reject",
+        LlmCatReviewKind.CorrectionPromptIssue => "llmcat_correction_prompt_issue",
+        LlmCatReviewKind.ConfirmedPromote => "llmcat_confirmed_promote",
+        _ => "llmcat_confirmed_reject",
+    };
+
+    public override string Target => (Kind <= LlmCatReviewKind.CorrectionPromptIssue ? "llmcat/corrections:" : "llmcat/confirmed:") + MerchantNormB64;
+
+    private protected override void WriteDetails(Utf8JsonWriter writer)
+    {
+        if (AiCategory is not null)
+        {
+            writer.WriteString("ai_category", AiCategory);
+        }
+
+        writer.WriteString("category", Category);
+        writer.WriteNumber("rows", Rows);
+        if (MerchantId is { } id)
+        {
+            writer.WriteNumber("merchant_id", id);
         }
     }
 }

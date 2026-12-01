@@ -15,5 +15,5 @@ app_settings = {
   OperatorAuth__Audiences__0              = "REPLACE-zaghlol-ops-client-id"
   Purchases__Google__Products__zaghlol_gold_monthly__Kind = "subscription"
   Purchases__Google__Products__zaghlol_gold_monthly__Plan = "monthly"
-  # ... yearly and lifetime products, Purchases__Apple__Products__*, Budget__*; see docs/03-technical/deployment.md section 3.
+  # ... the yearly product (Gold is monthly and yearly only), Purchases__Apple__Products__*, Budget__*; see docs/03-technical/deployment.md section 3.
 }

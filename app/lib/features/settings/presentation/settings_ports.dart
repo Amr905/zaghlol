@@ -91,7 +91,7 @@ final deviceCompromisedProvider = Provider<bool>(
   name: 'settingsDeviceCompromisedProvider',
 );
 
-/// The Gold plan slug (`monthly`, `yearly`, `lifetime`); null: Free.
+/// The Gold plan slug (`monthly`, `yearly`); null: Free.
 final goldPlanProvider = Provider<String?>(
   (ref) => null,
   name: 'settingsGoldPlanProvider',

@@ -1,5 +1,8 @@
 using Zaghlol.Application.Catalog;
+using Zaghlol.Application.Config;
 using Zaghlol.Application.Flags;
+using Zaghlol.Application.Llm;
+using Zaghlol.Application.Llm.Categorise.Feedback;
 using Zaghlol.Application.Prices;
 using Zaghlol.Domain;
 
@@ -21,7 +24,9 @@ public sealed class SyncService(
     IInstallHasher hasher,
     ISyncTelemetry telemetry,
     SyncOptions options,
-    TimeProvider clock)
+    TimeProvider clock,
+    IRemoteConfigService? remoteConfig = null,
+    ILlmProviderIdentity? providerIdentity = null)
 {
     public async Task<SyncResult> SyncAsync(InstallId installId, string appVersion, SyncRequestData request, CancellationToken cancellationToken)
     {
@@ -54,7 +59,11 @@ public sealed class SyncService(
         }
 
         var pricesBlock = await PricesAsync(cancellationToken);
-        var categoryCodes = request.Contributions.Count == 0
+        var configBlock = await ConfigAsync(request.ConfigVersion, cancellationToken);
+        // T-353: feedback is looked at only while the install's own llm_categorise flag is on (never from anything the app sent).
+        var feedbackOn = request.LlmCatFeedback is { Count: > 0 }
+            && snapshot.Values.TryGetValue(FlagKeys.LlmCategorise, out var categoriseOn) && categoriseOn;
+        var categoryCodes = request.Contributions.Count == 0 && !feedbackOn
             ? (IReadOnlySet<string>)new HashSet<string>(StringComparer.Ordinal)
             : await RequiredAsync(SyncTags.CatalogBlock, () => catalog.CategoryCodesAsync(cancellationToken));
         var entitlementResult = await RequiredAsync(
@@ -65,10 +74,13 @@ public sealed class SyncService(
         // Nothing is counted until the claim wins (FU-061): a call that turns into the throttle answer, or a retry after a 503,
         // would otherwise count the same items again.
         var intake = SyncIntake.Prepare(request.Contributions, request.BankRequests, categoryCodes);
+        var feedback = feedbackOn ? CategoriseFeedbackIntake.Prepare(request.LlmCatFeedback!, categoryCodes) : PreparedFeedback.Empty;
         var hasherDroppedContributions = 0;
         var hasherDroppedBankRequests = 0;
+        var hasherDroppedConfirmations = 0;
+        var hasherDroppedCorrections = 0;
         byte[]? installHash = null;
-        if (!intake.IsEmpty)
+        if (!intake.IsEmpty || !feedback.IsEmpty)
         {
             installHash = await HashAsync(installId, cancellationToken);
             if (installHash is null)
@@ -76,6 +88,9 @@ public sealed class SyncService(
                 hasherDroppedContributions = intake.Contributions.Count;
                 hasherDroppedBankRequests = intake.BankRequests.Count;
                 intake = intake with { Contributions = [], BankRequests = [] };
+                hasherDroppedConfirmations = feedback.Confirmations.Count;
+                hasherDroppedCorrections = feedback.Corrections.Count;
+                feedback = PreparedFeedback.Empty;
             }
         }
 
@@ -89,7 +104,8 @@ public sealed class SyncService(
                 appVersion,
                 installHash is null ? (ReadOnlyMemory<byte>?)null : new ReadOnlyMemory<byte>(installHash),
                 intake.Contributions,
-                intake.BankRequests),
+                intake.BankRequests,
+                feedback),
             cancellationToken);
         if (!claim.Claimed)
         {
@@ -106,6 +122,14 @@ public sealed class SyncService(
         telemetry.Intake(SyncTags.Contribution, SyncTags.Duplicate, intake.Contributions.Count - claim.ContributionsInserted);
         telemetry.Intake(SyncTags.BankRequest, SyncTags.Accepted, claim.BankRequestsInserted);
         telemetry.Intake(SyncTags.BankRequest, SyncTags.Duplicate, intake.BankRequests.Count - claim.BankRequestsInserted);
+        ReportDrops(SyncTags.LlmCatConfirmation, feedback.ConfirmationDrops);
+        ReportDrops(SyncTags.LlmCatCorrection, feedback.CorrectionDrops);
+        telemetry.Intake(SyncTags.LlmCatConfirmation, SyncTags.Accepted, claim.ConfirmationsInserted);
+        telemetry.Intake(SyncTags.LlmCatConfirmation, SyncTags.Duplicate, feedback.Confirmations.Count - claim.ConfirmationsInserted);
+        telemetry.Intake(SyncTags.LlmCatCorrection, SyncTags.Accepted, claim.CorrectionsInserted);
+        telemetry.Intake(SyncTags.LlmCatCorrection, SyncTags.Duplicate, feedback.Corrections.Count - claim.CorrectionsInserted);
+        telemetry.Intake(SyncTags.LlmCatConfirmation, SyncTags.DroppedHasher, hasherDroppedConfirmations);
+        telemetry.Intake(SyncTags.LlmCatCorrection, SyncTags.DroppedHasher, hasherDroppedCorrections);
         telemetry.Catalog(catalogBlock?.Mode ?? CatalogModes.None);
         telemetry.Request(SyncTags.Ok);
 
@@ -116,7 +140,8 @@ public sealed class SyncService(
             SyncComposer.SendFlags(snapshot, request.FlagsVersion, appVersion, install.AppVersion) ? snapshot : null,
             SyncComposer.SendPrices(pricesBlock, request.PricesAsOf) ? pricesBlock : null,
             entitlementResult,
-            new SyncAcceptedCounts(claim.ContributionsInserted, claim.BankRequestsInserted));
+            new SyncAcceptedCounts(claim.ContributionsInserted, claim.BankRequestsInserted, request.LlmCatFeedback is null ? null : claim.FeedbackInserted),
+            configBlock);
     }
 
     private SyncThrottled Throttle(DateTimeOffset now, DateTimeOffset? lastSyncAt, TimeSpan window)
@@ -159,6 +184,37 @@ public sealed class SyncService(
 #pragma warning restore CA1031
         {
             telemetry.BlockFailed(SyncTags.PricesBlock, ex.GetType().Name);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The remote config block when its version differs from the app's. Advisory like prices: a failure degrades to no block, and
+    /// the app keeps its bundled defaults (the LLM UI stays governed by the flags, which fail closed).
+    /// </summary>
+    private async Task<SyncConfigBlock?> ConfigAsync(int clientVersion, CancellationToken cancellationToken)
+    {
+        if (remoteConfig is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            var snapshot = await remoteConfig.GetAsync(cancellationToken);
+            if (snapshot.AppVersion == clientVersion)
+            {
+                return null;
+            }
+
+            var id = providerIdentity?.EffectiveId(snapshot) ?? string.Empty;
+            return snapshot.ToAppBlock(id, id.Length > 0 ? providerIdentity?.Names(id) : null);
+        }
+#pragma warning disable CA1031 // Config is advisory: any failure degrades the block to null.
+        catch (Exception ex) when (ex is not OperationCanceledException)
+#pragma warning restore CA1031
+        {
+            telemetry.BlockFailed(SyncTags.ConfigBlockTag, ex.GetType().Name);
             return null;
         }
     }

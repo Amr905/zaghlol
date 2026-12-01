@@ -92,12 +92,11 @@ public sealed partial class GooglePlayOptions
     public const string Section = "Purchases:Google";
     public const string ProductionBaseUrl = "https://androidpublisher.googleapis.com";
 
-    /// <summary>The three Gold products and the plan each one grants (backend-api §4.3).</summary>
+    /// <summary>The monthly and yearly Gold products and the plan each one grants (backend-api §4.3).</summary>
     public static IReadOnlyDictionary<GoldPlan, PlayProductKind> PlanKinds { get; } = new Dictionary<GoldPlan, PlayProductKind>
     {
         [GoldPlan.Monthly] = PlayProductKind.Subscription,
         [GoldPlan.Yearly] = PlayProductKind.Subscription,
-        [GoldPlan.Lifetime] = PlayProductKind.OneTime,
     };
 
     /// <summary>
@@ -161,16 +160,20 @@ public sealed partial class GooglePlayOptions
         var products = ReadProducts(section.GetSection("Products"));
         if (products.Count == 0 && !relaxed)
         {
-            throw new PlayConfigurationException("Purchases:Google:Products must list the three Gold products.");
+            throw new PlayConfigurationException("Purchases:Google:Products must list the monthly and yearly Gold products.");
         }
 
         if (products.Count > 0)
         {
-            // Exactly the three IDs: one per plan, subscriptions for monthly/yearly, a one-time product for lifetime.
-            if (products.Count != 3 || PlanKinds.Any(p => products.Values.Count(d => d.Plan == p.Key && d.Kind == p.Value) != 1))
+            // T-370 (PO 2026-11-30): Gold is monthly and yearly only. Exactly one subscription per plan; a lifetime product is
+            // tolerated for old environment files but never required, and any product left out of this map is refused at verify.
+            var lifetimeCount = products.Values.Count(d => d.Plan == GoldPlan.Lifetime);
+            if (products.Count != 2 + lifetimeCount || lifetimeCount > 1
+                || products.Values.Any(d => d.Plan == GoldPlan.Lifetime && d.Kind != PlayProductKind.OneTime)
+                || PlanKinds.Any(p => products.Values.Count(d => d.Plan == p.Key && d.Kind == p.Value) != 1))
             {
                 throw new PlayConfigurationException(
-                    "Purchases:Google:Products must hold exactly three products: monthly and yearly subscriptions and a lifetime one-time product.");
+                    "Purchases:Google:Products must hold exactly the monthly and the yearly subscription (no lifetime product is sold).");
             }
 
             if (packageName.Length == 0)

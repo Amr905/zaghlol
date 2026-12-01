@@ -9,6 +9,7 @@ import 'package:zaghlol/features/ingestion/data/device_local_zone.dart';
 import 'package:zaghlol/features/insights/data/chart_repository.dart';
 import 'package:zaghlol/features/insights/domain/chart_models.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
+import 'package:zaghlol_parsing/zaghlol_parsing.dart' show merchantKey;
 
 import '../../../core/db/financial_fixtures.dart';
 
@@ -53,6 +54,7 @@ void main() {
     String? category,
     String? merchant,
     String? merchantRaw,
+    String? categorySource,
   }) => db
       .into(db.transactions)
       .insert(
@@ -71,6 +73,7 @@ void main() {
           isInternal: Value(internal ? 1 : 0),
           deletedAt: Value(deleted ? t0 : null),
           categoryId: Value(category),
+          categorySource: Value(categorySource ?? 'none'),
         ),
       );
 
@@ -244,10 +247,12 @@ void main() {
         await add('zero', amount: 500, category: 'cs');
         await add('zr', amount: 500, direction: 'refund');
         await linkRow('lz', 'zero', 'zr', 500); // net zero: not a slice
+        // T-357 AC5: an unconfirmed AI category counts like any other.
+        await add('ai', amount: 2000, category: 'cw', categorySource: 'ai');
         final d = ready(await repo.categoryDonut(period, fEgp));
-        expect(d.total.minor, 9000);
+        expect(d.total.minor, 11000);
         expect([for (final s in d.slices) s.categoryId], ['cn', 'cw', null]);
-        expect([for (final s in d.slices) s.amount.minor], [5000, 3000, 1000]);
+        expect([for (final s in d.slices) s.amount.minor], [5000, 5000, 1000]);
         expect(d.slices.fold<int>(0, (a, s) => a + s.shareBp), 10000);
       },
     );
@@ -513,6 +518,26 @@ void main() {
       expect(o?.amount.minor, 150);
       expect(o?.count, 2);
       expect(await repo.otherMerchants(period, fEgp, shown: 4), isNull);
+    });
+
+    test('B98-A: hand-entered rows (merchant_norm NULL) count by their '
+        'read-time key and merge with the same scanned merchant', () async {
+      final key = merchantKey('Hassan Barber Shop');
+      await add('man1', amount: 4000, merchantRaw: 'Hassan Barber Shop');
+      await add('man2', amount: 1000, merchantRaw: 'hassan  barber shop');
+      await add('sms', amount: 500, merchant: key, merchantRaw: 'HASSAN');
+      await add('man3', amount: 200, merchantRaw: 'Corner Kiosk');
+      final all = ready(await repo.topMerchants(period, fEgp, limit: 50));
+      expect(
+        [for (final m in all) m.merchantNorm],
+        [key, merchantKey('Corner Kiosk')],
+      );
+      expect(all.first.amount.minor, 5500);
+      expect(all.first.count, 3);
+      expect(all.last.name, 'Corner Kiosk');
+      final o = await repo.otherMerchants(period, fEgp, shown: 1);
+      expect(o?.amount.minor, 200);
+      expect(o?.count, 1);
     });
 
     test('limit is clamped; empty period', () async {

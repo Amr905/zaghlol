@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Zaghlol.Application.Config;
 using Zaghlol.Domain;
 
 namespace Zaghlol.Application.Llm;
@@ -49,8 +50,13 @@ public sealed record LlmResult(
     LlmSensitive<byte[]> Json,
     LlmUsage Usage)
 {
+    /// <summary>True only when the request provably never reached the provider (open circuit, connection refused). Such a call costs nothing; every other zero-usage result is unknown usage.</summary>
+    public bool NeverSent { get; init; }
+
     public static LlmResult Failed(LlmOutcome outcome, LlmUsage? usage = null) =>
         new(outcome, new LlmSensitive<byte[]>([]), usage ?? LlmUsage.None);
+
+    public static LlmResult NotSent() => Failed(LlmOutcome.Upstream) with { NeverSent = true };
 }
 
 /// <summary>One provider adapter (<c>OpenAiResponsesProvider</c>, the fake, later Vertex Gemini).</summary>
@@ -61,10 +67,40 @@ public interface ILlmProvider
     Task<LlmResult> CompleteAsync(LlmCall request, CancellationToken cancellationToken);
 }
 
-/// <summary>The provider API key. Real sources (File KMS, HostSecrets, OpenBao) are T-333; the key is never logged or cached by callers.</summary>
+/// <summary>
+/// The provider API keys, loaded once at start from the active KMS provider's secret store (T-333). A provider without a key is
+/// paused: <see cref="HasKey"/> is false and <see cref="GetKeyAsync"/> throws <see cref="LlmServicePausedException"/>. The key is
+/// never logged or cached by callers; <see cref="LlmSensitive{T}"/> writes <c>***</c> wherever it is printed or serialised.
+/// </summary>
 public interface ILlmApiKeyProvider
 {
-    ValueTask<Sensitive<string>> GetKeyAsync(string providerId, CancellationToken cancellationToken);
+    bool HasKey(string providerId);
+
+    ValueTask<LlmSensitive<string>> GetKeyAsync(string providerId, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// The LLM module can't serve this call (no key for the provider, T-333): the endpoints answer <c>LLM_SERVICE_PAUSED</c>. Not a
+/// provider failure (never counted by the circuit). The message is constant.
+/// </summary>
+public sealed class LlmServicePausedException : SafeException
+{
+    public const string DefaultMessage = "The LLM provider has no API key; the LLM module is paused.";
+
+    public LlmServicePausedException()
+        : base(DefaultMessage)
+    {
+    }
+
+    public LlmServicePausedException(string message)
+        : base(message)
+    {
+    }
+
+    public LlmServicePausedException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
 }
 
 /// <summary>The static system prompt for a <see cref="LlmCall.PromptId"/> (the files are T-339's).</summary>
@@ -73,18 +109,18 @@ public interface ILlmPromptCatalog
     string GetSystemPrompt(string promptId);
 }
 
-/// <summary>The active provider id (configuration now; remote config <c>llm.provider</c> from T-334).</summary>
+/// <summary>The active provider id: remote config <c>llm.provider</c>, read on every call, else <c>Llm:ActiveProvider</c> (T-334).</summary>
 public interface IActiveLlmProviderId
 {
-    string Current { get; }
+    ValueTask<string> CurrentAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>Resolves the active provider; an unknown id fails closed.</summary>
 public interface ILlmProviderRegistry
 {
-    string ActiveId { get; }
+    ValueTask<string> ActiveIdAsync(CancellationToken cancellationToken);
 
-    ILlmProvider Active { get; }
+    ValueTask<ILlmProvider> ActiveAsync(CancellationToken cancellationToken);
 
     ILlmProvider Resolve(string id);
 }
@@ -106,3 +142,25 @@ public sealed class RedactedJsonConverter<T> : JsonConverter<T>
 
 /// <summary>A configuration problem of the LLM gateway; the message is constant and never carries a value.</summary>
 public sealed class LlmConfigurationException(string message) : Exception(message);
+
+/// <summary>
+/// Whether an id names a provider this host can serve (FU-411, FU-425): a <c>Llm:Providers:&lt;id&gt;</c> section with both display
+/// names and an API key. <c>PUT llm.provider</c> refuses any other id.
+/// </summary>
+public interface IKnownLlmProviderIds
+{
+    bool IsKnown(string providerId);
+}
+
+/// <summary>
+/// The one place the effective provider id and its display names come from (FU-425): the sync <c>config</c> block and the LLM
+/// gate both resolve the id from the same <see cref="RemoteConfigSnapshot"/>, so they can't disagree.
+/// </summary>
+public interface ILlmProviderIdentity
+{
+    /// <summary>The row <c>llm.provider</c> if set, else <c>Llm:ActiveProvider</c>; empty when neither.</summary>
+    string EffectiveId(RemoteConfigSnapshot snapshot);
+
+    /// <summary>The display names of a provider, or <c>null</c> unless it has both.</summary>
+    ProviderName? Names(string providerId);
+}
