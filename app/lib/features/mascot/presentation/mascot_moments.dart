@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/ui/z_haptics.dart';
 import '../../../core/ui/z_mascot_bubble.dart';
 import 'zaghlol_avatar.dart';
 import 'zaghlol_mascot.dart';
@@ -37,8 +38,18 @@ String mascotSavedLine(AppLocalizations l, int seed) => switch (seed % 3) {
   _ => l.mascotSavedLine3,
 };
 
-/// A mascot bubble with the tap easter egg (D-35): each tap plays the `tap`
-/// hop and shows the next copy-deck line for 0.8 s of motion, then the bubble
+/// T-304: the one-off reactions consecutive bird taps cycle through, so the
+/// state number always changes between two taps (all one-offs, none loops).
+const List<ZaghlolMoment> kBirdTapReactions = [
+  ZaghlolMoment.tap,
+  ZaghlolMoment.proud,
+  ZaghlolMoment.shocked,
+  ZaghlolMoment.professor,
+  ZaghlolMoment.saved,
+];
+
+/// A mascot bubble with the tap easter egg (D-35): each tap plays the next
+/// one-off reaction (T-304) and shows the next copy-deck line, then the bubble
 /// goes back to [message] with [moment]. The whole card is the 48 dp+ target.
 class ZaghlolTapBubble extends StatefulWidget {
   const ZaghlolTapBubble({
@@ -64,15 +75,19 @@ class _ZaghlolTapBubbleState extends State<ZaghlolTapBubble> {
   int _taps = 0;
   String? _line;
   Timer? _back;
+  ZaghlolMoment _reaction = ZaghlolMoment.tap;
 
   void _tap() {
     final l = AppLocalizations.of(context);
     _back?.cancel();
+    unawaited(ZHaptics.play(ZHapticPattern.birdTap));
+    final reaction = kBirdTapReactions[_taps % kBirdTapReactions.length];
     setState(() {
       _line = mascotTapLine(l, _taps);
+      _reaction = reaction;
       _taps++;
     });
-    _back = Timer(ZaghlolMoment.tap.duration, () {
+    _back = Timer(reaction.duration, () {
       if (mounted) setState(() => _back = null);
     });
   }
@@ -87,7 +102,7 @@ class _ZaghlolTapBubbleState extends State<ZaghlolTapBubble> {
   Widget build(BuildContext context) {
     return ZMascotBubble(
       message: _line ?? widget.message,
-      moment: _back != null ? ZaghlolMoment.tap : widget.moment,
+      moment: _back != null ? _reaction : widget.moment,
       avatarSize: widget.avatarSize,
       trimHeadroom: widget.trimHeadroom,
       replay: _taps,

@@ -250,15 +250,18 @@ class _RealRiveHandle implements RiveMascotHandle {
     if (input == null) return;
     final target = moment.index.toDouble();
     if (replay && input.value == target) {
-      // Setting the same value does not replay: leave it for one frame, then
+      // Setting the same value does not replay: leave it for two frames (T-304:
+      // one was not enough, Rive may advance before the write is seen), then
       // come back. The machine starts every one-off from its rest pose, so
       // this shows no other animation.
       input.value = ((moment.index + 1) % ZaghlolMoment.values.length)
           .toDouble();
-      WidgetsBinding.instance.endOfFrame.then((_) {
-        if (_disposed || gen != _generation) return;
-        input.value = target;
-      });
+      WidgetsBinding.instance.endOfFrame
+          .then((_) => WidgetsBinding.instance.endOfFrame)
+          .then((_) {
+            if (_disposed || gen != _generation) return;
+            input.value = target;
+          });
     } else {
       input.value = target;
     }
@@ -291,6 +294,16 @@ class RiveMascot extends ZaghlolMascot {
 class _RiveMascotState extends State<RiveMascot> {
   RiveMascotHandle? _handle;
   bool _failed = false;
+  bool _loading = false;
+  Timer? _retry;
+
+  /// T-301: one failed load (e.g. the native runtime busy during start-up)
+  /// must not leave the bird on the still for the whole session. The
+  /// loader's failure is not cached, so the mascot tries again after a short
+  /// wait and on the next tap / moment change.
+  static const _retryAfter = Duration(seconds: 2);
+  static const _maxAutoRetries = 3;
+  int _autoRetries = 0;
 
   @override
   void initState() {
@@ -299,6 +312,8 @@ class _RiveMascotState extends State<RiveMascot> {
   }
 
   Future<void> _load() async {
+    if (_loading || _handle != null) return;
+    _loading = true;
     try {
       final handle = await widget.loader();
       if (!mounted) {
@@ -307,10 +322,21 @@ class _RiveMascotState extends State<RiveMascot> {
       }
       RiveMascotProbe.loaded++;
       handle.apply(widget.moment, widget.talk);
-      setState(() => _handle = handle);
+      setState(() {
+        _handle = handle;
+        _failed = false;
+      });
     } catch (_) {
       RiveMascotProbe.failedToLoad++;
-      if (mounted) setState(() => _failed = true);
+      if (mounted) {
+        setState(() => _failed = true);
+        if (_autoRetries++ < _maxAutoRetries) {
+          _retry?.cancel();
+          _retry = Timer(_retryAfter, _load);
+        }
+      }
+    } finally {
+      _loading = false;
     }
   }
 
@@ -322,6 +348,7 @@ class _RiveMascotState extends State<RiveMascot> {
     if (old.moment != widget.moment ||
         old.talk != widget.talk ||
         old.replay != widget.replay) {
+      if (_handle == null && _failed) unawaited(_load());
       _handle?.apply(
         widget.moment,
         widget.talk,
@@ -332,6 +359,7 @@ class _RiveMascotState extends State<RiveMascot> {
 
   @override
   void dispose() {
+    _retry?.cancel();
     _handle?.dispose();
     super.dispose();
   }

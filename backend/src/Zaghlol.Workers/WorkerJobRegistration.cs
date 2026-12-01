@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Configuration;
 using Zaghlol.Infrastructure.Accounts;
 using Zaghlol.Infrastructure.Contributions;
+using Zaghlol.Infrastructure.Features;
 using Zaghlol.Infrastructure.Prices;
 using Zaghlol.Infrastructure.Purchases;
 using Zaghlol.Infrastructure.Retention;
@@ -30,9 +32,16 @@ public static class WorkerJobRegistration
         typeof(AppleRevocationRetryService),
     ];
 
-    public static IServiceCollection AddZaghlolWorkerJobs(this IServiceCollection services)
+    /// <summary>
+    /// With <paramref name="configuration"/> the store and account jobs follow the feature switches (T-369): no Play jobs while
+    /// <c>Purchases:Google:Enabled=false</c>, no App Store jobs while <c>Purchases:Apple:Enabled=false</c>, no revocation retry while
+    /// <c>Accounts:Enabled=false</c>. Without it every job is registered.
+    /// </summary>
+    public static IServiceCollection AddZaghlolWorkerJobs(this IServiceCollection services, IConfiguration? configuration = null)
     {
         ArgumentNullException.ThrowIfNull(services);
+
+        var switches = configuration is null ? FeatureSwitches.AllEnabled : FeatureSwitches.Read(configuration);
 
         services.AddHostedService<WorkerHeartbeatService>();
 
@@ -47,24 +56,40 @@ public static class WorkerJobRegistration
         services.AddZaghlolRetention();
         services.AddHostedService<RetentionPurgerService>();
         // Google acknowledge sweeper (T-130): every 15 min, one instance across replicas (advisory lock), Purchases:Google:* config.
-        services.AddZaghlolPlayAckSweeper();
-        services.AddHostedService<PlayAckSweeperService>();
+        if (switches.GooglePlay)
+        {
+            services.AddZaghlolPlayAckSweeper();
+            services.AddHostedService<PlayAckSweeperService>();
+        }
+
         // App Store Server Notifications V2 (T-134): processor (5 s idle poll), daily history reconciliation, hourly expiry sweep; one
         // instance of each across replicas (advisory locks), Purchases:Apple:* config, the worker's share of the Apple budget.
-        services.AddZaghlolAppleNotificationWorker();
-        services.AddHostedService<AppleNotificationProcessorService>();
-        services.AddHostedService<AppleNotificationHistoryService>();
-        services.AddHostedService<AppleExpirySweepService>();
+        if (switches.AppStore)
+        {
+            services.AddZaghlolAppleNotificationWorker();
+            services.AddHostedService<AppleNotificationProcessorService>();
+            services.AddHostedService<AppleNotificationHistoryService>();
+            services.AddHostedService<AppleExpirySweepService>();
+        }
+
         // Google RTDN (T-133): processor (5 s idle poll), daily voided-purchases reconciliation, hourly expiry sweep; one instance of each
         // across replicas (advisory locks), Purchases:Google:* config, the worker's share of the Play budget (with the ack sweeper's).
-        services.AddZaghlolPlayNotificationWorker();
-        services.AddHostedService<PlayNotificationProcessorService>();
-        services.AddHostedService<PlayVoidedReconcileService>();
-        services.AddHostedService<PlayExpirySweepService>();
+        if (switches.GooglePlay)
+        {
+            services.AddZaghlolPlayNotificationWorker();
+            services.AddHostedService<PlayNotificationProcessorService>();
+            services.AddHostedService<PlayVoidedReconcileService>();
+            services.AddHostedService<PlayExpirySweepService>();
+        }
+
         // Apple revocation retry (T-135): token revocations that failed at account deletion, every 15 min for up to 30 days. Needs the
         // Kms:* ring (registered by the caller) and Accounts:Apple:* (the Sign in with Apple key).
-        services.AddZaghlolAppleRevocationWorker();
-        services.AddHostedService<AppleRevocationRetryService>();
+        if (switches.Accounts)
+        {
+            services.AddZaghlolAppleRevocationWorker();
+            services.AddHostedService<AppleRevocationRetryService>();
+        }
+
         return services;
     }
 }

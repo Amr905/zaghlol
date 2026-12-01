@@ -1,6 +1,6 @@
 # Lead handoff — read this first
 
-_Last updated: 2026-11-26 (Cairo) by the Lead session (PO-phone-feedback lane): batches 78–82 merged (#130–#133, #135). **Batch 83** (`batch/2026-11-26-83`: T-293 haptics, T-294 payday sheet option B, T-295 Saved! toast) reviewed, fix round merged, delta re-review + golden regen (via `task/T-295-regen83`) + CI + PR in progress. PO picked payday option B with Duolingo-style haptics (mockup canvas https://claude.ai/artifact/NkgPvyFVwXHP1VVSUE9ot4). Bird places 2 (empty/review) and 4 (while working) are the Lead's assumption, next; place 3 (budget alert + month recap) on hold for the PO. PO owes: bird places confirmation, the 4 multi-currency answers, Google OAuth client IDs, local backup file decision, phone checks (missing USD salary; batches 78–83 incl. vibration feel), wording/colour checks, the real Arab Bank issue. The PO's photos never go into the repo (public). Update it whenever the state below changes._
+_Last updated: 2026-11-29 (Cairo) by the Lead session (PO-phone-feedback lane): batches 78–88 merged (#130–#143); batch 89 (T-309 foreign purchases on EGP cards + schema v8, T-310 currency accounts, T-311 post-import review option B) reviewed, fix round done, delta re-review + CI + PR in progress. Next PO-lane batch number is 99 (90–98 belong to the M9 lane). Shipped since the PO's phone feedback: multi-currency WP-1…8, payday sheet option B with synced haptics, Saved! toast, bird places 1/2/4, haptic roles on all buttons, debug try-out screen. Nothing open that the Lead can do without the PO. PO owes: bird place 3 (budget alert + month recap), the 4 multi-currency answers, Google OAuth client IDs, local backup file decision, phone checks (missing USD salary; vibration/bird/payday sheet), wording/colour checks, the real Arab Bank issue; the other lane's gitleaks finding (commit 95c2ae9d, generic-api-key in an M9 attestation test) fails security-scan repo-wide. The PO's photos never go into the repo (public). Update it whenever the state below changes._
 
 
 > **Two Lead sessions run in parallel (2026-11-26).** The M9 "LLM helper" lane (Ask Zaghlol + auto-category, `docs/04-tasks/m9-llm-plan.md`) uses task ids **T-322…T-365** and batches **90…98**. The PO-phone-feedback lane keeps T-272… and batch 78…. Each lane merges its own batches; take new task ids and FU numbers from `main` right before use, and expect add/add conflicts in `TASKS.md` / `implementation-status.md` to be unions.
@@ -175,7 +175,7 @@ The PO asked the Lead to work on the tasks blocked on PO inputs (web research al
 2. **PO samples still useful:** a Vodafone Cash SMS, real bank statements, and any SMS the diagnostics screen shows as unread.
 3. **Remaining FUs:** the itemised table; about 20 UI items from batch 37 are not started (FU-257).
 
-Next free follow-up number: **FU-404** (PO-phone-feedback lane; batch 84 used FU-401…FU-403)
+Next free follow-up number: **FU-428** (PO-phone-feedback lane; batch 89 used FU-416…FU-427; the M9 lane also takes FU numbers — check main first)
 Next free follow-up number: **FU-276** (FU-276 unused: batch 54 minors fixed in the fix round).
 
 ## Batch 39 (2026-11-18)

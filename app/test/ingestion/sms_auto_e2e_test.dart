@@ -89,7 +89,25 @@ void main() {
     expect(t.length, 2);
     expect({for (final r in t) r['currency']}, {'USD', 'EGP'});
     expect({for (final r in t) r['amount_minor']}, {11400, 195840});
-    expect(await w.count('review_items', 'resolved_at IS NULL'), 0);
+    // T-309 (Lead 2026-11-30): the card's limit is in EGP, so the card is
+    // EGP and the USD purchase, with no daily rate stored, keeps an open
+    // fxRateMissing item; every other item is resolved.
+    expect(
+      await w.count(
+        'review_items',
+        "resolved_at IS NULL AND json_extract(payload, '\$.reason') <> "
+            "'fxRateMissing'",
+      ),
+      0,
+    );
+    expect(
+      await w.count(
+        'review_items',
+        "resolved_at IS NULL AND json_extract(payload, '\$.reason') = "
+            "'fxRateMissing'",
+      ),
+      1,
+    );
     // A second launch changes nothing.
     expect((await job().run()).examined, 0);
     expect(await w.count('transactions'), 2);

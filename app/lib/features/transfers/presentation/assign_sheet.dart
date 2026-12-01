@@ -2,6 +2,8 @@
 // transfer to one or more expenses of the same currency (FR-XFR-06/07,
 // BR-XFR-06). What is not assigned stays income, shown live.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -102,7 +104,10 @@ class _AssignSheetState extends ConsumerState<AssignSheet> {
   Future<void> _save(AssignData d, TransfersFmt f) async {
     final l = AppLocalizations.of(context);
     setState(() => _submitted = true);
-    if (_validate(l, d, f) != null) return;
+    if (_validate(l, d, f) != null) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     setState(() {
@@ -116,9 +121,11 @@ class _AssignSheetState extends ConsumerState<AssignSheet> {
           AssignLine(expenseId: id, amountMinor: _parsed(id, d, f)!.minor),
       ]);
       ref.invalidate(assignSheetDataProvider(_key));
+      unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       messenger.showSnackBar(SnackBar(content: Text(l.transfersAssignSaved)));
       nav.pop(true);
     } on Object catch (e) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (!mounted) return;
       setState(() {
         _busy = false;

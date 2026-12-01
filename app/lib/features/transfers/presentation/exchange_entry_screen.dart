@@ -151,7 +151,11 @@ class _ExchangeEntryScreenState extends ConsumerState<ExchangeEntryScreen> {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    if (!_valid || _saving) return;
+    if (!_valid) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
+      return;
+    }
+    if (_saving) return;
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -180,9 +184,11 @@ class _ExchangeEntryScreenState extends ConsumerState<ExchangeEntryScreen> {
       ref
         ..invalidate(txnListProvider)
         ..invalidate(reviewOpenCountProvider);
+      unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       messenger.showSnackBar(SnackBar(content: Text(l.exchangeEntrySaved)));
       navigator.pop(true);
     } on Object {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (!mounted) return;
       setState(() => _saving = false);
       messenger.showSnackBar(SnackBar(content: Text(l.exchangeEntryFailed)));
@@ -387,7 +393,7 @@ class _ExchangeEntryScreenState extends ConsumerState<ExchangeEntryScreen> {
               expand: true,
               loading: _saving,
               haptic: ZHaptic.medium,
-              onPressed: () => unawaited(_save()),
+              onPressed: _save,
             ),
           ],
         ),

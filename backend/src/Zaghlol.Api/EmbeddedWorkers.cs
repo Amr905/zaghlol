@@ -1,4 +1,6 @@
 using Zaghlol.Domain;
+using Zaghlol.Infrastructure.AppStore;
+using Zaghlol.Infrastructure.GooglePlay;
 using Zaghlol.Infrastructure.Persistence;
 using Zaghlol.Workers;
 
@@ -38,6 +40,14 @@ internal static class EmbeddedWorkers
 
     public static bool IsEnabled(IConfiguration configuration) => configuration.GetValue<bool>(EnabledKey);
 
+    /// <summary>The Play budget partition this process serves: the combined one when the jobs are embedded (T-371).</summary>
+    public static PlayBudgetPartition PlayPartition(IConfiguration configuration) =>
+        IsEnabled(configuration) ? PlayBudgetPartition.Embedded : PlayBudgetPartition.Api;
+
+    /// <summary>The Apple budget partition this process serves: the combined one when the jobs are embedded (T-371).</summary>
+    public static AppleBudgetPartition ApplePartition(IConfiguration configuration) =>
+        IsEnabled(configuration) ? AppleBudgetPartition.Embedded : AppleBudgetPartition.Api;
+
     /// <summary>The database roles the API opens: App and Admin always, plus Worker when the jobs are embedded.</summary>
     public static DatabaseRole[] DatabaseRoles(IConfiguration configuration) =>
         IsEnabled(configuration)
@@ -61,7 +71,7 @@ internal static class EmbeddedWorkers
             throw new EmbeddedWorkersConfigurationException();
         }
 
-        return services.AddZaghlolWorkerJobs();
+        return services.AddZaghlolWorkerJobs(configuration);
     }
 }
 

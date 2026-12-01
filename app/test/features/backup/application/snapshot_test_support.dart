@@ -219,14 +219,21 @@ String _cell(Object? v) => switch (v) {
 };
 
 /// Every row of [tables], canonical and sorted (order-independent).
+///
+/// [without]: columns left out per table (T-309: a backup made before a
+/// version that appended columns is compared without them).
 Future<Map<String, List<String>>> dump(
   GeneratedDatabase db,
-  Iterable<String> tables,
-) async => {
+  Iterable<String> tables, {
+  Map<String, Set<String>> without = const {},
+}) async => {
   for (final t in tables)
     t: [
       for (final r in await db.customSelect('SELECT * FROM "$t"').get())
-        jsonEncode({for (final e in r.data.entries) e.key: _cell(e.value)}),
+        jsonEncode({
+          for (final e in r.data.entries)
+            if (!(without[t]?.contains(e.key) ?? false)) e.key: _cell(e.value),
+        }),
     ]..sort(),
 };
 

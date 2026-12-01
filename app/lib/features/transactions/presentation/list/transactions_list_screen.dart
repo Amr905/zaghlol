@@ -154,12 +154,18 @@ class _State extends ConsumerState<TransactionsListScreen> {
             if (!sel.active) const ZHideAmountsButton(),
             if (sel.active)
               TextButton(
-                onPressed: _selectAll,
+                onPressed: () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                  _selectAll();
+                },
                 child: Text(l.commonActionSelectAll),
               )
             else if (list.value?.items.isNotEmpty ?? false)
               TextButton(
-                onPressed: ref.read(txnSelectionProvider.notifier).enter,
+                onPressed: () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                  ref.read(txnSelectionProvider.notifier).enter();
+                },
                 child: Text(l.commonActionSelect),
               ),
           ],
@@ -186,7 +192,10 @@ class _State extends ConsumerState<TransactionsListScreen> {
                 exchangeSelected: _hasLoadedExchange(sel.ids),
                 onCategory: () => _bulkCategory(fmt),
                 onAccount: () => _bulkAccount(fmt),
-                onDelete: () => _bulkDelete(fmt),
+                onDelete: () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.warning));
+                  _bulkDelete(fmt);
+                },
                 onCancel: ref.read(txnSelectionProvider.notifier).exit,
               )
             : null,
@@ -288,6 +297,7 @@ class _State extends ConsumerState<TransactionsListScreen> {
               label: dayLabel(day),
               totals: dayTotals(rows),
               fmt: fmt,
+              approx: dayHasEstimate(rows),
             ),
             Padding(
               padding: const EdgeInsetsDirectional.symmetric(
@@ -312,9 +322,14 @@ class _State extends ConsumerState<TransactionsListScreen> {
                               : (widget.onOpenTransaction ?? _openDetail)(
                                   rows[j].id,
                                 ),
-                          onLongPress: () => sel.active
-                              ? notifier.toggleAll(_legs(x))
-                              : notifier.setAll(_legs(x)),
+                          onLongPress: () {
+                            if (sel.active) {
+                              notifier.toggleAll(_legs(x));
+                            } else {
+                              unawaited(ZHaptics.ui(ZUiHaptic.longPress));
+                              notifier.setAll(_legs(x));
+                            }
+                          },
                         )
                       else
                         TxnRow(
@@ -330,9 +345,14 @@ class _State extends ConsumerState<TransactionsListScreen> {
                               : (widget.onOpenTransaction ?? _openDetail)(
                                   rows[j].id,
                                 ),
-                          onLongPress: () => sel.active
-                              ? notifier.toggle(rows[j].id)
-                              : notifier.enter(rows[j].id),
+                          onLongPress: () {
+                            if (sel.active) {
+                              notifier.toggle(rows[j].id);
+                            } else {
+                              unawaited(ZHaptics.ui(ZUiHaptic.longPress));
+                              notifier.enter(rows[j].id);
+                            }
+                          },
                         ),
                   ],
                 ),
@@ -486,7 +506,7 @@ class _State extends ConsumerState<TransactionsListScreen> {
             action: SnackBarAction(
               label: l.commonActionUndo,
               onPressed: () async {
-                ZHaptics.light();
+                unawaited(ZHaptics.ui(ZUiHaptic.tap));
                 try {
                   await actions.undo(result.batchId);
                 } on SafeException {
@@ -504,6 +524,11 @@ class _State extends ConsumerState<TransactionsListScreen> {
     }
   }
 }
+
+/// T-309: a counted row of the day is a daily-rate estimate (the day's
+/// totals then show ≈; they include it, it is in the account's currency).
+bool dayHasEstimate(List<TransactionRecord> rows) =>
+    rows.any((t) => countsInTotal(t) && t.amountEstimated);
 
 /// Per-currency net of the counted rows of one day; zero totals are dropped.
 List<Money> dayTotals(List<TransactionRecord> rows) {

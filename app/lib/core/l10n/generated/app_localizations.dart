@@ -2241,12 +2241,6 @@ abstract class AppLocalizations {
   /// **'هدف الشهر اتحقق! 🎯 إنت قدها'**
   String get homeMascotProudGoal;
 
-  /// M · Rive payday · salary detected (D-35), once per payday. domain-algorithms.md §7 treats payday as motion-only, and the C-14 priority list has no payday slot. Proposed slot: above proud, below detective. See Q-18
-  ///
-  /// In ar, this message translates to:
-  /// **'المرتب نزل! {amount} 🎉 يلا نخطط له من أوله'**
-  String homeMascotPayday(String amount);
-
   /// L · T-280, home.approx.line
   ///
   /// In ar, this message translates to:
@@ -2803,6 +2797,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأصلي: {amount}'**
   String transactionsDetailOriginal(String amount);
+
+  /// L · T-309 an estimated amount (daily rate, the bank hasn't confirmed)
+  ///
+  /// In ar, this message translates to:
+  /// **'≈ {amount}'**
+  String transactionsFxApproxAmount(String amount);
+
+  /// L · T-309 under a converted amount: original × rate
+  ///
+  /// In ar, this message translates to:
+  /// **'{original} × {rate}'**
+  String transactionsFxRateLine(String original, String rate);
+
+  /// C · T-309 detail chip on an estimate
+  ///
+  /// In ar, this message translates to:
+  /// **'تقريبي لحد ما البنك يأكد'**
+  String get transactionsFxEstimateChip;
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصلي'**
+  String get transactionsDetailFieldOriginal;
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get transactionsDetailFieldRate;
+
+  /// L · T-309 rate, where it came from, its date
+  ///
+  /// In ar, this message translates to:
+  /// **'{rate} · {source} · {date}'**
+  String transactionsFxRateValue(String rate, String source, String date);
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر البنك'**
+  String get transactionsFxSourceBank;
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر النهارده'**
+  String get transactionsFxSourceDaily;
+
+  /// L · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'سعرك'**
+  String get transactionsFxSourceUser;
+
+  /// L · T-309 the fee row linked to the purchase
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسوم'**
+  String get transactionsDetailFieldFee;
+
+  /// L · T-309 banner on a purchase kept in its own currency
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عرفناش السعر، اكتب المبلغ بالجنيه'**
+  String get transactionsFxRateMissing;
+
+  /// B · T-309 type the billed amount
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي المبلغ بالجنيه'**
+  String get transactionsFxActionBilled;
+
+  /// B · T-309 same, account not in EGP
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي المبلغ بالـ{currency}'**
+  String transactionsFxActionBilledOther(String currency);
+
+  /// B · T-309 type the rate
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر السعر'**
+  String get transactionsFxActionRate;
+
+  /// T · T-309 sheet title
+  ///
+  /// In ar, this message translates to:
+  /// **'البنك خصم كام؟'**
+  String get transactionsFxBilledTitle;
+
+  /// T · T-309 sheet title; codes
+  ///
+  /// In ar, this message translates to:
+  /// **'١ {from} بكام {to}؟'**
+  String transactionsFxRateTitle(String from, String to);
+
+  /// E · T-309
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السعر صح، زي ٥٠٫٢٥'**
+  String get transactionsFxRateInvalid;
+
+  /// S · T-309 toast
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، المبلغ بقى مظبوط'**
+  String get transactionsFxSaved;
+
+  /// A · T-309 day header with an estimate
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه مبالغ تقريبية'**
+  String get transactionsListDayApproxA11y;
 
   /// L · opens S-41
   ///
@@ -4315,6 +4423,60 @@ abstract class AppLocalizations {
   /// **'الكروت على الحساب ده'**
   String get accountsCardsOnAccount;
 
+  /// T · T-310 · account detail: this cycle's in / out / left
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر ده'**
+  String get accountsMonthTitle;
+
+  /// L · T-310
+  ///
+  /// In ar, this message translates to:
+  /// **'داخل'**
+  String get accountsMonthIn;
+
+  /// L · T-310
+  ///
+  /// In ar, this message translates to:
+  /// **'خارج'**
+  String get accountsMonthOut;
+
+  /// L · T-310
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل'**
+  String get accountsMonthLeft;
+
+  /// C · T-310 · under an account on the Money tab: its linked cards
+  ///
+  /// In ar, this message translates to:
+  /// **'بتسحب من الحساب ده'**
+  String get accountsCardsDrawFrom;
+
+  /// T · T-310 · Money tab group header per currency
+  ///
+  /// In ar, this message translates to:
+  /// **'{code, select, EGP{بالجنيه} USD{بالدولار} EUR{باليورو} other{بـ{code}}}'**
+  String accountsCurrencyGroup(String code);
+
+  /// C · T-310 · 'in <currency>' inside a sentence
+  ///
+  /// In ar, this message translates to:
+  /// **'{code, select, EGP{بالجنيه} USD{بالدولار} EUR{باليورو} other{بـ{code}}}'**
+  String accountsCurrencyIs(String code);
+
+  /// S · T-310 · ACC_CURRENCY_MISMATCH: card and account are in different currencies
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت ده {card} والحساب {account}'**
+  String accountsLinkCurrencyMismatch(String card, String account);
+
+  /// B · T-310 · opens the add-account flow with a currency picker
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف حساب أو كارت بعملة تانية'**
+  String get accountsOverviewAddOtherCurrency;
+
   /// B · T-266
   ///
   /// In ar, this message translates to:
@@ -4578,6 +4740,204 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الحساب اتخفى. حركاته لسه محسوبة.'**
   String get accountsEditHidden;
+
+  /// T · T-311
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع حساباتك وكروتك'**
+  String get accountReviewTitle;
+
+  /// L · step progress, digits rendered by the caller
+  ///
+  /// In ar, this message translates to:
+  /// **'{current} من {total}'**
+  String accountReviewProgress(String current, String total);
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'ده اللي لقيته في رسايلك. راجعه معايا في ثواني.'**
+  String get accountReviewIntro;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لسه مفيش حركات} =1{حركة واحدة · آخر واحدة {date}} =2{حركتين · آخر واحدة {date}} few{{n} حركات · آخر واحدة {date}} many{{n} حركة · آخر واحدة {date}} other{{n} حركة · آخر واحدة {date}}}'**
+  String accountReviewActivity(int count, String n, String date);
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get accountReviewTypeLabel;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get accountReviewCurrencyLabel;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'جنيه'**
+  String get accountReviewCurrencyEgp;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'دولار'**
+  String get accountReviewCurrencyUsd;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'عملة تانية'**
+  String get accountReviewCurrencyOther;
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار العملة'**
+  String get accountReviewCurrencyPickTitle;
+
+  /// H
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة مقفولة هنا لأن الحساب ليه حد ائتماني أو مربوط بكارت.'**
+  String get accountReviewCurrencyLocked;
+
+  /// N · cur = ISO code when there is one foreign currency, else other
+  ///
+  /// In ar, this message translates to:
+  /// **'مشترياته {cur, select, USD{بالدولار} EUR{باليورو} other{بعملة تانية}} هتتحسب بالجنيه لأن الكارت جنيه.'**
+  String accountReviewForeignNote(String cur);
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت ده بيصرف من أنهي حساب؟'**
+  String get accountReviewLinkTitle;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مربوط'**
+  String get accountReviewLinkNone;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'مقترح'**
+  String get accountReviewLinkSuggested;
+
+  /// H
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هنربطه غير لما تختار وتدوس «تمام، اللي بعده».'**
+  String get accountReviewLinkHint;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get accountReviewNameLabel;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم للحساب.'**
+  String get accountReviewNameError;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، اللي بعده'**
+  String get accountReviewNext;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، خلصت'**
+  String get accountReviewFinish;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش بتاعي'**
+  String get accountReviewNotMine;
+
+  /// N + common_action_undo · D-69
+  ///
+  /// In ar, this message translates to:
+  /// **'اخفيته. حركاته لسه محسوبة، وتقدر ترجعه من الحسابات المخفية.'**
+  String get accountReviewNotMineDone;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أحفظ. جرّب تاني، واللي كتبته لسه موجود.'**
+  String get accountReviewSaveFailed;
+
+  /// E
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.'**
+  String get accountReviewLinkedBlocked;
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'نغيّر العملة؟'**
+  String get accountReviewCurrencyConfirmTitle;
+
+  /// D · from/to = currency codes
+  ///
+  /// In ar, this message translates to:
+  /// **'حركاته القديمة هتفضل بـ{from} زي ما هي، ومفيش حاجة هتتحوّل. من دلوقتي الحساب ده بيتحسب بـ{to}.'**
+  String accountReviewCurrencyConfirmBody(String from, String to);
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، غيّر'**
+  String get accountReviewCurrencyConfirmYes;
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصنا!'**
+  String get accountReviewDoneTitle;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'كل حساباتك وكروتك اتراجعت.'**
+  String get accountReviewDoneBody;
+
+  /// B · Money tab
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فيه حساب أو كارت محتاج مراجعة} =2{فيه حسابين أو كروتين محتاجين مراجعة} few{فيه {n} حسابات وكروت محتاجة مراجعة} many{فيه {n} حساب وكارت محتاجين مراجعة} other{فيه {n} حساب وكارت محتاجين مراجعة}}'**
+  String accountReviewBanner(int count, String n);
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'راجعهم'**
+  String get accountReviewBannerAction;
+
+  /// B · Home
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيت حسابات وكروت جديدة. تراجعهم معايا واحد واحد؟'**
+  String get accountReviewHomeTip;
+
+  /// B · S-06
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع حساباتك واحد واحد'**
+  String get accountReviewScanButton;
 
   /// S · same bank + last-4
   ///
@@ -13714,6 +14074,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقليل الحركة شغال، فزغلول واقف ثابت. اقفله علشان تشوف الحالات.'**
   String get devMoodsReduceNote;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة يوم القبض'**
+  String get devTryPaydayTitle;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'قبض بالجنيه'**
+  String get devTryPaydayEgp;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'قبض بالدولار'**
+  String get devTryPaydayUsd;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة بس: مفيش قبض بيتعلّم ولا معاملة بتتسجل.'**
+  String get devTryPaydayNote;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة اتحفظ'**
+  String get devTryToastTitle;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ عادي'**
+  String get devTryToastPlain;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ مع سطر الميزانية'**
+  String get devTryToastBudget;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل ٢٠٠ ج.م في الأكل'**
+  String get devTryToastBudgetLine;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز'**
+  String get devTryVibTitle;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'اهتزاز القبض'**
+  String get devTryVibPayday;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'اهتزاز اتحفظ'**
+  String get devTryVibSaved;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'اهتزاز أوبس'**
+  String get devTryVibOops;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'اهتزاز لمسة الطير'**
+  String get devTryVibBirdTap;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز مقفول من الإعدادات، فمش هتحس بحاجة.'**
+  String get devTryVibOff;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليل الحركة شغال، فهتحس بنقرة واحدة خفيفة بس.'**
+  String get devTryVibReduce;
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'الطير: {kind}'**
+  String devTryAvatarKind(String kind);
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'Rive'**
+  String get devTryRive;
+
+  /// Dev only: T-301/T-303 Rive load counters
+  ///
+  /// In ar, this message translates to:
+  /// **'Rive اتحمّل {loaded} · فشل {failed} · أخطاء رسم {paint}'**
+  String devTryRiveProbe(int loaded, int failed, int paint);
+
+  /// Dev only: T-303 try screen
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة ثابتة'**
+  String get devTryStill;
 
   /// Dev only: mood button
   ///

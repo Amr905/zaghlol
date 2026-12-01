@@ -53,7 +53,7 @@ builder.Services.AddZaghlolDatabase(DatabaseRole.Worker);
 builder.Services.AddZaghlolKms();
 // Every job (heartbeat, prices, contributions, retention, Play/Apple notifications and sweepers, revocation retry): shared with the
 // API's embedded-workers mode (T-206).
-builder.Services.AddZaghlolWorkerJobs();
+builder.Services.AddZaghlolWorkerJobs(builder.Configuration);
 
 using var host = builder.Build();
 

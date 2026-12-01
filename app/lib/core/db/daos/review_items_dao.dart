@@ -50,6 +50,30 @@ abstract final class ReviewReason {
 
   /// The `resolution` of a [crossChannelCopy] item.
   static const String crossChannelCopyResolution = 'cross_channel_copy';
+
+  /// T-309 (D-97): an open `low_confidence` item on a purchase in another
+  /// currency than its account when no daily rate was known: the amount was
+  /// kept in the purchase's currency and the user is asked for the billed
+  /// amount («ما عرفناش السعر، اكتب المبلغ بالجنيه»). Payload: `currency`
+  /// (the account's).
+  static const String fxRateMissing = 'fxRateMissing';
+
+  /// The `resolution` of a [fxRateMissing] item when the bank's billed
+  /// amount arrived in a later copy of the purchase (FU-416).
+  static const String fxRateMissingBankResolution = 'fx_bank_amount';
+
+  /// The `resolution` of a [fxRateMissing] item when the user typed the
+  /// amount in the account's currency (FU-418).
+  static const String fxRateMissingUserResolution = 'fx_user_amount';
+
+  /// T-309: not a card. An already-resolved `low_confidence` item (resolution
+  /// [fxEstimateConfirmedResolution]) written when the bank's billed amount
+  /// replaced a daily-rate estimate: the audit of the old estimate. Payload:
+  /// `estimatedAmount` (`Money.toJson`), `rateE9`, `rateSource`.
+  static const String fxEstimateConfirmed = 'fxEstimateConfirmed';
+
+  /// The `resolution` of a [fxEstimateConfirmed] item.
+  static const String fxEstimateConfirmedResolution = 'fx_bank_confirmed';
 }
 
 class ReviewItemsDao {

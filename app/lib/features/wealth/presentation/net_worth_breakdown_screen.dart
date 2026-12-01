@@ -5,6 +5,8 @@
 // every figure (MoneyFormat hidden:); amounts are never summed across
 // currencies. Nothing here logs.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -26,6 +28,7 @@ import '../../accounts/domain/account.dart' show AccountKind;
 import 'asset_format.dart';
 import 'balance_source_text.dart';
 import 'net_worth_breakdown_providers.dart';
+import '../../../core/ui/z_haptics.dart';
 
 /// Opens the breakdown. [onOpenTransactions] receives the account ids of the
 /// tapped bank or account (the shell sets the card filter and shows S-11).
@@ -602,6 +605,7 @@ class _SetBalanceFormState extends State<_SetBalanceForm> {
       widget.currency,
     );
     if (m == null || (negative && widget.isLiability)) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       setState(() => _error = l.networthSheetInvalid);
       return;
     }
@@ -615,8 +619,10 @@ class _SetBalanceFormState extends State<_SetBalanceForm> {
         accountId: widget.accountId,
         amount: negative ? -m : m,
       );
+      unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       if (mounted) Navigator.of(context).pop();
     } on Object {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _busy = false;
@@ -688,7 +694,12 @@ class _SetBalanceFormState extends State<_SetBalanceForm> {
         if (widget.canClear)
           TextButton(
             key: const Key('networth-clear'),
-            onPressed: _busy ? null : () => _clear(l),
+            onPressed: _busy
+                ? null
+                : () {
+                    unawaited(ZHaptics.ui(ZUiHaptic.warning));
+                    _clear(l);
+                  },
             child: Text(l.networthClear),
           ),
       ],

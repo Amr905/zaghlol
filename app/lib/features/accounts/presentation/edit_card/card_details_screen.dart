@@ -1,6 +1,8 @@
 // T-085: S-43 card details form (mockup 30), used to create a card (after the
 // type and bank steps) and to edit one. Merge and hide live here too.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -155,6 +157,7 @@ class _CardDetailsState extends ConsumerState<CardDetailsScreen> {
 
   Future<void> _save() async {
     if (_saving || !_errors.isValid) {
+      if (!_saving) unawaited(ZHaptics.ui(ZUiHaptic.error));
       setState(() => _touched = true);
       return;
     }
@@ -188,6 +191,7 @@ class _CardDetailsState extends ConsumerState<CardDetailsScreen> {
           dueDay: _dueDay.text,
         );
         if (r.duplicateOf != null) {
+          unawaited(ZHaptics.ui(ZUiHaptic.error));
           if (mounted) {
             setState(() {
               _duplicate = r.duplicateOf;
@@ -203,6 +207,7 @@ class _CardDetailsState extends ConsumerState<CardDetailsScreen> {
         await syncCardDues(ref);
       }
       if (!mounted) return;
+      unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       widget.onSaved?.call(saved);
     } on Object catch (e) {
       if (mounted) {

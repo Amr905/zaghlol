@@ -7,6 +7,8 @@
 //   typed balance, true as of now).
 // Amounts are ink, never red. Nothing here logs.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -25,6 +27,7 @@ import '../../domain/account.dart';
 import '../../domain/accounts_repository.dart';
 import '../money_overview_provider.dart';
 import 'card_detail_providers.dart';
+import '../../../../core/ui/z_haptics.dart';
 
 /// The accounts a card could be linked to, best first.
 final linkTargetsProvider = FutureProvider.family<List<LinkTarget>, String>((
@@ -54,6 +57,13 @@ void _refresh(WidgetRef ref) {
 }
 
 String _name(Account a) => formatAccountWithCard(a.label, a.last4);
+
+/// T-310: "this card is in EGP and the account is in USD" (short reason).
+String _mismatchText(AppLocalizations l, Account card, Account account) =>
+    l.accountsLinkCurrencyMismatch(
+      l.accountsCurrencyIs(card.defaultCurrency.code),
+      l.accountsCurrencyIs(account.defaultCurrency.code),
+    );
 
 Future<void> _run(
   BuildContext context,
@@ -137,9 +147,28 @@ class _LinkPicker extends ConsumerWidget {
                       ),
                       title: Text(
                         _name(t.account),
-                        style: ZType.body.copyWith(color: c.text),
+                        style: ZType.body.copyWith(
+                          color: t.currencyMismatch ? c.textMuted : c.text,
+                        ),
                       ),
+                      // T-310 (D-98): another currency can't be linked; say
+                      // why instead of doing nothing.
+                      subtitle: t.currencyMismatch
+                          ? Text(
+                              _mismatchText(l, card, t.account),
+                              key: Key('card-link-mismatch-${t.account.id}'),
+                              style: ZType.caption.copyWith(color: c.textMuted),
+                            )
+                          : null,
                       onTap: () async {
+                        if (t.currencyMismatch) {
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            SnackBar(
+                              content: Text(_mismatchText(l, card, t.account)),
+                            ),
+                          );
+                          return;
+                        }
                         Navigator.of(context).pop();
                         await linkCardTo(context, ref, card, t.account.id);
                       },
@@ -166,7 +195,10 @@ Future<bool?> _confirmUnlink(BuildContext context) {
         ),
         TextButton(
           key: const Key('card-unlink-yes'),
-          onPressed: () => Navigator.of(ctx).pop(true),
+          onPressed: () {
+            unawaited(ZHaptics.ui(ZUiHaptic.warning));
+            Navigator.of(ctx).pop(true);
+          },
           child: Text(l.accountsLinkUnlink),
         ),
       ],
@@ -235,6 +267,7 @@ class CardLinkSection extends ConsumerWidget {
               TextButton(
                 key: const Key('card-link-unlink'),
                 onPressed: () async {
+                  unawaited(ZHaptics.ui(ZUiHaptic.warning));
                   final ok = await _confirmUnlink(context);
                   if (ok != true || !context.mounted) return;
                   await _run(
@@ -266,8 +299,10 @@ class CardLinkSection extends ConsumerWidget {
               children: [
                 TextButton(
                   key: const Key('card-link-yes'),
-                  onPressed: () =>
-                      linkCardTo(context, ref, account, best.account.id),
+                  onPressed: () {
+                    unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                    linkCardTo(context, ref, account, best.account.id);
+                  },
                   child: Text(l.accountsLinkSuggestYes),
                 ),
                 TextButton(

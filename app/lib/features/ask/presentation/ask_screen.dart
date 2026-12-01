@@ -3,6 +3,8 @@
 // (T-110) through [askChatProvider]; the widgets never touch the database.
 // Lives on the Zaghlol tab (override `TabRoots.zaghlol` with `AskScreen`).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,6 +34,7 @@ import 'llm_ask_ui.dart';
 
 import '../../../core/settings/settings_providers.dart';
 import '../../../core/ui/amount_semantics.dart';
+import '../../../core/ui/z_haptics.dart';
 
 part 'ask_screen_llm.dart';
 
@@ -136,6 +139,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                   PopupMenuButton<_Menu>(
                     tooltip: l.chatMainClear,
                     onSelected: (_) {
+                      unawaited(ZHaptics.ui(ZUiHaptic.warning));
                       ref.read(askChatProvider.notifier).clear();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(l.chatMainCleared)),
@@ -402,8 +406,10 @@ class _MessageView extends ConsumerWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
-                onPressed: () =>
-                    ref.read(askChatProvider.notifier).retry(message),
+                onPressed: () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                  ref.read(askChatProvider.notifier).retry(message);
+                },
                 child: Text(l.commonActionTryAgain),
               ),
             ),
@@ -797,7 +803,12 @@ class _InputRow extends ConsumerWidget {
                               ),
                               // Icons.send mirrors automatically (matchTextDirection).
                               icon: const Icon(Icons.send_rounded, size: 20),
-                              onPressed: ok ? onSend : null,
+                              onPressed: ok
+                                  ? () {
+                                      unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                                      onSend();
+                                    }
+                                  : null,
                             ),
                     ),
                   ],

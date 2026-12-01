@@ -12,12 +12,15 @@ using Zaghlol.Application;
 using Zaghlol.Application.Llm.Ask;
 using Zaghlol.Infrastructure;
 using Zaghlol.Infrastructure.Accounts;
+using Zaghlol.Infrastructure.AppStore;
 using Zaghlol.Infrastructure.Attestation;
 using Zaghlol.Infrastructure.Catalog;
 using Zaghlol.Infrastructure.Config;
 using Zaghlol.Infrastructure.Contributions;
 using Zaghlol.Infrastructure.Entitlements;
+using Zaghlol.Infrastructure.Features;
 using Zaghlol.Infrastructure.Flags;
+using Zaghlol.Infrastructure.GooglePlay;
 using Zaghlol.Infrastructure.Kms;
 using Zaghlol.Infrastructure.Llm;
 using Zaghlol.Infrastructure.Llm.Categorise;
@@ -55,6 +58,10 @@ builder.Host.UseSerilog((_, services, logger) =>
         logger.WriteTo.Sink(sink);
     }
 });
+
+// T-369: explicit "off" switches for stores, accounts and operators (absent = on, fully validated; a typo stops the host).
+var switches = FeatureSwitches.Read(builder.Configuration);
+builder.Services.AddSingleton(switches);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
@@ -100,8 +107,11 @@ builder.Services.AddZaghlolSync();
 // Purchase verify (T-130, T-131): the Google Play and App Store clients, verifiers and support order lookups on the App login
 // (AddZaghlolPurchaseVerification adds the App Store services). Production refuses to start while the NullVerifyGrant
 // placeholder (T-132) is registered.
-builder.Services.AddZaghlolGooglePlay();
-builder.Services.AddZaghlolPurchaseVerification();
+// With Hosting:EmbeddedWorkers=true one process runs the API and the worker jobs, so each store registers the combined budget
+// partition first (T-371); otherwise the API partition, and the separate worker registers its own.
+builder.Services.AddZaghlolGooglePlay(EmbeddedWorkers.PlayPartition(builder.Configuration));
+builder.Services.AddZaghlolAppStore(EmbeddedWorkers.ApplePartition(builder.Configuration));
+builder.Services.AddZaghlolPurchaseVerification(switches);
 // DEV ONLY (Dev:FakeStores=true, Development only): a fake Play API and POST /dev/v1/grant-gold for testing Gold without Google Play.
 builder.Services.AddZaghlolDevFakeStores(builder.Configuration, builder.Environment);
 // Restore (T-185): Play Integrity and App Attest verifiers (T-181, FU-120) and the restore flow; Production refuses to start unless the
@@ -144,6 +154,7 @@ var app = builder.Build();
 // ObjectDisposedException on every graceful shutdown and the process exited 134.
 var exitCode = app.Services.GetRequiredService<HostExitCode>();
 
+FeatureSwitchesLog.Report(app.Logger, switches);
 app.UseZaghlolPipeline();
 app.MapHealth();
 app.MapInstalls();

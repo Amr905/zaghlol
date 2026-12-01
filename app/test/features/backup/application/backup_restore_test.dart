@@ -27,6 +27,8 @@ import '../../../core/db/schema_v3_database.dart';
 import '../../../core/db/schema_v4_database.dart';
 import '../../../core/db/schema_v5_database.dart';
 import '../../../core/db/schema_v6_database.dart';
+import '../../../core/db/schema_v7_database.dart';
+import '../../../core/db/v8_columns.dart';
 import 'snapshot_test_support.dart';
 
 Matcher snapCode(BackupSnapshotErrorCode c) => throwsA(
@@ -41,6 +43,9 @@ Stream<List<int>> bytesStream(Uint8List b) async* {
     yield b.sublist(i, i + 50000 > b.length ? b.length : i + 50000);
   }
 }
+
+/// T-309: the columns v8 appended to `transactions`.
+final Set<String> v8Columns = v8TransactionColumns.toSet();
 
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
@@ -440,10 +445,70 @@ void main() {
     final outcome = await b.service().restore(bytesStream(file), passphrase);
     expect(outcome.schemaVersion, 6);
     expect(await userVersionOf(b.db), appSchemaVersion);
-    expect(await dump(b.db, carried), v6Rows);
+    // v8 (T-309) appended the FX columns: compared without them.
+    expect(
+      await dump(b.db, carried, without: {'transactions': v8Columns}),
+      v6Rows,
+    );
     for (final t in newTables) {
       expect((await dump(b.db, [t]))[t], isEmpty, reason: t);
     }
+  });
+
+  test('T-309: a backup made before v8 (schema v7) restores through the '
+      'v7 → v8 step: every backed-up table equal row for row, every '
+      'transaction not estimated with no rate', () async {
+    Future<void> makeV7(File f) => makeV7File(f, seed: 98);
+    final file = await craftBackup(
+      a,
+      keysA,
+      headerSchema: 7,
+      prepareSnapshot: (snap, kSnap) async {
+        final v7 = File('${snap.parent.path}/v7.db');
+        await makeV7(v7);
+        final src = openRaw(v7, keyOf(98));
+        final dst = openRaw(snap, kSnap);
+        dst.execute('PRAGMA journal_mode = DELETE');
+        await src.backup(dst, nPage: -1).drain<void>();
+        src.close();
+        for (final t in deviceTables.reversed) {
+          dst.execute('DELETE FROM "$t"');
+        }
+        dst.close();
+      },
+    );
+    final dir = await Directory.systemTemp.createTemp('zaghlol_t309_v7_');
+    addTearDown(() => dir.delete(recursive: true));
+    await makeV7(File('${dir.path}/x.db'));
+    final raw = V7Database(
+      openEncryptedExecutor(
+        File('${dir.path}/x.db'),
+        keyOf(98),
+        inBackground: false,
+      ),
+    );
+    final Map<String, List<String>> v7Rows;
+    try {
+      v7Rows = await dump(raw, backedUpTables);
+    } finally {
+      await raw.close();
+    }
+    expect(v7Rows['transactions'], hasLength(greaterThan(10)));
+
+    final outcome = await b.service().restore(bytesStream(file), passphrase);
+    expect(outcome.schemaVersion, 7);
+    expect(await userVersionOf(b.db), appSchemaVersion);
+    expect(
+      await dump(b.db, backedUpTables, without: {'transactions': v8Columns}),
+      v7Rows,
+    );
+    final fx = await b.db
+        .customSelect(
+          'SELECT count(*) AS n FROM transactions WHERE amount_estimated <> 0 '
+          'OR fx_rate_e9 IS NOT NULL OR fx_rate_source IS NOT NULL',
+        )
+        .getSingle();
+    expect(fx.read<int>('n'), 0);
   });
 
   group('refusals leave the live database untouched', () {

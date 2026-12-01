@@ -28,6 +28,8 @@ import '../../ingestion/data/review_repository.dart';
 import '../../mascot/presentation/zaghlol_avatar.dart';
 import 'android_setup.dart' show setupScanProvider;
 import 'onboarding_parts.dart';
+import '../../accounts/data/account_review_providers.dart';
+import '../../accounts/presentation/review/account_review_screen.dart';
 
 /// One card or account the scan created.
 final class ScanCardItem {
@@ -572,11 +574,34 @@ class _BodyState extends ConsumerState<ScanResultsBody> {
             ),
             Padding(
               padding: const EdgeInsetsDirectional.all(ZSpacing.screen),
-              child: ZButton(
-                key: const ValueKey('scan-show-me'),
-                label: l.onboardingScanResultsShowMe,
-                expand: true,
-                onPressed: widget.onDone,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // T-311 (D-99): the one-by-one review, offered while any
+                  // account or card is still unreviewed. Skippable.
+                  if (ref.watch(pendingAccountReviewCountProvider) > 0) ...[
+                    ZButton(
+                      key: const ValueKey('scan-review-accounts'),
+                      label: l.accountReviewScanButton,
+                      expand: true,
+                      onPressed: () async {
+                        await openAccountReview(context);
+                        if (mounted) widget.onDone();
+                      },
+                    ),
+                    const SizedBox(height: ZSpacing.sm),
+                  ],
+                  ZButton(
+                    key: const ValueKey('scan-show-me'),
+                    label: l.onboardingScanResultsShowMe,
+                    variant: ref.watch(pendingAccountReviewCountProvider) > 0
+                        ? ZButtonVariant.secondary
+                        : ZButtonVariant.primary,
+                    expand: true,
+                    onPressed: widget.onDone,
+                  ),
+                ],
               ),
             ),
           ],

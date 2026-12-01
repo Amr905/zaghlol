@@ -2,6 +2,8 @@
 // Validation (spec): name 1-30, amount per its currency's exponent, next due
 // required (may be future), paid <= total, total 1-120, reminder 0-30 days.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -165,7 +167,11 @@ class _BillFormState extends ConsumerState<BillForm> {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    if (!_valid || _saving) return;
+    if (!_valid) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
+      return;
+    }
+    if (_saving) return;
     setState(() {
       _saving = true;
       _saveFailed = false;
@@ -192,12 +198,14 @@ class _BillFormState extends ConsumerState<BillForm> {
           );
       if (mounted) {
         final l = AppLocalizations.of(context);
+        unawaited(ZHaptics.ui(ZUiHaptic.confirm));
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l.recurringBillEditSaved)));
         Navigator.of(context).pop();
       }
     } catch (_) {
       // Typed failures carry no user text; the entered values stay.
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _saving = false;
@@ -221,7 +229,10 @@ class _BillFormState extends ConsumerState<BillForm> {
             child: Text(l.commonActionCancel),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.warning));
+              Navigator.pop(ctx, true);
+            },
             child: Text(l.commonActionDelete),
           ),
         ],
@@ -361,7 +372,9 @@ class _BillFormState extends ConsumerState<BillForm> {
           variant: ZButtonVariant.secondary,
           icon: Icons.event,
           expand: true,
-          onPressed: _pickDate,
+          onPressed: () {
+            unawaited(_pickDate());
+          },
         ),
         if (_submitted && _dueBad) error(l.recurringBillEditErrorDue),
         if (_counted) ...[

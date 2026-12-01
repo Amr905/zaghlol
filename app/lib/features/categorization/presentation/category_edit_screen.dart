@@ -3,6 +3,8 @@
 // Gold the screen is read-only (BR-GOLD-04: downgrade keeps categories
 // readable, not creatable).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -91,10 +93,14 @@ class _State extends ConsumerState<CategoryEditScreen> {
   Future<void> _save(bool gold) async {
     if (!gold || _saving) return;
     if (_bucket == null) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       setState(() => _bucketMissing = true);
       return;
     }
-    if (!_nameOk) return;
+    if (!_nameOk) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
+      return;
+    }
     setState(() {
       _saving = true;
       _failed = false;
@@ -121,8 +127,10 @@ class _State extends ConsumerState<CategoryEditScreen> {
         );
       }
       ref.invalidate(categoryItemsProvider);
+      unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (e) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _saving = false;
@@ -323,6 +331,7 @@ class _State extends ConsumerState<CategoryEditScreen> {
                         materialTapTargetSize: MaterialTapTargetSize.padded,
                         onSelected: gold
                             ? (_) => setState(() {
+                                unawaited(ZHaptics.ui(ZUiHaptic.selection));
                                 _bucket = e.key;
                                 _bucketMissing = false;
                               })

@@ -1415,11 +1415,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeMascotProudGoal => 'هدف الشهر اتحقق! 🎯 إنت قدها';
 
   @override
-  String homeMascotPayday(String amount) {
-    return 'المرتب نزل! $amount 🎉 يلا نخطط له من أوله';
-  }
-
-  @override
   String homeApproxLine(String amount) {
     return '≈ $amount دخلك كله تقريباً';
   }
@@ -1859,6 +1854,74 @@ class AppLocalizationsAr extends AppLocalizations {
   String transactionsDetailOriginal(String amount) {
     return 'الأصلي: $amount';
   }
+
+  @override
+  String transactionsFxApproxAmount(String amount) {
+    return '≈ $amount';
+  }
+
+  @override
+  String transactionsFxRateLine(String original, String rate) {
+    return '$original × $rate';
+  }
+
+  @override
+  String get transactionsFxEstimateChip => 'تقريبي لحد ما البنك يأكد';
+
+  @override
+  String get transactionsDetailFieldOriginal => 'الأصلي';
+
+  @override
+  String get transactionsDetailFieldRate => 'السعر';
+
+  @override
+  String transactionsFxRateValue(String rate, String source, String date) {
+    return '$rate · $source · $date';
+  }
+
+  @override
+  String get transactionsFxSourceBank => 'سعر البنك';
+
+  @override
+  String get transactionsFxSourceDaily => 'سعر النهارده';
+
+  @override
+  String get transactionsFxSourceUser => 'سعرك';
+
+  @override
+  String get transactionsDetailFieldFee => 'الرسوم';
+
+  @override
+  String get transactionsFxRateMissing =>
+      'ما عرفناش السعر، اكتب المبلغ بالجنيه';
+
+  @override
+  String get transactionsFxActionBilled => 'عندي المبلغ بالجنيه';
+
+  @override
+  String transactionsFxActionBilledOther(String currency) {
+    return 'عندي المبلغ بالـ$currency';
+  }
+
+  @override
+  String get transactionsFxActionRate => 'غيّر السعر';
+
+  @override
+  String get transactionsFxBilledTitle => 'البنك خصم كام؟';
+
+  @override
+  String transactionsFxRateTitle(String from, String to) {
+    return '١ $from بكام $to؟';
+  }
+
+  @override
+  String get transactionsFxRateInvalid => 'اكتب السعر صح، زي ٥٠٫٢٥';
+
+  @override
+  String get transactionsFxSaved => 'تمام، المبلغ بقى مظبوط';
+
+  @override
+  String get transactionsListDayApproxA11y => 'فيه مبالغ تقريبية';
 
   @override
   String get transactionsDetailFieldCard => 'الكارت';
@@ -2891,6 +2954,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountsCardsOnAccount => 'الكروت على الحساب ده';
 
   @override
+  String get accountsMonthTitle => 'الشهر ده';
+
+  @override
+  String get accountsMonthIn => 'داخل';
+
+  @override
+  String get accountsMonthOut => 'خارج';
+
+  @override
+  String get accountsMonthLeft => 'فاضل';
+
+  @override
+  String get accountsCardsDrawFrom => 'بتسحب من الحساب ده';
+
+  @override
+  String accountsCurrencyGroup(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'EGP': 'بالجنيه',
+      'USD': 'بالدولار',
+      'EUR': 'باليورو',
+      'other': 'بـ$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String accountsCurrencyIs(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'EGP': 'بالجنيه',
+      'USD': 'بالدولار',
+      'EUR': 'باليورو',
+      'other': 'بـ$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String accountsLinkCurrencyMismatch(String card, String account) {
+    return 'الكارت ده $card والحساب $account';
+  }
+
+  @override
+  String get accountsOverviewAddOtherCurrency => 'ضيف حساب أو كارت بعملة تانية';
+
+  @override
   String get accountsSetCurrentAmount => 'حط المبلغ اللي في الحساب دلوقتي';
 
   @override
@@ -3061,6 +3169,146 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountsEditHidden => 'الحساب اتخفى. حركاته لسه محسوبة.';
+
+  @override
+  String get accountReviewTitle => 'راجع حساباتك وكروتك';
+
+  @override
+  String accountReviewProgress(String current, String total) {
+    return '$current من $total';
+  }
+
+  @override
+  String get accountReviewIntro =>
+      'ده اللي لقيته في رسايلك. راجعه معايا في ثواني.';
+
+  @override
+  String accountReviewActivity(int count, String n, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n حركة · آخر واحدة $date',
+      many: '$n حركة · آخر واحدة $date',
+      few: '$n حركات · آخر واحدة $date',
+      two: 'حركتين · آخر واحدة $date',
+      one: 'حركة واحدة · آخر واحدة $date',
+      zero: 'لسه مفيش حركات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountReviewTypeLabel => 'النوع';
+
+  @override
+  String get accountReviewCurrencyLabel => 'العملة';
+
+  @override
+  String get accountReviewCurrencyEgp => 'جنيه';
+
+  @override
+  String get accountReviewCurrencyUsd => 'دولار';
+
+  @override
+  String get accountReviewCurrencyOther => 'عملة تانية';
+
+  @override
+  String get accountReviewCurrencyPickTitle => 'اختار العملة';
+
+  @override
+  String get accountReviewCurrencyLocked =>
+      'العملة مقفولة هنا لأن الحساب ليه حد ائتماني أو مربوط بكارت.';
+
+  @override
+  String accountReviewForeignNote(String cur) {
+    String _temp0 = intl.Intl.selectLogic(cur, {
+      'USD': 'بالدولار',
+      'EUR': 'باليورو',
+      'other': 'بعملة تانية',
+    });
+    return 'مشترياته $_temp0 هتتحسب بالجنيه لأن الكارت جنيه.';
+  }
+
+  @override
+  String get accountReviewLinkTitle => 'الكارت ده بيصرف من أنهي حساب؟';
+
+  @override
+  String get accountReviewLinkNone => 'مش مربوط';
+
+  @override
+  String get accountReviewLinkSuggested => 'مقترح';
+
+  @override
+  String get accountReviewLinkHint =>
+      'مش هنربطه غير لما تختار وتدوس «تمام، اللي بعده».';
+
+  @override
+  String get accountReviewNameLabel => 'الاسم';
+
+  @override
+  String get accountReviewNameError => 'اكتب اسم للحساب.';
+
+  @override
+  String get accountReviewNext => 'تمام، اللي بعده';
+
+  @override
+  String get accountReviewFinish => 'تمام، خلصت';
+
+  @override
+  String get accountReviewNotMine => 'ده مش بتاعي';
+
+  @override
+  String get accountReviewNotMineDone =>
+      'اخفيته. حركاته لسه محسوبة، وتقدر ترجعه من الحسابات المخفية.';
+
+  @override
+  String get accountReviewSaveFailed =>
+      'مقدرتش أحفظ. جرّب تاني، واللي كتبته لسه موجود.';
+
+  @override
+  String get accountReviewLinkedBlocked =>
+      'الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.';
+
+  @override
+  String get accountReviewCurrencyConfirmTitle => 'نغيّر العملة؟';
+
+  @override
+  String accountReviewCurrencyConfirmBody(String from, String to) {
+    return 'حركاته القديمة هتفضل بـ$from زي ما هي، ومفيش حاجة هتتحوّل. من دلوقتي الحساب ده بيتحسب بـ$to.';
+  }
+
+  @override
+  String get accountReviewCurrencyConfirmYes => 'أيوه، غيّر';
+
+  @override
+  String get accountReviewDoneTitle => 'خلصنا!';
+
+  @override
+  String get accountReviewDoneBody => 'كل حساباتك وكروتك اتراجعت.';
+
+  @override
+  String accountReviewBanner(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فيه $n حساب وكارت محتاجين مراجعة',
+      many: 'فيه $n حساب وكارت محتاجين مراجعة',
+      few: 'فيه $n حسابات وكروت محتاجة مراجعة',
+      two: 'فيه حسابين أو كروتين محتاجين مراجعة',
+      one: 'فيه حساب أو كارت محتاج مراجعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountReviewBannerAction => 'راجعهم';
+
+  @override
+  String get accountReviewHomeTip =>
+      'لقيت حسابات وكروت جديدة. تراجعهم معايا واحد واحد؟';
+
+  @override
+  String get accountReviewScanButton => 'راجع حساباتك واحد واحد';
 
   @override
   String get accountsEditDuplicate => 'الكارت ده موجود، افتحه؟';
@@ -9505,6 +9753,69 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get devMoodsReduceNote =>
       'تقليل الحركة شغال، فزغلول واقف ثابت. اقفله علشان تشوف الحالات.';
+
+  @override
+  String get devTryPaydayTitle => 'معاينة يوم القبض';
+
+  @override
+  String get devTryPaydayEgp => 'قبض بالجنيه';
+
+  @override
+  String get devTryPaydayUsd => 'قبض بالدولار';
+
+  @override
+  String get devTryPaydayNote =>
+      'معاينة بس: مفيش قبض بيتعلّم ولا معاملة بتتسجل.';
+
+  @override
+  String get devTryToastTitle => 'رسالة اتحفظ';
+
+  @override
+  String get devTryToastPlain => 'اتحفظ عادي';
+
+  @override
+  String get devTryToastBudget => 'اتحفظ مع سطر الميزانية';
+
+  @override
+  String get devTryToastBudgetLine => 'فاضل ٢٠٠ ج.م في الأكل';
+
+  @override
+  String get devTryVibTitle => 'الاهتزاز';
+
+  @override
+  String get devTryVibPayday => 'اهتزاز القبض';
+
+  @override
+  String get devTryVibSaved => 'اهتزاز اتحفظ';
+
+  @override
+  String get devTryVibOops => 'اهتزاز أوبس';
+
+  @override
+  String get devTryVibBirdTap => 'اهتزاز لمسة الطير';
+
+  @override
+  String get devTryVibOff => 'الاهتزاز مقفول من الإعدادات، فمش هتحس بحاجة.';
+
+  @override
+  String get devTryVibReduce =>
+      'تقليل الحركة شغال، فهتحس بنقرة واحدة خفيفة بس.';
+
+  @override
+  String devTryAvatarKind(String kind) {
+    return 'الطير: $kind';
+  }
+
+  @override
+  String get devTryRive => 'Rive';
+
+  @override
+  String devTryRiveProbe(int loaded, int failed, int paint) {
+    return 'Rive اتحمّل $loaded · فشل $failed · أخطاء رسم $paint';
+  }
+
+  @override
+  String get devTryStill => 'صورة ثابتة';
 
   @override
   String get devMoodTourGuide => 'أهلاً';

@@ -50,11 +50,14 @@ Account _acc(
   bool hidden = false,
   String? last4,
   Money? limit,
+  Currency? currency,
+  String? linked,
 }) => Account(
   id: id,
   kind: kind,
   label: label,
-  defaultCurrency: _egp,
+  defaultCurrency: currency ?? _egp,
+  linkedAccountId: linked,
   isHidden: hidden,
   isDefaultCash: false,
   createdAt: _t,
@@ -131,6 +134,32 @@ final _full = [
   ]),
 ];
 
+/// T-310 (D-98): an EGP account with its card, and a USD account with its
+/// card, each balance in its own currency.
+final _multi = [
+  AccountWithBalances(_acc('egp', 'NBE Current', kind: AccountKind.account), [
+    _bal('egp', _egp, 4500000),
+  ]),
+  AccountWithBalances(
+    _acc('egpcard', 'NBE Debit', last4: '4567', linked: 'egp'),
+    const [],
+  ),
+  AccountWithBalances(
+    _acc('usd', 'CIB Dollar', kind: AccountKind.account, currency: _usd),
+    [_bal('usd', _usd, 120000)],
+  ),
+  AccountWithBalances(
+    _acc(
+      'usdcard',
+      'CIB USD Debit',
+      last4: '8910',
+      currency: _usd,
+      linked: 'usd',
+    ),
+    const [],
+  ),
+];
+
 Future<void> _pump(
   WidgetTester tester, {
   required AccountsRepository repo,
@@ -144,6 +173,7 @@ Future<void> _pump(
   bool grouped = true,
   Map<String, CivilDate> due = const {},
   VoidCallback? onOpenNetWorth,
+  VoidCallback? onAdd,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -170,7 +200,7 @@ Future<void> _pump(
           data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: MoneyTab(onOpenNetWorth: onOpenNetWorth),
+        home: MoneyTab(onOpenNetWorth: onOpenNetWorth, onAdd: onAdd),
       ),
     ),
   );
@@ -225,7 +255,12 @@ void main() {
       testWidgets(
         'data: per-currency hero, rows, hidden entry, locked assets',
         (t) async {
-          await _pump(t, repo: _FakeRepo(_full), locale: loc);
+          await _pump(
+            t,
+            repo: _FakeRepo(_full),
+            locale: loc,
+            size: const Size(390, 1700),
+          );
           final dir = Directionality.of(t.element(find.byType(MoneyTab)));
           expect(dir, l == 'ar' ? TextDirection.rtl : TextDirection.ltr);
           expect(find.textContaining('NBE Visa'), findsOneWidget);
@@ -253,6 +288,70 @@ void main() {
         await _pump(t, repo: _FakeRepo(const [], fail: true), locale: loc);
         final s = AppLocalizations.of(t.element(find.byType(MoneyTab)));
         expect(find.text(s.commonErrorLoadFailed), findsOneWidget);
+      });
+    });
+  }
+
+  for (final loc in const [Locale('en'), Locale('ar', 'EG')]) {
+    final l = loc.languageCode;
+    group('T-310 multi-currency $l', () {
+      testWidgets('accounts are grouped by currency, each with its own '
+          'balance; cards sit under their account', (t) async {
+        await _pump(t, repo: _FakeRepo(_multi), locale: loc);
+        final s = AppLocalizations.of(t.element(find.byType(MoneyTab)));
+        expect(find.text(s.accountsCurrencyGroup('EGP')), findsOneWidget);
+        expect(find.text(s.accountsCurrencyGroup('USD')), findsOneWidget);
+        // EGP first, then USD.
+        expect(
+          t.getTopLeft(find.byKey(const Key('money-currency-EGP'))).dy,
+          lessThan(
+            t.getTopLeft(find.byKey(const Key('money-currency-USD'))).dy,
+          ),
+        );
+        // The USD account row sits under the USD header, not the EGP one.
+        expect(
+          t.getTopLeft(find.textContaining('CIB Dollar').first).dy,
+          greaterThan(
+            t.getTopLeft(find.byKey(const Key('money-currency-USD'))).dy,
+          ),
+        );
+        expect(find.byKey(const Key('money-linked-cards-usd')), findsOneWidget);
+        expect(find.textContaining(s.accountsCardsDrawFrom), findsNWidgets(2));
+        expect(
+          find.byKey(const Key('money-add-other-currency')),
+          findsOneWidget,
+        );
+        expect(t.takeException(), isNull);
+      });
+
+      testWidgets('one currency only: no currency headers (today\'s '
+          'layout)', (t) async {
+        await _pump(t, repo: _FakeRepo(_full), locale: loc);
+        expect(find.byKey(const Key('money-currency-EGP')), findsNothing);
+      });
+
+      testWidgets('the add-in-another-currency row opens the add flow', (
+        t,
+      ) async {
+        var added = 0;
+        await _pump(
+          t,
+          repo: _FakeRepo(_multi),
+          locale: loc,
+          onAdd: () => added++,
+        );
+        final s = AppLocalizations.of(t.element(find.byType(MoneyTab)));
+        expect(find.text(s.accountsOverviewAddOtherCurrency), findsOneWidget);
+        await t.ensureVisible(
+          find.byKey(const Key('money-add-other-currency')),
+        );
+        await t.tap(find.byKey(const Key('money-add-other-currency')));
+        expect(added, 1);
+      });
+
+      testWidgets('text scale 1.3 does not overflow', (t) async {
+        await _pump(t, repo: _FakeRepo(_multi), locale: loc, scale: 1.3);
+        expect(t.takeException(), isNull);
       });
     });
   }
@@ -569,6 +668,15 @@ void main() {
     });
   });
 }
+
+/// T-310: used by the multi-currency golden test.
+Future<void> pumpMultiForGolden(WidgetTester tester, GoldenVariant v) => _pump(
+  tester,
+  repo: _FakeRepo(_multi),
+  locale: v.locale,
+  dark: v.dark,
+  scale: v.textScale,
+);
 
 /// Used by the golden test.
 Future<void> pumpForGolden(WidgetTester tester, GoldenVariant v) => _pump(

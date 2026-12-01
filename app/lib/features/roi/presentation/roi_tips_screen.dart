@@ -5,6 +5,8 @@
 // absent when the `smart_roi` flag is off, and locked (preview + Gold prompt)
 // for Free users (A-21).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -263,7 +265,7 @@ class RoiTipCard extends ConsumerWidget {
           action: SnackBarAction(
             label: l.commonActionUndo,
             onPressed: () {
-              ZHaptics.light();
+              unawaited(ZHaptics.ui(ZUiHaptic.tap));
               notifier.restore(tip);
             },
           ),

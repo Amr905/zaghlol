@@ -1,6 +1,8 @@
 // T-101: S-23 Edit budgets. One currency at a time (FR-BUD-02); limits per
 // category, two alert thresholds, roll-over. Blank or zero = no budget.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +62,10 @@ class _EditBudgetsScreenState extends ConsumerState<EditBudgetsScreen> {
             child: Text(l.commonDiscardKeep),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.warning));
+              Navigator.pop(ctx, true);
+            },
             child: Text(l.commonDiscardConfirm),
           ),
         ],
@@ -246,17 +251,22 @@ class _FormState extends ConsumerState<_Form> {
       _errors = errors;
       _saveFailed = false;
     });
-    if (errors.isNotEmpty) return;
+    if (errors.isNotEmpty) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
+      return;
+    }
     setState(() => _saving = true);
     try {
       final save = await ref.read(budgetSaverProvider.future);
       await save(widget.currency, validated(draft), _rollover);
       if (!mounted) return;
       final l = AppLocalizations.of(context);
+      unawaited(ZHaptics.ui(ZUiHaptic.confirm));
       ScaffoldMessenger.maybeOf(context)
           ?.showSnackBar(SnackBar(content: Text(l.budgetEditSaved)));
       widget.onSaved();
     } catch (_) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {
         setState(() {
           _saving = false;

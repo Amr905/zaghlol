@@ -179,6 +179,72 @@ final class FaultyStore implements IngestStorePort {
   @override
   Future<void> insertTxn(TxnInsert row) => _step(() => _inner.insertTxn(row));
   @override
+  Future<List<TxnCandidate>> foreignTwinCandidates({
+    required String institution,
+    required String direction,
+    required String originalCurrency,
+    required int originalMinor,
+    required int fromMs,
+    required int toMs,
+    bool includeRateMissing = false,
+  }) => _step(
+    () => _inner.foreignTwinCandidates(
+      institution: institution,
+      direction: direction,
+      originalCurrency: originalCurrency,
+      originalMinor: originalMinor,
+      fromMs: fromMs,
+      toMs: toMs,
+      includeRateMissing: includeRateMissing,
+    ),
+  );
+  @override
+  Future<int> resolveOpenReviewsOf({
+    required String txnId,
+    required String reason,
+    required String resolution,
+    required int atMs,
+  }) => _step(
+    () => _inner.resolveOpenReviewsOf(
+      txnId: txnId,
+      reason: reason,
+      resolution: resolution,
+      atMs: atMs,
+    ),
+  );
+  @override
+  Future<int?> dailyRateE9({
+    required String base,
+    required String quote,
+    required int notBeforeMs,
+  }) => _step(
+    () =>
+        _inner.dailyRateE9(base: base, quote: quote, notBeforeMs: notBeforeMs),
+  );
+  @override
+  Future<void> insertResolvedReview({
+    required String id,
+    required String kind,
+    required String resolution,
+    required int atMs,
+    String? rawMessageId,
+    String? txnId,
+    Map<String, Object?>? payload,
+  }) => _step(
+    () => _inner.insertResolvedReview(
+      id: id,
+      kind: kind,
+      resolution: resolution,
+      atMs: atMs,
+      rawMessageId: rawMessageId,
+      txnId: txnId,
+      payload: payload,
+    ),
+  );
+  @override
+  Future<bool> categoryExists(String id) =>
+      _step(() => _inner.categoryExists(id));
+  @override
   Future<BalanceJumpFacts?> balanceJumpFacts({
     required String accountId,
     required String currency,

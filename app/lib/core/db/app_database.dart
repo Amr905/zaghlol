@@ -18,6 +18,7 @@ import 'migrations/v4_financial_c.dart';
 import 'migrations/v5_recurring_cadence.dart';
 import 'migrations/v6_linked_account.dart';
 import 'migrations/v7_llm_categorise.dart';
+import 'migrations/v8_fx_estimate.dart';
 import 'schema/app_schema.dart';
 import 'schema/app_schema.steps.dart';
 import 'schema_shape.dart';
@@ -55,7 +56,8 @@ class AppDatabase extends AppSchema {
   int? get attemptedUpgradeFrom => _upgradeFrom;
 
   /// The version steps, `from` → `to` (T-017: v1 → v2; T-018: v2 → v3;
-  /// T-019: v3 → v4; T-196: v4 → v5; T-266: v5 → v6; T-356: v6 → v7).
+  /// T-019: v3 → v4; T-196: v4 → v5; T-266: v5 → v6; T-356: v6 → v7; T-309:
+  /// v7 → v8).
   /// Any other pair is refused before anything runs. Runs inside the upgrade
   /// transaction set up by [migration]; tests override this
   /// (FakeNextDatabase).
@@ -74,6 +76,7 @@ class AppDatabase extends AppSchema {
         from4To5: (m, _) => _from4To5(),
         from5To6: (m, _) => _from5To6(),
         from6To7: (m, _) => _from6To7(),
+        from7To8: (m, _) => _from7To8(),
       ),
     );
   }
@@ -205,6 +208,15 @@ class AppDatabase extends AppSchema {
       await customStatement(sql);
     }
     for (final (_, sql) in v7AddedObjects) {
+      await customStatement(sql);
+    }
+  }
+
+  /// v7 → v8 (T-309): the frozen statements of migrations/v8_fx_estimate.dart:
+  /// `transactions.fx_rate_e9`, `fx_rate_source` (NULL) and
+  /// `amount_estimated` (0) for every existing row.
+  Future<void> _from7To8() async {
+    for (final sql in v8AddTransactionColumns) {
       await customStatement(sql);
     }
   }

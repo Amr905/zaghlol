@@ -4,6 +4,8 @@
 // setting is off or a rate is missing (never a partial total). Plugged into
 // Home's approx slot by the Lead. Nothing here logs.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,6 +21,7 @@ import '../../transfers/presentation/exchange_entry_screen.dart'
 import '../../wealth/domain/income_approx.dart';
 import '../application/home_approx_providers.dart';
 import 'home_format.dart';
+import '../../../core/ui/z_haptics.dart';
 
 class HomeApproxLine extends ConsumerWidget {
   const HomeApproxLine({super.key});
@@ -64,11 +67,17 @@ class _FirstForeignNotice extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
-                onPressed: () => clear(turnOff: true),
+                onPressed: () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                  clear(turnOff: true);
+                },
                 child: Text(l.homeApproxNoticeOff),
               ),
               TextButton(
-                onPressed: () => clear(turnOff: false),
+                onPressed: () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                  clear(turnOff: false);
+                },
                 child: Text(l.homeApproxNoticeOk),
               ),
             ],

@@ -8,6 +8,7 @@ using Zaghlol.Api.Problems;
 using Zaghlol.Api.RateLimiting;
 using Zaghlol.Application.Purchases;
 using Zaghlol.Domain;
+using Zaghlol.Infrastructure.Features;
 using Zaghlol.Infrastructure.Purchases;
 
 namespace Zaghlol.Api.Endpoints.V1;
@@ -161,11 +162,11 @@ internal static class GoogleNotificationEndpoints
 /// refuses to start without <c>Audience</c> and <c>PushServiceAccount</c> (T-133 design note §1 step 2): a push endpoint that would
 /// answer 401 to Google forever must not ship. Nothing is echoed.
 /// </summary>
-internal sealed class GoogleRtdnStartupCheck(PlayRtdnSettings settings, IHostEnvironment environment) : IHostedService
+internal sealed class GoogleRtdnStartupCheck(PlayRtdnSettings settings, IHostEnvironment environment, FeatureSwitches? switches = null) : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        if (environment.IsProduction() && !settings.IsConfigured)
+        if (environment.IsProduction() && (switches?.GooglePlay ?? true) && !settings.IsConfigured)
         {
             throw new PurchasesConfigurationException("Purchases:Google:Rtdn:Audience and Purchases:Google:Rtdn:PushServiceAccount must be set in Production.");
         }

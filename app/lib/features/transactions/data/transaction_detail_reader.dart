@@ -25,7 +25,11 @@ final class TxnDetail {
     this.rawBody,
     this.counterpart,
     this.exchange,
+    this.fee,
   });
+
+  /// T-309 (D-97): the conversion fee row linked to this purchase.
+  final TransactionRecord? fee;
 
   final TransactionRecord record;
   final String? referenceNo;
@@ -79,6 +83,15 @@ class TransactionDetailReader {
     final exchange = pair == null
         ? null
         : (await ExchangeReader(_db, _repo).forTransactions([id]))[id];
+    final feeRow =
+        await (_db.select(_db.transactions)
+              ..where(
+                (t) =>
+                    t.dedupeKey.equals(fxFeeKeyOf(id)) & t.deletedAt.isNull(),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    final fee = feeRow == null ? null : await _repo.byId(feeRow.id);
     final bal = row.balanceAfterMinor;
     return TxnDetail(
       record: record,
@@ -91,6 +104,7 @@ class TransactionDetailReader {
       rawBody: body,
       counterpart: other,
       exchange: exchange,
+      fee: fee,
     );
   }
 }

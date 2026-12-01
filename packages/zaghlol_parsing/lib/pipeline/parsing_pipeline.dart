@@ -342,7 +342,9 @@ final class ParsingPipeline {
     for (final problem in extracted.problems) {
       final reason = switch (problem) {
         'originalAmount' ||
-        'originalCurrency' => ParseReason.originalAmountInvalid,
+        'originalCurrency' ||
+        'fee' ||
+        'feeCurrency' => ParseReason.originalAmountInvalid,
         'balance' || 'balanceCurrency' => ParseReason.balanceInvalid,
         'available' => ParseReason.availableInvalid,
         'last4' => ParseReason.last4Invalid,
@@ -415,6 +417,9 @@ final class ParsingPipeline {
         time: time,
         occurredAt: occurredAt,
         occurredAtSource: source,
+        fee: extracted.fee != null && extracted.fee!.isPositive
+            ? extracted.fee
+            : null,
       ),
       confidencePermille: confidence.clamp(0, 1000),
       reasons: ordered,

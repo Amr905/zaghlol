@@ -23,6 +23,13 @@ enum BackupScheduleMode { off, daily, weekly, monthly }
 /// T-152: where backups go. `none` until the user picks one.
 enum BackupDestinationPref { none, drive, icloud }
 
+/// T-311: an account id as stored: a v4 UUID, or `inst:<institution>` for an
+/// institution-only account (the review setting's codec).
+final RegExp _accountIdPattern = RegExp(
+  r'^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+  r'|inst:[A-Za-z0-9_]{2,32})$',
+);
+
 /// The settings. Defaults are the SRS assumptions named beside them.
 abstract final class Settings {
   static final language = SettingKey.enumeration(
@@ -325,6 +332,24 @@ abstract final class Settings {
   /// dismissed. Each one is offered once and never again.
   static final setupSuggestionsHandled = SettingKey.slugSet(
     'setup_suggestions_handled',
+  );
+
+  /// T-311 (D-99): ids of the accounts and cards the user already went
+  /// through in the one-by-one review (or marked "not mine"). Account ids
+  /// are not slugs (they hold `-` and `:`), so this has its own codec.
+  static final accountReviewDone = SettingKey.custom<Set<String>>(
+    'account_review_done',
+    byDefault: const <String>{},
+    decode: (s) {
+      if (s.isEmpty) return <String>{};
+      final parts = s.split(',');
+      if (parts.length > 300 ||
+          parts.any((p) => !_accountIdPattern.hasMatch(p))) {
+        return null;
+      }
+      return parts.toSet();
+    },
+    encode: (v) => (v.toList()..sort()).join(','),
   );
 
   /// T-279 (D-86): foreign-currency budget offers already shown or dismissed,

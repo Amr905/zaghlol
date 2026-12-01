@@ -50,14 +50,20 @@ const List<String> exportHeader = [
   // T-356 (FR-LCAT-25): appended last so the columns before keep their
   // positions. See [exportCategorySource].
   'category_source',
+  // T-309 (D-97): appended last too. `amount_estimated` 1 = the amount is a
+  // daily-rate estimate (≈); `fx_rate`: 1 original = fx_rate of `currency`.
+  'amount_estimated',
+  'fx_rate',
+  'fx_rate_source',
 ];
 
 /// Every header an export has ever been written with, which the importer
-/// reads: the original 14 columns, T-285's 16 (`pair`, `kind`) and the
-/// current 17 (`category_source` last). Extra columns are ignored on import.
+/// reads: the original 14 columns, T-285's 16 (`pair`, `kind`), T-356's 17
+/// (`category_source`) and the current 20 (T-309's FX columns last).
 List<List<String>> get knownExportHeaders => [
   exportHeader.sublist(0, 14),
   exportHeader.sublist(0, 16),
+  exportHeader.sublist(0, 17),
   exportHeader,
 ];
 
@@ -151,6 +157,9 @@ List<String> exportRow(
               ? exportKindExchange
               : exportKindTransfer),
     exportCategorySource(t.categorySource, aiState),
+    t.amountEstimated ? '1' : '0',
+    t.fxRateE9 == null ? '' : rateE9Text(t.fxRateE9!),
+    t.fxRateSource?.code ?? '',
   ];
 }
 

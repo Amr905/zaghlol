@@ -142,6 +142,20 @@ CREATE TABLE transactions (
   deleted_at INTEGER,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
+  -- T-309 (v8, D-97; added by ALTER TABLE so they are last; the
+  -- rate columns first, since amount_estimated's CHECK reads fx_rate_e9): a foreign
+  -- purchase on an account in another currency is stored in the account's
+  -- currency. amount_estimated = 1: converted at the daily rate until the
+  -- bank confirms (≈); fx_rate_e9: 1 original = rate / 1e9 of `currency`;
+  -- fx_rate_source: who gave the rate.
+  fx_rate_e9 INTEGER
+    CHECK (fx_rate_e9 IS NULL OR (typeof(fx_rate_e9) = 'integer'
+      AND fx_rate_e9 BETWEEN 1 AND 9007199254740991)),
+  fx_rate_source TEXT
+    CHECK (fx_rate_source IS NULL OR fx_rate_source IN ('bank', 'daily', 'user')),
+  amount_estimated INTEGER NOT NULL DEFAULT 0
+    CHECK (amount_estimated IN (0, 1) AND (amount_estimated = 0
+      OR (original_amount_minor IS NOT NULL AND fx_rate_e9 IS NOT NULL))),
   CHECK ((original_amount_minor IS NULL) = (original_currency IS NULL))
 ) AS TransactionRow;
 

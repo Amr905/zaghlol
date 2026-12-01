@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 // T-294: the payday celebration sheet (mockup B). Bottom sheet over Home with
 // the Rive bird in the payday moment, falling coins, the amount in its own
 // currency, an optional per-day line and two buttons. Coins and haptic beats
@@ -13,7 +14,6 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../../../core/ui/z_button.dart';
 import '../../../core/ui/z_haptics.dart';
-import '../../../core/ui/z_sheet.dart';
 import '../../budget/application/budget_providers.dart'
     show currentCycleOverviewProvider;
 import '../../home/presentation/home_format.dart';
@@ -24,6 +24,10 @@ final Currency _egp = Currency.of('EGP');
 
 /// Length of the coin fall (08-mascot-motion: payday 1.6 s).
 const Duration kPaydayCoinsDuration = Duration(milliseconds: 1600);
+
+/// Largest bird box. On short screens or large text the box shrinks first
+/// (see `birdBox` in build), so the title stays in view above the fold.
+const double _birdBox = 170;
 
 /// Opens the sheet; [openBudget] runs after it closes from "Plan the month".
 Future<void> showPaydaySheet(
@@ -99,40 +103,51 @@ class _PaydaySheetState extends ConsumerState<PaydaySheet>
         perDay != null &&
         perDay.minor > 0;
     final reduce = _reduce;
-    return ZSheetBody(
-      title: l.paydaySheetTitle,
-      centerTitle: true,
-      actions: Row(
-        children: [
-          Expanded(
-            child: ZButton(
-              key: const ValueKey('payday-plan'),
-              label: l.paydaySheetPlan,
-              expand: true,
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
+    final mq = MediaQuery.of(context);
+    final birdBox = math.min(
+      _birdBox,
+      mq.size.height / mq.textScaler.scale(1) * 0.4,
+    );
+    // Design B order: bird, title, amount, per-day, buttons. ZSheetBody's title
+    // slot sits above the body, so the sheet lays itself out here.
+    final actions = Row(
+      children: [
+        Expanded(
+          child: ZButton(
+            key: const ValueKey('payday-plan'),
+            label: l.paydaySheetPlan,
+            expand: true,
+            onPressed: () => Navigator.of(context).pop(true),
           ),
-          const SizedBox(width: ZSpacing.md),
-          Expanded(
-            child: ZButton(
-              key: const ValueKey('payday-done'),
-              label: l.paydaySheetDone,
-              variant: ZButtonVariant.secondary,
-              expand: true,
-              onPressed: () => Navigator.of(context).pop(false),
-            ),
+        ),
+        const SizedBox(width: ZSpacing.md),
+        Expanded(
+          child: ZButton(
+            key: const ValueKey('payday-done'),
+            label: l.paydaySheetDone,
+            variant: ZButtonVariant.secondary,
+            expand: true,
+            onPressed: () => Navigator.of(context).pop(false),
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            height: 150,
+        ),
+      ],
+    );
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: ZSpacing.sm),
+        Center(
+          child: SizedBox.square(
+            key: const ValueKey('payday-bird-box'),
+            dimension: birdBox,
             child: Stack(
-              alignment: AlignmentDirectional.bottomCenter,
+              alignment: Alignment.center,
               children: [
-                const ZaghlolAvatar(moment: ZaghlolMoment.payday, size: 132),
+                ZaghlolAvatar(
+                  moment: ZaghlolMoment.payday,
+                  size: birdBox,
+                  trimHeadroom: true,
+                ),
                 if (!reduce)
                   Positioned.fill(
                     child: IgnorePointer(
@@ -158,27 +173,60 @@ class _PaydaySheetState extends ConsumerState<PaydaySheet>
               ],
             ),
           ),
-          const SizedBox(height: ZSpacing.md),
-          Semantics(
-            liveRegion: true,
-            label: l.paydaySheetA11y(amount),
-            excludeSemantics: true,
+        ),
+        const SizedBox(height: ZSpacing.md),
+        Semantics(
+          header: true,
+          child: SizedBox(
+            width: double.infinity,
             child: Text(
-              amount,
-              key: const ValueKey('payday-amount'),
+              l.paydaySheetTitle,
+              key: const ValueKey('payday-title'),
               textAlign: TextAlign.center,
               style: ZType.title.copyWith(color: c.text),
             ),
           ),
-          if (showPerDay) ...[
-            const SizedBox(height: ZSpacing.sm),
-            Text(
-              l.paydaySheetPerDay(format.money(perDay)),
-              key: const ValueKey('payday-per-day'),
-              textAlign: TextAlign.center,
-              style: ZType.body.copyWith(color: c.textMuted),
+        ),
+        const SizedBox(height: ZSpacing.sm),
+        Semantics(
+          liveRegion: true,
+          label: l.paydaySheetA11y(amount),
+          excludeSemantics: true,
+          child: Text(
+            amount,
+            key: const ValueKey('payday-amount'),
+            textAlign: TextAlign.center,
+            style: ZType.title.copyWith(color: c.text),
+          ),
+        ),
+        if (showPerDay) ...[
+          const SizedBox(height: ZSpacing.sm),
+          Text(
+            l.paydaySheetPerDay(format.money(perDay)),
+            key: const ValueKey('payday-per-day'),
+            textAlign: TextAlign.center,
+            style: ZType.body.copyWith(color: c.textMuted),
+          ),
+        ],
+      ],
+    );
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: ZSpacing.xl,
+              ),
+              child: content,
             ),
-          ],
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.all(ZSpacing.lg),
+            child: actions,
+          ),
         ],
       ),
     );

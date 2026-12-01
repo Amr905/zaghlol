@@ -130,6 +130,40 @@ class TransactionsDao {
   Future<T> inTransaction<T>(Future<T> Function() body) =>
       guardWrite(() => _db.transaction(body));
 
+  /// T-309: `default_currency` of account [accountId] (null: no such row).
+  Future<String?> accountCurrencyOf(String accountId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT default_currency FROM accounts WHERE id = ?1',
+          variables: [Variable.withString(accountId)],
+          readsFrom: {_db.accounts},
+        )
+        .getSingleOrNull();
+    return row?.read<String>('default_currency');
+  }
+
+  /// T-309 (FU-418): resolves the open `low_confidence` items of [txnId]
+  /// whose payload reason is [reason]. Returns how many.
+  Future<int> resolveOpenReviewsOf(
+    String txnId, {
+    required String reason,
+    required String resolution,
+    required int at,
+  }) => guardWrite(
+    () => _db.customUpdate(
+      'UPDATE review_items SET resolved_at = ?2, resolution = ?3 '
+      "WHERE txn_id = ?1 AND resolved_at IS NULL AND kind = 'low_confidence' "
+      "AND json_valid(payload) AND json_extract(payload, '\$.reason') = ?4",
+      variables: [
+        Variable.withString(txnId),
+        Variable.withInt(at),
+        Variable.withString(resolution),
+        Variable.withString(reason),
+      ],
+      updates: {_db.reviewItems},
+    ),
+  );
+
   /// Live transactions matching [q], newest first (FR-TXN-01).
   ///
   /// With [afterOccurredAt] and [afterId] (both or neither), only rows after

@@ -32,6 +32,7 @@ import 'migration_v2_test.dart' show dumpShape, freshShape;
 import 'migration_v3_test.dart' show dumpEntries;
 import 'migration_v6_test.dart' show v5SampleTables;
 import 'schema_v6_database.dart';
+import 'v8_columns.dart';
 
 /// Every table of a v6 file the samples fill.
 final List<String> v6SampleTables = {...v5SampleTables, 'outbox'}.toList();
@@ -216,7 +217,10 @@ void main() {
       addTearDown(db7.close);
       for (final r in v7Rebuilds) {
         expect(r.columns, await columnsOf(db6, r.table), reason: r.table);
-        expect(r.columns, await columnsOf(db7, r.table), reason: r.table);
+        expect(r.columns, [
+          for (final c in await columnsOf(db7, r.table))
+            if (!v8TransactionColumns.contains(c)) c,
+        ], reason: r.table);
       }
     });
   });
@@ -253,12 +257,16 @@ void main() {
       addTearDown(db.close);
       expect(opened.migratedFrom, 6);
       expect(db.attemptedUpgradeFrom, 6);
-      expect(await userVersionOf(db), 7);
+      expect(await userVersionOf(db), appSchemaVersion);
       expect(world.files.migrateTmp.existsSync(), isFalse);
       expect(world.files.migratePart.existsSync(), isFalse);
 
       for (final t in v6SampleTables) {
-        expect(await columnsOf(db, t), before.columns[t], reason: t);
+        // v8 (T-309) appended the FX columns to `transactions`.
+        expect(await columnsOf(db, t), [
+          ...before.columns[t]!,
+          if (t == 'transactions') ...v8TransactionColumns,
+        ], reason: t);
         expect(
           await exactRows(db, t, before.columns[t]!),
           before.rows[t],
@@ -279,7 +287,7 @@ void main() {
 
       final live = await schemaShapeOf(db);
       expect(sameSchemaShape(live, await freshShape()), isTrue);
-      expect(sameSchemaShape(live, await dumpShape(7)), isTrue);
+      expect(sameSchemaShape(live, await dumpShape(appSchemaVersion)), isTrue);
       expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
       expect(
         (await db.customSelect('PRAGMA integrity_check').getSingle())

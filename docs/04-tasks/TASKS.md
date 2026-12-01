@@ -381,6 +381,18 @@ Added 2026-11-19 at the PO's request (SRS v1.9, D-67…D-69). Bottom-bar and dar
 | [T-297](tasks/T-297.md) | Bird place 4: bird while the app works (scan, Ask, import/backup) | D-87 | Standard (C2) | Sonnet | flutter-ui-engineer | — | U2 | 84 | DONE (batch 84) |
 | [T-298](tasks/T-298.md) | Haptics follow app settings; toast margin follows real bar height (FU-397/402) | follow-ups | Standard (C2) | Sonnet | flutter-core-engineer | — | A | 84 | DONE (batch 84) |
 | [T-299](tasks/T-299.md) | Android OCR small amounts + cancel vibration on background (FU-395/397) | follow-ups | Standard (C2) | Sonnet | native-platform-engineer | — | N | 84 | DONE (batch 84) |
+| [T-300](tasks/T-300.md) | Vibrations too weak to feel (PO device report) | D-87 | Medium (C3) | Sonnet | native-platform-engineer | — | N | 85 | DONE (batch 85) |
+| [T-301](tasks/T-301.md) | Tapping the bird changes the tip but doesn't animate (PO device report) | D-87 | Medium (C3) | Sonnet | flutter-ui-engineer | — | U | 85 | DONE (batch 85) |
+| [T-302](tasks/T-302.md) | Batch 83/84 small follow-ups (FU-399/401/402/403) | follow-ups | Standard (C2) | Sonnet | flutter-ui-engineer | — | U2 | 85 | DONE (batch 85) |
+| [T-303](tasks/T-303.md) | Debug screen: try payday sheet, Saved toast, vibrations and bird moments | D-87 | Standard (C2) | Sonnet | flutter-ui-engineer | — | U3 | 85 | DONE (batch 85) |
+| [T-304](tasks/T-304.md) | Home bird tap: vibrate + a visible reaction on every tap (PO device report) | D-87 | Medium (C3) | Sonnet | flutter-ui-engineer | — | U | 86 | DONE (batch 86) |
+| [T-305](tasks/T-305.md) | Payday sheet: bird and coins centred as in design B | D-87 | Standard (C2) | Sonnet | flutter-ui-engineer | — | U2 | 86 | DONE (batch 86) |
+| [T-306](tasks/T-306.md) | Haptic roles for all shared buttons and controls (core UI) | D-87 | Medium (C3) | Sonnet | flutter-ui-engineer | — | U | 87 | DONE (batch 87) |
+| [T-307](tasks/T-307.md) | Haptics on feature screens' own buttons, long presses, deletes, form errors | D-87 | Standard (C2) | Sonnet | flutter-ui-engineer | T-306 API | U2 | 87 | DONE (batch 87) |
+| [T-308](tasks/T-308.md) | Haptics and payday-sheet leftovers (FU-406/407/411/412/413) | D-87 | Standard (C2) | Sonnet | flutter-ui-engineer | — | U | 88 | DONE (batch 88) |
+| [T-309](tasks/T-309.md) | Foreign purchase on an EGP card counted in EGP (bank amount, else today's rate ≈), fee as its own line, schema v8 | D-97 | High (C4) | Opus | flutter-core-engineer | — | A | 89 | DONE (batch 89) |
+| [T-310](tasks/T-310.md) | Accounts and cards in another currency keep their own balance | D-98 | Medium (C3) | Sonnet | flutter-core-engineer | — | A2 | 89 | DONE (batch 89) |
+| [T-311](tasks/T-311.md) | After SMS import: review accounts and cards one by one (option B) | D-99 | Medium (C3) | Sonnet | flutter-ui-engineer | — | U | 89 | DONE (batch 89) |
 | [T-263](tasks/T-263.md) | Sharing an image to Zaghlol opens the scan, never "not implemented" | US-P02 | High | Sonnet | native-platform-engineer | — | — | 77 | DONE (batch 76) |
 | [T-266](tasks/T-266.md) | Link a debit card to its bank account (one balance, set by the user) | US-P05 | High | Sonnet | flutter-core-engineer | — | — | 77 | DONE (batch 77) |
 | [T-268](tasks/T-268.md) | Mascot animation matches the approved art; left hand not cut | US-P07 | Medium | Sonnet | flutter-ui-engineer | — | — | 77 | SUPERSEDED by T-274 (not merged) |
@@ -437,6 +449,8 @@ Batch order, lanes, PO-blocked items and the critical path: [`m9-llm-plan.md`](m
 | [T-363](tasks/T-363.md) | Device E2E: automatic category with a fake backend | LLM-CAT | Medium | Sonnet | flutter-core-engineer | T-361, T-362 | A | 98 | TODO |
 | [T-364](tasks/T-364.md) | Docs: API/schema, BR-SYNC-03, ADR-027 amendment, privacy policy, store drafts | ASK-LLM / LLM-CAT | Docs | Sonnet | solution-architect | T-349, T-352, T-353 | Doc | 98 | TODO |
 | [T-365](tasks/T-365.md) | Launch checklist for the three LLM flags | ASK-LLM / LLM-CAT | Docs/ops | — | Lead | T-348, T-351, T-354, T-363, T-364 | — | — | BLOCKED (PO: legal, provider, store accounts) |
+| [T-369](tasks/T-369.md) | First Production deploy with stores, accounts and operators explicitly off (feature switches) | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-205, T-206, T-207 | backend | — | BUILT |
+| [T-371](tasks/T-371.md) | Embedded workers with a store switched on: one coherent budget partition | HOSTING | Medium (C3) | Sonnet | backend-engineer | T-206, T-369 | backend | — | BUILT |
 
 ## Blocked or external items
 | ID | Task | Waiting for |

@@ -24,6 +24,7 @@ import '../data/drive_auth.dart' show DriveBackupSetup;
 import 'backup_labels.dart';
 import 'backup_ports.dart';
 import 'restore_flow.dart';
+import '../../../core/ui/z_haptics.dart';
 
 class RestoreScreen extends ConsumerStatefulWidget {
   const RestoreScreen({
@@ -71,6 +72,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
 
   Future<void> _submit() async {
     if (_pass.text.isEmpty) {
+      unawaited(ZHaptics.ui(ZUiHaptic.error));
       setState(() => _missing = true);
       return;
     }
@@ -92,7 +94,10 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
               child: Text(l10n.commonActionCancel),
             ),
             TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
+              onPressed: () {
+                unawaited(ZHaptics.ui(ZUiHaptic.warning));
+                Navigator.of(ctx).pop(true);
+              },
               child: Text(l10n.backupRestoreReplaceAction),
             ),
           ],

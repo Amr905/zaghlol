@@ -7,9 +7,13 @@
 // once the copy-deck keys exist (missing keys: see T-156 task file).
 // Statement text is shown only to the user, never logged.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart' show Currency;
 import 'package:zaghlol_parsing/zaghlol_parsing.dart';
+
+import '../../../core/ui/z_haptics.dart';
 
 final class StatementMappingLabels {
   const StatementMappingLabels({
@@ -161,7 +165,12 @@ class _StatementMappingStepState extends State<StatementMappingStep> {
         const SizedBox(height: 16),
         FilledButton(
           key: const ValueKey('confirm'),
-          onPressed: valid ? () => widget.onConfirm(_mapping) : null,
+          onPressed: valid
+              ? () {
+                  unawaited(ZHaptics.ui(ZUiHaptic.tap));
+                  widget.onConfirm(_mapping);
+                }
+              : null,
           child: Text(l.confirm),
         ),
       ],

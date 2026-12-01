@@ -11,8 +11,6 @@
 // consent line and "scan the last 3 months" opt-in for user-added
 // phone-number senders (FU-109), and the Settings key for it.
 
-import '../../mascot/presentation/working_bird.dart';
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -28,6 +26,7 @@ import '../../../core/theme/z_tokens.dart';
 import '../../../core/ui/z_components.dart';
 import '../../accounts/presentation/edit_card/edit_card_providers.dart'
     show InstitutionOption, institutionOptionsProvider;
+import '../../mascot/presentation/working_bird.dart';
 import '../application/capture_permission_fix.dart';
 import '../application/capture_providers.dart';
 import '../application/ignore_rules.dart';
@@ -282,7 +281,10 @@ class _Body extends ConsumerWidget {
             style: TextButton.styleFrom(
               minimumSize: const Size(ZSpacing.minTarget, ZSpacing.minTarget),
             ),
-            onPressed: () => onFix!(channel),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.tap));
+              onFix!(channel);
+            },
             child: Text(l10n.commonActionFix),
           ),
       ],
@@ -538,7 +540,10 @@ class _IgnoredRow extends ConsumerWidget {
         style: TextButton.styleFrom(
           minimumSize: const Size(ZSpacing.minTarget, ZSpacing.minTarget),
         ),
-        onPressed: () => _undo(context, _title(digits.render)),
+        onPressed: () {
+          unawaited(ZHaptics.ui(ZUiHaptic.tap));
+          _undo(context, _title(digits.render));
+        },
         child: Text(l10n.commonActionUndo),
       ),
     );
@@ -670,7 +675,7 @@ class _AddIgnoreFormState extends ConsumerState<AddIgnoreForm> {
         action: SnackBarAction(
           label: l10n.commonActionUndo,
           onPressed: () async {
-            ZHaptics.light();
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             for (final id in created) {
               try {
                 await widget.controls.remove(id);

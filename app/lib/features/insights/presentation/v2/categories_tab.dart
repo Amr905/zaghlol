@@ -3,6 +3,7 @@
 // selected category's line with "Open transactions", and its six-period
 // trend. Gate: the category chart's (`chart_gate.dart`).
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ import 'overview_providers.dart';
 import 'pace_chart.dart' show paceLineColor;
 import 'v2_card.dart';
 import 'v2_format.dart';
+import '../../../../core/ui/z_haptics.dart';
 
 const _padding = EdgeInsetsDirectional.fromSTEB(
   ZSpacing.screen,
@@ -369,7 +371,10 @@ class _SortControl extends StatelessWidget {
       child: PopupMenuButton<CategorySort>(
         key: const Key('cats-sort'),
         initialValue: sort,
-        onSelected: onChanged,
+        onSelected: (v) {
+          unawaited(ZHaptics.ui(ZUiHaptic.selection));
+          onChanged(v);
+        },
         itemBuilder: (_) => [
           for (final s in CategorySort.values)
             PopupMenuItem(

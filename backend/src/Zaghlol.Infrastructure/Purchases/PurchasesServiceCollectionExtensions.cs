@@ -8,6 +8,7 @@ using Polly;
 using Zaghlol.Application.Purchases;
 using Zaghlol.Domain;
 using Zaghlol.Infrastructure.AppStore;
+using Zaghlol.Infrastructure.Features;
 using Zaghlol.Infrastructure.GooglePlay;
 using Zaghlol.Infrastructure.Observability;
 
@@ -56,7 +57,7 @@ public static class PurchasesServiceCollectionExtensions
     /// (<see cref="PlayBudgetPartition.Worker"/>, T-133): <see cref="GooglePlayOptions"/> read and validated from <c>Purchases:Google</c>
     /// when the host starts, this process's partition of the Play budget, the access-token source and the typed client with the
     /// resilience pipeline (T-130 design note §2), the per-attempt budget handler and the bearer token. Idempotent for one partition;
-    /// asking for the other one throws. Call after <c>AddZaghlolTelemetry</c> (or <c>AddZaghlolApiTelemetry</c>).
+    /// asking for the other one throws, except that an <see cref="PlayBudgetPartition.Embedded"/> registration (T-371) satisfies any request. Call after <c>AddZaghlolTelemetry</c> (or <c>AddZaghlolApiTelemetry</c>).
     /// </summary>
     public static IServiceCollection AddZaghlolGooglePlay(this IServiceCollection services, PlayBudgetPartition partition = PlayBudgetPartition.Api)
     {
@@ -64,7 +65,7 @@ public static class PurchasesServiceCollectionExtensions
 
         if (services.FirstOrDefault(d => d.ServiceType == typeof(GooglePlayRegistered))?.ImplementationInstance is GooglePlayRegistered registered)
         {
-            return registered.Partition == partition
+            return registered.Partition == partition || registered.Partition == PlayBudgetPartition.Embedded
                 ? services
                 : throw new InvalidOperationException("The Google Play services are already registered for the other budget partition.");
         }
@@ -139,17 +140,28 @@ public static class PurchasesServiceCollectionExtensions
     /// The verify side on the App login (T-130, T-131): the purchase writer, the Google and App Store <see cref="IStoreVerification"/>s,
     /// both support order lookups, the <see cref="NullVerifyGrant"/> placeholder (T-132 replaces it) and the Production startup
     /// check. Call after <c>AddZaghlolDatabase</c> with the App role and <see cref="AddZaghlolGooglePlay"/>; it adds
-    /// <see cref="AppStoreServiceCollectionExtensions.AddZaghlolAppStore"/> itself.
+    /// <see cref="AppStoreServiceCollectionExtensions.AddZaghlolAppStore"/> itself. With a store switched off (T-369,
+    /// <paramref name="switches"/>) that store's verifier is not registered at all, so nothing can verify or grant for it.
     /// </summary>
-    public static IServiceCollection AddZaghlolPurchaseVerification(this IServiceCollection services)
+    public static IServiceCollection AddZaghlolPurchaseVerification(this IServiceCollection services, FeatureSwitches? switches = null)
     {
         ArgumentNullException.ThrowIfNull(services);
+
+        switches ??= FeatureSwitches.AllEnabled;
 
         services.AddZaghlolAppStore();
         services.TryAddSingleton<IPurchaseWriter, PurchaseWriter>();
         // Transient: they hold the typed store HttpClients, whose handlers the factory rotates (a singleton would pin one forever).
-        services.TryAddEnumerable(ServiceDescriptor.Transient<IStoreVerification, PlayVerification>());
-        services.TryAddEnumerable(ServiceDescriptor.Transient<IStoreVerification, AppStoreVerification>());
+        if (switches.GooglePlay)
+        {
+            services.TryAddEnumerable(ServiceDescriptor.Transient<IStoreVerification, PlayVerification>());
+        }
+
+        if (switches.AppStore)
+        {
+            services.TryAddEnumerable(ServiceDescriptor.Transient<IStoreVerification, AppStoreVerification>());
+        }
+
         services.TryAddTransient<IAppStoreOrderLookup, AppStoreOrderLookup>();
         services.TryAddSingleton<IVerifyGrant, NullVerifyGrant>();
         services.TryAddTransient<IPlayOrderLookup>(provider => new PlayOrderLookup(
@@ -186,6 +198,11 @@ internal sealed class GooglePlayOptionsStartupCheck(IServiceProvider services, I
     public Task StartAsync(CancellationToken cancellationToken)
     {
         var options = services.GetRequiredService<GooglePlayOptions>();
+        if (!options.Enabled)
+        {
+            return Task.CompletedTask;
+        }
+
         if (environment.IsProduction())
         {
             if (options.CredentialSource == PlayCredentialSource.None)
@@ -213,7 +230,8 @@ internal sealed partial class PurchasesStartupCheck(
     IVerifyGrant grant,
     IEnumerable<IStoreVerification> verifiers,
     IHostEnvironment environment,
-    ILogger<PurchasesStartupCheck> logger) : IHostedService
+    ILogger<PurchasesStartupCheck> logger,
+    FeatureSwitches? switches = null) : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -232,9 +250,11 @@ internal sealed partial class PurchasesStartupCheck(
             throw new PurchasesConfigurationException("Verify has no entitlement composer (NullVerifyGrant is registered): T-132 must ship first.");
         }
 
-        if (!verifiers.Any(v => v.Store == PurchaseStore.AppStore) || !verifiers.Any(v => v.Store == PurchaseStore.GooglePlay))
+        // A store that is explicitly switched off (T-369) must have no verifier; every store that is on must have one.
+        var on = switches ?? FeatureSwitches.AllEnabled;
+        if (verifiers.Any(v => v.Store == PurchaseStore.AppStore) != on.AppStore || verifiers.Any(v => v.Store == PurchaseStore.GooglePlay) != on.GooglePlay)
         {
-            throw new PurchasesConfigurationException("Verify needs both a Google Play and an App Store verifier in Production.");
+            throw new PurchasesConfigurationException("Verify needs a Google Play and an App Store verifier in Production, except for a store switched off with Purchases:<Store>:Enabled=false.");
         }
 
         return Task.CompletedTask;

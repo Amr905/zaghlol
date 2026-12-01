@@ -23,7 +23,6 @@ import '../application/card_filter.dart';
 import '../application/home_read_model.dart';
 import 'home_format.dart';
 import '../../../core/ui/bank_name_text.dart';
-import '../../../core/ui/z_haptics.dart';
 import '../../../core/ui/z_hide_amounts_button.dart';
 import '../../../core/ui/amount_semantics.dart';
 
@@ -137,7 +136,6 @@ class HomeHero extends StatelessWidget {
               const SizedBox(height: ZSpacing.sm),
               ZButton(
                 label: l.homeHeroSetBudget,
-                haptic: ZHaptic.medium,
                 onPressed: onSetBudget,
                 size: ZButtonSize.small,
               ),
@@ -460,10 +458,17 @@ class HomeFeedRow extends StatelessWidget {
         transfer: item.excludedFromTotals,
       ),
       trailing: ZMoneyText(
-        text: _signed(format.number(shown), kind, shown),
+        // T-309 (D-97): a daily-rate estimate always shows ≈.
+        text: r.amountEstimated
+            ? l.transactionsFxApproxAmount(
+                _signed(format.number(shown), kind, shown),
+              )
+            : _signed(format.number(shown), kind, shown),
         unit: format.currency(shown),
         kind: kind,
-        semanticsLabel: format.money(shown),
+        semanticsLabel: r.amountEstimated
+            ? '${l.commonCurrencyApproxA11y} ${format.money(shown)}'
+            : format.money(shown),
       ),
       onTap: onTap == null ? null : () => onTap!(r.id),
     );

@@ -385,7 +385,6 @@
   "homeMascotProudOnTrack": "Nice one! You're spending under plan so far 👏",
   "homeMascotProudSavedMore": "Look at you! {amount} more saved than last month 👏",
   "homeMascotProudGoal": "Goal hit this month! 🎯 You've got this",
-  "homeMascotPayday": "Payday! {amount} just landed 🎉 Let's plan it from day one",
   "homeApproxLine": "≈ {amount} in, all currencies",
   "@homeApproxLine": {
     "description": "L · T-280, home.approx.line",
@@ -577,6 +576,25 @@
   "transactionsListBulkDeleted": "{count, plural, =1{1 transaction deleted} other{{n} transactions deleted}}",
   "transactionsListSelectRowA11y": "Select {merchant}",
   "transactionsDetailOriginal": "Original: {amount}",
+  "transactionsFxApproxAmount": "≈ {amount}",
+  "transactionsFxRateLine": "{original} × {rate}",
+  "transactionsFxEstimateChip": "Approximate until the bank confirms",
+  "transactionsDetailFieldOriginal": "Original",
+  "transactionsDetailFieldRate": "Rate",
+  "transactionsFxRateValue": "{rate} · {source} · {date}",
+  "transactionsFxSourceBank": "Bank rate",
+  "transactionsFxSourceDaily": "Today's rate",
+  "transactionsFxSourceUser": "Your rate",
+  "transactionsDetailFieldFee": "Fee",
+  "transactionsFxRateMissing": "We don't know the rate. Enter the amount in EGP",
+  "transactionsFxActionBilled": "I have the amount in EGP",
+  "transactionsFxActionBilledOther": "I have the amount in {currency}",
+  "transactionsFxActionRate": "Change the rate",
+  "transactionsFxBilledTitle": "How much did the bank charge?",
+  "transactionsFxRateTitle": "1 {from} in {to}?",
+  "transactionsFxRateInvalid": "Enter a valid rate, like 50.25",
+  "transactionsFxSaved": "Done, the amount is exact now",
+  "transactionsListDayApproxA11y": "Includes approximate amounts",
   "transactionsDetailFieldCard": "Card",
   "transactionsDetailFieldDate": "When",
   "transactionsDetailFieldBalance": "Balance after",
@@ -881,6 +899,39 @@
   "accountsLinkFailed": "Couldn't save the link. Try again.",
   "accountsLinkBlocked": "This would break a card's link to its account. Unlink the card first, then try again.",
   "accountsCardsOnAccount": "Cards on this account",
+  "accountsMonthTitle": "This month",
+  "accountsMonthIn": "Money in",
+  "accountsMonthOut": "Money out",
+  "accountsMonthLeft": "Left",
+  "accountsCardsDrawFrom": "Spends from this account",
+  "accountsCurrencyGroup": "{code, select, EGP{In Egyptian pounds} USD{In US dollars} EUR{In euros} other{In {code}}}",
+  "@accountsCurrencyGroup": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsCurrencyIs": "{code, select, EGP{in Egyptian pounds} USD{in US dollars} EUR{in euros} other{in {code}}}",
+  "@accountsCurrencyIs": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsLinkCurrencyMismatch": "This card is {card} and the account is {account}",
+  "@accountsLinkCurrencyMismatch": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOverviewAddOtherCurrency": "Add an account or card in another currency",
   "accountsSetCurrentAmount": "Set current amount",
   "accountsOverviewLinkedTo": "Card on {account}",
   "accountsDetailDue": "Statement due {date}",
@@ -925,6 +976,39 @@
   "accountsEditHide": "Hide this account",
   "accountsEditHideHint": "It won't appear in lists, but its transactions still count in totals, budgets and charts.",
   "accountsEditHidden": "Account hidden. Its transactions still count.",
+  "accountReviewTitle": "Review your accounts and cards",
+  "accountReviewProgress": "{current} of {total}",
+  "accountReviewIntro": "Here's what I found in your messages. Let's check it together.",
+  "accountReviewActivity": "{count, plural, =0{No transactions yet} =1{1 transaction · last one {date}} other{{n} transactions · last one {date}}}",
+  "accountReviewTypeLabel": "Type",
+  "accountReviewCurrencyLabel": "Currency",
+  "accountReviewCurrencyEgp": "Pound",
+  "accountReviewCurrencyUsd": "Dollar",
+  "accountReviewCurrencyOther": "Other currency",
+  "accountReviewCurrencyPickTitle": "Choose a currency",
+  "accountReviewCurrencyLocked": "The currency is locked here because the account has a credit limit or is linked to a card.",
+  "accountReviewForeignNote": "Its {cur, select, USD{dollar} EUR{euro} other{foreign-currency}} purchases will count in pounds because the card is in pounds.",
+  "accountReviewLinkTitle": "Which account does this card spend from?",
+  "accountReviewLinkNone": "Not linked",
+  "accountReviewLinkSuggested": "Suggested",
+  "accountReviewLinkHint": "Nothing is linked until you pick one and tap Next.",
+  "accountReviewNameLabel": "Name",
+  "accountReviewNameError": "Enter a name.",
+  "accountReviewNext": "Looks right, next",
+  "accountReviewFinish": "Looks right, finish",
+  "accountReviewNotMine": "This isn't mine",
+  "accountReviewNotMineDone": "Hidden. Its transactions still count, and you can bring it back from hidden accounts.",
+  "accountReviewSaveFailed": "Couldn't save. Try again; what you typed is still here.",
+  "accountReviewLinkedBlocked": "This account is linked to a card. Unlink it first, then change the type.",
+  "accountReviewCurrencyConfirmTitle": "Change the currency?",
+  "accountReviewCurrencyConfirmBody": "Its old transactions stay in {from} as they are, and nothing is converted. From now on this account is counted in {to}.",
+  "accountReviewCurrencyConfirmYes": "Yes, change it",
+  "accountReviewDoneTitle": "All done!",
+  "accountReviewDoneBody": "Every account and card is reviewed.",
+  "accountReviewBanner": "{count, plural, =1{1 account or card needs a review} other{{n} accounts and cards need a review}}",
+  "accountReviewBannerAction": "Review",
+  "accountReviewHomeTip": "I found new accounts and cards. Review them one by one?",
+  "accountReviewScanButton": "Review your accounts one by one",
   "accountsEditDuplicate": "This card already exists — open it?",
   "accountsEditOpenExisting": "Open it",
   "accountsEditErrorLimit": "The limit can't be negative",
@@ -9463,6 +9547,98 @@
   "devMoodsReduceNote": "Reduce motion is on, so the bird stays still. Turn it off to see the moods.",
   "@devMoodsReduceNote": {
     "description": "Dev only: shown when the OS or app reduce-motion setting is on"
+  },
+  "devTryPaydayTitle": "Payday preview",
+  "@devTryPaydayTitle": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryPaydayEgp": "Payday EGP 29,700",
+  "@devTryPaydayEgp": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryPaydayUsd": "Payday USD 1,000",
+  "@devTryPaydayUsd": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryPaydayNote": "Preview only: nothing is marked as celebrated and no transaction is written.",
+  "@devTryPaydayNote": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryToastTitle": "Saved toast",
+  "@devTryToastTitle": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryToastPlain": "Saved",
+  "@devTryToastPlain": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryToastBudget": "Saved with budget line",
+  "@devTryToastBudget": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryToastBudgetLine": "200 EGP left in Food",
+  "@devTryToastBudgetLine": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryVibTitle": "Vibration",
+  "@devTryVibTitle": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryVibPayday": "Payday buzz",
+  "@devTryVibPayday": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryVibSaved": "Saved buzz",
+  "@devTryVibSaved": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryVibOops": "Oops buzz",
+  "@devTryVibOops": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryVibBirdTap": "Bird tap buzz",
+  "@devTryVibBirdTap": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryVibOff": "Vibration is off in Settings, so you will feel nothing.",
+  "@devTryVibOff": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryVibReduce": "Reduce motion is on, so you will feel one light tick only.",
+  "@devTryVibReduce": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryAvatarKind": "Bird: {kind}",
+  "@devTryAvatarKind": {
+    "description": "Dev only: T-303 try screen",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "devTryRive": "Rive",
+  "@devTryRive": {
+    "description": "Dev only: T-303 try screen"
+  },
+  "devTryRiveProbe": "Rive loaded {loaded} · failed {failed} · paint errors {paint}",
+  "@devTryRiveProbe": {
+    "description": "Dev only: T-301/T-303 Rive load counters",
+    "placeholders": {
+      "loaded": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "paint": {
+        "type": "int"
+      }
+    }
+  },
+  "devTryStill": "still image",
+  "@devTryStill": {
+    "description": "Dev only: T-303 try screen"
   },
   "devMoodTourGuide": "Hello",
   "@devMoodTourGuide": {

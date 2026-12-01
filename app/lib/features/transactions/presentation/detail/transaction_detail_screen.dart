@@ -6,6 +6,8 @@
 // shown in ink, never red. The raw message ("How Zaghlol read this") is
 // sensitive: shown on screen only, never logged.
 
+import 'dart:async';
+
 import '../../../salary/presentation/salary_merged_banner.dart';
 import '../../../categorization/presentation/ai_category_chip.dart';
 import '../../../categorization/presentation/ai_feedback_controls.dart';
@@ -27,6 +29,8 @@ import '../../../accounts/presentation/account_type.dart';
 import '../../domain/transaction.dart';
 import '../instapay_title.dart';
 import '../edit/transaction_edit_screen.dart';
+import '../edit/txn_form.dart' show amountInputFormatters, parseAmount;
+import '../../../../core/l10n/digits_mode.dart' show normalizeDigits;
 import '../list/txn_list_providers.dart';
 import '../list/txn_row.dart';
 import 'exchange_detail_body.dart';
@@ -154,8 +158,10 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
             if (d.exchange == null) const SizedBox(width: ZSpacing.sm),
             PopupMenuButton<_Menu>(
               tooltip: l.commonActionMoreA11y,
-              onSelected: (_) =>
-                  _delete(d.record, exchange: d.exchange != null),
+              onSelected: (_) {
+                unawaited(ZHaptics.ui(ZUiHaptic.warning));
+                _delete(d.record, exchange: d.exchange != null);
+              },
               itemBuilder: (_) => [
                 PopupMenuItem<_Menu>(
                   value: _Menu.delete,
@@ -211,6 +217,8 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
             onCategory: () => _changeCategory(data.record, lk, fmt),
             onNote: () => _editNote(data.record),
             onUnlink: () => _unlink(data.record),
+            onFxBilled: (currency) => _fxBilled(data.record, currency),
+            onFxRate: () => _fxRate(data.record),
             onSplit: widget.onSplit,
             onLinkTransfer: widget.onLinkTransfer,
             onMoneyBackFor: widget.onMoneyBackFor,
@@ -283,7 +291,7 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
         action: SnackBarAction(
           label: l.commonActionUndo,
           onPressed: () async {
-            ZHaptics.light();
+            unawaited(ZHaptics.ui(ZUiHaptic.tap));
             await _run(() async {
               await actions.undo(r.batchId);
               container.invalidate(txnDetailProvider(t.id));
@@ -341,6 +349,53 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
     });
   }
 
+  // FX correction (T-309, D-97) -------------------------------------------
+
+  /// «عندي المبلغ بالجنيه»: the billed amount in [currency] (the account's).
+  Future<void> _fxBilled(TransactionRecord t, Currency currency) async {
+    final l = AppLocalizations.of(context);
+    final money = await showZSheet<Money>(
+      context: context,
+      title: l.transactionsFxBilledTitle,
+      builder: (ctx) => _FxInputForm(
+        suffix: currency.code,
+        parse: (text) => parseAmount(text, currency).money,
+        error: l.commonValidationAmountRequired,
+      ),
+    );
+    if (money == null || !mounted) return;
+    await _saveFx(t, FxBilledAmount(money));
+  }
+
+  /// «غيّر السعر»: 1 original = the typed rate of the row's currency.
+  Future<void> _fxRate(TransactionRecord t) async {
+    final l = AppLocalizations.of(context);
+    final o = t.originalAmount;
+    if (o == null) return;
+    final rate = await showZSheet<int>(
+      context: context,
+      title: l.transactionsFxRateTitle(o.currency.code, t.amount.currency.code),
+      builder: (ctx) => _FxInputForm(
+        suffix: t.amount.currency.code,
+        parse: (text) => parseRateE9(normalizeDigits(text)),
+        error: l.transactionsFxRateInvalid,
+      ),
+    );
+    if (rate == null || !mounted) return;
+    await _saveFx(t, FxUserRate(rate));
+  }
+
+  Future<void> _saveFx(TransactionRecord t, FxCorrection fx) async {
+    final l = AppLocalizations.of(context);
+    await _run(() async {
+      final repo = await ref.read(transactionRepositoryProvider.future);
+      await repo.edit(t.id, TransactionEdit(fx: fx));
+      ref.invalidate(txnDetailProvider(t.id));
+      ref.invalidate(txnListProvider);
+      if (mounted) _toast(l.transactionsFxSaved);
+    });
+  }
+
   // Unlink / delete --------------------------------------------------------
 
   Future<void> _unlink(TransactionRecord t) async {
@@ -382,7 +437,10 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
             child: Text(l.commonActionCancel),
           ),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () {
+              unawaited(ZHaptics.ui(ZUiHaptic.warning));
+              Navigator.of(ctx).pop(true);
+            },
             child: Text(l.commonActionDelete),
           ),
         ],
@@ -413,7 +471,7 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
             action: SnackBarAction(
               label: l.commonActionUndo,
               onPressed: () async {
-                ZHaptics.light();
+                unawaited(ZHaptics.ui(ZUiHaptic.tap));
                 try {
                   await actions.undo(r.batchId);
                 } on SafeException {
@@ -437,6 +495,67 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
     } on SafeException {
       if (mounted) _toast(AppLocalizations.of(context).commonErrorSaveFailed);
     }
+  }
+}
+
+/// T-309: one input (an amount or a rate) with its unit and a Save button.
+/// Pops the parsed value; an invalid entry shows [error] and stays open.
+class _FxInputForm<T extends Object> extends StatefulWidget {
+  const _FxInputForm({
+    required this.suffix,
+    required this.parse,
+    required this.error,
+  });
+
+  final String suffix;
+  final T? Function(String text) parse;
+  final String error;
+
+  @override
+  State<_FxInputForm<T>> createState() => _FxInputFormState<T>();
+}
+
+class _FxInputFormState<T extends Object> extends State<_FxInputForm<T>> {
+  final TextEditingController _c = TextEditingController();
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final v = widget.parse(_c.text);
+    if (v == null) {
+      setState(() => _invalid = true);
+      return;
+    }
+    Navigator.of(context).pop(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _c,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: amountInputFormatters,
+          decoration: InputDecoration(
+            suffixText: widget.suffix,
+            errorText: _invalid ? widget.error : null,
+          ),
+          onSubmitted: (_) => _save(),
+        ),
+        const SizedBox(height: ZSpacing.lg),
+        ZButton(label: l.commonActionSave, onPressed: _save),
+      ],
+    );
   }
 }
 
@@ -570,10 +689,16 @@ class _Body extends StatelessWidget {
     required this.onCategory,
     required this.onNote,
     required this.onUnlink,
+    required this.onFxBilled,
+    required this.onFxRate,
     this.onSplit,
     this.onLinkTransfer,
     this.onMoneyBackFor,
   });
+
+  /// T-309: the two FX corrections.
+  final ValueChanged<Currency> onFxBilled;
+  final VoidCallback onFxRate;
 
   final TxnDetail detail;
   final TxnLookups lookups;
@@ -599,8 +724,33 @@ class _Body extends StatelessWidget {
     final isIncoming =
         t.direction == TxnDirection.income ||
         t.direction == TxnDirection.transferIn;
-    final amountText = fmt.money(signedAmount(t));
+    final amountText = amountTextOf(l, fmt, t);
+    final fxLine = fxSublineOf(l, fmt, t);
     final when = ZDateFormat.date(t.occurredAt, fmt.lang, fmt.digits);
+    // T-309 (D-97): a purchase whose amount is in another currency than its
+    // card or account (converted, or kept because no rate was known).
+    final fxDirection =
+        t.direction == TxnDirection.expense ||
+        t.direction == TxnDirection.refund;
+    final accCurrency = acc == null ? null : Currency.tryOf(acc.currencyCode);
+    final original = t.originalAmount;
+    final converted =
+        fxDirection &&
+        original != null &&
+        original.currency != t.amount.currency;
+    final rateMissing =
+        fxDirection &&
+        original == null &&
+        accCurrency != null &&
+        accCurrency != t.amount.currency;
+    final billedCurrency = converted ? t.amount.currency : accCurrency;
+    final rate = t.fxRateE9;
+    final rateDate = switch (t.fxRateSource) {
+      FxRateSource.bank => t.occurredAt,
+      FxRateSource.daily => t.createdAt,
+      FxRateSource.user => t.updatedAt,
+      null => t.occurredAt,
+    };
     final time = ZDateFormat.time(t.occurredAt, fmt.lang, fmt.digits);
     final counterpart = detail.counterpart;
     final cpAcc = counterpart == null
@@ -657,6 +807,16 @@ class _Body extends StatelessWidget {
               onAction: counterpart == null ? null : onUnlink,
             ),
           ),
+        if (rateMissing && billedCurrency != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: ZSpacing.md),
+            child: ZBanner(
+              message: l.transactionsFxRateMissing,
+              tone: ZBannerTone.warning,
+              actionLabel: _billedLabel(l, billedCurrency),
+              onAction: () => onFxBilled(billedCurrency),
+            ),
+          ),
         SalaryMergedBanner(txnId: t.id),
         Column(
           children: [
@@ -679,8 +839,17 @@ class _Body extends StatelessWidget {
               text: amountText,
               kind: moneyKindOf(t),
               size: ZMoneySize.display,
+              semanticsLabel: amountA11yOf(l, fmt, t),
             ),
-            if (t.originalAmount != null)
+            if (fxLine != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: ZSpacing.xs),
+                child: Text(
+                  fxLine,
+                  style: ZType.bodySmall.copyWith(color: c.textMuted),
+                ),
+              )
+            else if (t.originalAmount != null)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: ZSpacing.xs),
                 child: Text(
@@ -702,6 +871,15 @@ class _Body extends StatelessWidget {
                 ip!.nameLine!,
                 textAlign: TextAlign.center,
                 style: ZType.body.copyWith(color: c.textMuted),
+              ),
+            if (t.amountEstimated)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: ZSpacing.sm),
+                child: ZPill(
+                  label: l.transactionsFxEstimateChip,
+                  tone: ZPillTone.warning,
+                  icon: Icons.schedule,
+                ),
               ),
             const SizedBox(height: ZSpacing.md),
             ZChip(
@@ -741,6 +919,26 @@ class _Body extends StatelessWidget {
                 l.transactionsDetailFieldDate,
                 l.commonDateDateTime(when, time),
               ),
+              if (converted)
+                field(l.transactionsDetailFieldOriginal, fmt.money(original)),
+              if (converted && rate != null)
+                field(
+                  l.transactionsDetailFieldRate,
+                  l.transactionsFxRateValue(
+                    rateTextOf(fmt, rate),
+                    switch (t.fxRateSource) {
+                      FxRateSource.daily => l.transactionsFxSourceDaily,
+                      FxRateSource.user => l.transactionsFxSourceUser,
+                      _ => l.transactionsFxSourceBank,
+                    },
+                    ZDateFormat.date(rateDate, fmt.lang, fmt.digits),
+                  ),
+                ),
+              if (detail.fee != null)
+                field(
+                  l.transactionsDetailFieldFee,
+                  fmt.money(-detail.fee!.amount),
+                ),
               if (detail.balanceAfter != null)
                 field(
                   l.transactionsDetailFieldBalance,
@@ -772,6 +970,29 @@ class _Body extends StatelessWidget {
             ],
           ),
         ),
+        if (converted && billedCurrency != null) ...[
+          const SizedBox(height: ZSpacing.lg),
+          ZCard(
+            padding: EdgeInsetsDirectional.zero,
+            child: Column(
+              children: [
+                _ActionRow(
+                  title: _billedLabel(l, billedCurrency),
+                  icon: Icons.edit_outlined,
+                  tint: c.primary,
+                  onTap: () => onFxBilled(billedCurrency),
+                ),
+                _ActionRow(
+                  title: l.transactionsFxActionRate,
+                  icon: Icons.currency_exchange,
+                  tint: c.textMuted,
+                  divider: true,
+                  onTap: onFxRate,
+                ),
+              ],
+            ),
+          ),
+        ],
         if ((isExpense && onSplit != null) ||
             (!t.isInternal && onLinkTransfer != null) ||
             (isIncoming && onMoneyBackFor != null)) ...[
@@ -813,6 +1034,12 @@ class _Body extends StatelessWidget {
     );
   }
 }
+
+/// T-309: «عندي المبلغ بالجنيه», or the account's currency code otherwise.
+String _billedLabel(AppLocalizations l, Currency currency) =>
+    currency.code == 'EGP'
+    ? l.transactionsFxActionBilled
+    : l.transactionsFxActionBilledOther(currency.code);
 
 /// One label/value line of the facts card: label on the start side (muted),
 /// value on the end side (ink), thin inset divider above all but the first.

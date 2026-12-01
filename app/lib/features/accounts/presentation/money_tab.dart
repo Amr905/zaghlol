@@ -24,6 +24,7 @@ import '../domain/account.dart';
 import 'account_type.dart';
 import 'card_detail/card_detail_providers.dart' show cardDetailAccountProvider;
 import 'money_overview_provider.dart';
+import 'review/account_review_entries.dart';
 import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_providers.dart';
 import '../../../core/ui/z_hide_amounts_button.dart';
@@ -139,6 +140,7 @@ class MoneyTab extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: ZSpacing.lg),
+            const AccountReviewBanner(),
             ...overview.when(
               loading: () => [_Skeleton(key: const Key('money-loading'))],
               error: (_, _) => [
@@ -157,6 +159,7 @@ class MoneyTab extends ConsumerWidget {
                         onOpenAccount: onOpenAccount,
                         onOpenHidden: onOpenHidden,
                         onCompare: onCompare,
+                        onAdd: onAdd,
                       ),
                     ],
             ),
@@ -319,8 +322,10 @@ class _AccountsSection extends ConsumerWidget {
     this.onOpenAccount,
     this.onOpenHidden,
     this.onCompare,
+    this.onAdd,
   });
   final MoneyOverview data;
+  final VoidCallback? onAdd;
   final void Function(Account)? onOpenAccount;
   final VoidCallback? onOpenHidden;
   final VoidCallback? onCompare;
@@ -331,53 +336,20 @@ class _AccountsSection extends ConsumerWidget {
     final c = ZColors.of(context);
     final grouped = ref.watch(moneyGroupByTypeProvider).value ?? true;
     final due = ref.watch(cardDueDatesProvider).value ?? const {};
-    final sections = <(AccountGroup?, List<AccountWithBalances>)>[];
-    if (grouped) {
-      for (final g in AccountGroup.values) {
-        final items = [
-          for (final a in data.visible)
-            if (accountGroupOf(a.account.kind) == g) a,
-        ];
-        if (items.isNotEmpty) sections.add((g, items));
+    List<Widget> typeBlock(List<AccountWithBalances> visible) {
+      final sections = <(AccountGroup?, List<AccountWithBalances>)>[];
+      if (grouped) {
+        for (final g in AccountGroup.values) {
+          final items = [
+            for (final a in visible)
+              if (accountGroupOf(a.account.kind) == g) a,
+          ];
+          if (items.isNotEmpty) sections.add((g, items));
+        }
+      } else {
+        sections.add((null, visible));
       }
-    } else {
-      sections.add((null, data.visible));
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.accountsOverviewAccountsTitle,
-                style: ZType.titleSmall.copyWith(color: c.text),
-              ),
-            ),
-            Flexible(
-              child: TextButton(
-                onPressed: onCompare,
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(
-                    ZSpacing.minTarget,
-                    ZSpacing.minTarget,
-                  ),
-                ),
-                child: Text(l10n.accountsOverviewCompare),
-              ),
-            ),
-          ],
-        ),
-        ZChip(
-          key: const Key('money-group-toggle'),
-          label: l10n.accountsGroupToggle,
-          icon: grouped ? Icons.check_rounded : Icons.category_outlined,
-          selected: grouped,
-          onTap: () async {
-            final repo = await ref.read(settingsRepositoryProvider.future);
-            await repo.set(Settings.moneyGroupByType, !grouped);
-          },
-        ),
+      return [
         for (final (group, items) in sections) ...[
           const SizedBox(height: ZSpacing.sm),
           if (group != null)
@@ -430,6 +402,9 @@ class _AccountsSection extends ConsumerWidget {
                       _AccountRow(
                         item: entry.item!,
                         lines: data.lines[entry.item!.account.id] ?? const [],
+                        cards:
+                            data.linkedCards[entry.item!.account.id] ??
+                            const [],
                         due: due[entry.item!.account.id],
                         onTap: onOpenAccount == null
                             ? null
@@ -441,6 +416,86 @@ class _AccountsSection extends ConsumerWidget {
             ),
           ),
         ],
+      ];
+    }
+
+    // T-310 (D-98): with accounts in more than one currency, each currency
+    // gets its own group (currency first, then the type groups). One currency:
+    // today's layout, no new UI.
+    final currencyCodes =
+        {for (final a in data.visible) a.account.defaultCurrency.code}.toList()
+          ..sort((x, y) => x == 'EGP' ? -1 : (y == 'EGP' ? 1 : x.compareTo(y)));
+    final blocks = <Widget>[];
+    if (currencyCodes.length < 2) {
+      blocks.addAll(typeBlock(data.visible));
+    } else {
+      for (final code in currencyCodes) {
+        blocks
+          ..add(const SizedBox(height: ZSpacing.md))
+          ..add(
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.accountsCurrencyGroup(code),
+                key: Key('money-currency-$code'),
+                style: ZType.titleSmall.copyWith(color: c.text),
+              ),
+            ),
+          )
+          ..addAll(
+            typeBlock([
+              for (final a in data.visible)
+                if (a.account.defaultCurrency.code == code) a,
+            ]),
+          );
+      }
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.accountsOverviewAccountsTitle,
+                style: ZType.titleSmall.copyWith(color: c.text),
+              ),
+            ),
+            Flexible(
+              child: TextButton(
+                onPressed: onCompare,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(
+                    ZSpacing.minTarget,
+                    ZSpacing.minTarget,
+                  ),
+                ),
+                child: Text(l10n.accountsOverviewCompare),
+              ),
+            ),
+          ],
+        ),
+        ZChip(
+          key: const Key('money-group-toggle'),
+          label: l10n.accountsGroupToggle,
+          icon: grouped ? Icons.check_rounded : Icons.category_outlined,
+          selected: grouped,
+          onTap: () async {
+            final repo = await ref.read(settingsRepositoryProvider.future);
+            await repo.set(Settings.moneyGroupByType, !grouped);
+          },
+        ),
+        ...blocks,
+        // T-310: the add flow already has a currency picker.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('money-add-other-currency'),
+            onPressed: onAdd,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(l10n.accountsOverviewAddOtherCurrency),
+          ),
+        ),
         const SizedBox(height: ZSpacing.sm),
         if (data.hiddenCount > 0)
           _HiddenRow(count: data.hiddenCount, onTap: onOpenHidden),
@@ -576,10 +631,14 @@ class _AccountRow extends ConsumerWidget {
   const _AccountRow({
     required this.item,
     this.lines = const [],
+    this.cards = const [],
     this.due,
     this.onTap,
   });
   final AccountWithBalances item;
+
+  /// T-310: the cards that spend from this account.
+  final List<Account> cards;
 
   /// The effective balance lines of the account (T-199), by currency.
   final List<BreakdownLine> lines;
@@ -662,6 +721,7 @@ class _AccountRow extends ConsumerWidget {
           : l10n.accountsOverviewUsedBarA11y(usedPct)),
       ?dueText,
       ?sub,
+      if (cards.isNotEmpty) l10n.accountsCardsDrawFrom,
     ].join(', ');
     return Semantics(
       container: true,
@@ -709,6 +769,13 @@ class _AccountRow extends ConsumerWidget {
                           if (dueText != null)
                             Text(
                               dueText,
+                              style: ZType.caption.copyWith(color: c.textMuted),
+                            ),
+                          if (cards.isNotEmpty)
+                            Text(
+                              '${l10n.accountsCardsDrawFrom}: '
+                              '${[for (final k in cards) formatAccountWithCard(k.label, k.last4)].join(', ')}',
+                              key: Key('money-linked-cards-${account.id}'),
                               style: ZType.caption.copyWith(color: c.textMuted),
                             ),
                           const SizedBox(height: ZSpacing.xs),

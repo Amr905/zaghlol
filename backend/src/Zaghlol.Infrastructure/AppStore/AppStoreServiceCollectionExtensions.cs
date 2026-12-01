@@ -23,7 +23,7 @@ public static class AppStoreServiceCollectionExtensions
     /// (<see cref="AppleBudgetPartition.Worker"/>, T-134): <see cref="AppStoreOptions"/> read and validated from <c>Purchases:Apple</c>
     /// when the host starts, the pinned-root <see cref="IAppleJwsVerifier"/>, the API token source, this process's partition of the
     /// Apple budget and the per-install verify limiter, and the two environment clients with the T-130 resilience pipeline, the
-    /// per-attempt budget handler and the bearer token. Idempotent for one partition; asking for the other one throws. Call after
+    /// per-attempt budget handler and the bearer token. Idempotent for one partition; asking for the other one throws, except that an <see cref="AppleBudgetPartition.Embedded"/> registration (T-371) satisfies any request. Call after
     /// <c>AddZaghlolTelemetry</c> (or <c>AddZaghlolApiTelemetry</c>).
     /// </summary>
     public static IServiceCollection AddZaghlolAppStore(this IServiceCollection services, AppleBudgetPartition partition = AppleBudgetPartition.Api)
@@ -32,7 +32,7 @@ public static class AppStoreServiceCollectionExtensions
 
         if (services.FirstOrDefault(d => d.ServiceType == typeof(AppStoreRegistered))?.ImplementationInstance is AppStoreRegistered registered)
         {
-            return registered.Partition == partition
+            return registered.Partition == partition || registered.Partition == AppleBudgetPartition.Embedded
                 ? services
                 : throw new InvalidOperationException("The App Store services are already registered for the other budget partition.");
         }
@@ -128,6 +128,11 @@ internal sealed class AppStoreStartupCheck(IServiceProvider services, IHostEnvir
     public Task StartAsync(CancellationToken cancellationToken)
     {
         var options = services.GetRequiredService<AppStoreOptions>();
+        if (!options.Enabled)
+        {
+            return Task.CompletedTask;
+        }
+
         AppleRootCertificate.Load();
         if (environment.IsProduction())
         {

@@ -127,7 +127,8 @@ String hdr() => '${legacyExportHeader.join(',')}\r\n';
 String hdr16() => '${exportHeader.sublist(0, 16).join(',')}\r\n';
 
 /// The current header (17 columns: T-285's, then T-356's `category_source`).
-String hdrCurrent() => '${exportHeader.join(',')}\r\n';
+/// T-356's 17-column header (before T-309 appended the FX columns).
+String hdrCurrent() => '${exportHeader.sublist(0, 17).join(',')}\r\n';
 
 String line({
   String date = '2026-02-01T10:00:00.000Z',
@@ -284,6 +285,65 @@ void main() {
     );
   });
 
+  group('T-309 FX columns', () {
+    final usd = Currency.of('USD');
+    final egp = Currency.of('EGP');
+    TransactionRecord fx(int i, {required bool estimated, FxRateSource? src}) =>
+        TransactionRecord(
+          id: 't$i',
+          accountId: 'a1',
+          source: TxnSource.sms,
+          direction: TxnDirection.expense,
+          status: TxnStatus.posted,
+          amount: Money(egp, 155000 + i),
+          originalAmount: Money(usd, 3100),
+          occurredAt: DateTime.utc(2026, 1, 31, 10, i),
+          occurredTzOffsetMin: 120,
+          categorySource: CategorySource.none,
+          isUserVerified: false,
+          isInternal: false,
+          amountEstimated: estimated,
+          fxRateE9: 50000000000,
+          fxRateSource: src,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        );
+
+    test('an estimate round-trips as an estimate (≈ kept), with its rate '
+        'and source; an exact bank row stays exact', () async {
+      final s = await uc.run(
+        csvOf([
+          fx(1, estimated: true, src: FxRateSource.daily),
+          fx(2, estimated: false, src: FxRateSource.bank),
+        ]),
+      );
+      expect(s.imported, 2);
+      final byAmount = {for (final r in store.rows) r.amount.minor: r};
+      expect(byAmount[155001]!.amountEstimated, isTrue);
+      expect(byAmount[155001]!.fxRateE9, 50000000000);
+      expect(byAmount[155001]!.fxRateSource, FxRateSource.daily);
+      expect(byAmount[155002]!.amountEstimated, isFalse);
+      expect(byAmount[155002]!.fxRateSource, FxRateSource.bank);
+    });
+
+    test('older headers import with the defaults; an estimate flag without '
+        'an original amount is ignored', () async {
+      await uc.run(raw(hdr() + line()));
+      expect(store.rows.single.amountEstimated, isFalse);
+      expect(store.rows.single.fxRateE9, isNull);
+      store.rows.clear();
+      await uc.run(
+        raw(
+          '${exportHeader.join(',')}\r\n'
+          'x,2026-02-01T10:00:00.000Z,0,a1,expense,posted,1,EGP,,,S,,csv,,,,'
+          'none,1,50.00,daily\r\n',
+        ),
+      );
+      expect(store.rows.single.amountEstimated, isFalse);
+      expect(store.rows.single.fxRateE9, isNull);
+    });
+  });
+
   group('T-356 category_source column', () {
     test('the current 17-column format imports; the column is not stored '
         'as anything', () async {
@@ -306,7 +366,10 @@ void main() {
       ]);
       expect(
         utf8.decode(bytes).split('\r\n').first,
-        endsWith(',note,pair,kind,category_source'),
+        endsWith(
+          ',note,pair,kind,category_source,amount_estimated,fx_rate,'
+          'fx_rate_source',
+        ),
       );
       final s = await uc.run(bytes);
       expect(s.imported, 3);
@@ -509,7 +572,7 @@ void main() {
     test('BOM, LF-only line ends and blank lines are accepted', () async {
       final s = await uc.run(
         raw(
-          '\u{FEFF}${exportHeader.join(',')}\n\n'
+          '\u{FEFF}${exportHeader.sublist(0, 17).join(',')}\n\n'
           'x,2026-02-01T10:00:00.000Z,0,a1,expense,posted,1,EGP,,,S,,csv,,,,'
           'none\n',
         ),
