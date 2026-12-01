@@ -33,7 +33,16 @@ internal static class EcPrivateKeyDer
             algorithm.ThrowIfNotEmpty();
             Require(info.TryReadPrimitiveOctetString(out ecPrivateKey));
 
-            // Optional [0] attributes and [1] public key of PKCS#8 v2 carry nothing this key needs.
+            // Optional [0] attributes and [1] public key (PKCS#8 v2) carry nothing this key needs; nothing else may follow.
+            foreach (var tag in new[] { new Asn1Tag(TagClass.ContextSpecific, 0), new Asn1Tag(TagClass.ContextSpecific, 1) })
+            {
+                if (info.HasData && info.PeekTag().HasSameClassAndValue(tag))
+                {
+                    info.ReadEncodedValue();
+                }
+            }
+
+            info.ThrowIfNotEmpty();
         }
 
         var reader = new AsnReader(ecPrivateKey, AsnEncodingRules.DER);
@@ -71,10 +80,32 @@ internal static class EcPrivateKeyDer
         {
             d.Span.CopyTo(scalar.AsSpan(FieldBytes - d.Length));
             target.ImportParameters(new ECParameters { Curve = ECCurve.NamedCurves.nistP256, D = scalar, Q = q });
+            ProveScalarMatchesPoint(target, q);
         }
         finally
         {
             CryptographicOperations.ZeroMemory(scalar);
+        }
+    }
+
+    /// <summary>
+    /// Review (hotfix kms-pem-diag): Windows CNG doesn't check that an imported Q belongs to D, and the fingerprint pin and the
+    /// known-test-key check hash the public key. A signature by the imported key must verify under the encoded Q, or the key
+    /// is refused, so a pinned Q can't carry another scalar. Without an encoded Q the platform derived it from D.
+    /// </summary>
+    private static void ProveScalarMatchesPoint(ECDsa imported, ECPoint q)
+    {
+        if (q.X is null)
+        {
+            return;
+        }
+
+        using var publicKey = ECDsa.Create(new ECParameters { Curve = ECCurve.NamedCurves.nistP256, Q = q });
+        var probe = "zaghlol-ec-import-check-v1"u8;
+        var signature = imported.SignData(probe, HashAlgorithmName.SHA256);
+        if (!publicKey.VerifyData(probe, signature, HashAlgorithmName.SHA256))
+        {
+            throw new CryptographicException("The imported private scalar does not match the encoded public key.");
         }
     }
 
