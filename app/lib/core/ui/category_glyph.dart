@@ -40,6 +40,7 @@ class ZCategoryGlyph extends StatelessWidget {
     'income': '\u{1F4BC}',
     'cash': '\u{1F4B5}',
     'instapay': '\u{1F501}',
+    'fees': '\u{1F3E6}',
   };
 
   static const _emoji = <(List<String>, String)>[

@@ -15,6 +15,7 @@ category,savings,تحويش ودهب واستثمار,"Savings, Gold & Investing
 category,income,مرتب ودخل وكاش باك,"Income, Salary & Refunds",payments,#22C55E,income,14,,,,,,,
 category,cash,كاش,Cash,payments,#B45309,wants,15,,,,,,,
 category,instapay,إنستاباي,InstaPay,bolt,#0F7A55,wants,16,,,,,,,
+category,fees,رسوم ومصاريف بنكية,Bank fees,account_balance,#64748B,obligations,17,,,,,,,
 merchant,,كارفور,,,,,,Carrefour,groceries,,prefix,,,
 merchant,,سبينيس,,,,,,Spinneys,groceries,,prefix,,,
 merchant,,سعودي ماركت,,,,,,Seoudi Market,groceries,,prefix,,,
@@ -2723,3 +2724,12 @@ alias,,,,,,,,Talabat,,TALABAT.COM,prefix,,,
 alias,,,,,,,,B.TECH,,BTECH,prefix,,,
 alias,,,,,,,,B.TECH,,B TECH SHOP,prefix,,,
 alias,,,,,,,,B.TECH,,B.TECH EGYPT,prefix,,,
+keyword,,,,,,,,,fees,,,رسوم,ar,60
+keyword,,,,,,,,,fees,,,مصاريف بنكية,ar,60
+keyword,,,,,,,,,fees,,,عمولة,ar,60
+keyword,,,,,,,,,fees,,,commission,en,60
+keyword,,,,,,,,,fees,,,bank fees,en,60
+keyword,,,,,,,,,fees,,,annual fee,en,60
+keyword,,,,,,,,,fees,,,annual fees,en,60
+keyword,,,,,,,,,fees,,,رسوم سنوية,ar,60
+keyword,,,,,,,,,fees,,,fees,en,60

@@ -15,6 +15,7 @@ category,savings,تحويش ودهب واستثمار,"Savings, Gold & Investing
 category,income,مرتب ودخل وكاش باك,"Income, Salary & Refunds",payments,#22C55E,income,14,,,,,,,
 category,cash,كاش,Cash,payments,#B45309,wants,15,,,,,,,
 category,instapay,إنستاباي,InstaPay,bolt,#0F7A55,wants,16,,,,,,,
+category,fees,رسوم ومصاريف بنكية,Bank fees,account_balance,#64748B,obligations,17,,,,,,,
 merchant,,كارفور,,,,,,Carrefour,groceries,,,,,
 merchant,,سبينيس,,,,,,Spinneys,groceries,,,,,
 merchant,,سعودي ماركت,,,,,,Seoudi Market,groceries,,,,,
@@ -3077,6 +3078,8 @@ keyword,,,,,,,,,dining,,,دليفري,ar,60
 keyword,,,,,,,,,savings,,,دهب,ar,60
 keyword,,,,,,,,,health,,,دوا,ar,60
 keyword,,,,,,,,,income,,,راتب,ar,60
+keyword,,,,,,,,,fees,,,رسوم,ar,60
+keyword,,,,,,,,,fees,,,رسوم سنويه,ar,60
 keyword,,,,,,,,,family_giving,,,زكاه,ar,60
 keyword,,,,,,,,,subscriptions,,,ستريمنج,ar,60
 keyword,,,,,,,,,entertainment,,,سفر,ar,60
@@ -3096,6 +3099,7 @@ keyword,,,,,,,,,entertainment,,,طيران,ar,60
 keyword,,,,,,,,,income,,,عائد,ar,60
 keyword,,,,,,,,,transport,,,عربيه,ar,60
 keyword,,,,,,,,,dining,,,عشا,ar,60
+keyword,,,,,,,,,fees,,,عموله,ar,60
 keyword,,,,,,,,,health,,,عياده,ar,60
 keyword,,,,,,,,,groceries,,,عيش,ar,60
 keyword,,,,,,,,,bills,,,غاز,ar,60
@@ -3127,6 +3131,7 @@ keyword,,,,,,,,,transport,,,محطه وقود,ar,60
 keyword,,,,,,,,,groceries,,,مخبوزات,ar,60
 keyword,,,,,,,,,education,,,مدرسه,ar,60
 keyword,,,,,,,,,income,,,مرتب,ar,60
+keyword,,,,,,,,,fees,,,مصاريف بنكيه,ar,60
 keyword,,,,,,,,,education,,,مصاريف مدرسه,ar,60
 keyword,,,,,,,,,family_giving,,,مصروف البيت,ar,60
 keyword,,,,,,,,,entertainment,,,مصيف,ar,60
@@ -3142,8 +3147,11 @@ keyword,,,,,,,,,family_giving,,,نقطه,ar,60
 keyword,,,,,,,,,groceries,,,هايبر,ar,60
 keyword,,,,,,,,,family_giving,,,هديه,ar,60
 keyword,,,,,,,,,transport,,,وقود,ar,60
+keyword,,,,,,,,,fees,,,annual fee,en,60
+keyword,,,,,,,,,fees,,,annual fees,en,60
 keyword,,,,,,,,,housing,,,appliances,en,60
 keyword,,,,,,,,,groceries,,,bakery,en,60
+keyword,,,,,,,,,fees,,,bank fees,en,60
 keyword,,,,,,,,,debt,,,bnpl,en,60
 keyword,,,,,,,,,education,,,books,en,60
 keyword,,,,,,,,,dining,,,burger,en,60
@@ -3159,6 +3167,7 @@ keyword,,,,,,,,,shopping,,,clothes,en,60
 keyword,,,,,,,,,subscriptions,,,cloud storage,en,60
 keyword,,,,,,,,,entertainment,,,club,en,60
 keyword,,,,,,,,,dining,,,coffee,en,60
+keyword,,,,,,,,,fees,,,commission,en,60
 keyword,,,,,,,,,entertainment,,,concert,en,60
 keyword,,,,,,,,,shopping,,,cosmetics,en,60
 keyword,,,,,,,,,education,,,course,en,60
@@ -3175,6 +3184,7 @@ keyword,,,,,,,,,shopping,,,electronics,en,60
 keyword,,,,,,,,,savings,,,emergency fund,en,60
 keyword,,,,,,,,,family_giving,,,family allowance,en,60
 keyword,,,,,,,,,dining,,,fast food,en,60
+keyword,,,,,,,,,fees,,,fees,en,60
 keyword,,,,,,,,,entertainment,,,flight,en,60
 keyword,,,,,,,,,dining,,,food delivery,en,60
 keyword,,,,,,,,,income,,,freelance,en,60

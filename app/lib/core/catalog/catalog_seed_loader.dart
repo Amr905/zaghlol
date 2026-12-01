@@ -106,6 +106,33 @@ class CatalogSeedLoader {
   /// CAT-cash / CAT-INSTAPAY: an install seeded before these two system
   /// categories existed gets them here (the seed itself is first-launch
   /// only). Idempotent; an existing row (even archived) is left alone.
+  /// T-374: once, when `sys:fees` exists, fee rows nobody categorised
+  /// (direction `fee` or an `fxfee|` dedupe key, no category, source `none`)
+  /// move to it. Rows the user or a rule categorised are never touched. The
+  /// flag is set only after the category exists, so a later start retries.
+  Future<void> _moveFeeRows() async {
+    const flag = 'fees_rows_moved_v1';
+    final done = await (_db.select(
+      _db.dbMeta,
+    )..where((t) => t.key.equals(flag))).getSingleOrNull();
+    if (done != null) return;
+    if (await CategoriesDao(_db).bySystemCode('fees') == null) return;
+    await _db.transaction(() async {
+      await _db.customStatement(
+        "UPDATE transactions SET category_id = 'sys:fees', "
+        "category_source = 'heuristic' "
+        "WHERE category_id IS NULL AND category_source = 'none' "
+        "AND (direction = 'fee' OR dedupe_key LIKE 'fxfee|%')",
+      );
+      await _db
+          .into(_db.dbMeta)
+          .insert(
+            DbMetaCompanion.insert(key: flag, value: '1'),
+            mode: InsertMode.insertOrReplace,
+          );
+    });
+  }
+
   Future<void> _ensureEventCategories() async {
     final categories = CategoriesDao(_db);
     for (final c in const [
@@ -230,6 +257,7 @@ class CatalogSeedLoader {
     if (existing != null) {
       await _ensureEventCategories();
       final upgraded = await _upgrade(existing.version);
+      await _moveFeeRows();
       return CatalogSeedResult(
         upgraded
             ? CatalogSeedOutcome.upgraded
