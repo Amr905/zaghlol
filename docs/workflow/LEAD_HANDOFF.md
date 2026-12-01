@@ -175,7 +175,7 @@ The PO asked the Lead to work on the tasks blocked on PO inputs (web research al
 2. **PO samples still useful:** a Vodafone Cash SMS, real bank statements, and any SMS the diagnostics screen shows as unread.
 3. **Remaining FUs:** the itemised table; about 20 UI items from batch 37 are not started (FU-257).
 
-Next free follow-up number: **FU-428** (PO-phone-feedback lane; batch 89 used FU-416…FU-427; the M9 lane also takes FU numbers — check main first)
+Next free follow-up number: **FU-429** (PO-phone-feedback lane; batch 99 used FU-428; the M9 lane also takes FU numbers — check main first)
 Next free follow-up number: **FU-276** (FU-276 unused: batch 54 minors fixed in the fix round).
 
 ## Batch 39 (2026-11-18)
