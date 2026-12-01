@@ -1,5 +1,113 @@
 ﻿== SUMMARY ==
-RUNNING sha=37414f6dbaa28a6c7b10a393122a6efaf5dbd1d9
+FAIL sha=37414f6dbaa28a6c7b10a393122a6efaf5dbd1d9 pipeline=quick-backend dotnet-build=0 dotnet-format=0 dotnet-test=1
+dotnet-build                 PASS  exit=0  29s
+dotnet-format                PASS  exit=0  50s
+dotnet-test                  FAIL  exit=1  144s
+
+== ERRORS: dotnet-test ==
+  Failed Zaghlol.Infrastructure.Tests.Seats.SeatKeyInfrastructureTests.MetricsCarryOnlyFixedWords [36 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                                                                                                                                                                                                  ↓ (pos 4)
+Expected: ["zaghlol.seat.proof{op=signin,result=valid}", "zaghlol.seat.proof{op=signin,result=bad_point}", "zaghlol.seat.proof{op=verify,result=empty}", "zaghlol.seat.element_zero{op=signin,status=none_re"···, "zaghlol.seat.element_zero{op=signin,status=matches"···]
+Actual:   [···, "zaghlol.seat.proof{op=signin,result=bad_point}", "zaghlol.seat.proof{op=verify,result=empty}", "zaghlol.seat.element_zero{op=signin,status=none_re"···, "zaghlol.seat.change{channel=invalid,kind=move}", "zaghlol.seat.element_zero{op=signin,status=matches"···]
+                                                                                                                                                                         ↑ (pos 4)
+  Stack Trace:
+     at Zaghlol.Infrastructure.Tests.Seats.SeatKeyInfrastructureTests.MetricsCarryOnlyFixedWords() in /_/backend/tests/Zaghlol.Infrastructure.Tests/Seats/SeatKeyInfrastructureTests.cs:line 164
+   at Zaghlol.Infrastructure.Tests.Seats.SeatKeyInfrastructureTests.MetricsCarryOnlyFixedWords() in /_/backend/tests/Zaghlol.Infrastructure.Tests/Seats/SeatKeyInfrastructureTests.cs:line 164
+--- End of stack trace from previous location ---
+
+Passed!  - Failed:     0, Passed:    47, Skipped:     0, Total:    47, Duration: 20 s - Zaghlol.Workers.Tests.dll (net10.0)
+
 
 == FULL LOG (last 1500 lines) ==
 auto task/kms-pem-diag 37414f6dbaa28a6c7b10a393122a6efaf5dbd1d9 2026-12-01T22:02:44.6892966+02:00
+
+
+
+[22:02:52] === STEP dotnet-build (docker mcr.microsoft.com/dotnet/sdk:10.0.402, /work/backend)
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Zaghlol.Domain -> /work/backend/src/Zaghlol.Domain/bin/Release/net10.0/Zaghlol.Domain.dll
+  Zaghlol.Ops -> /work/backend/src/Zaghlol.Ops/bin/Release/net10.0/zaghlol-ops.dll
+  Zaghlol.Application -> /work/backend/src/Zaghlol.Application/bin/Release/net10.0/Zaghlol.Application.dll
+  Zaghlol.Application.Tests -> /work/backend/tests/Zaghlol.Application.Tests/bin/Release/net10.0/Zaghlol.Application.Tests.dll
+  Zaghlol.Infrastructure -> /work/backend/src/Zaghlol.Infrastructure/bin/Release/net10.0/Zaghlol.Infrastructure.dll
+  Zaghlol.Workers -> /work/backend/src/Zaghlol.Workers/bin/Release/net10.0/Zaghlol.Workers.dll
+  Zaghlol.Workers.Tests -> /work/backend/tests/Zaghlol.Workers.Tests/bin/Release/net10.0/Zaghlol.Workers.Tests.dll
+  Zaghlol.Infrastructure.Tests -> /work/backend/tests/Zaghlol.Infrastructure.Tests/bin/Release/net10.0/Zaghlol.Infrastructure.Tests.dll
+  Zaghlol.Api -> /work/backend/src/Zaghlol.Api/bin/Release/net10.0/Zaghlol.Api.dll
+  Zaghlol.Ops.Tests -> /work/backend/tests/Zaghlol.Ops.Tests/bin/Release/net10.0/Zaghlol.Ops.Tests.dll
+  Zaghlol.Contract.Tests -> /work/backend/tests/Zaghlol.Contract.Tests/bin/Release/net10.0/Zaghlol.Contract.Tests.dll
+  Zaghlol.Api.Tests -> /work/backend/tests/Zaghlol.Api.Tests/bin/Release/net10.0/Zaghlol.Api.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:27.70
+
+[22:03:21] === RESULT dotnet-build exit=0 (29s)
+[22:03:21] === STEP dotnet-format (docker mcr.microsoft.com/dotnet/sdk:10.0.402, /work/backend)
+Formatting code files in workspace '/work/backend/Zaghlol.sln'.
+Format complete in 49062ms.
+
+[22:04:11] === RESULT dotnet-format exit=0 (50s)
+[22:04:11] === STEP dotnet-test (docker mcr.microsoft.com/dotnet/sdk:10.0.402, /work/backend)
+Test run for /work/backend/tests/Zaghlol.Workers.Tests/bin/Release/net10.0/Zaghlol.Workers.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for /work/backend/tests/Zaghlol.Ops.Tests/bin/Release/net10.0/Zaghlol.Ops.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for /work/backend/tests/Zaghlol.Application.Tests/bin/Release/net10.0/Zaghlol.Application.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for /work/backend/tests/Zaghlol.Contract.Tests/bin/Release/net10.0/Zaghlol.Contract.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for /work/backend/tests/Zaghlol.Api.Tests/bin/Release/net10.0/Zaghlol.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+Test run for /work/backend/tests/Zaghlol.Infrastructure.Tests/bin/Release/net10.0/Zaghlol.Infrastructure.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:02.01]     Zaghlol.Infrastructure.Tests.Kms.OpenBaoLiveTests.Phase1_EveryPortWorksAgainstARealOpenBao [SKIP]
+[xUnit.net 00:00:02.08]     Zaghlol.Infrastructure.Tests.Kms.OpenBaoLiveTests.PhaseSealed_EveryCallIsUnavailable [SKIP]
+[xUnit.net 00:00:02.08]     Zaghlol.Infrastructure.Tests.Kms.OpenBaoLiveTests.Phase2_AfterARestartTheHashesAndEnvelopesAreUnchanged [SKIP]
+[xUnit.net 00:00:02.10]     Zaghlol.Infrastructure.Tests.Kms.OpenBaoLiveTests.PhaseStopped_EveryCallIsUnavailable [SKIP]
+  Skipped Zaghlol.Infrastructure.Tests.Kms.OpenBaoLiveTests.Phase1_EveryPortWorksAgainstARealOpenBao [1 ms]
+  Skipped Zaghlol.Infrastructure.Tests.Kms.OpenBaoLiveTests.PhaseSealed_EveryCallIsUnavailable [1 ms]
+  Skipped Zaghlol.Infrastructure.Tests.Kms.OpenBaoLiveTests.Phase2_AfterARestartTheHashesAndEnvelopesAreUnchanged [1 ms]
+  Skipped Zaghlol.Infrastructure.Tests.Kms.OpenBaoLiveTests.PhaseStopped_EveryCallIsUnavailable [1 ms]
+[xUnit.net 00:00:02.98]     Zaghlol.Infrastructure.Tests.AppStore.AppStoreLiveSmokeTests.ASandboxTransactionReadsFromTheRealAppStoreServerApiWhenConfigured [SKIP]
+  Skipped Zaghlol.Infrastructure.Tests.AppStore.AppStoreLiveSmokeTests.ASandboxTransactionReadsFromTheRealAppStoreServerApiWhenConfigured [1 ms]
+[xUnit.net 00:00:02.99]     Zaghlol.Infrastructure.Tests.AppStore.AppStoreLiveSmokeTests.TheRecordedSandboxTransactionVerifiesAgainstThePinnedAppleRoot [SKIP]
+  Skipped Zaghlol.Infrastructure.Tests.AppStore.AppStoreLiveSmokeTests.TheRecordedSandboxTransactionVerifiesAgainstThePinnedAppleRoot [1 ms]
+
+Passed!  - Failed:     0, Passed:  1235, Skipped:     0, Total:  1235, Duration: 1 s - Zaghlol.Application.Tests.dll (net10.0)
+[xUnit.net 00:00:04.04]     Zaghlol.Infrastructure.Tests.Seats.SeatKeyInfrastructureTests.MetricsCarryOnlyFixedWords [FAIL]
+  Failed Zaghlol.Infrastructure.Tests.Seats.SeatKeyInfrastructureTests.MetricsCarryOnlyFixedWords [36 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                                                                                                                                                                                                  ↓ (pos 4)
+Expected: ["zaghlol.seat.proof{op=signin,result=valid}", "zaghlol.seat.proof{op=signin,result=bad_point}", "zaghlol.seat.proof{op=verify,result=empty}", "zaghlol.seat.element_zero{op=signin,status=none_re"···, "zaghlol.seat.element_zero{op=signin,status=matches"···]
+Actual:   [···, "zaghlol.seat.proof{op=signin,result=bad_point}", "zaghlol.seat.proof{op=verify,result=empty}", "zaghlol.seat.element_zero{op=signin,status=none_re"···, "zaghlol.seat.change{channel=invalid,kind=move}", "zaghlol.seat.element_zero{op=signin,status=matches"···]
+                                                                                                                                                                         ↑ (pos 4)
+  Stack Trace:
+     at Zaghlol.Infrastructure.Tests.Seats.SeatKeyInfrastructureTests.MetricsCarryOnlyFixedWords() in /_/backend/tests/Zaghlol.Infrastructure.Tests/Seats/SeatKeyInfrastructureTests.cs:line 164
+   at Zaghlol.Infrastructure.Tests.Seats.SeatKeyInfrastructureTests.MetricsCarryOnlyFixedWords() in /_/backend/tests/Zaghlol.Infrastructure.Tests/Seats/SeatKeyInfrastructureTests.cs:line 164
+--- End of stack trace from previous location ---
+
+Passed!  - Failed:     0, Passed:    47, Skipped:     0, Total:    47, Duration: 20 s - Zaghlol.Workers.Tests.dll (net10.0)
+[xUnit.net 00:00:28.58]     Zaghlol.Infrastructure.Tests.Kms.FileKmsPlatformTests.G2_TheFileProviderRefusesToStartOffLinux [SKIP]
+  Skipped Zaghlol.Infrastructure.Tests.Kms.FileKmsPlatformTests.G2_TheFileProviderRefusesToStartOffLinux [1 ms]
+
+Passed!  - Failed:     0, Passed:   124, Skipped:     0, Total:   124, Duration: 29 s - Zaghlol.Ops.Tests.dll (net10.0)
+[xUnit.net 00:00:36.66]     Zaghlol.Infrastructure.Tests.AppStore.AppleNotificationRecordedVectorTests.TheRecordedSandboxTestNotificationVerifiesAgainstThePinnedAppleRoot [SKIP]
+  Skipped Zaghlol.Infrastructure.Tests.AppStore.AppleNotificationRecordedVectorTests.TheRecordedSandboxTestNotificationVerifiesAgainstThePinnedAppleRoot [1 ms]
+
+Passed!  - Failed:     0, Passed:   203, Skipped:     0, Total:   203, Duration: 38 s - Zaghlol.Contract.Tests.dll (net10.0)
+[xUnit.net 00:00:58.05]     Zaghlol.Api.Tests.GooglePlay.RtdnRecordedVectorTests.TheRecordedTestNotificationAuthenticatesAndIsIngestedAsTest [SKIP]
+  Skipped Zaghlol.Api.Tests.GooglePlay.RtdnRecordedVectorTests.TheRecordedTestNotificationAuthenticatesAndIsIngestedAsTest [1 ms]
+
+Failed!  - Failed:     1, Passed:  1594, Skipped:     8, Total:  1603, Duration: 1 m 43 s - Zaghlol.Infrastructure.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:   717, Skipped:     1, Total:   718, Duration: 2 m 19 s - Zaghlol.Api.Tests.dll (net10.0)
+
+[22:06:36] === RESULT dotnet-test exit=1 (144s)
+[22:06:36] SUMMARY FAIL sha=37414f6dbaa28a6c7b10a393122a6efaf5dbd1d9 pipeline=quick-backend dotnet-build=0 dotnet-format=0 dotnet-test=1
