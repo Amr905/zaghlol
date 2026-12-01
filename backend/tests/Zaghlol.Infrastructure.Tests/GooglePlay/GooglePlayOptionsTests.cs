@@ -38,7 +38,6 @@ public sealed class GooglePlayOptionsTests
     [InlineData("Purchases:Google:CredentialSource", "None")]
     [InlineData("Purchases:Google:CredentialSource", "ServiceAccountJson")]
     [InlineData("Purchases:Google:OrderLookup", "both")]
-    [InlineData("Purchases:Google:Products:zaghlol_gold_lifetime:Kind", null)]
     [InlineData("Purchases:Google:Products:zaghlol_gold_lifetime:Kind", "subscription")]
     [InlineData("Purchases:Google:Products:zaghlol_gold_yearly:Plan", "monthly")]
     [InlineData("Purchases:Google:Products:android.test.purchased:Kind", "onetime")]
@@ -52,6 +51,18 @@ public sealed class GooglePlayOptionsTests
         }
 
         Assert.Throws<PlayConfigurationException>(() => GooglePlayOptions.Read(Config(settings), new Env("Production")));
+    }
+
+    [Fact]
+    public void ProductionWithoutALifetimeProductIsAcceptedAndALifetimeProductIdIsNotInTheCatalog()
+    {
+        var settings = Production().Where(p => !p.Key.Contains("zaghlol_gold_lifetime", StringComparison.Ordinal)).ToDictionary(p => p.Key, p => p.Value);
+
+        var options = GooglePlayOptions.Read(Config(settings), new Env("Production"));
+
+        Assert.Equal(2, options.Catalog.Products.Count);
+        Assert.False(options.Catalog.TryGet("zaghlol_gold_lifetime", out _));
+        Assert.DoesNotContain(options.Catalog.Products.Values, d => d.Plan == GoldPlan.Lifetime);
     }
 
     [Fact]

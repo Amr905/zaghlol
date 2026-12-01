@@ -14,12 +14,12 @@ import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 
 import '../../../core/backend/backend_client.dart' show ClientPlatform;
 
-/// The Gold products (backend-api §4.3 product table).
+/// The Gold products (backend-api §4.3 product table). Monthly and yearly only:
+/// there is no lifetime purchase (PO 2026-11-30, T-370).
 abstract final class GoldProducts {
   static const String monthly = 'zaghlol_gold_monthly';
   static const String yearly = 'zaghlol_gold_yearly';
-  static const String lifetime = 'zaghlol_gold_lifetime';
-  static const Set<String> all = {monthly, yearly, lifetime};
+  static const Set<String> all = {monthly, yearly};
 }
 
 enum StorePurchaseState { pending, purchased, restored, error, canceled }

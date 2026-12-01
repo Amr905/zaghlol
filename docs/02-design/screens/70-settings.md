@@ -184,7 +184,6 @@ Import flow: pick file → parse → summary "182 transactions found · 37 alrea
 │  ✔ Custom categories & templates
 │ ◉ Yearly   [price] · best value│ C-31, prices from store
 │ ○ Monthly  [price]             │
-│ ○ Lifetime [price]             │
 │ [  Continue  ]   (Gold button) │
 │ Restore purchases · Terms · Privacy
 └──────────────────────────────┘

@@ -60,7 +60,11 @@ Future<void> main() async {
           );
           expect(find.textContaining('399.99'), findsOneWidget);
           expect(find.textContaining('49.99'), findsOneWidget);
-          expect(find.textContaining('899.99'), findsOneWidget);
+          // T-370: exactly monthly and yearly are offered; no lifetime card.
+          expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
+          expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
+          expect(find.text(t.goldPaywallPlanName('monthly')), findsOneWidget);
+          expect(find.text(t.goldPaywallPlanName('yearly')), findsOneWidget);
           expect(find.text(t.goldPaywallBestValue), findsOneWidget);
           expect(find.text(t.goldPaywallRenewalSummary), findsOneWidget);
           expect(find.text(t.goldPaywallRenewal('android')), findsOneWidget);
@@ -71,24 +75,6 @@ Future<void> main() async {
           expect(find.text(t.goldPaywallPurchasing), findsOneWidget);
         },
       );
-
-      testWidgets('lifetime shows the one-payment note, no renewal', (
-        tester,
-      ) async {
-        final a = FakeGoldActions();
-        await pumpGold(
-          tester,
-          goldApp(
-            const PaywallScreen(),
-            overrides: goldOverrides(a),
-            lang: lang,
-          ),
-        );
-        await tester.tap(find.textContaining('899.99'));
-        await tester.pump();
-        expect(find.text(t.goldPaywallLifetimeNote), findsOneWidget);
-        expect(find.text(t.goldPaywallRenewalSummary), findsNothing);
-      });
 
       testWidgets('loading skeleton then failure with retry', (tester) async {
         final a = FakeGoldActions();

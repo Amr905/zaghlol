@@ -8361,9 +8361,9 @@
   "@settingsMainGoldCardTitle": {
     "description": "L · Gold row title for Free"
   },
-  "settingsMainGoldActive": "{plan, select, monthly{جولد · شهري} yearly{جولد · سنوي} lifetime{جولد · مدى الحياة} other{جولد}}",
+  "settingsMainGoldActive": "{plan, select, monthly{جولد · شهري} yearly{جولد · سنوي} other{جولد}}",
   "@settingsMainGoldActive": {
-    "description": "L · plan = monthly / yearly / lifetime / other",
+    "description": "L · plan = monthly / yearly / other",
     "placeholders": {
       "plan": {
         "type": "String"
@@ -9242,7 +9242,7 @@
   "@goldPaywallBenefitCustom": {
     "description": "S"
   },
-  "goldPaywallPlanName": "{plan, select, monthly{شهري} yearly{سنوي} lifetime{مدى الحياة} other{جولد}}",
+  "goldPaywallPlanName": "{plan, select, monthly{شهري} yearly{سنوي} other{جولد}}",
   "@goldPaywallPlanName": {
     "description": "C · C-31 plan card title",
     "placeholders": {
@@ -9251,7 +9251,7 @@
       }
     }
   },
-  "goldPaywallPlanPrice": "{plan, select, monthly{{storePrice} في الشهر} yearly{{storePrice} في السنة} lifetime{{storePrice} مرة واحدة} other{{storePrice}}}",
+  "goldPaywallPlanPrice": "{plan, select, monthly{{storePrice} في الشهر} yearly{{storePrice} في السنة} other{{storePrice}}}",
   "@goldPaywallPlanPrice": {
     "description": "L · storePrice = the store's own formatted price",
     "placeholders": {
@@ -9300,10 +9300,6 @@
   "@goldPaywallRenewalSummary": {
     "description": "S · Egyptian summary above gold_paywall_renewal"
   },
-  "goldPaywallLifetimeNote": "الدفع مرة واحدة ومن غير تجديد.",
-  "@goldPaywallLifetimeNote": {
-    "description": "S · shown when Lifetime is selected"
-  },
   "goldPaywallPricesLoading": "بحمّل الأسعار…",
   "@goldPaywallPricesLoading": {
     "description": "L · skeleton caption"
@@ -9348,9 +9344,9 @@
   "@goldPaywallStoreError": {
     "description": "S"
   },
-  "goldPaywallAlreadyGold": "{plan, select, monthly{إنت جولد: شهري} yearly{إنت جولد: سنوي} lifetime{إنت جولد: مدى الحياة} other{إنت جولد}}",
+  "goldPaywallAlreadyGold": "{plan, select, monthly{إنت جولد: شهري} yearly{إنت جولد: سنوي} other{إنت جولد}}",
   "@goldPaywallAlreadyGold": {
-    "description": "L · plan = monthly / yearly / lifetime / other; + common_action_manage",
+    "description": "L · plan = monthly / yearly / other; + common_action_manage",
     "placeholders": {
       "plan": {
         "type": "String"
@@ -9365,9 +9361,9 @@
   "@goldAccountTitle": {
     "description": "T"
   },
-  "goldAccountPlan": "{plan, select, monthly{جولد · شهري · بيتجدد {date}} yearly{جولد · سنوي · بيتجدد {date}} lifetime{جولد · مدى الحياة} other{الباقة المجانية}}",
+  "goldAccountPlan": "{plan, select, monthly{جولد · شهري · بيتجدد {date}} yearly{جولد · سنوي · بيتجدد {date}} other{الباقة المجانية}}",
   "@goldAccountPlan": {
-    "description": "L · plan = monthly / yearly / lifetime / other",
+    "description": "L · plan = monthly / yearly / other",
     "placeholders": {
       "plan": {
         "type": "String"

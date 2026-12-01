@@ -75,7 +75,7 @@ final class _Rig {
               reference: 'eyJhbGciOiJFUzI1NiJ9.eyJzeW50aGV0aWMiOnRydWV9.c2ln',
             )
           : const OwnedPurchase(
-              productId: 'zaghlol_gold_lifetime',
+              productId: 'zaghlol_gold_monthly',
               reference: 'synthetic-play-token/0001',
             ),
     ];
@@ -183,7 +183,7 @@ void main() {
     final r = _Rig()..ok();
     r.store.owned = const [
       OwnedPurchase(
-        productId: 'zaghlol_gold_lifetime',
+        productId: 'zaghlol_gold_monthly',
         reference: 'token-with-lone-surrogate-\uD800',
       ),
     ];
@@ -452,7 +452,7 @@ void main() {
       final s = FakeGoldStore()..storeKit.add('zaghlol_gold_yearly');
       expect(await s.hasStoreKitTransactionFor('zaghlol_gold_yearly'), isTrue);
       expect(
-        await s.hasStoreKitTransactionFor('zaghlol_gold_lifetime'),
+        await s.hasStoreKitTransactionFor('zaghlol_gold_monthly'),
         isFalse,
       );
       final android = InAppPurchaseGoldStore(platform: ClientPlatform.android);

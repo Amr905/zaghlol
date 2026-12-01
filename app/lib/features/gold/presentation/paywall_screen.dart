@@ -395,23 +395,16 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             onPressed: _busy ? null : () => unawaited(_buyPlan(sel)),
           ),
           const SizedBox(height: ZSpacing.sm),
-          if (sel.renews) ...[
-            Text(
-              t.goldPaywallRenewalSummary,
-              textAlign: TextAlign.center,
-              style: ZType.bodySmall.copyWith(color: c.text),
-            ),
-            Text(
-              t.goldPaywallRenewal(platform),
-              textAlign: TextAlign.center,
-              style: ZType.caption.copyWith(color: c.textMuted),
-            ),
-          ] else
-            Text(
-              t.goldPaywallLifetimeNote,
-              textAlign: TextAlign.center,
-              style: ZType.bodySmall.copyWith(color: c.text),
-            ),
+          Text(
+            t.goldPaywallRenewalSummary,
+            textAlign: TextAlign.center,
+            style: ZType.bodySmall.copyWith(color: c.text),
+          ),
+          Text(
+            t.goldPaywallRenewal(platform),
+            textAlign: TextAlign.center,
+            style: ZType.caption.copyWith(color: c.textMuted),
+          ),
         ];
       },
     );
@@ -539,7 +532,7 @@ class _AlreadyGold extends StatelessWidget {
           style: ZType.titleSmall.copyWith(color: c.text),
         ),
         const SizedBox(height: ZSpacing.sm),
-        if (plan?.renews ?? false)
+        if (plan != null)
           ZButton(
             label: t.commonActionManage,
             variant: ZButtonVariant.secondary,
