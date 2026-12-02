@@ -42,13 +42,14 @@ String _unescapeId(String s) => s.replaceAll('%2C', ',').replaceAll('%25', '%');
 /// reads and writes the row inside its own transaction).
 const String accountCurrencyAssumedKey = 'account_currency_assumed';
 
+final RegExp _currencyCodePattern = RegExp(r'^[A-Z]{3}$');
+
 /// T-372: the codec of [Settings.accountCurrencyAssumed]: `id=CUR` pairs
 /// joined by `,`, sorted, with `%`, `,` and `=` escaped in the id. At most
 /// [maxEntries]; a stored text that doesn't decode reads as empty (nothing
 /// assumed, so nothing is ever corrected: the safe side).
 abstract final class AccountCurrencyAssumedCodec {
   static const int maxEntries = 300;
-  static final RegExp _code = RegExp(r'^[A-Z]{3}$');
 
   static String _esc(String id) => _escapeId(id).replaceAll('=', '%3D');
   static String _unesc(String s) => _unescapeId(s.replaceAll('%3D', '='));
@@ -63,7 +64,11 @@ abstract final class AccountCurrencyAssumedCodec {
       if (eq <= 0) return null;
       final id = _unesc(p.substring(0, eq));
       final code = p.substring(eq + 1);
-      if (id.isEmpty || id.length > 64 || !_code.hasMatch(code)) return null;
+      if (id.isEmpty ||
+          id.length > 64 ||
+          !_currencyCodePattern.hasMatch(code)) {
+        return null;
+      }
       out[id] = code;
     }
     return out;

@@ -114,6 +114,11 @@ allKeys = [
     byDefault: <String>{},
     other: {'0a1b2c3d-1111-4222-8333-444455556666', 'inst:cib'},
   ),
+  (
+    key: Settings.accountCurrencyAssumed,
+    byDefault: <String, String>{},
+    other: {'0a1b2c3d-1111-4222-8333-444455556666': 'EGP', 'inst:c=b': 'USD'},
+  ),
   (key: Settings.setupInstalledOn, byDefault: null, other: 20000),
   (key: Settings.paywallLastShown, byDefault: null, other: 1760000000000),
   (key: Settings.iosNudgeSnoozedUntil, byDefault: null, other: 1760000000000),
