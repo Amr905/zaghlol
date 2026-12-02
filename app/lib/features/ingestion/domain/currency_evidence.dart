@@ -157,29 +157,40 @@ final class RestoreRow {
     required this.original,
     required this.estimated,
     required this.rateSource,
-    required this.userVerified,
     required this.locked,
+    this.userTyped = false,
+    this.exchangeLeg = false,
   });
 
   final Money amount;
   final Money? original;
   final bool estimated;
   final FxRateSource? rateSource;
-  final bool userVerified;
 
-  /// In a transfer pair, or with offset links or split participants: its
-  /// amount or currency can't change here.
+  /// With offset links or split participants, or in a transfer pair whose
+  /// leg can't change here: its amount or currency stays.
   final bool locked;
+
+  /// T-375 (FU-457): the user entered the row (manual, voice): its amount
+  /// is the user's word. A category or note edit alone is not this.
+  final bool userTyped;
+
+  /// T-375: a leg of an exchange inside the account itself (both amounts
+  /// stated on purpose): kept, no item.
+  final bool exchangeLeg;
 }
 
 /// D-100 (1), the T-309 rules applied again after the account's currency
-/// became [to]. [home] is the institution's home currency.
+/// became [to]. [home] is the institution's home currency. Used for
+/// purchases and refunds (T-372) and, since T-375 (D-101 2), for income
+/// and transfer legs too.
 /// - A daily-rate estimate is re-stored from its original: native when the
 ///   original is in [to], else converted again.
-/// - A row in a currency foreign to [home] and to [to] is converted (a
-///   user-verified one only gets the item: its amount may be the user's).
+/// - A row in a currency foreign to [home] and to [to] is converted; one
+///   whose amount the user typed only gets the item.
 /// - A row in [to] is native (an open item is answered).
 /// - Bank or user exact rows and home-currency rows stay (D-97 exception).
+/// - An exchange leg inside the account stays, silently.
 RestorePlan restorePlanOf(
   RestoreRow row, {
   required Currency to,
@@ -188,6 +199,7 @@ RestorePlan restorePlanOf(
   final original = row.original;
   final foreignToBoth =
       row.amount.currency != to && row.amount.currency != home;
+  if (row.exchangeLeg) return const RestoreKeep();
   if (row.locked) return RestoreKeep(askRate: foreignToBoth);
   if (row.estimated &&
       row.rateSource == FxRateSource.daily &&
@@ -203,6 +215,36 @@ RestorePlan restorePlanOf(
   }
   if (row.amount.currency == to) return const RestoreKeep(resolveAsk: true);
   if (!foreignToBoth) return const RestoreKeep();
-  if (row.userVerified) return const RestoreKeep(askRate: true);
+  if (row.userTyped) return const RestoreKeep(askRate: true);
   return RestoreConvert(row.amount);
+}
+
+/// `transfer_pairs.kind` codes [pairKindAfterRestore] reads and returns
+/// (the same strings as the pair table; kept here so this file stays free
+/// of the database layer).
+abstract final class RestorePairKind {
+  static const String manual = 'manual';
+  static const String fxConversion = 'fx_conversion';
+  static const String crossCurrency = 'cross_currency';
+}
+
+/// T-375 (D-101 2, D-28/D-29): the kind of a transfer pair after its leg
+/// on the corrected card was re-stored in [leg]'s currency, or null when it
+/// stays [kind]. [other] is the other leg's currency (null: one-sided, or
+/// the other leg is deleted). Two currencies make a cross-currency
+/// transfer; one currency again turns a `cross_currency` pair (only ever
+/// made by the user) into `manual`. An `fx_conversion` pair is never
+/// re-stored, so never changed here.
+String? pairKindAfterRestore(
+  String kind, {
+  required Currency leg,
+  required Currency? other,
+}) {
+  if (other == null || kind == RestorePairKind.fxConversion) return null;
+  if (other != leg) {
+    return kind == RestorePairKind.crossCurrency
+        ? null
+        : RestorePairKind.crossCurrency;
+  }
+  return kind == RestorePairKind.crossCurrency ? RestorePairKind.manual : null;
 }

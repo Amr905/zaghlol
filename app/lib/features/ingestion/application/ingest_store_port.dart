@@ -123,9 +123,14 @@ abstract interface class IngestStorePort {
     required int atMs,
   });
 
-  /// T-372: the live expense and refund rows of [accountId] (at most a few
-  /// thousand, oldest first).
+  /// T-372: the live expense and refund rows of [accountId], and since
+  /// T-375 its income and transfer legs with their pair (at most a few
+  /// thousand, oldest first; never fee or deleted rows).
   Future<List<RestoreCandidate>> restoreCandidates(String accountId);
+
+  /// T-375 (D-101 2): sets `transfer_pairs.kind` of [pairId] (the pair
+  /// stays linked).
+  Future<void> setTransferPairKind(String pairId, String kind);
 
   /// T-372: writes every FX column of [txnId] as given (null clears): the
   /// amount and currency, the original, `amount_estimated`, the rate and

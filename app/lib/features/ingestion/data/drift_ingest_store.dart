@@ -407,24 +407,36 @@ final class DriftIngestStore implements IngestStorePort {
   Future<List<RestoreCandidate>> restoreCandidates(
     String accountId,
   ) => guardRead(() async {
+    // T-375 (D-101 2): income and transfer legs too, with their pair and
+    // the pair's other leg (a deleted other leg reads as none).
     final rows = await _db
         .customSelect(
           'SELECT t.id, t.amount_minor, t.currency, '
           't.original_amount_minor, t.original_currency, t.occurred_at, '
           't.occurred_tz_offset_min, t.amount_estimated, t.fx_rate_e9, '
-          't.fx_rate_source, t.is_user_verified, '
-          '(EXISTS (SELECT 1 FROM transfer_pairs p '
-          'WHERE p.out_txn_id = t.id OR p.in_txn_id = t.id) '
-          'OR EXISTS (SELECT 1 FROM offset_links o '
+          't.fx_rate_source, t.is_user_verified, t.source, '
+          '(EXISTS (SELECT 1 FROM offset_links o '
           'WHERE o.expense_txn_id = t.id OR o.source_txn_id = t.id) '
           'OR EXISTS (SELECT 1 FROM split_participants s '
           'WHERE s.expense_txn_id = t.id)) AS locked, '
           'EXISTS (SELECT 1 FROM review_items i WHERE i.txn_id = t.id '
           'AND i.resolved_at IS NULL AND i.kind = ?2 '
           "AND json_valid(i.payload) AND json_extract(i.payload, '\$.reason') "
-          '= ?3) AS ask '
-          'FROM transactions t WHERE t.account_id = ?1 '
-          "AND t.deleted_at IS NULL AND t.direction IN ('expense', 'refund') "
+          '= ?3) AS ask, '
+          'p.id AS pair_id, p.kind AS pair_kind, ox.id AS other_id, '
+          'ox.account_id AS other_account, ox.currency AS other_currency, '
+          'ox.occurred_at AS other_at, '
+          'ox.occurred_tz_offset_min AS other_tz '
+          'FROM transactions t '
+          'LEFT JOIN transfer_pairs p ON p.id = (SELECT q.id '
+          'FROM transfer_pairs q WHERE q.out_txn_id = t.id '
+          'OR q.in_txn_id = t.id ORDER BY q.id LIMIT 1) '
+          'LEFT JOIN transactions ox ON ox.deleted_at IS NULL AND ox.id = '
+          'CASE WHEN p.out_txn_id = t.id THEN p.in_txn_id '
+          'ELSE p.out_txn_id END '
+          'WHERE t.account_id = ?1 AND t.deleted_at IS NULL '
+          "AND t.direction IN ('expense', 'refund', 'income', "
+          "'transfer_out', 'transfer_in') "
           'ORDER BY t.occurred_at, t.id LIMIT $_maxRestoreRows',
           variables: [
             Variable.withString(accountId),
@@ -460,11 +472,41 @@ final class DriftIngestStore implements IngestStorePort {
             r.readNullable<String>('fx_rate_source'),
           ),
           userVerified: r.read<int>('is_user_verified') != 0,
+          userTyped: _userTypedSources.contains(r.read<String>('source')),
           locked: r.read<int>('locked') != 0,
           hasOpenRateItem: r.read<int>('ask') != 0,
+          pair: _restorePairOf(r),
         ),
     ];
   });
+
+  /// T-375 (FU-457): sources whose amount the user typed or said.
+  static const Set<String> _userTypedSources = {'manual', 'voice'};
+
+  static RestorePair? _restorePairOf(QueryRow r) {
+    final id = r.readNullable<String>('pair_id');
+    if (id == null) return null;
+    final otherId = r.readNullable<String>('other_id');
+    final code = r.readNullable<String>('other_currency');
+    return RestorePair(
+      id: id,
+      kind: r.read<String>('pair_kind'),
+      otherId: otherId,
+      otherAccountId: r.readNullable<String>('other_account'),
+      otherCurrency: code == null ? null : Currency.tryOf(code),
+      otherOccurredAtMs: r.readNullable<int>('other_at'),
+      otherTzOffsetMin: r.readNullable<int>('other_tz'),
+    );
+  }
+
+  @override
+  Future<void> setTransferPairKind(String pairId, String kind) => guardWrite(
+    () => _db.customUpdate(
+      'UPDATE transfer_pairs SET kind = ?2 WHERE id = ?1',
+      variables: [Variable.withString(pairId), Variable.withString(kind)],
+      updates: {_db.transferPairs},
+    ),
+  );
 
   static Money? _moneyOrNull(int? minor, String? currency) =>
       minor == null || currency == null
@@ -483,17 +525,19 @@ final class DriftIngestStore implements IngestStorePort {
   }) {
     final a = amount.toStorage();
     final o = original?.toStorage();
-    return _txns.updateById(
-      txnId,
-      TransactionsCompanion(
-        amountMinor: Value(a.minor),
-        currency: Value(a.currency),
-        originalAmountMinor: Value(o?.minor),
-        originalCurrency: Value(o?.currency),
-        amountEstimated: Value(estimated ? 1 : 0),
-        fxRateE9: Value(rateE9),
-        fxRateSource: Value(rateSource?.code),
-        updatedAt: Value(atMs),
+    return guardWrite(
+      () => _txns.updateById(
+        txnId,
+        TransactionsCompanion(
+          amountMinor: Value(a.minor),
+          currency: Value(a.currency),
+          originalAmountMinor: Value(o?.minor),
+          originalCurrency: Value(o?.currency),
+          amountEstimated: Value(estimated ? 1 : 0),
+          fxRateE9: Value(rateE9),
+          fxRateSource: Value(rateSource?.code),
+          updatedAt: Value(atMs),
+        ),
       ),
     );
   }

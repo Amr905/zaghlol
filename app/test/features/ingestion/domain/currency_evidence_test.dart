@@ -166,15 +166,17 @@ void main() {
       Money? original,
       bool estimated = false,
       FxRateSource? source,
-      bool verified = false,
+      bool typed = false,
       bool locked = false,
+      bool exchange = false,
     }) => RestoreRow(
       amount: amount,
       original: original,
       estimated: estimated,
       rateSource: source,
-      userVerified: verified,
       locked: locked,
+      userTyped: typed,
+      exchangeLeg: exchange,
     );
 
     test('a daily estimate whose original is the new currency is native', () {
@@ -207,7 +209,8 @@ void main() {
       expect((p as RestoreConvert).foreign, m(usd, 3100));
     });
 
-    test('a plain foreign row is converted; a verified one only asked', () {
+    test('a plain foreign row is converted (categorised or not, FU-457); a '
+        'user-typed one only asked', () {
       expect(
         (restorePlanOf(
           row(m(usd, 3100)),
@@ -217,7 +220,7 @@ void main() {
         m(usd, 3100),
       );
       final v = restorePlanOf(
-        row(m(usd, 3100), verified: true),
+        row(m(usd, 3100), typed: true),
         to: egp,
         home: egp,
       );
@@ -251,6 +254,51 @@ void main() {
         home: egp,
       );
       expect((locked as RestoreKeep).askRate, isTrue);
+    });
+  });
+
+  group('T-375: exchange legs and pair kinds', () {
+    test('an exchange leg inside the account is kept, with no item', () {
+      final p = restorePlanOf(
+        RestoreRow(
+          amount: m(usd, 10000),
+          original: null,
+          estimated: false,
+          rateSource: null,
+          locked: false,
+          exchangeLeg: true,
+        ),
+        to: egp,
+        home: egp,
+      );
+      expect((p as RestoreKeep).askRate, isFalse);
+      expect(p.resolveAsk, isFalse);
+    });
+
+    test('legs in two currencies: cross_currency; one currency again: a '
+        'cross_currency pair becomes manual; one-sided: unchanged', () {
+      expect(
+        pairKindAfterRestore('auto', leg: egp, other: usd),
+        'cross_currency',
+      );
+      expect(
+        pairKindAfterRestore('card_settlement', leg: egp, other: usd),
+        'cross_currency',
+      );
+      expect(
+        pairKindAfterRestore('cross_currency', leg: egp, other: usd),
+        isNull,
+      );
+      expect(
+        pairKindAfterRestore('cross_currency', leg: egp, other: egp),
+        'manual',
+      );
+      expect(pairKindAfterRestore('auto', leg: egp, other: egp), isNull);
+      expect(pairKindAfterRestore('auto', leg: egp, other: null), isNull);
+      expect(
+        pairKindAfterRestore('fx_conversion', leg: egp, other: usd),
+        isNull,
+      );
     });
   });
 
