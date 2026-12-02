@@ -11,8 +11,10 @@
 //   exactly when it is in one (or is a one-sided own-account leg).
 // - Nothing is paired on doubt: more than one possible match on either side
 //   goes to the review queue (`transfer_ambiguous`); a cross-currency
-//   match is only ever a suggestion (`fx_pair_suggestion`); no amount or
-//   currency is changed, converted or merged.
+//   match is only ever a suggestion (`fx_pair_suggestion`), except a leg
+//   converted at ingest whose original exactly equals the other leg's
+//   amount (T-377, FU-468: one candidate each side, both bank messages);
+//   no amount or currency is changed, converted or merged.
 // - Unlinking clears the flag on both legs in the same transaction.
 // - Only `posted` transfer legs take part; soft-deleted rows never do.
 //
@@ -101,6 +103,10 @@ typedef _Row = ({
   int amountMinor,
   int occurredAt,
   int offsetMin,
+  // T-377 (FU-468): the row's original amount (null: none) and source.
+  int? originalMinor,
+  String? originalCurrency,
+  String source,
 });
 
 class TransferPairingUseCase {
@@ -132,6 +138,9 @@ class TransferPairingUseCase {
   final PricesDao _prices;
   final ReviewItemsDao _reviews;
   final TransferPairsDao _pairs;
+
+  /// T-377 (FU-468): sources of a leg read from a bank message.
+  static const Set<String> _messageSources = {'sms', 'notification'};
 
   /// Most legs one candidate read returns.
   static const int _poolLimit = 100;
@@ -292,6 +301,9 @@ class TransferPairingUseCase {
           amountMinor: stored.minor,
           occurredAt: at,
           offsetMin: tzOffsetMin,
+          originalMinor: null,
+          originalCurrency: null,
+          source: 'manual',
         ));
       }
       final kind = fromAccountId == toAccountId
@@ -577,6 +589,33 @@ class TransferPairingUseCase {
       }
     }
 
+    // T-377 (FU-468, D-101 2): a leg stored converted whose original is
+    // exactly the other leg's amount (or the reverse), both from bank
+    // messages, one candidate on each side, in the same-currency window:
+    // as strong as a same-currency match, so paired as cross_currency.
+    if (_messageSources.contains(self.source)) {
+      final no = await _dismissedFx(txnId);
+      final exact = decideExactOriginal(leg, [
+        for (final r in pool.values)
+          if (_messageSources.contains(r.source) && !no.contains(r.id))
+            legOf(r),
+      ]);
+      if (exact case PairWith(:final counterpart)) {
+        final other = pool[counterpart.id]!;
+        final o = self.isOut ? self : other;
+        final i = self.isOut ? other : self;
+        const kind = TransferPairKind.crossCurrency;
+        final pairId = await _writePair(o, i, kind, now);
+        await _resolveReviews([o.id, i.id], 'paired', now);
+        return PairingResult(
+          PairingStatus.paired,
+          pairId: pairId,
+          pairKind: kind,
+          event: await _event(schedule, [o, i]),
+        );
+      }
+    }
+
     // Cross-currency candidates are suggestions only.
     final wide = await _freeLegs(
       self,
@@ -858,6 +897,9 @@ class TransferPairingUseCase {
     amountMinor: r.amountMinor,
     occurredAt: r.occurredAt,
     offsetMin: r.occurredTzOffsetMin,
+    originalMinor: r.originalAmountMinor,
+    originalCurrency: r.originalCurrency,
+    source: r.source,
   );
 
   /// T-266: the account each live linked debit card counts on (card id ->
@@ -880,7 +922,15 @@ class TransferPairingUseCase {
     isOut: r.isOut,
     amount: Money(Currency.of(r.currency), r.amountMinor),
     occurredAt: DateTime.fromMillisecondsSinceEpoch(r.occurredAt, isUtc: true),
+    original: _originalOf(r),
   );
+
+  /// The original amount of [r], or null when none (or not valid money).
+  static Money? _originalOf(_Row r) {
+    final m = r.originalMinor;
+    final c = r.originalCurrency;
+    return m == null || c == null ? null : Money.tryFromStorage(m, c);
+  }
 
   /// A live transfer leg by id (posted unless [anyStatus]).
   Future<_Row?> _legRow(String id, {bool anyStatus = false}) async {
@@ -905,7 +955,8 @@ class TransferPairingUseCase {
     final rows = await _db
         .customSelect(
           'SELECT t.id, t.account_id, t.direction, t.currency, '
-          't.amount_minor, t.occurred_at, t.occurred_tz_offset_min '
+          't.amount_minor, t.occurred_at, t.occurred_tz_offset_min, '
+          't.original_amount_minor, t.original_currency, t.source '
           'FROM transactions t '
           'LEFT JOIN transfer_pairs p ON p.id = t.transfer_pair_id '
           'WHERE t.deleted_at IS NULL AND t.status = \'posted\' '
@@ -935,6 +986,9 @@ class TransferPairingUseCase {
             amountMinor: r.read<int>('amount_minor'),
             occurredAt: r.read<int>('occurred_at'),
             offsetMin: r.read<int>('occurred_tz_offset_min'),
+            originalMinor: r.readNullable<int>('original_amount_minor'),
+            originalCurrency: r.readNullable<String>('original_currency'),
+            source: r.read<String>('source'),
           ),
     };
   }

@@ -305,14 +305,17 @@ class SalaryService {
         14 * 3600000;
     final rows = await _db
         .customSelect(
-          'SELECT id, amount_minor, currency, occurred_at, '
+          'SELECT id, amount_minor, currency, original_amount_minor, '
+          'original_currency, occurred_at, '
           'occurred_tz_offset_min, merchant_raw, counterparty_value, note '
           'FROM transactions '
           "WHERE deleted_at IS NULL AND status = 'posted' "
           'AND is_internal = 0 AND transfer_pair_id IS NULL '
           "AND ${accountCountsSql('transactions')} "
           "AND source <> 'manual' "
-          "AND direction IN ('income', 'transfer_in') AND currency = ?1 "
+          "AND direction IN ('income', 'transfer_in') "
+          // T-377 (FU-469): or converted (≈) from the expected currency.
+          'AND (currency = ?1 OR original_currency = ?1) '
           'AND occurred_at >= ?2 AND occurred_at <= ?3 '
           'ORDER BY occurred_at',
           variables: [
@@ -334,8 +337,13 @@ class SalaryService {
         r.read<String>('currency'),
       );
       if (amount == null) continue;
+      final oMinor = r.readNullable<int>('original_amount_minor');
+      final oCode = r.readNullable<String>('original_currency');
       final c = SalaryCandidate(
         amount: amount,
+        original: oMinor == null || oCode == null
+            ? null
+            : Money.tryFromStorage(oMinor, oCode),
         localDate: CivilDate.fromLocalMs(
           r.read<int>('occurred_at'),
           r.read<int>('occurred_tz_offset_min'),
@@ -349,10 +357,12 @@ class SalaryService {
       // "It arrived" is the user's question about the plan, which may be out
       // of date: any credit of at least half the plan, in the window and the
       // same currency, is offered ("is this it?"), never tied silently.
+      final inExpected = c.amountIn(expected.currency);
       final looseHit =
           loose &&
+          inExpected != null &&
           salaryInWindow(anchor, c.localDate) &&
-          amount.minor * 2 >= expected.minor;
+          inExpected.minor * 2 >= expected.minor;
       if (looseHit ||
           salaryMatches(anchor: anchor, expected: expected, credit: c)) {
         return SalaryFoundExisting(id, amount);

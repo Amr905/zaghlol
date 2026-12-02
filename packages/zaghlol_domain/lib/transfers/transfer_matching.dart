@@ -6,7 +6,8 @@
 // Money rules: amounts are integer minor units; same-currency pairs need the
 // exact same amount; a cross-currency conversion uses integer arithmetic only
 // (BigInt, rate as an integer of 1e-9 units) and is a suggestion, never an
-// automatic pair.
+// automatic pair. T-377 (FU-468): the one exception is an exact match of a
+// converted leg's original amount with the other leg's stored amount.
 
 import '../money/currency.dart';
 import '../money/money.dart';
@@ -33,6 +34,7 @@ final class TransferLeg {
     required this.isOut,
     required this.amount,
     required this.occurredAt,
+    this.original,
   });
 
   final String id;
@@ -46,6 +48,11 @@ final class TransferLeg {
 
   /// UTC instant.
   final DateTime occurredAt;
+
+  /// T-377 (FU-468): the amount the message stated in another currency,
+  /// when the leg was stored converted into its account's currency (the
+  /// row's `original_amount`); null otherwise.
+  final Money? original;
 }
 
 /// What to do with a leg that was just stored.
@@ -121,6 +128,52 @@ SameCurrencyOutcome decideSameCurrency(
     return AmbiguousMatch(
       ([other.id, ...reverse.map((c) => c.id)]..sort()).toSet().toList(),
     );
+  }
+  return PairWith(other);
+}
+
+/// T-377 (FU-468, D-101 2): legs in [pool] that are the other half of
+/// [leg] by an exact original amount: opposite direction, another account,
+/// another stored currency, within [transferPairWindow], and one leg's
+/// [TransferLeg.original] equal (currency and minor units) to the other
+/// leg's stored amount. Sorted by id.
+List<TransferLeg> exactOriginalCandidates(
+  TransferLeg leg,
+  Iterable<TransferLeg> pool,
+) {
+  if (leg.amount.minor <= 0) return const [];
+  return [
+    for (final c in pool)
+      if (c.id != leg.id &&
+          c.isOut != leg.isOut &&
+          c.accountId != leg.accountId &&
+          c.amount.minor > 0 &&
+          c.amount.currency != leg.amount.currency &&
+          (leg.original == c.amount || c.original == leg.amount) &&
+          _within(leg, c, transferPairWindow))
+        c,
+  ]..sort(_byId);
+}
+
+/// T-377 (FU-468): pairs [leg] as a cross-currency transfer only when
+/// exactly one leg of [pool] matches it by [exactOriginalCandidates] and
+/// [leg] is that leg's only match too. Anything else is [NoMatch] (the
+/// caller then offers a suggestion as for any two-currency pair); this
+/// never reports [AmbiguousMatch].
+SameCurrencyOutcome decideExactOriginal(
+  TransferLeg leg,
+  Iterable<TransferLeg> pool,
+) {
+  final all = [
+    for (final c in pool)
+      if (c.id != leg.id) c,
+  ];
+  final candidates = exactOriginalCandidates(leg, all);
+  if (candidates.length != 1) return const NoMatch();
+  final other = candidates.single;
+  final reverse = exactOriginalCandidates(other, [...all, leg]);
+  if (reverse.length != 1 || reverse.single.id != leg.id) {
+    return const NoMatch();
   }
   return PairWith(other);
 }

@@ -172,24 +172,41 @@ final class SalaryCandidate {
     required this.amount,
     required this.localDate,
     required this.keyword,
+    this.original,
   });
 
   final Money amount;
   final CivilDate localDate;
 
+  /// T-377 (FU-469, D-101 2): the amount the bank stated in another
+  /// currency when the credit was stored converted (≈) into its account's
+  /// currency; null otherwise.
+  final Money? original;
+
+  /// The credit in [currency] without any conversion: its stored amount,
+  /// else its original, else null.
+  Money? amountIn(Currency currency) {
+    if (amount.currency == currency) return amount;
+    final o = original;
+    return o != null && o.currency == currency ? o : null;
+  }
+
   /// [salaryLooksLikeSalary] of its description fields.
   final bool keyword;
 }
 
-/// Window, currency and (amount close or keyword) against one anchor.
+/// Window, currency and (amount close or keyword) against one anchor. The
+/// credit is read in [expected]'s currency: its stored amount, or since
+/// T-377 (FU-469) its original when it was converted from that currency.
 bool salaryMatches({
   required CivilDate anchor,
   required Money expected,
   required SalaryCandidate credit,
 }) {
-  if (credit.amount.currency != expected.currency) return false;
+  final actual = credit.amountIn(expected.currency);
+  if (actual == null) return false;
   if (!salaryInWindow(anchor, credit.localDate)) return false;
-  return credit.keyword || salaryAmountClose(expected, credit.amount);
+  return credit.keyword || salaryAmountClose(expected, actual);
 }
 
 /// A transaction tied to a salary anchor.

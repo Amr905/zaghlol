@@ -132,6 +132,10 @@ abstract interface class IngestStorePort {
   /// stays linked).
   Future<void> setTransferPairKind(String pairId, String kind);
 
+  /// T-377 (FU-471): the transfer pair [txnId] is a leg of, with its other
+  /// leg (a deleted other leg reads as none), or null when it has none.
+  Future<RestorePair?> transferPairOf(String txnId);
+
   /// T-372: writes every FX column of [txnId] as given (null clears): the
   /// amount and currency, the original, `amount_estimated`, the rate and
   /// its source. Returns rows changed.

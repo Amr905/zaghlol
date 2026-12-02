@@ -10,8 +10,9 @@
 // - Totals only ever read `transactions`. The expected salary is not a row,
 //   and a merge leaves exactly one live row (the captured one), so income is
 //   neither lost nor doubled.
-// - Nothing is converted: the currency must be the same. Doubt (two manual
-//   entries or no clear match) never merges.
+// - Nothing is converted: the currency must be the same, on the credit's
+//   stored amount or (T-377, FU-469) on the original it was converted from.
+//   Doubt (two manual entries or no clear match) never merges.
 // - The captured credit is never edited beyond a category it did not have
 //   and a note it did not have; its amount, time and message stay as read.
 //
@@ -171,8 +172,15 @@ class SalaryMatching {
     if (plan == null && !state.entries.any((e) => !e.captured)) return none;
     final amount = Money.tryFromStorage(row.amountMinor, row.currency);
     if (amount == null) return none;
+    // T-377 (FU-469): a credit converted (≈) from the plan's currency is
+    // matched on its original amount; nothing is converted here.
+    final original =
+        row.originalAmountMinor == null || row.originalCurrency == null
+        ? null
+        : Money.tryFromStorage(row.originalAmountMinor!, row.originalCurrency!);
     final credit = SalaryCandidate(
       amount: amount,
+      original: original,
       localDate: CivilDate.fromLocalMs(row.occurredAt, row.occurredTzOffsetMin),
       keyword: salaryLooksLikeSalary([
         row.merchantRaw,

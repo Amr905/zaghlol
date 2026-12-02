@@ -500,6 +500,27 @@ final class DriftIngestStore implements IngestStorePort {
   }
 
   @override
+  Future<RestorePair?> transferPairOf(String txnId) => guardRead(() async {
+    final r = await _db
+        .customSelect(
+          'SELECT p.id AS pair_id, p.kind AS pair_kind, ox.id AS other_id, '
+          'ox.account_id AS other_account, ox.currency AS other_currency, '
+          'ox.occurred_at AS other_at, '
+          'ox.occurred_tz_offset_min AS other_tz '
+          'FROM transfer_pairs p '
+          'LEFT JOIN transactions ox ON ox.deleted_at IS NULL AND ox.id = '
+          'CASE WHEN p.out_txn_id = ?1 THEN p.in_txn_id '
+          'ELSE p.out_txn_id END '
+          'WHERE p.out_txn_id = ?1 OR p.in_txn_id = ?1 '
+          'ORDER BY p.id LIMIT 1',
+          variables: [Variable.withString(txnId)],
+          readsFrom: {_db.transactions, _db.transferPairs},
+        )
+        .getSingleOrNull();
+    return r == null ? null : _restorePairOf(r);
+  });
+
+  @override
   Future<void> setTransferPairKind(String pairId, String kind) => guardWrite(
     () => _db.customUpdate(
       'UPDATE transfer_pairs SET kind = ?2 WHERE id = ?1',
