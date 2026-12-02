@@ -38,6 +38,47 @@ final RegExp _accountIdPattern = RegExp(
 String _escapeId(String id) => id.replaceAll('%', '%25').replaceAll(',', '%2C');
 String _unescapeId(String s) => s.replaceAll('%2C', ',').replaceAll('%25', '%');
 
+/// T-372: the `settings.key` of [Settings.accountCurrencyAssumed] (ingestion
+/// reads and writes the row inside its own transaction).
+const String accountCurrencyAssumedKey = 'account_currency_assumed';
+
+final RegExp _currencyCodePattern = RegExp(r'^[A-Z]{3}$');
+
+/// T-372: the codec of [Settings.accountCurrencyAssumed]: `id=CUR` pairs
+/// joined by `,`, sorted, with `%`, `,` and `=` escaped in the id. At most
+/// [maxEntries]; a stored text that doesn't decode reads as empty (nothing
+/// assumed, so nothing is ever corrected: the safe side).
+abstract final class AccountCurrencyAssumedCodec {
+  static const int maxEntries = 300;
+
+  static String _esc(String id) => _escapeId(id).replaceAll('=', '%3D');
+  static String _unesc(String s) => _unescapeId(s.replaceAll('%3D', '='));
+
+  static Map<String, String>? decode(String s) {
+    if (s.isEmpty) return <String, String>{};
+    final out = <String, String>{};
+    final parts = s.split(',');
+    if (parts.length > maxEntries) return null;
+    for (final p in parts) {
+      final eq = p.indexOf('=');
+      if (eq <= 0) return null;
+      final id = _unesc(p.substring(0, eq));
+      final code = p.substring(eq + 1);
+      if (id.isEmpty ||
+          id.length > 64 ||
+          !_currencyCodePattern.hasMatch(code)) {
+        return null;
+      }
+      out[id] = code;
+    }
+    return out;
+  }
+
+  static String encode(Map<String, String> v) => ([
+    for (final e in v.entries) '${_esc(e.key)}=${e.value}',
+  ]..sort()).join(',');
+}
+
 /// The settings. Defaults are the SRS assumptions named beside them.
 abstract final class Settings {
   static final language = SettingKey.enumeration(
@@ -358,6 +399,18 @@ abstract final class Settings {
       return parts.toSet();
     },
     encode: (v) => ([for (final id in v) _escapeId(id)]..sort()).join(','),
+  );
+
+  /// T-372 (D-100 1): accounts and cards whose currency ingestion assumed
+  /// (first seen through a foreign-only purchase), as `id → currency code`.
+  /// Written only by ingestion, in its write transaction. An entry counts
+  /// only while the account's currency still equals it. See
+  /// [AccountCurrencyAssumedCodec].
+  static final accountCurrencyAssumed = SettingKey.custom<Map<String, String>>(
+    accountCurrencyAssumedKey,
+    byDefault: const <String, String>{},
+    decode: AccountCurrencyAssumedCodec.decode,
+    encode: AccountCurrencyAssumedCodec.encode,
   );
 
   /// T-279 (D-86): foreign-currency budget offers already shown or dismissed,

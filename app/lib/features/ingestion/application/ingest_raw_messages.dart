@@ -25,11 +25,14 @@ import 'package:zaghlol_parsing/zaghlol_parsing.dart' hide CategorySource;
 import '../../../core/db/daos/review_items_dao.dart'
     show ReviewKind, ReviewReason;
 import '../../../core/db/db_errors.dart';
+import '../../../core/settings/settings_keys.dart'
+    show AccountCurrencyAssumedCodec;
 import '../../accounts/domain/account.dart';
 import '../../accounts/domain/accounts_repository.dart';
 import '../../categorization/domain/categorize_input.dart';
 import '../../transactions/domain/transaction.dart';
 import '../domain/body_hash.dart';
+import '../domain/currency_evidence.dart';
 import '../domain/ingest_policy.dart';
 import '../domain/ingest_ports.dart';
 import '../domain/ingest_records.dart';
@@ -201,6 +204,7 @@ final class IngestRawMessages {
           ctx,
           _LabelLanguage.of(ctx.language),
           categorizer,
+          prepared,
         );
         for (final p in prepared) {
           if (state.outcomes.containsKey(p.m.deliveryId)) continue;
@@ -341,6 +345,7 @@ final class IngestRawMessages {
           ctx,
           _LabelLanguage.of(ctx.language),
           categorizer,
+          [p],
         );
         final local = _Changes();
         try {
@@ -1188,11 +1193,26 @@ final class IngestRawMessages {
 
     // (8) Account.
     final home = _homeOf(inst);
-    final account = await _resolve(
+    // T-372 (D-100 1): a card first seen through a foreign-only purchase
+    // takes its currency from the run's other messages of the same card.
+    final NewAccountCurrency? choice =
+        home != null &&
+            isForeignOnly(
+              home: home,
+              direction: direction,
+              amount: amount,
+              original: f.originalAmount,
+              balance: f.balance,
+              available: f.available,
+            )
+        ? newAccountCurrencyOf(home, _runEvidence(b, p, inst, f.last4))
+        : null;
+    final (resolved, created) = await _resolveWithCreated(
       local,
       institution: inst,
       last4: f.last4,
-      currency: _newAccountCurrency(home, f, amount, direction),
+      currency:
+          choice?.currency ?? _newAccountCurrency(home, f, amount, direction),
       label: labels.institutionLabel(_pipeline.registry, inst),
       kind: inferAccountKind(
         event: r.event.wire,
@@ -1200,6 +1220,29 @@ final class IngestRawMessages {
         hasLast4: f.last4 != null,
       ),
     );
+    var account = resolved;
+    if (created) {
+      if (choice != null && choice.assumed) {
+        await _assume(account.id, account.defaultCurrency);
+      }
+    } else {
+      // T-372: this message may show that an assumed currency is wrong;
+      // corrected before the purchase is planned in it.
+      final corrected = await _maybeCorrect(
+        local,
+        account.id,
+        currencyEvidenceOf(
+          home: home,
+          direction: direction,
+          amount: amount,
+          original: f.originalAmount,
+          balance: f.balance,
+          available: f.available,
+          atMs: occurredMs,
+        ),
+      );
+      if (corrected) account = await _accounts.byId(account.id) ?? account;
+    }
     // (8b) T-309 (D-97): stored in the account's currency.
     final fx = await _fxPlan(
       account,
@@ -1385,6 +1428,239 @@ final class IngestRawMessages {
     return f.balance?.currency ?? f.available?.currency ?? home;
   }
 
+  // ---------------------------------------------------------------------
+  // T-372 (D-100 1): an account's currency from evidence.
+
+  /// What the run's other messages of card [last4] at [inst] say about its
+  /// currency (balances, limits, billed amounts, plain amounts). [self] is
+  /// left out (its own amount is the ambiguous one).
+  List<CurrencyEvidence> _runEvidence(
+    _BatchScope b,
+    _Prepared self,
+    String inst,
+    String? last4,
+  ) {
+    final home = _homeOf(inst);
+    final want = _last4Key(last4);
+    final out = <CurrencyEvidence>[];
+    for (final o in b.prepared) {
+      if (identical(o, self)) continue;
+      final r = o.result;
+      if (r is! ParseParsed || r.institutionCode != inst) continue;
+      final f = r.fields;
+      if (_last4Key(f.last4) != want) continue;
+      final TxnDirection? direction;
+      switch (dispositionOf(r.event, r.direction)) {
+        case CreateTxn(direction: final d):
+          direction = d;
+        case BalanceOnlyEvent():
+          direction = null;
+        default:
+          continue;
+      }
+      final e = currencyEvidenceOf(
+        home: home,
+        direction: direction,
+        amount: f.amount,
+        original: f.originalAmount,
+        balance: f.balance,
+        available: f.available,
+        atMs: _occurred(f.occurredAt).$1,
+      );
+      if (e != null) out.add(e);
+    }
+    return out;
+  }
+
+  static String? _last4Key(String? last4) {
+    if (last4 == null) return null;
+    final t = normalizeDigits(last4.trim());
+    return t.isEmpty ? null : t;
+  }
+
+  /// Records that [accountId] was created in an assumed [currency]. A full
+  /// map leaves it out (never corrected later: the safe side).
+  Future<void> _assume(String accountId, Currency currency) async {
+    final map = Map<String, String>.of(await _store.assumedCurrencies());
+    if (map.length >= AccountCurrencyAssumedCodec.maxEntries) return;
+    map[accountId] = currency.code;
+    await _store.writeAssumedCurrencies(map, atMs: _nowMs());
+  }
+
+  /// D-100 (1): when strong [evidence] contradicts the currency the app
+  /// assumed for [accountId] and the user has not set it, the account's
+  /// currency is corrected and its purchases re-stored (in this message's
+  /// savepoint). Agreeing strong evidence confirms it (the flag is
+  /// dropped). True when the currency changed.
+  Future<bool> _maybeCorrect(
+    _Changes local,
+    String accountId,
+    CurrencyEvidence? evidence,
+  ) async {
+    if (evidence == null || !evidence.isStrong) return false;
+    final assumed = await _store.assumedCurrencies();
+    final code = assumed[accountId];
+    if (code == null) return false;
+    final now = _nowMs();
+    final map = Map<String, String>.of(assumed)..remove(accountId);
+    final facts = await _store.accountCurrencyFacts(accountId);
+    final to = evidence.currency;
+    if (facts == null ||
+        facts.userOwned ||
+        facts.currency != code ||
+        to.code == code) {
+      // The user owns it, it changed since, or the evidence agrees.
+      await _store.writeAssumedCurrencies(map, atMs: now);
+      return false;
+    }
+    await _store.setAccountCurrency(accountId, to.code, atMs: now);
+    await _store.writeAssumedCurrencies(map, atMs: now);
+    await _store.insertResolvedReview(
+      id: _newId(),
+      kind: ReviewKind.lowConfidence,
+      resolution: ReviewReason.accountCurrencyCorrectedResolution,
+      atMs: now,
+      payload: {
+        'reason': ReviewReason.accountCurrencyCorrected,
+        'accountId': accountId,
+        'from': code,
+        'to': to.code,
+      },
+    );
+    final inst = facts.institutionCode;
+    await _restoreRows(
+      local,
+      accountId,
+      to: to,
+      home: inst == null ? null : _homeOf(inst),
+    );
+    local.accounts.add(accountId);
+    return true;
+  }
+
+  /// The T-309 rules applied again to the stored purchases and refunds of
+  /// [accountId], whose currency is now [to] (see [restorePlanOf]). Every
+  /// changed row gets a resolved `fxRestored` audit item with its old
+  /// values; nothing is deleted.
+  Future<void> _restoreRows(
+    _Changes local,
+    String accountId, {
+    required Currency to,
+    required Currency? home,
+  }) async {
+    final now = _nowMs();
+    final rates = <String, int?>{};
+    Future<int?> rateOf(Currency from) async {
+      if (rates.containsKey(from.code)) return rates[from.code];
+      final rate = await _store.dailyRateE9(
+        base: from.code,
+        quote: to.code,
+        notBeforeMs: now - _fxRateMaxAgeMs,
+      );
+      return rates[from.code] = rate;
+    }
+
+    for (final row in await _store.restoreCandidates(accountId)) {
+      final plan = restorePlanOf(
+        RestoreRow(
+          amount: row.amount,
+          original: row.original,
+          estimated: row.estimated,
+          rateSource: row.rateSource,
+          userVerified: row.userVerified,
+          locked: row.locked,
+        ),
+        to: to,
+        home: home,
+      );
+      Money amount;
+      Money? original;
+      var estimated = false;
+      int? rateE9;
+      FxRateSource? source;
+      var ask = false;
+      switch (plan) {
+        case RestoreKeep(:final askRate, :final resolveAsk):
+          if (askRate && !row.hasOpenRateItem) {
+            await _askRate(row.id, to);
+          } else if (resolveAsk && row.hasOpenRateItem) {
+            await _answerRate(row.id, now);
+          }
+          continue;
+        case RestoreNative(amount: final native):
+          amount = native;
+        case RestoreConvert(:final foreign):
+          final rate = await rateOf(foreign.currency);
+          final converted = rate == null
+              ? null
+              : convertAtRate(foreign, to, rate);
+          if (rate == null || converted == null) {
+            amount = foreign;
+            ask = true;
+          } else {
+            amount = converted;
+            original = foreign;
+            estimated = true;
+            rateE9 = rate;
+            source = FxRateSource.daily;
+          }
+      }
+      final same =
+          amount == row.amount &&
+          original == row.original &&
+          estimated == row.estimated &&
+          rateE9 == row.rateE9 &&
+          source == row.rateSource;
+      if (!same) {
+        await _store.restoreFx(
+          row.id,
+          amount: amount,
+          original: original,
+          estimated: estimated,
+          rateE9: rateE9,
+          rateSource: source,
+          atMs: now,
+        );
+        await _store.insertResolvedReview(
+          id: _newId(),
+          kind: ReviewKind.lowConfidence,
+          resolution: ReviewReason.fxRestoredResolution,
+          atMs: now,
+          txnId: row.id,
+          payload: {
+            'reason': ReviewReason.fxRestored,
+            'previousAmount': row.amount.toJson(),
+            'previousOriginal': ?row.original?.toJson(),
+            'rateE9': ?row.rateE9,
+            'rateSource': ?row.rateSource?.code,
+          },
+        );
+        local.txn(row.id, accountId, row.occurredAtMs, row.tzOffsetMin);
+      }
+      if (ask && !row.hasOpenRateItem) {
+        await _askRate(row.id, to);
+      } else if (!ask && row.hasOpenRateItem && amount.currency == to) {
+        await _answerRate(row.id, now);
+      }
+      if (!same) await _runHooks(row.id, accountId, inserted: false);
+    }
+  }
+
+  /// The «ما عرفناش السعر» item of [txnId] (the account is in [currency]).
+  Future<void> _askRate(String txnId, Currency currency) => _review(
+    kind: ReviewKind.lowConfidence,
+    txnId: txnId,
+    payload: {'reason': ReviewReason.fxRateMissing, 'currency': currency.code},
+  );
+
+  Future<void> _answerRate(String txnId, int now) =>
+      _store.resolveOpenReviewsOf(
+        txnId: txnId,
+        reason: ReviewReason.fxRateMissing,
+        resolution: ReviewReason.fxRateMissingAccountResolution,
+        atMs: now,
+      );
+
   /// How a purchase is stored on [account]: in the account's currency, the
   /// bank's amount when the message has it (exact, rate implied), else
   /// converted at the daily rate (estimated). No usable rate: as the
@@ -1458,6 +1734,9 @@ final class IngestRawMessages {
   }) async {
     final f = r.fields;
     final inst = r.institutionCode;
+    // The message states the bank's billed amount for [foreign].
+    final billed =
+        f.originalAmount == foreign && f.amount?.currency != foreign.currency;
     final found = await _store.foreignTwinCandidates(
       institution: inst,
       direction: direction.code,
@@ -1467,19 +1746,27 @@ final class IngestRawMessages {
       toMs: occurredMs + kPendingWindowMs,
       // FU-416: only a message with the bank's billed amount can convert a
       // row kept in the purchase's currency.
-      includeRateMissing:
-          f.originalAmount == foreign && f.amount?.currency != foreign.currency,
+      includeRateMissing: billed,
     );
     final source = p.txnSource!.code;
+    // T-372: a copy of a message already merged into the row (e.g. the
+    // notification of the bank's confirming SMS) is the same purchase.
+    bool nearCopy(TxnCandidate c) {
+      final rx = c.copyRxMs;
+      return rx != null &&
+          (p.m.receivedAtMs - rx).abs() <= kCrossChannelWindowMinutes * 60000;
+    }
+
     bool crossChannel(TxnCandidate c) =>
         c.source != source &&
         statusClassOf(c.status) == statusClassOf(status) &&
-        withinCrossChannelWindow(
-          occurredA: occurredMs,
-          occurredB: c.occurredAtMs,
-          receivedA: p.m.receivedAtMs,
-          receivedB: c.rawReceivedAtMs,
-        );
+        (withinCrossChannelWindow(
+              occurredA: occurredMs,
+              occurredB: c.occurredAtMs,
+              receivedA: p.m.receivedAtMs,
+              receivedB: c.rawReceivedAtMs,
+            ) ||
+            nearCopy(c));
     bool settles(TxnCandidate c) {
       if (c.isDeleted) return false;
       if (c.status == TxnStatus.pending && status == TxnStatus.posted) {
@@ -1493,18 +1780,43 @@ final class IngestRawMessages {
       return false;
     }
 
-    final matches = [
+    // T-372 (D-100 4, FU-417): the same sender later confirms a posted
+    // estimate (or a row kept with no rate) with the bank's amount: same
+    // card exactly, both posted, the estimate at most 7 days older. A
+    // deleted row counts (the message folds into it; it is never changed).
+    bool confirms(TxnCandidate c) =>
+        billed &&
+        c.source == source &&
+        c.status == TxnStatus.posted &&
+        status == TxnStatus.posted &&
+        ((c.amountEstimated && c.fxRateSource == FxRateSource.daily) ||
+            c.fxRateMissing) &&
+        _last4Key(f.last4) == _last4Key(c.accountLast4) &&
+        c.occurredAtMs <= occurredMs + kPendingSlackMs &&
+        c.occurredAtMs >= occurredMs - kPendingWindowMs;
+
+    bool sameCard(TxnCandidate c) =>
+        last4Compatible(f.last4, c.accountLast4) &&
+        merchantCompatible(merchantNorm, c.merchantNorm);
+    var matches = [
       for (final c in found)
-        if (last4Compatible(f.last4, c.accountLast4) &&
-            merchantCompatible(merchantNorm, c.merchantNorm) &&
-            (crossChannel(c) || settles(c)))
-          c,
+        if (sameCard(c) && (crossChannel(c) || settles(c))) c,
     ];
+    // A copy or a settle is the stronger tie: the confirmation rule is
+    // tried only when neither matched.
+    var confirmation = false;
+    if (matches.isEmpty) {
+      matches = [
+        for (final c in found)
+          if (sameCard(c) && confirms(c)) c,
+      ];
+      confirmation = matches.length == 1;
+    }
     if (matches.length != 1) {
       return (null, [for (final c in matches) c.id]);
     }
     final target = matches.single;
-    final isCopy = crossChannel(target);
+    final isCopy = !confirmation && crossChannel(target);
     if (isCopy &&
         await _store.hasCrossChannelCopy(
           target.id,
@@ -1539,6 +1851,11 @@ final class IngestRawMessages {
       await _markCopy(p, rawId, target.id, statusClass: _markClass(status));
       local.diag(IngestDiag.mergeCrossChannel);
       return (IngestMergedCrossChannel(target.id), const <String>[]);
+    }
+    if (confirmation) {
+      // The mark links this message to the row, so its copy on another
+      // channel merges here too (`copyRxMs`).
+      await _markCopy(p, rawId, target.id, statusClass: _markClass(status));
     }
     local.diag(IngestDiag.mergePending);
     return (IngestMergedPending(target.id), const <String>[]);
@@ -1576,11 +1893,22 @@ final class IngestRawMessages {
         ? amount
         : null;
     final rate = billed == null ? null : impliedRateE9(foreign, billed);
-    final replace =
-        !target.isUserVerified &&
-        (target.amountEstimated || kept) &&
+    // T-372 (FU-417): an estimate's amount is never the user's (the user's
+    // own amount or rate clears the flag), nor is a kept amount whose
+    // «ما عرفناش السعر» item is still open: the bank's amount replaces it
+    // even when the user edited the row (category, note, splits stay).
+    // Offset links cap it: never below what they hold, never a currency
+    // change under them (`trg_txn_offset_bu`).
+    var replace =
+        ((target.amountEstimated &&
+                target.fxRateSource == FxRateSource.daily) ||
+            kept) &&
         billed != null &&
         rate != null;
+    if (replace && billed != target.amount) {
+      final linked = await _store.offsetLinkedMinor(target.id);
+      if (linked > 0 && (kept || linked > billed.minor)) replace = false;
+    }
     final patch = TxnPatch(
       status: settle ? TxnStatus.posted : null,
       amount: replace && billed != target.amount ? billed : null,
@@ -1630,7 +1958,7 @@ final class IngestRawMessages {
         },
       );
     }
-    if (!target.isUserVerified) {
+    if (!target.isUserVerified || replace) {
       await _insertFee(
         p,
         local,
@@ -2404,6 +2732,23 @@ final class IngestRawMessages {
     required Currency currency,
     required String label,
     required AccountKind kind,
+  }) async => (await _resolveWithCreated(
+    local,
+    institution: institution,
+    last4: last4,
+    currency: currency,
+    label: label,
+    kind: kind,
+  )).$1;
+
+  /// [_resolve], also saying whether the account was created.
+  Future<(Account, bool)> _resolveWithCreated(
+    _Changes local, {
+    required String institution,
+    required String? last4,
+    required Currency currency,
+    required String label,
+    required AccountKind kind,
   }) async {
     final resolved = await _accounts.resolve(
       AccountHint(
@@ -2415,7 +2760,7 @@ final class IngestRawMessages {
       ),
     );
     if (resolved.created) local.created.add(resolved.account.id);
-    return resolved.account;
+    return (resolved.account, resolved.created);
   }
 
   Future<void> _recordBalance(
@@ -2427,6 +2772,20 @@ final class IngestRawMessages {
     String? sourceTxnId,
   }) async {
     if (balance == null && available == null) return;
+    // T-372: a balance or limit states the account's currency.
+    await _maybeCorrect(
+      local,
+      accountId,
+      currencyEvidenceOf(
+        home: null,
+        direction: null,
+        amount: null,
+        original: null,
+        balance: balance,
+        available: available,
+        atMs: occurredAtMs,
+      ),
+    );
     // Two figures in different currencies: keep the balance only (never
     // converted, never mixed).
     final avail =
@@ -2626,10 +2985,13 @@ final class _Prepared {
 
 /// What one batch shares: step-0 context, label language, categorizer.
 final class _BatchScope {
-  const _BatchScope(this.ctx, this.labels, this.categorizer);
+  const _BatchScope(this.ctx, this.labels, this.categorizer, this.prepared);
   final BatchContext ctx;
   final _LabelLanguage labels;
   final Categorizer categorizer;
+
+  /// T-372: every message of this run (evidence of a new card's currency).
+  final List<_Prepared> prepared;
 }
 
 /// A categorize decision in stored terms.
