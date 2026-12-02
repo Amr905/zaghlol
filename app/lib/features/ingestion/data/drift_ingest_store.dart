@@ -515,6 +515,19 @@ final class DriftIngestStore implements IngestStorePort {
   });
 
   @override
+  Future<int?> splitSharesMinor(String txnId) => guardRead(() async {
+    final r = await _db
+        .customSelect(
+          'SELECT sum(share_minor) AS s FROM split_participants '
+          'WHERE expense_txn_id = ?1',
+          variables: [Variable.withString(txnId)],
+          readsFrom: {_db.splitParticipants},
+        )
+        .getSingle();
+    return r.read<int?>('s');
+  });
+
+  @override
   Future<int> resolveOpenReviewsOf({
     required String txnId,
     required String reason,

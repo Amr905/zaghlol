@@ -284,6 +284,10 @@ final class FaultyStore implements IngestStorePort {
   @override
   Future<int> offsetLinkedMinor(String txnId) =>
       _step(() => _inner.offsetLinkedMinor(txnId));
+
+  @override
+  Future<int?> splitSharesMinor(String txnId) =>
+      _step(() => _inner.splitSharesMinor(txnId));
   @override
   Future<bool> categoryExists(String id) =>
       _step(() => _inner.categoryExists(id));

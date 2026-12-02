@@ -1898,7 +1898,7 @@ final class IngestRawMessages {
     // «ما عرفناش السعر» item is still open: the bank's amount replaces it
     // even when the user edited the row (category, note, splits stay).
     // Offset links cap it: never below what they hold, never a currency
-    // change under them (`trg_txn_offset_bu`).
+    // change under them (`trg_txn_offset_bu`). Split shares likewise.
     var replace =
         ((target.amountEstimated &&
                 target.fxRateSource == FxRateSource.daily) ||
@@ -1908,6 +1908,10 @@ final class IngestRawMessages {
     if (replace && billed != target.amount) {
       final linked = await _store.offsetLinkedMinor(target.id);
       if (linked > 0 && (kept || linked > billed.minor)) replace = false;
+      // Split shares are in the row's currency too: never change it under
+      // them, nor cut the amount below them.
+      final shares = await _store.splitSharesMinor(target.id);
+      if (shares != null && (kept || shares > billed.minor)) replace = false;
     }
     final patch = TxnPatch(
       status: settle ? TxnStatus.posted : null,

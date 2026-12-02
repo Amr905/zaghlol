@@ -447,6 +447,48 @@ void main() {
       );
     });
 
+    Future<void> split(String txnId, int share) => w.db.customStatement(
+      'INSERT INTO split_participants (id, expense_txn_id, name, '
+      "share_minor, created_at) VALUES ('sp1', ?, 'Sara', ?, 1)",
+      [txnId, share],
+    );
+
+    test('negative: a kept USD row with a split + the billed SMS keeps its '
+        'currency and amount and gets a settledAmountDiffers item', () async {
+      await AccountsDao(w.db)
+          .insert(account('egp', institution: zbankCode, last4: '1234'));
+      await run([sms('b1', 'ZBANK: Purchase USD 31.00 at shop card *1234')]);
+      final kept = (await rows()).single;
+      expect(kept['currency'], 'USD');
+      await split(kept['id']! as String, 1000);
+      await run([
+        sms(
+          'a1',
+          'ZBANK: Purchase USD 31.00 at shop card *1234 (EGP 1,550.00)',
+          rx: t0 + _day,
+        ),
+      ]);
+      final t = (await rows()).single;
+      expect(t['id'], kept['id']);
+      expect(t['currency'], 'USD');
+      expect(t['amount_minor'], 3100);
+      expect(await reviewsWith('settledAmountDiffers'), hasLength(1));
+    });
+
+    test(
+      'an estimate with a small split still takes the bank\'s amount',
+      () async {
+        final e = await estimate();
+        await split(e['id']! as String, 50000);
+        await run([sms('a1', billed, rx: t0 + _day)]);
+        final t = (await rows("direction = 'expense'")).single;
+        expect(t['id'], e['id']);
+        expect(t['amount_minor'], 156000);
+        expect(t['currency'], 'EGP');
+        expect(await reviewsWith('settledAmountDiffers'), isEmpty);
+      },
+    );
+
     test('a deleted estimate takes the billed SMS without being changed or '
         'brought back', () async {
       final e = await estimate();

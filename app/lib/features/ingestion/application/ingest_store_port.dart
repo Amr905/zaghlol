@@ -144,6 +144,10 @@ abstract interface class IngestStorePort {
   /// the source); an amount below it would break `trg_txn_offset_bu`.
   Future<int> offsetLinkedMinor(String txnId);
 
+  /// T-372 (batch-100): the sum of `split_participants.share_minor` of
+  /// [txnId] (in its currency), or `null` when it has no participants.
+  Future<int?> splitSharesMinor(String txnId);
+
   /// T-309: whether a live category [id] exists.
   Future<bool> categoryExists(String id);
 
