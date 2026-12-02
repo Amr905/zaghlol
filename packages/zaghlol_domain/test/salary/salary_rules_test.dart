@@ -337,4 +337,69 @@ void main() {
       expect(salaryNudgeDue(pay, d(2026, 12, 16)), isFalse);
     });
   });
+
+  group('T-377 (FU-469): a credit converted from the expected currency', () {
+    // USD 1,000.00 stored as EGP 50,000.00 ≈.
+    SalaryCandidate conv(int usdMinor, CivilDate date, {bool kw = false}) =>
+        SalaryCandidate(
+          amount: m(usdMinor * 50),
+          original: m(usdMinor, usd),
+          localDate: date,
+          keyword: kw,
+        );
+
+    test('amountIn: stored amount first, else the original, else null', () {
+      final c = conv(100000, d(2026, 11, 25));
+      expect(c.amountIn(egp), m(5000000));
+      expect(c.amountIn(usd), m(100000, usd));
+      expect(c.amountIn(Currency.of('EUR')), isNull);
+      expect(credit(100, d(2026, 11, 25)).amountIn(usd), isNull);
+    });
+
+    test('a USD plan matches on the original, within 15%', () {
+      final usdPlan = m(100000, usd);
+      expect(
+        salaryMatches(
+          anchor: d(2026, 11, 25),
+          expected: usdPlan,
+          credit: conv(100000, d(2026, 11, 26)),
+        ),
+        isTrue,
+      );
+      expect(
+        salaryMatches(
+          anchor: d(2026, 11, 25),
+          expected: usdPlan,
+          credit: conv(84999, d(2026, 11, 26)),
+        ),
+        isFalse,
+      );
+      // An EGP plan still reads the stored EGP amount.
+      expect(
+        salaryMatches(
+          anchor: d(2026, 11, 25),
+          expected: m(5000000),
+          credit: conv(100000, d(2026, 11, 25)),
+        ),
+        isTrue,
+      );
+      // A plain EGP credit never matches a USD plan, even by keyword.
+      expect(
+        salaryMatches(
+          anchor: d(2026, 11, 25),
+          expected: usdPlan,
+          credit: credit(5000000, d(2026, 11, 25), keyword: true),
+        ),
+        isFalse,
+      );
+    });
+
+    test('decideSalaryCandidate ties a USD plan\'s payday', () {
+      final r = decide(
+        conv(100000, d(2026, 11, 25)),
+        p: plan(minor: 100000, c: usd),
+      );
+      expect(r, isA<SalaryTagExpected>());
+    });
+  });
 }
