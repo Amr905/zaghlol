@@ -3060,6 +3060,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountsDetailTrackAgain => 'تابعه تاني';
 
   @override
+  String get accountsDetailExcludedBanner =>
+      'الحساب ده مش بيتحسب: حركاته مش داخلة في أرقامك ولا ميزانيتك ولا شارتاتك.';
+
+  @override
+  String get accountsDetailInclude => 'ده بتاعي';
+
+  @override
   String get accountsCompareTitle => 'مقارنة الكروت';
 
   @override
@@ -3165,10 +3172,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountsEditHideHint =>
-      'مش هيظهر في القوايم، بس حركاته لسه محسوبة في الأرقام والميزانية والشارتات.';
+      'مش هيظهر في القوايم، وحركاته مش هتتحسب في الأرقام والميزانية والشارتات. اقفل الزرار ده وهترجع تتحسب.';
 
   @override
-  String get accountsEditHidden => 'الحساب اتخفى. حركاته لسه محسوبة.';
+  String get accountsEditHidden => 'الحساب اتخفى. حركاته مش بتتحسب دلوقتي.';
 
   @override
   String get accountReviewTitle => 'راجع حساباتك وكروتك';
@@ -3259,7 +3266,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountReviewNotMineDone =>
-      'اخفيته. حركاته لسه محسوبة، وتقدر ترجعه من الحسابات المخفية.';
+      'تمام، مش هنحسب معاملات الكارت ده في مصاريفك. تقدر ترجعه من الحسابات.';
 
   @override
   String get accountReviewSaveFailed =>

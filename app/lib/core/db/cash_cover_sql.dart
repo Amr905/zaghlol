@@ -18,7 +18,8 @@ const String cashCoverCte =
     "CASE WHEN a.kind = 'cash' THEN 1 ELSE 0 END AS is_pay, "
     't.amount_minor AS amt '
     'FROM transactions t JOIN accounts a ON a.id = t.account_id '
-    'WHERE t.deleted_at IS NULL AND t.is_internal = 0 '
+    // T-373: a "not mine" account never feeds the pool.
+    'WHERE t.deleted_at IS NULL AND t.is_internal = 0 AND a.is_hidden = 0 '
     "AND t.status IN ('posted', 'pending') AND t.direction = 'expense' "
     'AND t.amount_minor > 0 AND ('
     "(a.kind = 'cash' AND coalesce(t.category_id, '') <> 'sys:cash') "

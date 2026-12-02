@@ -4067,7 +4067,7 @@
   },
   "accountsDetailMenuHide": "اخفي الحساب",
   "@accountsDetailMenuHide": {
-    "description": "L · D-69: hides from lists and pickers only"
+    "description": "L · D-100 (2): hidden = excluded from totals"
   },
   "accountsDetailEmpty": "مفيش صرف على الكارت ده في الفترة دي",
   "@accountsDetailEmpty": {
@@ -4085,6 +4085,14 @@
   "accountsDetailTrackAgain": "تابعه تاني",
   "@accountsDetailTrackAgain": {
     "description": "B · Android then offers capture_rescanOffer_*"
+  },
+  "accountsDetailExcludedBanner": "الحساب ده مش بيتحسب: حركاته مش داخلة في أرقامك ولا ميزانيتك ولا شارتاتك.",
+  "@accountsDetailExcludedBanner": {
+    "description": "N · D-100 (2)"
+  },
+  "accountsDetailInclude": "ده بتاعي",
+  "@accountsDetailInclude": {
+    "description": "B · D-100 (2)"
   },
   "accountsCompareTitle": "مقارنة الكروت",
   "@accountsCompareTitle": {
@@ -4218,13 +4226,13 @@
   "@accountsEditHide": {
     "description": "L · switch"
   },
-  "accountsEditHideHint": "مش هيظهر في القوايم، بس حركاته لسه محسوبة في الأرقام والميزانية والشارتات.",
+  "accountsEditHideHint": "مش هيظهر في القوايم، وحركاته مش هتتحسب في الأرقام والميزانية والشارتات. اقفل الزرار ده وهترجع تتحسب.",
   "@accountsEditHideHint": {
-    "description": "S · D-69"
+    "description": "S · D-100 (2)"
   },
-  "accountsEditHidden": "الحساب اتخفى. حركاته لسه محسوبة.",
+  "accountsEditHidden": "الحساب اتخفى. حركاته مش بتتحسب دلوقتي.",
   "@accountsEditHidden": {
-    "description": "N + common_action_undo · D-69"
+    "description": "N + common_action_undo · D-100 (2)"
   },
   "accountReviewTitle": "راجع حساباتك وكروتك",
   "@accountReviewTitle": {
@@ -4334,7 +4342,7 @@
   "@accountReviewNotMine": {
     "description": "B"
   },
-  "accountReviewNotMineDone": "اخفيته. حركاته لسه محسوبة، وتقدر ترجعه من الحسابات المخفية.",
+  "accountReviewNotMineDone": "تمام، مش هنحسب معاملات الكارت ده في مصاريفك. تقدر ترجعه من الحسابات.",
   "@accountReviewNotMineDone": {
     "description": "N + common_action_undo · D-69"
   },

@@ -2984,6 +2984,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsDetailTrackAgain => 'Track again';
 
   @override
+  String get accountsDetailExcludedBanner =>
+      'Not counted: this account\'s transactions are left out of your totals, budgets and charts.';
+
+  @override
+  String get accountsDetailInclude => 'This is mine';
+
+  @override
   String get accountsCompareTitle => 'Compare cards';
 
   @override
@@ -3084,11 +3091,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountsEditHideHint =>
-      'It won\'t appear in lists, but its transactions still count in totals, budgets and charts.';
+      'It won\'t appear in lists, and its transactions stop counting in totals, budgets and charts. Switch it off to count them again.';
 
   @override
   String get accountsEditHidden =>
-      'Account hidden. Its transactions still count.';
+      'Account hidden. Its transactions don\'t count now.';
 
   @override
   String get accountReviewTitle => 'Review your accounts and cards';
@@ -3177,7 +3184,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountReviewNotMineDone =>
-      'Hidden. Its transactions still count, and you can bring it back from hidden accounts.';
+      'Done. This card\'s transactions won\'t count in your totals. You can bring it back from Accounts.';
 
   @override
   String get accountReviewSaveFailed =>

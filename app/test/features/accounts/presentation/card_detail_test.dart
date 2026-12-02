@@ -36,6 +36,16 @@ class _NoRepo implements AccountsRepository {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
+class _HideRepo extends _NoRepo {
+  _HideRepo(this.calls);
+  final List<(String, bool)> calls;
+  @override
+  Future<Account> setHidden(String id, {required bool hidden}) async {
+    calls.add((id, hidden));
+    return credit();
+  }
+}
+
 final egp = Currency.of('EGP');
 final usd = Currency.of('USD');
 Money m(int minor, [Currency? c]) => Money(c ?? egp, minor);
@@ -537,6 +547,45 @@ void main() {
     await t.tap(find.text('Track again'));
     await t.pumpAndSettle();
     expect(removed, unorderedEquals(['r-sms', 'r-notification']));
+  });
+
+  for (final locale in [const Locale('en'), const Locale('ar', 'EG')]) {
+    testWidgets('T-373: hidden account shows the excluded banner and '
+        'brings it back (${locale.languageCode})', (t) async {
+      final hidden = Account(
+        id: 'a1',
+        kind: AccountKind.credit,
+        label: 'CIB Credit',
+        defaultCurrency: egp,
+        isHidden: true,
+        isDefaultCash: false,
+        createdAt: _t,
+        updatedAt: _t,
+        institutionCode: 'cib',
+        last4: '1234',
+      );
+      final calls = <(String, bool)>[];
+      await pumpDetail(
+        t,
+        locale: locale,
+        overrides: [
+          ...detailOverrides(acc: AccountWithBalances(hidden, const [])),
+          accountsRepositoryProvider.overrideWith(
+            (ref) async => _HideRepo(calls),
+          ),
+        ],
+      );
+      final l = lookupAppLocalizations(locale);
+      expect(find.text(l.accountsDetailExcludedBanner), findsOneWidget);
+      await t.tap(find.text(l.accountsDetailInclude));
+      await t.pumpAndSettle();
+      expect(calls, [('a1', false)]);
+    });
+  }
+
+  testWidgets('T-373: a counted account shows no excluded banner', (t) async {
+    await pumpDetail(t, overrides: detailOverrides());
+    expect(find.byKey(const Key('card-detail-excluded-banner')), findsNothing);
   });
 
   testWidgets('See all sets the card filter and calls back', (t) async {

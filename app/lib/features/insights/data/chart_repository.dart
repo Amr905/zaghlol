@@ -28,6 +28,7 @@ import 'package:zaghlol_parsing/zaghlol_parsing.dart' show merchantKey;
 import '../../../core/db/app_database.dart';
 import '../../../core/db/cash_cover_sql.dart';
 import '../../../core/db/daos/write_errors.dart';
+import '../../../core/db/excluded_accounts_sql.dart';
 import '../domain/chart_models.dart';
 import '../domain/chart_rules.dart';
 import '../domain/overview_models.dart';
@@ -43,7 +44,7 @@ const String _localDay = '($_localMs / 86400000)';
 final String _linked =
     'coalesce((SELECT sum(l.amount_minor) '
     'FROM offset_links l JOIN transactions s ON s.id = l.source_txn_id '
-    'WHERE l.expense_txn_id = t.id AND s.deleted_at IS NULL '
+    "WHERE l.expense_txn_id = t.id AND s.deleted_at IS NULL AND ${accountCountsSql('s')} "
     "AND s.status IN ('posted', 'pending')), 0)";
 
 /// The part of cash payment `t` its withdrawn-cash pool covers (CAT-cash),
@@ -56,10 +57,10 @@ final String _cover = 'coalesce(${cashCoveredOf('t')}, 0)';
 final String _netSpend = '(t.amount_minor - $_linked - $_cover)';
 
 /// An income-side row's amount net of what it funded.
-const String _netIncome =
+final String _netIncome =
     't.amount_minor - coalesce((SELECT sum(l.amount_minor) '
     'FROM offset_links l JOIN transactions e ON e.id = l.expense_txn_id '
-    'WHERE l.source_txn_id = t.id AND e.deleted_at IS NULL), 0)';
+    "WHERE l.source_txn_id = t.id AND e.deleted_at IS NULL AND ${accountCountsSql('e')}), 0)";
 
 const String _spendCond = "t.direction IN ('expense', 'fee', 'transfer_out')";
 const String _incomeCond = "t.direction IN ('income', 'transfer_in', 'refund')";
@@ -121,7 +122,8 @@ class ChartRepository {
   _Sql _base(ChartPeriod p, ChartFilter f) {
     final ids = f.accountIds.toList()..sort();
     return _Sql(
-      't.deleted_at IS NULL AND t.currency = ? '
+      't.deleted_at IS NULL AND ${accountCountsSql('t')} '
+      'AND t.currency = ? '
       'AND t.occurred_at >= ? AND t.occurred_at < ? '
       'AND $_localDay BETWEEN ? AND ?'
       '${ids.isEmpty ? '' : ' AND t.account_id IN (${List.filled(ids.length, '?').join(',')})'}',
@@ -139,7 +141,7 @@ class ChartRepository {
   _Sql _spend(ChartPeriod p, ChartFilter f) {
     final b = _base(p, f);
     return _Sql(
-      "${b.where} AND t.is_internal = 0 AND t.status IN ('posted', 'pending') "
+      "${b.where} AND ${isExternalSql('t')} AND t.status IN ('posted', 'pending') "
       'AND $_spendCond',
       b.args,
     );
@@ -148,7 +150,7 @@ class ChartRepository {
   _Sql _income(ChartPeriod p, ChartFilter f) {
     final b = _base(p, f);
     return _Sql(
-      "${b.where} AND t.is_internal = 0 AND t.status IN ('posted', 'pending') "
+      "${b.where} AND ${isExternalSql('t')} AND t.status IN ('posted', 'pending') "
       'AND $_incomeCond',
       b.args,
     );
@@ -184,7 +186,7 @@ class ChartRepository {
   Future<CivilDate?> firstDataDay() => _memoized('firstDay', () async {
     final rows = await _select(
       'SELECT min($_localDay) AS d FROM transactions t '
-      'WHERE t.deleted_at IS NULL',
+      "WHERE t.deleted_at IS NULL AND ${accountCountsSql('t')}",
       const [],
     );
     final d = rows.single.readNullable<int>('d');
@@ -202,9 +204,9 @@ class ChartRepository {
       final ids = accountIds.toList()..sort();
       final rows = await _select(
         'SELECT DISTINCT t.currency AS c FROM transactions t '
-        'WHERE t.deleted_at IS NULL '
+        "WHERE t.deleted_at IS NULL AND ${accountCountsSql('t')} "
         // T-282: a currency only reached by an exchange still gets a chip.
-        'AND (t.is_internal = 0 OR EXISTS (SELECT 1 FROM transfer_pairs tp '
+        "AND (${isExternalSql('t')} OR EXISTS (SELECT 1 FROM transfer_pairs tp "
         'WHERE tp.id = t.transfer_pair_id AND tp.in_txn_id IS NOT NULL '
         "AND tp.kind IN ('fx_conversion', 'cross_currency'))) "
         "AND t.status IN ('posted', 'pending') "
@@ -337,7 +339,7 @@ class ChartRepository {
       "sum(CASE WHEN t.direction = 'transfer_in' THEN t.amount_minor ELSE 0 END) AS i, "
       "sum(CASE WHEN t.direction = 'transfer_out' THEN t.amount_minor ELSE 0 END) AS o, "
       'count(*) AS c FROM transactions t '
-      "WHERE ${b.where} AND t.is_internal = 1 AND t.status IN ('posted', 'pending') "
+      "WHERE ${b.where} AND ${isInternalSql('t')} AND t.status IN ('posted', 'pending') "
       "AND t.direction IN ('transfer_in', 'transfer_out') "
       'AND EXISTS (SELECT 1 FROM transfer_pairs tp '
       'WHERE tp.id = t.transfer_pair_id AND tp.in_txn_id IS NOT NULL '

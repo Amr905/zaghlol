@@ -23,6 +23,7 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 import '../../../core/db/app_database.dart' hide Settings;
 import '../../../core/db/daos/settings_dao.dart';
 import '../../../core/db/daos/transactions_dao.dart';
+import '../../../core/db/excluded_accounts_sql.dart';
 import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_repository.dart';
 import '../../transactions/application/transactions_changed_event.dart';
@@ -100,6 +101,7 @@ class SalaryMatching {
           'SELECT id FROM transactions '
           "WHERE deleted_at IS NULL AND status = 'posted' AND is_internal = 0 "
           "AND source <> 'manual' AND direction IN ('income', 'transfer_in') "
+          "AND ${accountCountsSql('transactions')} "
           'AND occurred_at >= ?1 ORDER BY occurred_at',
           variables: [Variable.withInt(from)],
           readsFrom: {_db.transactions},
@@ -247,7 +249,8 @@ class SalaryMatching {
           .customSelect(
             'SELECT amount_minor, currency FROM transactions '
             "WHERE id = ?1 AND deleted_at IS NULL AND status = 'posted' "
-            "AND direction IN ('income', 'transfer_in') AND is_internal = 0",
+            "AND direction IN ('income', 'transfer_in') AND is_internal = 0 "
+            "AND ${accountCountsSql('transactions')}",
             variables: [Variable.withString(e.txnId)],
             readsFrom: {_db.transactions},
           )
