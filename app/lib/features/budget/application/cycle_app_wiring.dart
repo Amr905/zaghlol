@@ -10,9 +10,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
+import '../../../core/db/app_database_providers.dart';
 import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_providers.dart';
 import '../../transactions/data/transactions_providers.dart' show clockProvider;
+import '../data/excluded_accounts_watcher.dart';
 import 'budget_providers.dart';
 
 /// The in-process event bus. The composition root may override it with the
@@ -47,6 +49,17 @@ final cycleAppWiringProvider = FutureProvider<void>((ref) async {
     version.bump();
   });
   ref.onDispose(() => unawaited(sub.cancel()));
+
+  // T-373: "not mine" on or off changes every total without a transaction
+  // changing, so the hidden set is watched and the cache dropped.
+  final db = await ref.watch(appDatabaseProvider.future);
+  final watcher = ExcludedAccountsWatcher(
+    db,
+    invalidator,
+    onChanged: version.bump,
+  );
+  await watcher.start();
+  ref.onDispose(() => unawaited(watcher.dispose()));
 
   // A primary-currency change drops every row (design note §6).
   ref.listen(primaryCurrencyProvider, (prev, next) async {

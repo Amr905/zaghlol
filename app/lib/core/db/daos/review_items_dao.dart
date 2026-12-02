@@ -74,6 +74,29 @@ abstract final class ReviewReason {
 
   /// The `resolution` of a [fxEstimateConfirmed] item.
   static const String fxEstimateConfirmedResolution = 'fx_bank_confirmed';
+
+  /// The `resolution` of a [fxRateMissing] item when the account's currency
+  /// was corrected to the row's own currency (T-372).
+  static const String fxRateMissingAccountResolution = 'fx_account_currency';
+
+  /// T-372 (D-100 1): not a card. An already-resolved `low_confidence` item
+  /// (resolution [accountCurrencyCorrectedResolution]) written when a
+  /// message showed that an account's assumed currency was wrong and
+  /// ingestion corrected it. Payload: `accountId`, `from`, `to` (codes).
+  static const String accountCurrencyCorrected = 'accountCurrencyCorrected';
+
+  /// The `resolution` of an [accountCurrencyCorrected] item.
+  static const String accountCurrencyCorrectedResolution =
+      'account_currency_corrected';
+
+  /// T-372: not a card. An already-resolved `low_confidence` item
+  /// (resolution [fxRestoredResolution]) on a row re-stored after its
+  /// account's currency was corrected: the audit of the old values. Payload:
+  /// `previousAmount`, `previousOriginal`, `rateE9`, `rateSource`.
+  static const String fxRestored = 'fxRestored';
+
+  /// The `resolution` of an [fxRestored] item.
+  static const String fxRestoredResolution = 'fx_restored';
 }
 
 class ReviewItemsDao {

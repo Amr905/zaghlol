@@ -156,7 +156,7 @@ void main() {
       expect(byWord[foldKey('ميكروباصات')], 'transport');
     });
 
-    test('16 system categories, AR and EN exactly as spec section 4', () {
+    test('17 system categories, AR and EN exactly as spec section 4', () {
       const expected = [
         (
           'groceries',
@@ -259,6 +259,7 @@ void main() {
         // CAT-cash / CAT-INSTAPAY (PO 2026-11-17).
         ('cash', 'كاش', 'Cash', 'wants', '#B45309'),
         ('instapay', 'إنستاباي', 'InstaPay', 'wants', '#0F7A55'),
+        ('fees', 'رسوم ومصاريف بنكية', 'Bank fees', 'obligations', '#64748B'),
       ];
       expect([
         for (final c in built.seed.categories)
@@ -266,7 +267,7 @@ void main() {
       ], expected);
       expect(
         [for (final c in built.seed.categories) c.sort],
-        [for (var i = 1; i <= 16; i++) i],
+        [for (var i = 1; i <= 17; i++) i],
       );
     });
 

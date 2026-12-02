@@ -238,7 +238,13 @@ final homeModelProvider = FutureProvider<HomeModel>((ref) async {
   }
   final accountsRepo = await ref.watch(accountsRepositoryProvider.future);
   final held = <Currency>{};
+  // T-373: a "not mine" account's rows are listed but marked as not counted.
+  final excludedAccounts = <String>{};
   for (final a in await accountsRepo.listWithBalances(includeHidden: true)) {
+    if (a.account.isHidden) {
+      excludedAccounts.add(a.account.id);
+      continue;
+    }
     if (filter.isNotEmpty && !filter.contains(a.account.id)) continue;
     for (final b in a.balances) {
       final m = b.balance;
@@ -293,7 +299,11 @@ final homeModelProvider = FutureProvider<HomeModel>((ref) async {
     ],
     recent: [
       for (final r in feed)
-        HomeFeedItem(record: r, excludedFromTotals: r.isInternal),
+        HomeFeedItem(
+          record: r,
+          excludedFromTotals:
+              r.isInternal || excludedAccounts.contains(r.accountId),
+        ),
     ],
     reviewCount: reviewCount,
     scanInProgress: scanning,

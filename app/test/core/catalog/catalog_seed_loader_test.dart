@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show Value, Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/ingestion/ingestion_pause_gate.dart';
 import 'package:zaghlol/core/catalog/catalog_seed_loader.dart';
@@ -108,14 +108,14 @@ void main() {
   );
 
   group('first launch', () {
-    test('loads the bundled seed: 16 system categories in AR and EN', () async {
+    test('loads the bundled seed: 17 system categories in AR and EN', () async {
       final result = await loader(_FileSource()).loadIfNeeded();
       expect(result.outcome, CatalogSeedOutcome.loaded);
       expect(result.version, 1);
 
       final rows = await CategoriesDao(db).active();
-      expect(rows.length, 16);
-      expect([for (final r in rows) r.sort], [for (var i = 1; i <= 16; i++) i]);
+      expect(rows.length, 17);
+      expect([for (final r in rows) r.sort], [for (var i = 1; i <= 17; i++) i]);
       expect(
         rows.every((r) => !r.isCustom.isOdd && r.systemCode != null),
         isTrue,
@@ -124,12 +124,15 @@ void main() {
       expect(rows.first.nameAr, 'خزين البيت والسوبرماركت');
       expect(rows.first.nameEn, 'Groceries & Supermarkets');
       expect(rows[13].id, 'sys:income');
-      expect(rows.last.id, 'sys:instapay');
+      expect(rows[15].id, 'sys:instapay');
+      expect(rows.last.id, 'sys:fees');
+      expect(rows.last.nameAr, 'رسوم ومصاريف بنكية');
+      expect(rows.last.nameEn, 'Bank fees');
       expect(rows[13].nameAr, 'مرتب ودخل وكاش باك');
       expect(rows[13].nameEn, 'Income, Salary & Refunds');
       expect(rows[13].bucket, 'income');
       expect(rows[14].nameEn, 'Cash');
-      expect(rows.last.nameAr, 'إنستاباي');
+      expect(rows[15].nameAr, 'إنستاباي');
       expect(
         {for (final r in rows) r.bucket},
         {
@@ -352,12 +355,67 @@ void main() {
         results.where((r) => r.outcome == CatalogSeedOutcome.loaded).length,
         greaterThanOrEqualTo(1),
       );
-      expect(await _count(db, 'categories'), 16);
+      expect(await _count(db, 'categories'), 17);
       final merchants = await _count(db, 'catalog_merchants');
       expect(merchants, greaterThan(100));
       await db.customStatement(
         "INSERT INTO catalog_alias_fts (catalog_alias_fts, rank) VALUES ('integrity-check', 1)",
       );
+    });
+
+    test('T-374: an install without sys:fees gets it and its uncategorised fee '
+        'rows move once; user-categorised rows stay', () async {
+      final map =
+          jsonDecode(utf8.decode(_bundledJson())) as Map<String, Object?>;
+      map['ops'] = [
+        for (final o in (map['ops'] as List).cast<Map<String, Object?>>())
+          if (o['code'] != 'fees' && o['category'] != 'fees') o,
+      ];
+      final old = _signed(Uint8List.fromList(utf8.encode(jsonEncode(map))));
+      await loader(old).loadIfNeeded();
+      expect(await CategoriesDao(db).bySystemCode('fees'), isNull);
+
+      await db.customStatement(
+        'INSERT INTO accounts (id, kind, label, default_currency, '
+        "created_at, updated_at) VALUES ('a', 'debit', 'A', 'EGP', 1, 1)",
+      );
+      Future<void> txn(
+        String id,
+        String dir,
+        String? key,
+        String src,
+        String? cat,
+      ) => db.customStatement(
+        'INSERT INTO transactions (id, account_id, source, direction, '
+        'amount_minor, currency, occurred_at, occurred_tz_offset_min, '
+        'category_id, category_source, dedupe_key, created_at, updated_at) '
+        "VALUES (?, 'a', 'manual', ?, 100, 'EGP', 1, 0, ?, ?, ?, 1, 1)",
+        [id, dir, cat, src, key],
+      );
+      await txn('fee1', 'fee', null, 'none', null);
+      await txn('fee2', 'expense', 'fxfee|p1', 'none', null);
+      await txn('mine', 'fee', null, 'user', 'sys:bills');
+      await txn('plain', 'expense', null, 'none', null);
+
+      await loader(_FileSource()).loadIfNeeded();
+      Future<String?> cat(String id) async =>
+          (await db
+                  .customSelect(
+                    'SELECT category_id AS c FROM transactions WHERE id = ?',
+                    variables: [Variable.withString(id)],
+                  )
+                  .getSingle())
+              .read<String?>('c');
+      expect(await CategoriesDao(db).bySystemCode('fees'), isNotNull);
+      expect(await cat('fee1'), 'sys:fees');
+      expect(await cat('fee2'), 'sys:fees');
+      expect(await cat('mine'), 'sys:bills');
+      expect(await cat('plain'), isNull);
+
+      // Once: a fee row added later is left alone by the next start.
+      await txn('fee3', 'fee', null, 'none', null);
+      await loader(_FileSource()).loadIfNeeded();
+      expect(await cat('fee3'), isNull);
     });
   });
 

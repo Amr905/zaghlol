@@ -5,6 +5,8 @@
 // Implemented by data/drift_ingest_store.dart. Failures are code-only
 // (DbWriteException, DbReadException).
 
+import 'package:zaghlol_domain/zaghlol_domain.dart' show FxRateSource, Money;
+
 import '../domain/ingest_records.dart';
 
 abstract interface class IngestStorePort {
@@ -98,6 +100,53 @@ abstract interface class IngestStorePort {
     String? txnId,
     Map<String, Object?>? payload,
   });
+
+  /// T-372 (D-100 1): the `account_currency_assumed` setting (`id → code`);
+  /// empty when unset or unreadable.
+  Future<Map<String, String>> assumedCurrencies();
+
+  /// T-372: writes the `account_currency_assumed` setting (an empty map
+  /// deletes the row).
+  Future<void> writeAssumedCurrencies(
+    Map<String, String> value, {
+    required int atMs,
+  });
+
+  /// T-372: the currency of account [accountId] and whether the user owns
+  /// it (see [AccountCurrencyFacts]); null when the account is gone.
+  Future<AccountCurrencyFacts?> accountCurrencyFacts(String accountId);
+
+  /// T-372: sets `accounts.default_currency` of [accountId].
+  Future<void> setAccountCurrency(
+    String accountId,
+    String currency, {
+    required int atMs,
+  });
+
+  /// T-372: the live expense and refund rows of [accountId] (at most a few
+  /// thousand, oldest first).
+  Future<List<RestoreCandidate>> restoreCandidates(String accountId);
+
+  /// T-372: writes every FX column of [txnId] as given (null clears): the
+  /// amount and currency, the original, `amount_estimated`, the rate and
+  /// its source. Returns rows changed.
+  Future<int> restoreFx(
+    String txnId, {
+    required Money amount,
+    required Money? original,
+    required bool estimated,
+    required int? rateE9,
+    required FxRateSource? rateSource,
+    required int atMs,
+  });
+
+  /// T-372: the largest offset-link total of [txnId] (as the expense or as
+  /// the source); an amount below it would break `trg_txn_offset_bu`.
+  Future<int> offsetLinkedMinor(String txnId);
+
+  /// T-372 (batch-100): the sum of `split_participants.share_minor` of
+  /// [txnId] (in its currency), or `null` when it has no participants.
+  Future<int?> splitSharesMinor(String txnId);
 
   /// T-309: whether a live category [id] exists.
   Future<bool> categoryExists(String id);

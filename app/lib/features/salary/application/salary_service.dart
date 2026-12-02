@@ -20,6 +20,7 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 import '../../../core/db/app_database.dart' hide Settings;
 import '../../../core/db/daos/settings_dao.dart';
 import '../../../core/db/daos/transactions_dao.dart';
+import '../../../core/db/excluded_accounts_sql.dart';
 import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_repository.dart';
 import '../../ingestion/domain/ingest_ports.dart' show LocalZone;
@@ -309,6 +310,7 @@ class SalaryService {
           'FROM transactions '
           "WHERE deleted_at IS NULL AND status = 'posted' "
           'AND is_internal = 0 AND transfer_pair_id IS NULL '
+          "AND ${accountCountsSql('transactions')} "
           "AND source <> 'manual' "
           "AND direction IN ('income', 'transfer_in') AND currency = ?1 "
           'AND occurred_at >= ?2 AND occurred_at <= ?3 '

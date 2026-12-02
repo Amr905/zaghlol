@@ -321,6 +321,24 @@ void main() {
     expect(a.restored, ['a']);
   });
 
+  testWidgets('T-373: "not mine" message says it leaves the totals (ar, en)', (
+    t,
+  ) async {
+    for (final locale in [_ar, const Locale('en')]) {
+      await _open(t, three, locale: locale);
+      await _tap(t, 'review-not-mine');
+      final msg = _l(t).accountReviewNotMineDone;
+      expect(find.text(msg), findsOneWidget);
+      expect(
+        msg,
+        locale == _ar
+            ? contains('مش هنحسب')
+            : contains("won't count in your totals"),
+      );
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('Later closes the flow and marks nothing', (t) async {
     final a = FakeActions();
     await t.binding.setSurfaceSize(const Size(390, 900));

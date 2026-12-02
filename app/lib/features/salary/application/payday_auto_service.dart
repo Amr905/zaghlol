@@ -12,6 +12,7 @@ import 'package:drift/drift.dart' show QueryRow, Variable;
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../core/db/app_database.dart' hide Settings;
+import '../../../core/db/excluded_accounts_sql.dart';
 import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_repository.dart';
 import '../../budget/data/payday_schedule_store.dart';
@@ -166,6 +167,7 @@ class PaydayAutoService {
           'note FROM transactions '
           "WHERE deleted_at IS NULL AND status = 'posted' "
           "AND is_internal = 0 AND direction = 'income' "
+          "AND ${accountCountsSql('transactions')} "
           'AND occurred_at >= ?1'
           '${onlyId == null ? '' : ' AND id = ?2'}',
           variables: [

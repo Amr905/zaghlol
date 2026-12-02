@@ -419,19 +419,44 @@ void main() {
       },
     );
 
-    test('a user-verified estimate is never overwritten: the bank amount '
-        'goes to a review item', () async {
+    test('T-372: a user-verified estimate (category edited) takes the '
+        'bank amount; the user\'s category and verified flag stay', () async {
       await rate(_r50);
       await run([sms('b1', 'ZBANK: Purchase USD 31.00 at shop card *1234')]);
       await w.db.customStatement(
-        'UPDATE transactions SET is_user_verified = 1',
+        'UPDATE transactions SET is_user_verified = 1, category_id = NULL, '
+        "category_source = 'user', note = 'mine'",
       );
       await run([
         notif('a1', 'Purchase USD 31.00 at shop (EGP 1,560.00)', rx: t0 + _min),
       ]);
       final t = (await rows()).single;
-      expect(t['amount_minor'], 155000);
-      expect(t['amount_estimated'], 1);
+      expect(t['amount_minor'], 156000);
+      expect(t['amount_estimated'], 0);
+      expect(t['fx_rate_source'], 'bank');
+      expect(t['is_user_verified'], 1);
+      final extra = (await w.rows(
+        'SELECT category_source, note FROM transactions',
+      )).single;
+      expect(extra['category_source'], 'user');
+      expect(extra['note'], 'mine');
+      expect(await reviewsWith('settledAmountDiffers'), isEmpty);
+    });
+
+    test('an amount the user typed (exact, source user) is never '
+        'overwritten: the bank amount goes to a review item', () async {
+      await rate(_r50);
+      await run([sms('b1', 'ZBANK: Purchase USD 31.00 at shop card *1234')]);
+      await w.db.customStatement(
+        'UPDATE transactions SET is_user_verified = 1, amount_estimated = 0, '
+        "fx_rate_source = 'user', amount_minor = 155500",
+      );
+      await run([
+        notif('a1', 'Purchase USD 31.00 at shop (EGP 1,560.00)', rx: t0 + _min),
+      ]);
+      final t = (await rows()).single;
+      expect(t['amount_minor'], 155500);
+      expect(t['fx_rate_source'], 'user');
       expect(await reviewsWith('settledAmountDiffers'), hasLength(1));
     });
   });

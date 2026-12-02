@@ -11,6 +11,7 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/cash_cover_sql.dart';
 import '../../../core/db/daos/cycle_summaries_dao.dart';
+import '../../../core/db/excluded_accounts_sql.dart';
 import '../../ingestion/domain/ingest_ports.dart' show LocalZone;
 import 'payday_schedule_store.dart';
 
@@ -19,11 +20,15 @@ const int _dayMs = 86400000;
 /// T-272: true for a leg of a complete exchange pair (`fx_conversion` or
 /// `cross_currency`; D-86). The engine counts it as exchanged in/out only
 /// while the row is also internal.
-const String _isExchangeSql =
+///
+/// T-373: a leg whose other leg is on a hidden ("not mine") account is
+/// ordinary income or spend, not an exchange (and not internal, below).
+final String _isExchangeSql =
     'EXISTS (SELECT 1 FROM transfer_pairs p '
     'WHERE p.id = transactions.transfer_pair_id '
     'AND p.in_txn_id IS NOT NULL '
-    "AND p.kind IN ('fx_conversion', 'cross_currency')) AS is_exchange";
+    "AND p.kind IN ('fx_conversion', 'cross_currency')) "
+    "AND NOT ${partnerHiddenSql('transactions')} AS is_exchange";
 
 /// Stored offsets are within +-18 h (`occurred_tz_offset_min`).
 const int _maxOffsetMs = 18 * 3600000;
@@ -174,12 +179,13 @@ class CycleRepository {
         .customSelect(
           '$withCashCover'
           'SELECT id, direction, status, amount_minor, currency, category_id, '
-          'is_internal, occurred_at, occurred_tz_offset_min, '
+          '${isInternalSql('transactions')} AS is_internal, occurred_at, occurred_tz_offset_min, '
           'coalesce(${cashCoveredOf('transactions')}, 0) AS cash_covered, '
           '$_isExchangeSql '
           'FROM transactions WHERE deleted_at IS NULL '
+          "AND ${accountCountsSql('transactions')} "
           'AND occurred_at >= ? AND occurred_at < ?$accountSql'
-          '${exchangeLegsOnly ? ' AND is_internal = 1 AND transfer_pair_id IS NOT NULL' : ''}',
+          "${exchangeLegsOnly ? ' AND ${isInternalSql('transactions')} AND transfer_pair_id IS NOT NULL' : ''}",
           variables: [
             Variable.withInt(from),
             Variable.withInt(to),
@@ -217,6 +223,7 @@ class CycleRepository {
           'SELECT l.expense_txn_id AS exp, l.source_txn_id AS src, '
           'l.amount_minor AS amt, e.currency AS currency, '
           '(s.deleted_at IS NULL AND e.deleted_at IS NULL '
+          "AND ${accountCountsSql('s')} AND ${accountCountsSql('e')} "
           "AND s.status IN ('posted', 'pending')) AS active "
           'FROM offset_links l '
           'JOIN transactions e ON e.id = l.expense_txn_id '

@@ -36,9 +36,16 @@ final class TxnCandidate {
     this.fxRateSource,
     this.accountCurrency,
     this.fxRateMissing = false,
+    this.copyRxMs,
   });
 
   final String id;
+
+  /// T-372 (FU-417): `received_at` of the newest raw message merged into
+  /// this row as a copy from another source or as the bank's confirmation
+  /// (foreign-twin candidates only); a copy of THAT message on another
+  /// channel is the same purchase.
+  final int? copyRxMs;
   final String accountId;
 
   /// T-309 (FU-416): the account's `default_currency`, when the query
@@ -87,6 +94,62 @@ final class TxnCandidate {
 
   @override
   String toString() => 'TxnCandidate($id)';
+}
+
+/// T-372 (D-100 1): a stored purchase or refund of an account whose
+/// currency is being corrected.
+final class RestoreCandidate {
+  const RestoreCandidate({
+    required this.id,
+    required this.amount,
+    required this.occurredAtMs,
+    required this.tzOffsetMin,
+    required this.estimated,
+    required this.userVerified,
+    required this.locked,
+    required this.hasOpenRateItem,
+    this.original,
+    this.rateE9,
+    this.rateSource,
+  });
+
+  final String id;
+  final Money amount;
+  final Money? original;
+  final int occurredAtMs;
+  final int tzOffsetMin;
+  final bool estimated;
+  final int? rateE9;
+  final FxRateSource? rateSource;
+  final bool userVerified;
+
+  /// In a transfer pair, or with offset links or split participants.
+  final bool locked;
+
+  /// An open `fxRateMissing` item exists on the row.
+  final bool hasOpenRateItem;
+
+  @override
+  String toString() => 'RestoreCandidate($id)';
+}
+
+/// T-372: whether the user owns an account's currency (never corrected):
+/// reviewed in T-311, a credit limit, linked or holding linked cards, or
+/// merged away.
+final class AccountCurrencyFacts {
+  const AccountCurrencyFacts({
+    required this.currency,
+    required this.userOwned,
+    this.institutionCode,
+  });
+
+  /// `accounts.default_currency`.
+  final String currency;
+  final String? institutionCode;
+  final bool userOwned;
+
+  @override
+  String toString() => 'AccountCurrencyFacts';
 }
 
 /// A raw_messages row to insert.

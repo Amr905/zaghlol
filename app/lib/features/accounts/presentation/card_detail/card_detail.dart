@@ -240,6 +240,7 @@ class _State extends ConsumerState<CardDetailScreen> {
           ),
           const SizedBox(height: ZSpacing.md),
         ],
+        if (account.isHidden) _ExcludedBanner(account: account),
         _IgnoredBanner(account: account),
         if (account.linkedAccountId != null)
           // T-266: a linked card has no balance of its own.
@@ -869,6 +870,32 @@ bool _on(List<IgnoreRuleRow> rules, Account a, String channel) => !rules.any(
       r.channel == channel &&
       (r.last4 == a.last4 || r.last4 == null),
 );
+
+/// T-373 (D-100 2): a hidden ("not mine") account is left out of every
+/// total; this says so and brings it back.
+class _ExcludedBanner extends ConsumerWidget {
+  const _ExcludedBanner({required this.account});
+  final Account account;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: ZSpacing.md),
+      child: ZBanner(
+        key: const Key('card-detail-excluded-banner'),
+        message: l.accountsDetailExcludedBanner,
+        tone: ZBannerTone.warning,
+        actionLabel: l.accountsDetailInclude,
+        onAction: () async {
+          final repo = await ref.read(accountsRepositoryProvider.future);
+          await repo.setHidden(account.id, hidden: false);
+          ref.invalidate(cardDetailAccountProvider(account.id));
+        },
+      ),
+    );
+  }
+}
 
 class _IgnoredBanner extends ConsumerWidget {
   const _IgnoredBanner({required this.account});

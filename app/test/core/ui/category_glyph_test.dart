@@ -18,6 +18,7 @@ void main() {
       'family_giving',
       'savings',
       'income',
+      'fees',
     ];
     for (final c in codes) {
       expect(ZCategoryGlyph.systemEmoji.containsKey(c), isTrue, reason: c);

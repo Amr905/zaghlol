@@ -45,8 +45,10 @@ abstract interface class AccountReviewActions {
   /// [AccountsException] (codes only).
   Future<void> save(Account account, ReviewDecision decision);
 
-  /// "Not mine": hides the account (reversible, nothing deleted; its
-  /// transactions still count, D-69) and marks it reviewed.
+  /// "Not mine": hides the account (reversible, nothing deleted). Its
+  /// transactions stay but no longer count in any total (D-100 2, T-373;
+  /// the cycle cache follows the hidden set, see ExcludedAccountsWatcher).
+  /// Marks it reviewed.
   Future<void> ignore(Account account);
 
   /// Undo of [ignore]: unhides the account. It stays reviewed.
