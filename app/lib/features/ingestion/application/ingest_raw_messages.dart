@@ -1377,11 +1377,25 @@ final class IngestRawMessages {
     TxnDirection.refund,
   };
 
+  /// T-376 (D-101 2, FU-464): the directions stored in the account's
+  /// currency at ingest ([_fxPlan]) and merged with a later message that
+  /// states the bank's amount (step 5b): purchases and refunds (T-309),
+  /// income and transfer legs. A new account's currency still follows
+  /// [_fxDirections] only (an account first seen through a USD income is a
+  /// USD account).
+  static const Set<TxnDirection> _fxStoredDirections = {
+    ..._fxDirections,
+    TxnDirection.income,
+    TxnDirection.transferIn,
+    TxnDirection.transferOut,
+  };
+
   /// The daily rate is used only when it is at most this old (a weekend
   /// gap in the feed); older counts as no rate.
   static const int _fxRateMaxAgeMs = 72 * 60 * 60 * 1000;
 
-  /// The foreign amount of a purchase message: its original when it states
+  /// The foreign amount of a purchase message (T-376: or an income or
+  /// transfer message, [_fxStoredDirections]): its original when it states
   /// one in another currency (the bank's billed amount is [amount]), else
   /// [amount] itself when it is not in the institution's home currency.
   Money? _foreignAmountOf(
@@ -1390,7 +1404,7 @@ final class IngestRawMessages {
     Money amount,
     TxnDirection direction,
   ) {
-    if (!_fxDirections.contains(direction)) return null;
+    if (!_fxStoredDirections.contains(direction)) return null;
     final o = f.originalAmount;
     if (o != null && o.currency != amount.currency) {
       return o.isPositive ? o : null;
@@ -1566,10 +1580,16 @@ final class IngestRawMessages {
       // T-375 (D-101 2): an exchange inside the card itself (both legs on
       // it) is kept; any other pair's leg on this card may change, the
       // other leg never does.
+      // T-376 (FU-465): so is a leg of an exchange the user recorded
+      // between two accounts («غيّرت عملة»: a complete cross-currency pair
+      // the user typed); both amounts are the user's, the rate is implied.
       final exchangeLeg =
           pair != null &&
           (pair.kind == RestorePairKind.fxConversion ||
-              pair.otherAccountId == accountId);
+              pair.otherAccountId == accountId ||
+              (pair.kind == RestorePairKind.crossCurrency &&
+                  row.userTyped &&
+                  pair.otherId != null));
       final plan = restorePlanOf(
         RestoreRow(
           amount: row.amount,
@@ -1695,7 +1715,8 @@ final class IngestRawMessages {
         atMs: now,
       );
 
-  /// How a purchase is stored on [account]: in the account's currency, the
+  /// How a purchase (T-376: or an income or transfer leg) is stored on
+  /// [account]: in the account's currency, the
   /// bank's amount when the message has it (exact, rate implied), else
   /// converted at the daily rate (estimated). No usable rate: as the
   /// message says, flagged [_FxPlan.rateMissing] (never silent).
@@ -1714,7 +1735,7 @@ final class IngestRawMessages {
     required Currency? home,
   }) async {
     final plain = _FxPlan(amount, original);
-    if (!_fxDirections.contains(direction)) return plain;
+    if (!_fxStoredDirections.contains(direction)) return plain;
     final acct = account.defaultCurrency;
     if (amount.currency == acct) {
       if (original == null || original.currency == acct) return plain;
@@ -1946,6 +1967,15 @@ final class IngestRawMessages {
       // them, nor cut the amount below them.
       final shares = await _store.splitSharesMinor(target.id);
       if (shares != null && (kept || shares > billed.minor)) replace = false;
+    }
+    // T-376: a kept transfer leg may sit in a same-currency pair; its
+    // currency never changes under the pair here (the pair's kind would no
+    // longer match its legs). It gets the settledAmountDiffers item.
+    if (replace &&
+        kept &&
+        (target.direction == TxnDirection.transferIn ||
+            target.direction == TxnDirection.transferOut)) {
+      replace = false;
     }
     final patch = TxnPatch(
       status: settle ? TxnStatus.posted : null,
