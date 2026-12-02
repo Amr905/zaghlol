@@ -124,3 +124,6 @@ D-69 being superseded is a PO item (Lead to record), not a finding.
 
 - One fix brief for the T-372 lane: finding #1 only (about 20 lines + 1 test). This is a small fix, so a Lead delta check is enough.
 - T-373's D-69 supersession needs the PO's confirmation (builder assumption 1).
+
+## Lead delta check (T-372 major)
+Fix `2448eb5ab`: `_reconcile` now also reads `splitSharesMinor(target.id)` and keeps the row (raising `settledAmountDiffers`) when it has participants and is a kept row or the shares exceed the billed amount — same rule as the offset-link guard. 10 production lines. New test "kept USD row with a split + billed SMS keeps its currency and amount and gets the item" fails without the guard (verified by the fix agent) and passes; the estimate-with-small-split case still merges. `flutter test -x golden test/features/ingestion`: 318 passed. **T-372: APPROVED.**

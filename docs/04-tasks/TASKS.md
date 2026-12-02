@@ -394,9 +394,9 @@ Added 2026-11-19 at the PO's request (SRS v1.9, D-67…D-69). Bottom-bar and dar
 | [T-310](tasks/T-310.md) | Accounts and cards in another currency keep their own balance | D-98 | Medium (C3) | Sonnet | flutter-core-engineer | — | A2 | 89 | DONE (batch 89) |
 | [T-311](tasks/T-311.md) | After SMS import: review accounts and cards one by one (option B) | D-99 | Medium (C3) | Sonnet | flutter-ui-engineer | — | U | 89 | DONE (batch 89) |
 | [T-312](tasks/T-312.md) | Account review can't save or skip; English default name; selected-chip colours (PO device report) | D-99 | Medium (C3) | Sonnet | flutter-ui-engineer | — | U | 99 | DONE (batch 99) |
-| [T-372](tasks/T-372.md) | Card currency from evidence (EGP limit → EGP card); merge posted estimate with later billed SMS (FU-417) | D-100 | Critical (C4) | Opus | flutter-core-engineer | T-309 | I | 100 | TODO |
-| [T-373](tasks/T-373.md) | «ده مش بتاعي» excludes the account from totals, with a message and Undo | D-100 | High (C3) | Sonnet | flutter-core-engineer | T-311 | A | 100 | TODO |
-| [T-374](tasks/T-374.md) | "Bank fees" system category; conversion-fee rows go there (Lead assumption) | D-100 | Medium (C2) | Sonnet | flutter-core-engineer | T-309 | C | 100 | TODO |
+| [T-372](tasks/T-372.md) | Card currency from evidence (EGP limit → EGP card); merge posted estimate with later billed SMS (FU-417) | D-100 | Critical (C4) | Opus | flutter-core-engineer | T-309 | I | 100 | DONE (batch 100) |
+| [T-373](tasks/T-373.md) | «ده مش بتاعي» excludes the account from totals, with a message and Undo | D-100 | High (C3) | Sonnet | flutter-core-engineer | T-311 | A | 100 | DONE (batch 100) |
+| [T-374](tasks/T-374.md) | "Bank fees" system category; conversion-fee rows go there (Lead assumption) | D-100 | Medium (C2) | Sonnet | flutter-core-engineer | T-309 | C | 100 | DONE (batch 100) |
 | [T-263](tasks/T-263.md) | Sharing an image to Zaghlol opens the scan, never "not implemented" | US-P02 | High | Sonnet | native-platform-engineer | — | — | 77 | DONE (batch 76) |
 | [T-266](tasks/T-266.md) | Link a debit card to its bank account (one balance, set by the user) | US-P05 | High | Sonnet | flutter-core-engineer | — | — | 77 | DONE (batch 77) |
 | [T-268](tasks/T-268.md) | Mascot animation matches the approved art; left hand not cut | US-P07 | Medium | Sonnet | flutter-ui-engineer | — | — | 77 | SUPERSEDED by T-274 (not merged) |
