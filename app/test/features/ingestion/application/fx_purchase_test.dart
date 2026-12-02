@@ -424,7 +424,7 @@ void main() {
       await rate(_r50);
       await run([sms('b1', 'ZBANK: Purchase USD 31.00 at shop card *1234')]);
       await w.db.customStatement(
-        "UPDATE transactions SET is_user_verified = 1, category_id = NULL, "
+        'UPDATE transactions SET is_user_verified = 1, category_id = NULL, '
         "category_source = 'user', note = 'mine'",
       );
       await run([
@@ -448,7 +448,7 @@ void main() {
       await rate(_r50);
       await run([sms('b1', 'ZBANK: Purchase USD 31.00 at shop card *1234')]);
       await w.db.customStatement(
-        "UPDATE transactions SET is_user_verified = 1, amount_estimated = 0, "
+        'UPDATE transactions SET is_user_verified = 1, amount_estimated = 0, '
         "fx_rate_source = 'user', amount_minor = 155500",
       );
       await run([
