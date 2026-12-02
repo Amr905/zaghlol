@@ -96,8 +96,9 @@ final class TxnCandidate {
   String toString() => 'TxnCandidate($id)';
 }
 
-/// T-372 (D-100 1): a stored purchase or refund of an account whose
-/// currency is being corrected.
+/// T-372 (D-100 1): a stored row of an account whose currency is being
+/// corrected: a purchase or refund, and since T-375 (D-101 2) an income or
+/// transfer leg too.
 final class RestoreCandidate {
   const RestoreCandidate({
     required this.id,
@@ -111,6 +112,8 @@ final class RestoreCandidate {
     this.original,
     this.rateE9,
     this.rateSource,
+    this.userTyped = false,
+    this.pair,
   });
 
   final String id;
@@ -123,14 +126,47 @@ final class RestoreCandidate {
   final FxRateSource? rateSource;
   final bool userVerified;
 
-  /// In a transfer pair, or with offset links or split participants.
+  /// T-375 (FU-457): the user entered the row (`source` manual or voice).
+  final bool userTyped;
+
+  /// With offset links or split participants.
   final bool locked;
 
   /// An open `fxRateMissing` item exists on the row.
   final bool hasOpenRateItem;
 
+  /// T-375: the transfer pair the row is a leg of, or null.
+  final RestorePair? pair;
+
   @override
   String toString() => 'RestoreCandidate($id)';
+}
+
+/// T-375 (D-101 2): the transfer pair of a [RestoreCandidate] and its other
+/// leg (null fields: one-sided, or the other leg is deleted).
+final class RestorePair {
+  const RestorePair({
+    required this.id,
+    required this.kind,
+    this.otherId,
+    this.otherAccountId,
+    this.otherCurrency,
+    this.otherOccurredAtMs,
+    this.otherTzOffsetMin,
+  });
+
+  final String id;
+
+  /// `transfer_pairs.kind`.
+  final String kind;
+  final String? otherId;
+  final String? otherAccountId;
+  final Currency? otherCurrency;
+  final int? otherOccurredAtMs;
+  final int? otherTzOffsetMin;
+
+  @override
+  String toString() => 'RestorePair($id)';
 }
 
 /// T-372: whether the user owns an account's currency (never corrected):

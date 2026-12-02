@@ -15,7 +15,7 @@ import 'package:zaghlol/core/settings/settings_keys.dart';
 import 'package:zaghlol/features/ingestion/domain/ingest_types.dart';
 import 'package:zaghlol_parsing/zaghlol_parsing.dart';
 
-import '../../../core/db/financial_fixtures.dart' show account;
+import '../../../core/db/financial_fixtures.dart' show account, link, txn;
 import '../support/ingest_harness.dart';
 
 const String _manifest =
@@ -250,7 +250,9 @@ void main() {
       expect(t['fx_rate_source'], 'daily');
       expect(result.changedTxnIds, contains(t['id']));
       expect(result.changedAccountIds, contains(c['id']));
-      final audit = (await reviewsWith(ReviewReason.fxRestored)).single;
+      // T-375: the USD transfer-in is re-stored too (its own audit).
+      final audit = (await reviewsWith(ReviewReason.fxRestored))
+          .singleWhere((r) => r['txn_id'] == t['id']);
       expect(audit['resolved_at'], isNotNull);
       expect(
         (jsonDecode(audit['payload']! as String) as Map)['previousAmount'],
@@ -300,8 +302,8 @@ void main() {
       final t = (await rows("direction = 'expense'")).single;
       expect(t['currency'], 'USD');
       expect(t['amount_minor'], 3100);
-      final item = (await reviewsWith(ReviewReason.fxRateMissing)).single;
-      expect(item['txn_id'], t['id']);
+      final item = (await reviewsWith(ReviewReason.fxRateMissing))
+          .singleWhere((r) => r['txn_id'] == t['id']);
       expect(item['resolved_at'], isNull);
     });
 
@@ -350,6 +352,283 @@ void main() {
           .insert(account('mine', institution: zbankCode, last4: '1234'));
       await run([sms('b1', 'ZBANK: Card *1234 balance USD 100.00')]);
       expect((await card('1234'))['default_currency'], 'EGP');
+    });
+  });
+
+  group('D-101 (2), T-375: income, transfer legs and FU-457 on a '
+      'correction', () {
+    /// A card assumed USD (a USD purchase and a USD transfer-in in the
+    /// run); returns its id.
+    Future<String> assumedUsd() async {
+      await run([
+        sms('n1', 'ZBANK: Purchase USD 31.00 at netflix card *5555'),
+        sms('i1', 'ZBANK: Received USD 500.00 card *5555', rx: t0 + _min),
+      ]);
+      final c = await card('5555');
+      expect(await assumed(), {c['id']: 'USD'});
+      return c['id']! as String;
+    }
+
+    Future<void> correctToEgp() => run([
+      sms('b1', 'ZBANK: Card *5555 balance EGP 9,000.00', rx: t0 + _day),
+    ]);
+
+    Future<Map<String, Object?>> row(String id) async =>
+        (await rows("id = '$id'")).single;
+
+    /// Two legs paired as [kind] (both internal, as pairing leaves them).
+    Future<void> pair(String id, String out, String in_, String kind) async {
+      await w.db.customStatement(
+        'INSERT INTO transfer_pairs (id, out_txn_id, in_txn_id, kind, '
+        'created_at) VALUES (?, ?, ?, ?, 1)',
+        [id, out, in_, kind],
+      );
+      await w.db.customStatement(
+        'UPDATE transactions SET transfer_pair_id = ?, is_internal = 1 '
+        'WHERE id IN (?, ?)',
+        [id, out, in_],
+      );
+    }
+
+    Future<void> leg(
+      String id,
+      String accountId,
+      String direction,
+      int minor,
+      String currency, {
+      String source = 'sms',
+    }) => w.db
+        .into(w.db.transactions)
+        .insert(
+          txn(
+            id,
+            accountId: accountId,
+            direction: direction,
+            amountMinor: minor,
+            currency: currency,
+            occurredAt: t0 + 2 * _min,
+          ).copyWith(source: Value(source)),
+        );
+
+    Future<String?> pairKind(String id) async {
+      final r = await w.rows('SELECT kind FROM transfer_pairs WHERE id = ?', [
+        id,
+      ]);
+      return r.isEmpty ? null : r.single['kind'] as String?;
+    }
+
+    test('USD income on a card assumed USD, corrected to EGP: an EGP '
+        'estimate (≈) with its USD original, audited', () async {
+      await rate(_r50);
+      await assumedUsd();
+      final before = (await rows("direction <> 'expense'")).single;
+      expect(before['currency'], 'USD');
+      await correctToEgp();
+      final t = await row(before['id']! as String);
+      expect(t['direction'], before['direction']);
+      expect(t['currency'], 'EGP');
+      expect(t['amount_minor'], 2500000);
+      expect(t['original_amount_minor'], 50000);
+      expect(t['original_currency'], 'USD');
+      expect(t['amount_estimated'], 1);
+      expect(t['fx_rate_source'], 'daily');
+      expect(t['fx_rate_e9'], _r50);
+      final audit = (await reviewsWith(ReviewReason.fxRestored))
+          .singleWhere((r) => r['txn_id'] == t['id']);
+      expect(audit['resolved_at'], isNotNull);
+      expect(
+        (jsonDecode(audit['payload']! as String) as Map)['previousAmount'],
+        {'minor': 50000, 'currency': 'USD'},
+      );
+    });
+
+    test('no rate: the USD income is kept in USD with an open '
+        '«ما عرفناش السعر» item', () async {
+      await assumedUsd();
+      await correctToEgp();
+      final t = (await rows("direction <> 'expense'")).single;
+      expect(t['currency'], 'USD');
+      expect(t['amount_minor'], 50000);
+      expect(t['amount_estimated'], 0);
+      final item = (await reviewsWith(ReviewReason.fxRateMissing))
+          .singleWhere((r) => r['txn_id'] == t['id']);
+      expect(item['resolved_at'], isNull);
+    });
+
+    test('a USD transfer leg on the card is converted and stays paired as a '
+        'cross-currency transfer; negative: the other leg on the USD '
+        'account keeps its currency and amount; no row lost', () async {
+      await rate(_r50);
+      final cardId = await assumedUsd();
+      await AccountsDao(w.db).insert(
+        account('usd', institution: 'BNK', last4: '7777', currency: 'USD'),
+      );
+      await leg('out1', 'usd', 'transfer_out', 10000, 'USD');
+      await leg('in1', cardId, 'transfer_in', 10000, 'USD');
+      await pair('p1', 'out1', 'in1', 'auto');
+      final count = await w.count('transactions');
+
+      await correctToEgp();
+      final inLeg = await row('in1');
+      expect(inLeg['currency'], 'EGP');
+      expect(inLeg['amount_minor'], 500000);
+      expect(inLeg['original_amount_minor'], 10000);
+      expect(inLeg['amount_estimated'], 1);
+      final out = await row('out1');
+      expect(out['currency'], 'USD');
+      expect(out['amount_minor'], 10000);
+      expect(out['original_amount_minor'], isNull);
+      expect(out['amount_estimated'], 0);
+      expect(await pairKind('p1'), 'cross_currency');
+      final linked = await w.rows(
+        'SELECT transfer_pair_id, is_internal FROM transactions '
+        "WHERE id IN ('in1', 'out1')",
+      );
+      for (final r in linked) {
+        expect(r['transfer_pair_id'], 'p1');
+        expect(r['is_internal'], 1);
+      }
+      expect(await w.count('transactions'), count);
+      final audit = (await reviewsWith(ReviewReason.fxRestored))
+          .singleWhere((r) => r['txn_id'] == 'in1');
+      expect(
+        (jsonDecode(audit['payload']! as String) as Map)['previousPairKind'],
+        'auto',
+      );
+    });
+
+    test('a cross-currency pair whose card leg becomes EGP like its other '
+        'leg turns into an ordinary (manual) transfer, still linked', () async {
+      await rate(_r50);
+      final cardId = await assumedUsd();
+      await AccountsDao(w.db)
+          .insert(account('egpacc', institution: 'BNK', last4: '7777'));
+      await leg('out2', cardId, 'transfer_out', 2000, 'USD');
+      await leg('in2', 'egpacc', 'transfer_in', 99000, 'EGP');
+      await pair('p2', 'out2', 'in2', 'cross_currency');
+      await correctToEgp();
+      expect((await row('out2'))['currency'], 'EGP');
+      expect((await row('out2'))['amount_minor'], 100000);
+      expect((await row('in2'))['amount_minor'], 99000);
+      expect(await pairKind('p2'), 'manual');
+    });
+
+    test('an exchange inside the card (fx_conversion) is left as it is, with '
+        'no item', () async {
+      await rate(_r50);
+      final cardId = await assumedUsd();
+      await leg('xo', cardId, 'transfer_out', 1000, 'USD');
+      await leg('xi', cardId, 'transfer_in', 50000, 'EGP');
+      await pair('px', 'xo', 'xi', 'fx_conversion');
+      await correctToEgp();
+      expect((await row('xo'))['currency'], 'USD');
+      expect((await row('xo'))['amount_minor'], 1000);
+      expect(await pairKind('px'), 'fx_conversion');
+      final items = [
+        for (final r in await w.reviews())
+          if (r['txn_id'] == 'xo' || r['txn_id'] == 'xi') r,
+      ];
+      expect(items, isEmpty);
+    });
+
+    test('FU-457: a purchase the user only categorised is converted, its '
+        'category and note kept', () async {
+      await rate(_r50);
+      await assumedUsd();
+      await w.db.customStatement(
+        'INSERT INTO categories (id, system_code, name_ar, name_en, icon, '
+        "color, bucket, sort) VALUES ('c:fun', NULL, 'فسحة', 'Fun', "
+        "'star', '#4D695C', 'wants', 30)",
+      );
+      await w.db.customStatement(
+        "UPDATE transactions SET category_id = 'c:fun', "
+        "category_source = 'user', note = 'tv', is_user_verified = 1 "
+        "WHERE direction = 'expense'",
+      );
+      await correctToEgp();
+      final t = (await rows("direction = 'expense'")).single;
+      expect(t['currency'], 'EGP');
+      expect(t['amount_minor'], 155000);
+      expect(t['original_amount_minor'], 3100);
+      expect(t['amount_estimated'], 1);
+      expect(t['category_id'], 'c:fun');
+      expect(t['note'], 'tv');
+      expect(t['is_user_verified'], 1);
+      expect(
+        (await reviewsWith(ReviewReason.fxRateMissing))
+            .where((r) => r['txn_id'] == t['id']),
+        isEmpty,
+      );
+    });
+
+    test('a user-typed amount stays: a row the user entered, and a row '
+        'whose rate source is the user; each gets an item', () async {
+      await rate(_r50);
+      final cardId = await assumedUsd();
+      await leg('typed', cardId, 'expense', 4000, 'USD', source: 'manual');
+      await w.db.customStatement(
+        "UPDATE transactions SET fx_rate_source = 'user', "
+        "is_user_verified = 1 WHERE direction = 'expense' AND source = 'sms'",
+      );
+      await correctToEgp();
+      final asks = {
+        for (final r in await reviewsWith(ReviewReason.fxRateMissing))
+          r['txn_id'],
+      };
+      for (final t in await rows("direction = 'expense'")) {
+        expect(t['currency'], 'USD');
+        expect(t['amount_estimated'], 0);
+        expect(asks, contains(t['id']));
+      }
+      expect((await row('typed'))['amount_minor'], 4000);
+    });
+
+    test('negative: a split purchase and an offset-linked income are not '
+        'converted (kept with an item)', () async {
+      await rate(_r50);
+      await assumedUsd();
+      final e = (await rows("direction = 'expense'")).single;
+      final i = (await rows("direction <> 'expense'")).single;
+      await w.db.customStatement(
+        'INSERT INTO split_participants (id, expense_txn_id, name, '
+        "share_minor, created_at) VALUES ('sp1', ?, 'Sara', 1000, 1)",
+        [e['id']],
+      );
+      await w.db
+          .into(w.db.offsetLinks)
+          .insert(
+            link(
+              'ol1',
+              expense: e['id']! as String,
+              source: i['id']! as String,
+              amountMinor: 500,
+            ),
+          );
+      await correctToEgp();
+      final asks = {
+        for (final r in await reviewsWith(ReviewReason.fxRateMissing))
+          r['txn_id'],
+      };
+      for (final id in [e['id'], i['id']]) {
+        final t = await row(id! as String);
+        expect(t['currency'], 'USD');
+        expect(t['amount_estimated'], 0);
+        expect(t['original_amount_minor'], isNull);
+        expect(asks, contains(id));
+      }
+    });
+
+    test('a deleted income is never touched', () async {
+      await rate(_r50);
+      await assumedUsd();
+      await w.db.customStatement(
+        "UPDATE transactions SET deleted_at = 1 WHERE direction <> 'expense'",
+      );
+      await correctToEgp();
+      final t = (await rows("direction <> 'expense'")).single;
+      expect(t['currency'], 'USD');
+      expect(t['amount_minor'], 50000);
+      expect(t['deleted_at'], 1);
     });
   });
 

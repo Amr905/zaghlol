@@ -1539,7 +1539,8 @@ final class IngestRawMessages {
   }
 
   /// The T-309 rules applied again to the stored purchases and refunds of
-  /// [accountId], whose currency is now [to] (see [restorePlanOf]). Every
+  /// [accountId], and its income and transfer legs (T-375, D-101 2), whose
+  /// currency is now [to] (see [restorePlanOf]). Every
   /// changed row gets a resolved `fxRestored` audit item with its old
   /// values; nothing is deleted.
   Future<void> _restoreRows(
@@ -1561,14 +1562,23 @@ final class IngestRawMessages {
     }
 
     for (final row in await _store.restoreCandidates(accountId)) {
+      final pair = row.pair;
+      // T-375 (D-101 2): an exchange inside the card itself (both legs on
+      // it) is kept; any other pair's leg on this card may change, the
+      // other leg never does.
+      final exchangeLeg =
+          pair != null &&
+          (pair.kind == RestorePairKind.fxConversion ||
+              pair.otherAccountId == accountId);
       final plan = restorePlanOf(
         RestoreRow(
           amount: row.amount,
           original: row.original,
           estimated: row.estimated,
           rateSource: row.rateSource,
-          userVerified: row.userVerified,
           locked: row.locked,
+          userTyped: row.userTyped,
+          exchangeLeg: exchangeLeg,
         ),
         to: to,
         home: home,
@@ -1621,6 +1631,18 @@ final class IngestRawMessages {
           rateSource: source,
           atMs: now,
         );
+        // T-375: the pair stays linked; its kind follows the legs'
+        // currencies (D-28/D-29). The other leg is never written.
+        final newKind = pair == null || amount.currency == row.amount.currency
+            ? null
+            : pairKindAfterRestore(
+                pair.kind,
+                leg: amount.currency,
+                other: pair.otherCurrency,
+              );
+        if (pair != null && newKind != null) {
+          await _store.setTransferPairKind(pair.id, newKind);
+        }
         await _store.insertResolvedReview(
           id: _newId(),
           kind: ReviewKind.lowConfidence,
@@ -1633,9 +1655,21 @@ final class IngestRawMessages {
             'previousOriginal': ?row.original?.toJson(),
             'rateE9': ?row.rateE9,
             'rateSource': ?row.rateSource?.code,
+            if (newKind != null) 'previousPairKind': pair?.kind,
           },
         );
         local.txn(row.id, accountId, row.occurredAtMs, row.tzOffsetMin);
+        final otherId = pair?.otherId;
+        final otherAccount = pair?.otherAccountId;
+        final otherAt = pair?.otherOccurredAtMs;
+        final otherTz = pair?.otherTzOffsetMin;
+        if (otherId != null &&
+            otherAccount != null &&
+            otherAt != null &&
+            otherTz != null) {
+          // The other leg's cycle reads this pair (exchange or transfer).
+          local.txn(otherId, otherAccount, otherAt, otherTz);
+        }
       }
       if (ask && !row.hasOpenRateItem) {
         await _askRate(row.id, to);

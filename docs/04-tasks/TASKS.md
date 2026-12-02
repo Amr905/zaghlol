@@ -397,6 +397,7 @@ Added 2026-11-19 at the PO's request (SRS v1.9, D-67…D-69). Bottom-bar and dar
 | [T-372](tasks/T-372.md) | Card currency from evidence (EGP limit → EGP card); merge posted estimate with later billed SMS (FU-417) | D-100 | Critical (C4) | Opus | flutter-core-engineer | T-309 | I | 100 | DONE (batch 100) |
 | [T-373](tasks/T-373.md) | «ده مش بتاعي» excludes the account from totals, with a message and Undo | D-100 | High (C3) | Sonnet | flutter-core-engineer | T-311 | A | 100 | DONE (batch 100) |
 | [T-374](tasks/T-374.md) | "Bank fees" system category; conversion-fee rows go there (Lead assumption) | D-100 | Medium (C2) | Sonnet | flutter-core-engineer | T-309 | C | 100 | DONE (batch 100) |
+| [T-375](tasks/T-375.md) | Convert foreign transfers and income when a card's currency is corrected (D-101; closes FU-457) | D-101 | Critical (C4) | Opus | flutter-core-engineer | T-372 | I | 101 | DONE (batch 101) |
 | [T-263](tasks/T-263.md) | Sharing an image to Zaghlol opens the scan, never "not implemented" | US-P02 | High | Sonnet | native-platform-engineer | — | — | 77 | DONE (batch 76) |
 | [T-266](tasks/T-266.md) | Link a debit card to its bank account (one balance, set by the user) | US-P05 | High | Sonnet | flutter-core-engineer | — | — | 77 | DONE (batch 77) |
 | [T-268](tasks/T-268.md) | Mascot animation matches the approved art; left hand not cut | US-P07 | Medium | Sonnet | flutter-ui-engineer | — | — | 77 | SUPERSEDED by T-274 (not merged) |

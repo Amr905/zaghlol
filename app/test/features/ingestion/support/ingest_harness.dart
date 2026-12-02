@@ -262,6 +262,9 @@ final class FaultyStore implements IngestStorePort {
   Future<List<RestoreCandidate>> restoreCandidates(String accountId) =>
       _step(() => _inner.restoreCandidates(accountId));
   @override
+  Future<void> setTransferPairKind(String pairId, String kind) =>
+      _step(() => _inner.setTransferPairKind(pairId, kind));
+  @override
   Future<int> restoreFx(
     String txnId, {
     required Money amount,
