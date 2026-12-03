@@ -10521,4 +10521,564 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyServerItemLlmCat =>
       'The shop name for a category guess, only if you allow it, your Right or Wrong answers on guesses without anything that identifies you, and your monthly guess count';
+
+  @override
+  String homeHeroAfterGoals(String payday) {
+    return 'After bills and goals · $payday';
+  }
+
+  @override
+  String homeStreakTitle(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n days in a row under your limit',
+      one: '1 day under your limit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStreakBest(String n) {
+    return 'Your best: $n';
+  }
+
+  @override
+  String get homeStreakZero => 'A new run starts today';
+
+  @override
+  String get homeStreakExplain =>
+      'A day counts when you spend at or under your daily limit.';
+
+  @override
+  String homeStreakDayKeptA11y(String weekday) {
+    return '$weekday: under your limit';
+  }
+
+  @override
+  String homeStreakDayMissedA11y(String weekday) {
+    return '$weekday: over your limit';
+  }
+
+  @override
+  String homeStreakDayOpenA11y(String weekday) {
+    return '$weekday: today, still open';
+  }
+
+  @override
+  String homeNextDueLabel(int count, String item, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Next: $item in $n days',
+      one: 'Next: $item tomorrow',
+      zero: 'Next: $item today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeSetupProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get homeSetupSms => 'Zaghlol reads bank texts';
+
+  @override
+  String get homeSetupNotifications => 'Zaghlol reads bank app alerts';
+
+  @override
+  String get homeSetupShortcuts => 'Zaghlol shortcuts are on';
+
+  @override
+  String get homeSetupCards => 'Cards reviewed';
+
+  @override
+  String get homeSetupLock => 'Lock the app';
+
+  @override
+  String get homeSetupTurnOn => 'Turn on';
+
+  @override
+  String get homeSetupReview => 'Review';
+
+  @override
+  String get homeSetupDismissA11y => 'Dismiss the setup card';
+
+  @override
+  String get homeSetupDismissed => 'You can finish from Settings';
+
+  @override
+  String get homeSetupDone => 'Setup complete ✓';
+
+  @override
+  String get homeGoalQTitle => 'Saving for something?';
+
+  @override
+  String get homeGoalQUmrah => 'Umrah';
+
+  @override
+  String get homeGoalQPhone => 'Phone';
+
+  @override
+  String get homeGoalQWedding => 'Wedding';
+
+  @override
+  String get homeGoalQEmergency => 'Emergencies';
+
+  @override
+  String get homeGoalQOther => 'Something else';
+
+  @override
+  String get homeGoalQDismissA11y => 'Dismiss the question';
+
+  @override
+  String homeMascotProudStreak(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n clean days in a row! Well done 👏',
+      one: 'A clean day! Well done 👏',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyGoalsTitle => 'Savings goals';
+
+  @override
+  String get moneyGoalsTotal => 'Saved so far';
+
+  @override
+  String moneyGoalsPerPayday(String amount) {
+    return '$amount every payday';
+  }
+
+  @override
+  String moneyGoalsItemOf(String saved, String target) {
+    return '$saved of $target';
+  }
+
+  @override
+  String moneyGoalsItemLeft(int count, String monthly, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n months left · $monthly a month',
+      one: '1 month left · $monthly a month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moneyGoalsItemCatchUp(String monthly) {
+    return 'Add $monthly a month to make your date';
+  }
+
+  @override
+  String get moneyGoalsStatusOnTrack => 'On track';
+
+  @override
+  String get moneyGoalsStatusBehind => 'A bit behind';
+
+  @override
+  String get moneyGoalsStatusReached => 'Reached';
+
+  @override
+  String get moneyGoalsStatusDatePassed => 'Date passed';
+
+  @override
+  String get moneyGoalsGoldNote => 'This goal is in grams, not pounds';
+
+  @override
+  String get moneyGoalsFooter =>
+      'What you save is taken out of \"safe to spend today\" before you see it.';
+
+  @override
+  String get moneyGoalsEmptyTitle => 'What are you saving for?';
+
+  @override
+  String get moneyGoalsEmptyBody =>
+      'Create a goal and Zaghlol works out how much to put aside each payday.';
+
+  @override
+  String get moneyGoalsNew => 'New goal';
+
+  @override
+  String get moneyGoalDetailNeeded => 'Needed each payday';
+
+  @override
+  String get moneyGoalDetailPlanned => 'You planned';
+
+  @override
+  String get moneyGoalDetailReserve => 'Take it out of my daily limit';
+
+  @override
+  String get moneyGoalDetailAdd => 'Put money aside';
+
+  @override
+  String get moneyGoalDetailTakeOut => 'Take out';
+
+  @override
+  String get moneyGoalDetailPickTxn => 'Pick a transaction';
+
+  @override
+  String moneyGoalDetailAdded(String goal) {
+    return 'Added to $goal';
+  }
+
+  @override
+  String get moneyGoalDetailTooMuch => 'That is more than this goal holds.';
+
+  @override
+  String get moneyGoalDetailHistoryEmpty =>
+      'Nothing here yet. Put aside your first amount.';
+
+  @override
+  String moneyGoalDetailLinked(String account) {
+    return 'Follows $account';
+  }
+
+  @override
+  String get moneyGoalDetailMoveDate => 'Move the date';
+
+  @override
+  String get moneyGoalFormName => 'Name';
+
+  @override
+  String get moneyGoalFormTarget => 'Target';
+
+  @override
+  String get moneyGoalFormBy => 'By when? (optional)';
+
+  @override
+  String get moneyGoalFormPerPayday => 'Each payday (optional)';
+
+  @override
+  String get moneyGoalFormTypeAmount => 'Amount';
+
+  @override
+  String get moneyGoalFormTypeGold => 'Gold grams';
+
+  @override
+  String moneyGoalFormSuggest(String amount) {
+    return '$amount gets you there on time';
+  }
+
+  @override
+  String moneyGoalFormCurrencyLocked(String currency) {
+    return 'This goal already has savings in $currency.';
+  }
+
+  @override
+  String get moneyGoalFormDeleteTitle => 'Delete this goal?';
+
+  @override
+  String get moneyGoalFormDeleteBody =>
+      'Its entries will be removed. Your transactions stay.';
+
+  @override
+  String mascotGoalOnTrack(int count, String goal, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Right on track! $goal closes in just $n paydays.',
+      one: 'Right on track! $goal closes in just 1 payday.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mascotGoalMilestone(String percent, String goal) {
+    return 'You\'re $percent of the way to $goal! Keep going 👏';
+  }
+
+  @override
+  String mascotGoalReached(String goal) {
+    return '$goal is done! Congratulations 🎉';
+  }
+
+  @override
+  String mascotGoalBehind(String goal, String amount) {
+    return '$goal needs a small push: $amount more each payday.';
+  }
+
+  @override
+  String get insightsForecastTitle => 'Days ahead';
+
+  @override
+  String get insightsForecastChartTitle => 'Expected money each day';
+
+  @override
+  String get insightsForecastEstimate => '≈ estimate';
+
+  @override
+  String insightsForecastLow(String date, String amount) {
+    return 'Tightest day: $date · ≈ $amount left';
+  }
+
+  @override
+  String get insightsForecastUpcoming => 'Coming up';
+
+  @override
+  String insightsForecastItemAverage(String months) {
+    return 'Average of the last $months';
+  }
+
+  @override
+  String insightsForecastStartBalance(String when) {
+    return 'Starts from your known balances ($when).';
+  }
+
+  @override
+  String get insightsForecastStartBudget =>
+      'Starts from what\'s left in your budget.';
+
+  @override
+  String get insightsForecastDisclaimer =>
+      'These figures are estimates, not an actual balance.';
+
+  @override
+  String get insightsForecastEmpty =>
+      'Tell me your payday and I\'ll show you the days ahead.';
+
+  @override
+  String get insightsForecastEarly => 'Gets sharper after two weeks.';
+
+  @override
+  String insightsForecastBarA11y(String date, String amount) {
+    return '$date: ≈ $amount';
+  }
+
+  @override
+  String insightsForecastBarLowA11y(String date, String amount) {
+    return '$date: ≈ $amount, the tightest day';
+  }
+
+  @override
+  String mascotForecastLow(String date, String item, String item2) {
+    return '$date has $item and $item2 together. Go easy for two days before.';
+  }
+
+  @override
+  String get insightsFeesTitle => 'Fees radar';
+
+  @override
+  String get insightsFeesTotal => 'Fees you paid this month';
+
+  @override
+  String insightsFeesDeltaMore(String amount, String month) {
+    return '$amount more than $month';
+  }
+
+  @override
+  String insightsFeesDeltaLess(String amount, String month) {
+    return '$amount less than $month';
+  }
+
+  @override
+  String insightsFeesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n transactions',
+      one: '1 transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsFeesSection => 'Where did they go?';
+
+  @override
+  String get insightsFeesTypeFx => 'Foreign-currency fees';
+
+  @override
+  String get insightsFeesTypeAtm => 'ATM at another bank';
+
+  @override
+  String get insightsFeesTypeTransfer => 'Transfer fees';
+
+  @override
+  String get insightsFeesTypeWallet => 'Wallet cash-out';
+
+  @override
+  String get insightsFeesTypeCard => 'Card or account fees';
+
+  @override
+  String get insightsFeesTypeLate => 'Late-payment fee';
+
+  @override
+  String get insightsFeesTypeOther => 'Other fees';
+
+  @override
+  String get insightsFeesFooter =>
+      'Zaghlol reads fees from the same bank messages. Your fee data stays on your phone.';
+
+  @override
+  String get insightsFeesCounted =>
+      'Only fees stated in a message or marked by you are counted.';
+
+  @override
+  String get insightsFeesEmpty => 'No fees this month. Nice!';
+
+  @override
+  String transactionsDetailFeeLine(String amount, String feeType) {
+    return 'Fee: $amount · $feeType';
+  }
+
+  @override
+  String get transactionsDetailFeeIncluded => 'Included in the amount';
+
+  @override
+  String get transactionsDetailFeeSeparate => 'Charged separately';
+
+  @override
+  String get transactionsDetailFeeMark => 'Mark as a fee';
+
+  @override
+  String get transactionsDetailFeeUnmark => 'Not a fee';
+
+  @override
+  String mascotFeesAtm(int count, String amount, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$n withdrawals from another bank\'s machine cost you $amount. Use your own bank\'s machine and keep it.',
+      one:
+          '1 withdrawal from another bank\'s machine cost you $amount. Use your own bank\'s machine and keep it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mascotFeesFx(String amount) {
+    return 'Your purchases abroad cost you $amount in currency fees this month.';
+  }
+
+  @override
+  String insightsRecapTitle(String month) {
+    return '$month recap';
+  }
+
+  @override
+  String insightsRecapProgress(String n, String total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get insightsRecapSavedLabel => 'saved of your income';
+
+  @override
+  String get insightsRecapSavedBest => 'Your best month since we started.';
+
+  @override
+  String insightsRecapMerchant(String visits) {
+    return 'Most visited · $visits';
+  }
+
+  @override
+  String get insightsRecapQuietDay =>
+      'Quietest day of the week · nothing spent';
+
+  @override
+  String insightsRecapCategoryDown(
+    String category,
+    String percent,
+    String month,
+  ) {
+    return '$category down $percent vs $month';
+  }
+
+  @override
+  String insightsRecapCategoryUp(
+    String category,
+    String percent,
+    String month,
+  ) {
+    return '$category up $percent vs $month';
+  }
+
+  @override
+  String insightsRecapGoals(String amount) {
+    return 'You put $amount into your goals';
+  }
+
+  @override
+  String get insightsRecapShare => 'Share this card';
+
+  @override
+  String get insightsRecapShareNote =>
+      'Amounts are hidden in the image. Only percentages show.';
+
+  @override
+  String get insightsRecapCloseA11y => 'Close the recap';
+
+  @override
+  String get insightsRecapNextA11y => 'Next card';
+
+  @override
+  String get insightsRecapPrevA11y => 'Previous card';
+
+  @override
+  String get mascotRecapGood => 'A clean month. Shall we beat it next month?';
+
+  @override
+  String get mascotRecapHard =>
+      'A heavy month, and it\'s behind you. Fresh start?';
+
+  @override
+  String get notificationsSettingsGoals => 'Savings goals';
+
+  @override
+  String get notificationsSettingsTightDays => 'Tight days ahead';
+
+  @override
+  String get notificationsSettingsTightBelow => 'Warn me below';
+
+  @override
+  String get notificationsSettingsRecap => 'Monthly recap';
+
+  @override
+  String notificationsAlertGoalMilestone(String percent, String goal) {
+    return 'You reached $percent of $goal';
+  }
+
+  @override
+  String get notificationsAlertGoalMilestoneHidden =>
+      'You reached a new milestone on a savings goal.';
+
+  @override
+  String notificationsAlertGoalBehind(String goal) {
+    return '$goal needs a small push. Open Savings goals.';
+  }
+
+  @override
+  String get notificationsAlertGoalBehindHidden =>
+      'A goal needs a small push. Open Savings goals.';
+
+  @override
+  String get notificationsAlertTightDay =>
+      'Tomorrow looks a bit tight. Open Days ahead.';
+
+  @override
+  String notificationsAlertRecapReady(String month) {
+    return 'Your $month recap is ready';
+  }
+
+  @override
+  String get settingsPrefsShowStreak => 'Show my streak on Home';
+
+  @override
+  String chatChipsGoal(String goal) {
+    return 'How much is left for $goal?';
+  }
+
+  @override
+  String get chatChipsFees => 'How much did I pay in fees this month?';
+
+  @override
+  String get chatChipsTight => 'Which day is tightest before payday?';
 }

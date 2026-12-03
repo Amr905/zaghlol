@@ -10716,4 +10716,584 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get privacyServerItemLlmCat =>
       'اسم المحل لتخمين التصنيف لو وافقت، وإجابتك «صح» أو «مش صح» على التخمين، من غير أي حاجة تدل عليك، وعدّاد التخمينات في الشهر';
+
+  @override
+  String homeHeroAfterGoals(String payday) {
+    return 'بعد الفواتير والحصّالة · $payday';
+  }
+
+  @override
+  String homeStreakTitle(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n يوم ورا بعض تحت المسموح',
+      many: '$n يوم ورا بعض تحت المسموح',
+      few: '$n أيام ورا بعض تحت المسموح',
+      two: 'يومين ورا بعض تحت المسموح',
+      one: 'يوم واحد تحت المسموح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStreakBest(String n) {
+    return 'رقمك القياسي $n';
+  }
+
+  @override
+  String get homeStreakZero => 'سلسلة جديدة بتبدأ النهارده';
+
+  @override
+  String get homeStreakExplain =>
+      'اليوم بيتحسب لما مصاريفك تبقى قد المسموح أو أقل.';
+
+  @override
+  String homeStreakDayKeptA11y(String weekday) {
+    return '$weekday: تحت المسموح';
+  }
+
+  @override
+  String homeStreakDayMissedA11y(String weekday) {
+    return '$weekday: فوق المسموح';
+  }
+
+  @override
+  String homeStreakDayOpenA11y(String weekday) {
+    return '$weekday: اليوم لسه شغال';
+  }
+
+  @override
+  String homeNextDueLabel(int count, String item, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'جاي عليك: $item بعد $n يوم',
+      many: 'جاي عليك: $item بعد $n يوم',
+      few: 'جاي عليك: $item بعد $n أيام',
+      two: 'جاي عليك: $item بعد يومين',
+      one: 'جاي عليك: $item بكرة',
+      zero: 'جاي عليك: $item النهارده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeSetupProgress(String done, String total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get homeSetupSms => 'زغلول بيقرا رسايل البنك';
+
+  @override
+  String get homeSetupNotifications => 'زغلول بيقرا إشعارات البنوك';
+
+  @override
+  String get homeSetupShortcuts => 'اختصارات زغلول شغّالة';
+
+  @override
+  String get homeSetupCards => 'كروتك اتراجعت';
+
+  @override
+  String get homeSetupLock => 'اقفل التطبيق';
+
+  @override
+  String get homeSetupTurnOn => 'شغّل';
+
+  @override
+  String get homeSetupReview => 'راجعها';
+
+  @override
+  String get homeSetupDismissA11y => 'اقفل كارت الإعداد';
+
+  @override
+  String get homeSetupDismissed => 'تقدر تكمّل من الإعدادات';
+
+  @override
+  String get homeSetupDone => 'الإعداد خلص ✓';
+
+  @override
+  String get homeGoalQTitle => 'بتحوّش لحاجة؟';
+
+  @override
+  String get homeGoalQUmrah => 'عمرة';
+
+  @override
+  String get homeGoalQPhone => 'موبايل';
+
+  @override
+  String get homeGoalQWedding => 'جواز';
+
+  @override
+  String get homeGoalQEmergency => 'طوارئ';
+
+  @override
+  String get homeGoalQOther => 'حاجة تانية';
+
+  @override
+  String get homeGoalQDismissA11y => 'اقفل السؤال';
+
+  @override
+  String homeMascotProudStreak(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n يوم نضاف ورا بعض! عاش يا كبير 👏',
+      many: '$n يوم نضاف ورا بعض! عاش يا كبير 👏',
+      few: '$n أيام نضاف ورا بعض! عاش يا كبير 👏',
+      two: 'يومين نضاف ورا بعض! عاش يا كبير 👏',
+      one: 'يوم نضيف! عاش يا كبير 👏',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyGoalsTitle => 'الحصّالة';
+
+  @override
+  String get moneyGoalsTotal => 'محوّش لحد دلوقتي';
+
+  @override
+  String moneyGoalsPerPayday(String amount) {
+    return '$amount كل قبض';
+  }
+
+  @override
+  String moneyGoalsItemOf(String saved, String target) {
+    return '$saved من $target';
+  }
+
+  @override
+  String moneyGoalsItemLeft(int count, String monthly, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $n شهر · $monthly في الشهر',
+      many: 'فاضل $n شهر · $monthly في الشهر',
+      few: 'فاضل $n شهور · $monthly في الشهر',
+      two: 'فاضل شهرين · $monthly في الشهر',
+      one: 'فاضل شهر · $monthly في الشهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moneyGoalsItemCatchUp(String monthly) {
+    return 'زوّد $monthly في الشهر وتلحق ميعادك';
+  }
+
+  @override
+  String get moneyGoalsStatusOnTrack => 'ماشي تمام';
+
+  @override
+  String get moneyGoalsStatusBehind => 'متأخر شوية';
+
+  @override
+  String get moneyGoalsStatusReached => 'اتقفل';
+
+  @override
+  String get moneyGoalsStatusDatePassed => 'الميعاد عدّى';
+
+  @override
+  String get moneyGoalsGoldNote => 'الهدف بالجرام، مش بالجنيه';
+
+  @override
+  String get moneyGoalsFooter =>
+      'اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه.';
+
+  @override
+  String get moneyGoalsEmptyTitle => 'بتحوّش لإيه؟';
+
+  @override
+  String get moneyGoalsEmptyBody => 'اعمل هدف وزغلول يحسبلك تحط كام كل قبض.';
+
+  @override
+  String get moneyGoalsNew => 'هدف جديد';
+
+  @override
+  String get moneyGoalDetailNeeded => 'محتاج كل قبض';
+
+  @override
+  String get moneyGoalDetailPlanned => 'إنت مخطط';
+
+  @override
+  String get moneyGoalDetailReserve => 'اخصمه من المسموح اليومي';
+
+  @override
+  String get moneyGoalDetailAdd => 'حط في الحصّالة';
+
+  @override
+  String get moneyGoalDetailTakeOut => 'اسحب';
+
+  @override
+  String get moneyGoalDetailPickTxn => 'اختار حركة';
+
+  @override
+  String moneyGoalDetailAdded(String goal) {
+    return 'اتضاف على $goal';
+  }
+
+  @override
+  String get moneyGoalDetailTooMuch => 'المبلغ أكبر من اللي في الهدف.';
+
+  @override
+  String get moneyGoalDetailHistoryEmpty => 'لسه مفيش حاجة. حط أول مبلغ.';
+
+  @override
+  String moneyGoalDetailLinked(String account) {
+    return 'ماشي مع رصيد $account';
+  }
+
+  @override
+  String get moneyGoalDetailMoveDate => 'غيّر الميعاد';
+
+  @override
+  String get moneyGoalFormName => 'الاسم';
+
+  @override
+  String get moneyGoalFormTarget => 'الهدف';
+
+  @override
+  String get moneyGoalFormBy => 'لحد إمتى؟ (اختياري)';
+
+  @override
+  String get moneyGoalFormPerPayday => 'كل قبض (اختياري)';
+
+  @override
+  String get moneyGoalFormTypeAmount => 'مبلغ';
+
+  @override
+  String get moneyGoalFormTypeGold => 'جرامات دهب';
+
+  @override
+  String moneyGoalFormSuggest(String amount) {
+    return '$amount توصّلك في ميعادك';
+  }
+
+  @override
+  String moneyGoalFormCurrencyLocked(String currency) {
+    return 'الهدف ده فيه فلوس بـ $currency بالفعل.';
+  }
+
+  @override
+  String get moneyGoalFormDeleteTitle => 'تمسح الهدف؟';
+
+  @override
+  String get moneyGoalFormDeleteBody =>
+      'هتتمسح الإضافات اللي سجلتها. الحركات نفسها هتفضل.';
+
+  @override
+  String mascotGoalOnTrack(int count, String goal, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ماشي بالمسطرة! $goal فاضلها $n قبض بس وتتقفل.',
+      many: 'ماشي بالمسطرة! $goal فاضلها $n قبض بس وتتقفل.',
+      few: 'ماشي بالمسطرة! $goal فاضلها $n قبضات بس وتتقفل.',
+      two: 'ماشي بالمسطرة! $goal فاضلها قبضين بس وتتقفل.',
+      one: 'ماشي بالمسطرة! $goal فاضلها قبض واحد بس وتتقفل.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mascotGoalMilestone(String percent, String goal) {
+    return 'وصلت $percent من $goal! كمّل يا بطل 👏';
+  }
+
+  @override
+  String mascotGoalReached(String goal) {
+    return '$goal اتقفل! مبروك يا كبير 🎉';
+  }
+
+  @override
+  String mascotGoalBehind(String goal, String amount) {
+    return '$goal محتاج زقة صغيرة: $amount زيادة كل قبض.';
+  }
+
+  @override
+  String get insightsForecastTitle => 'الأيام الجاية';
+
+  @override
+  String get insightsForecastChartTitle => 'فلوسك المتوقعة كل يوم';
+
+  @override
+  String get insightsForecastEstimate => '≈ تقدير';
+
+  @override
+  String insightsForecastLow(String date, String amount) {
+    return 'أقل يوم: $date · هيفضل معاك ≈ $amount';
+  }
+
+  @override
+  String get insightsForecastUpcoming => 'اللي جاي';
+
+  @override
+  String insightsForecastItemAverage(String months) {
+    return 'متوسط آخر $months';
+  }
+
+  @override
+  String insightsForecastStartBalance(String when) {
+    return 'الحسبة بادئة من رصيدك المعروف ($when).';
+  }
+
+  @override
+  String get insightsForecastStartBudget =>
+      'الحسبة بادئة من اللي فاضل في ميزانيتك.';
+
+  @override
+  String get insightsForecastDisclaimer =>
+      'هذه أرقام تقديرية وليست رصيدًا فعليًا.';
+
+  @override
+  String get insightsForecastEmpty => 'قولي ميعاد القبض وأوريك الأيام الجاية.';
+
+  @override
+  String get insightsForecastEarly => 'الحسبة هتبقى أدق بعد أسبوعين.';
+
+  @override
+  String insightsForecastBarA11y(String date, String amount) {
+    return '$date: ≈ $amount';
+  }
+
+  @override
+  String insightsForecastBarLowA11y(String date, String amount) {
+    return '$date: ≈ $amount، أضيق يوم';
+  }
+
+  @override
+  String mascotForecastLow(String date, String item, String item2) {
+    return 'يوم $date عليه $item و$item2 مع بعض. خليك خفيف يومين قبلها.';
+  }
+
+  @override
+  String get insightsFeesTitle => 'رادار الرسوم';
+
+  @override
+  String get insightsFeesTotal => 'رسوم دفعتها الشهر ده';
+
+  @override
+  String insightsFeesDeltaMore(String amount, String month) {
+    return '$amount أكتر من $month';
+  }
+
+  @override
+  String insightsFeesDeltaLess(String amount, String month) {
+    return '$amount أقل من $month';
+  }
+
+  @override
+  String insightsFeesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n حركة',
+      many: '$n حركة',
+      few: '$n حركات',
+      two: 'حركتين',
+      one: 'حركة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsFeesSection => 'راحوا فين؟';
+
+  @override
+  String get insightsFeesTypeFx => 'فرق عملة على مشتريات بره';
+
+  @override
+  String get insightsFeesTypeAtm => 'سحب من ATM بنك تاني';
+
+  @override
+  String get insightsFeesTypeTransfer => 'رسوم تحويل';
+
+  @override
+  String get insightsFeesTypeWallet => 'سحب كاش من المحفظة';
+
+  @override
+  String get insightsFeesTypeCard => 'مصاريف كارت أو حساب';
+
+  @override
+  String get insightsFeesTypeLate => 'غرامة تأخير';
+
+  @override
+  String get insightsFeesTypeOther => 'رسوم تانية';
+
+  @override
+  String get insightsFeesFooter =>
+      'زغلول بيلقط الرسوم من نفس رسايل البنك اللي بيقراها. بيانات الرسوم بتفضل على موبايلك.';
+
+  @override
+  String get insightsFeesCounted =>
+      'بنحسب بس الرسوم المكتوبة في الرسالة أو اللي إنت علّمتها.';
+
+  @override
+  String get insightsFeesEmpty => 'مفيش رسوم الشهر ده. عاش!';
+
+  @override
+  String transactionsDetailFeeLine(String amount, String feeType) {
+    return 'رسوم: $amount · $feeType';
+  }
+
+  @override
+  String get transactionsDetailFeeIncluded => 'محسوبة جوه المبلغ';
+
+  @override
+  String get transactionsDetailFeeSeparate => 'اتخصمت لوحدها';
+
+  @override
+  String get transactionsDetailFeeMark => 'دي رسوم';
+
+  @override
+  String get transactionsDetailFeeUnmark => 'مش رسوم';
+
+  @override
+  String mascotFeesAtm(int count, String amount, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$n سحبة من ماكينة بنك تاني كلّفوك $amount. اسحب من ماكينة بنكك وتوفّرهم.',
+      many:
+          '$n سحبة من ماكينة بنك تاني كلّفوك $amount. اسحب من ماكينة بنكك وتوفّرهم.',
+      few:
+          '$n سحبات من ماكينة بنك تاني كلّفوك $amount. اسحب من ماكينة بنكك وتوفّرهم.',
+      two:
+          'سحبتين من ماكينة بنك تاني كلّفوك $amount. اسحب من ماكينة بنكك وتوفّرهم.',
+      one:
+          'سحبة واحدة من ماكينة بنك تاني كلّفتك $amount. اسحب من ماكينة بنكك وتوفّرها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mascotFeesFx(String amount) {
+    return 'مشترياتك بره كلّفتك $amount فرق عملة الشهر ده.';
+  }
+
+  @override
+  String insightsRecapTitle(String month) {
+    return 'حصاد $month';
+  }
+
+  @override
+  String insightsRecapProgress(String n, String total) {
+    return '$n من $total';
+  }
+
+  @override
+  String get insightsRecapSavedLabel => 'وفّرت من دخلك';
+
+  @override
+  String get insightsRecapSavedBest => 'أحسن شهر ليك من ساعة ما بدأنا.';
+
+  @override
+  String insightsRecapMerchant(String visits) {
+    return 'أكتر مكان روحته · $visits';
+  }
+
+  @override
+  String get insightsRecapQuietDay => 'أهدى يوم في الأسبوع · ولا جنيه';
+
+  @override
+  String insightsRecapCategoryDown(
+    String category,
+    String percent,
+    String month,
+  ) {
+    return '$category نزل $percent عن $month';
+  }
+
+  @override
+  String insightsRecapCategoryUp(
+    String category,
+    String percent,
+    String month,
+  ) {
+    return '$category زاد $percent عن $month';
+  }
+
+  @override
+  String insightsRecapGoals(String amount) {
+    return 'حطيت $amount في الحصّالة';
+  }
+
+  @override
+  String get insightsRecapShare => 'شارك الحصاد';
+
+  @override
+  String get insightsRecapShareNote =>
+      'المبالغ مستخبية في الصورة. النِسب بس اللي بتظهر.';
+
+  @override
+  String get insightsRecapCloseA11y => 'اقفل الحصاد';
+
+  @override
+  String get insightsRecapNextA11y => 'الكارت اللي بعده';
+
+  @override
+  String get insightsRecapPrevA11y => 'الكارت اللي قبله';
+
+  @override
+  String get mascotRecapGood =>
+      'شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟';
+
+  @override
+  String get mascotRecapHard => 'شهر تقيل وعدّى. نبدأ الجديد على نضافة؟';
+
+  @override
+  String get notificationsSettingsGoals => 'الحصّالة';
+
+  @override
+  String get notificationsSettingsTightDays => 'الأيام الضيقة';
+
+  @override
+  String get notificationsSettingsTightBelow => 'نبّهني لو نزلت عن';
+
+  @override
+  String get notificationsSettingsRecap => 'حصاد الشهر';
+
+  @override
+  String notificationsAlertGoalMilestone(String percent, String goal) {
+    return 'وصلت $percent من $goal';
+  }
+
+  @override
+  String get notificationsAlertGoalMilestoneHidden =>
+      'وصلت لنسبة جديدة في هدف من الحصّالة.';
+
+  @override
+  String notificationsAlertGoalBehind(String goal) {
+    return '$goal محتاج زقة صغيرة. افتح الحصّالة.';
+  }
+
+  @override
+  String get notificationsAlertGoalBehindHidden =>
+      'في هدف محتاج زقة صغيرة. افتح الحصّالة.';
+
+  @override
+  String get notificationsAlertTightDay =>
+      'بكرة يوم ضيق شوية. افتح «الأيام الجاية».';
+
+  @override
+  String notificationsAlertRecapReady(String month) {
+    return 'حصاد $month جاهز';
+  }
+
+  @override
+  String get settingsPrefsShowStreak => 'ورّيني السلسلة في الرئيسية';
+
+  @override
+  String chatChipsGoal(String goal) {
+    return 'فاضلي كام على $goal؟';
+  }
+
+  @override
+  String get chatChipsFees => 'دفعت رسوم كام الشهر ده؟';
+
+  @override
+  String get chatChipsTight => 'أنهي يوم أضيق قبل القبض؟';
 }
