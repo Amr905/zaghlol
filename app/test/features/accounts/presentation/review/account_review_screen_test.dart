@@ -238,14 +238,21 @@ void main() {
           locale: locale,
         );
       });
-      testWidgets('$lang a reviewed-mark failure is named', (t) async {
-        await failsWith(
+      // T-378: the reviewed mark no longer reaches the screen (the actions
+      // keep it for the session), so a SettingsException here is a real
+      // save step failing and shows the save failure, not "remember".
+      testWidgets('$lang a settings failure is a save failure', (t) async {
+        final a = await _open(
           t,
-          SettingsException(SettingsException.invalidValue),
-          (l) => l.accountReviewRememberFailed,
-          tapKey: 'review-not-mine',
+          three,
           locale: locale,
+          actions: FakeActions(
+            failWith: SettingsException(SettingsException.invalidValue),
+          ),
         );
+        await _tap(t, 'review-not-mine');
+        expect(find.text(_l(t).accountReviewSaveFailed), findsOneWidget);
+        expect(a.ignored, isEmpty);
       });
     }
 

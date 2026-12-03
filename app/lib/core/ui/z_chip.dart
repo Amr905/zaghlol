@@ -3,6 +3,18 @@ import 'package:flutter/material.dart';
 import '../theme/z_tokens.dart';
 import 'z_haptics.dart';
 
+/// How a [ZChip] looks.
+enum ZChipStyle {
+  /// Borderless pill (C-06 / C-08): selected = primaryContainer.
+  pill,
+
+  /// T-378: one of a row of equal-width choices (account review mockup):
+  /// radius 12, bold label; selected = primary fill with onPrimary text
+  /// (light: green, white; True Black: white, black), unselected =
+  /// primaryContainer. Fills the width it is given; no clear affordance.
+  segment,
+}
+
 /// Borderless pill chip (C-06 / C-08): selected = primaryContainer.
 class ZChip extends StatelessWidget {
   const ZChip({
@@ -13,19 +25,76 @@ class ZChip extends StatelessWidget {
     this.icon,
     this.onClear,
     this.clearSemanticsLabel,
+    this.style = ZChipStyle.pill,
   });
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
   final IconData? icon;
+  final ZChipStyle style;
 
   /// Shows a trailing clear (x) affordance (C-08 active filter).
   final VoidCallback? onClear;
   final String? clearSemanticsLabel;
 
+  VoidCallback? get _tap => onTap == null
+      ? null
+      : () {
+          if (!selected) ZHaptics.ui(ZUiHaptic.selection);
+          onTap!();
+        };
+
+  Widget _segment(BuildContext context) {
+    final c = ZColors.of(context);
+    final fg = selected ? c.onPrimary : c.onPrimaryContainer;
+    final fill = selected ? c.primary : c.primaryContainer;
+    final shape = BorderRadius.circular(ZRadius.md);
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      selected: selected,
+      label: label,
+      onTap: _tap,
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: ZSpacing.minTarget),
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(color: fill, borderRadius: shape),
+            child: InkWell(
+              borderRadius: shape,
+              onTap: _tap,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: ZSpacing.sm,
+                  vertical: ZSpacing.sm,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: ZType.label.copyWith(
+                      color: fg,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (style == ZChipStyle.segment) return _segment(context);
     final c = ZColors.of(context);
     final fg = selected ? c.onPrimaryContainer : c.text;
     final fill = selected ? c.primaryContainer : c.surfaceAlt;
@@ -36,12 +105,7 @@ class ZChip extends StatelessWidget {
         decoration: BoxDecoration(color: fill, borderRadius: shape),
         child: InkWell(
           borderRadius: shape,
-          onTap: onTap == null
-              ? null
-              : () {
-                  if (!selected) ZHaptics.ui(ZUiHaptic.selection);
-                  onTap!();
-                },
+          onTap: _tap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 34),
             child: Padding(

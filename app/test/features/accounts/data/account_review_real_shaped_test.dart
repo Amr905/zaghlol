@@ -1,10 +1,14 @@
 // T-312: the review actions on real-shaped data: ids from the real
 // generator, the real settings codec, registry-style Arabic labels.
-// All data synthetic.
+// T-378: ingestion's generator is the ULID one (cards found by the SMS
+// import), which T-312 missed. All data synthetic.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/db/app_database.dart' show AccountsCompanion;
 import 'package:zaghlol/core/db/daos/accounts_dao.dart';
 import 'package:zaghlol/core/db/daos/settings_dao.dart';
+import 'package:zaghlol/core/settings/setting_key.dart';
 import 'package:zaghlol/core/settings/settings_keys.dart';
 import 'package:zaghlol/core/settings/settings_repository.dart';
 import 'package:zaghlol/features/accounts/data/account_review_providers.dart';
@@ -13,6 +17,7 @@ import 'package:zaghlol/features/accounts/domain/account.dart';
 import 'package:zaghlol/features/accounts/domain/account_review.dart';
 import 'package:zaghlol/features/transactions/domain/transaction.dart';
 import 'package:zaghlol/features/transactions/domain/transaction_repository.dart';
+import 'package:zaghlol/ingestion/ulid.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../core/db/financial_fixtures.dart';
@@ -223,5 +228,158 @@ void main() {
     final text = Settings.accountReviewDone.format(ids);
     expect(Settings.accountReviewDone.parse(text), ids);
     expect(text.split(',').length, ids.length);
+  });
+
+  group('T-378: ingestion ids (ULID) and any stored id shape', () {
+    late DriftAccountsRepository ingestRepo;
+    setUp(() {
+      // The generator capture_providers / ingestion_runner pass in.
+      ingestRepo = DriftAccountsRepository(
+        AccountsDao(edb.db),
+        newId: UlidGenerator().next,
+      );
+    });
+
+    // Root cause (T-378): before the fix this threw SETTING_INVALID_VALUE
+    // (the PO's «اتحفظ، بس معرفتش أفتكر إنك راجعته»), because a ULID is
+    // neither a v4 UUID nor `inst:`.
+    test('HSBC credit card found by ingestion (ULID id) saves', () async {
+      final a = (await ingestRepo.resolve(
+        AccountHint(
+          institutionCode: 'hsbc',
+          last4: '9375',
+          currency: _egp,
+          label: 'بنك إتش إس بي سي مصر',
+          kind: AccountKind.credit,
+        ),
+      )).account;
+      expect(a.id, matches(ulidPattern));
+      await actions.save(
+        a,
+        ReviewDecision(
+          label: 'HSBC ••9375',
+          kind: AccountKind.credit,
+          currency: _egp,
+        ),
+      );
+      expect(await settings.get(Settings.accountReviewDone), {a.id});
+      expect(pendingReview(await repo.list(), {a.id}), isEmpty);
+    });
+
+    test('11 mixed accounts: save -> next, every step remembered', () async {
+      final dao = AccountsDao(edb.db);
+      final ids = <String>[];
+      // Five ULID cards as ingestion makes them.
+      for (final last4 in ['9375', '1111', '2222', '3333', '4444']) {
+        ids.add(
+          (await ingestRepo.resolve(
+            AccountHint(
+              institutionCode: 'hsbc',
+              last4: last4,
+              currency: _egp,
+              label: 'HSBC',
+              kind: AccountKind.credit,
+            ),
+          )).account.id,
+        );
+      }
+      // A UUID card and an inst: bank account through the UI generator.
+      ids.add((await seed(inst: 'cib', label: 'CIB', last4: '5555')).id);
+      ids.add((await seed(inst: 'بنك مصر', label: 'بنك مصر')).id);
+      // Shapes an older build or another path could have stored.
+      const odd = [
+        'inst:com.example.egypt.retailbanking.mobile.app.notify',
+        'inst:a,b%2C=c%25',
+        'inst:🏦💳',
+        'inst:البنك الأهلي المصري - خدمة الرسائل القصيرة للعملاء',
+      ];
+      for (final id in odd) {
+        await dao.insert(
+          AccountsCompanion.insert(
+            id: id,
+            institutionCode: const Value('x'),
+            kind: AccountKind.account.code,
+            label: 'Bank',
+            defaultCurrency: 'EGP',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+        ids.add(id);
+      }
+      expect(ids, hasLength(11));
+      final all = {for (final a in await repo.list()) a.id: a};
+      final reviewed = <String>{};
+      for (var i = 0; i < ids.length; i++) {
+        final a = all[ids[i]]!;
+        await actions.save(
+          a,
+          ReviewDecision(
+            label: a.label,
+            kind: a.kind,
+            currency: a.defaultCurrency,
+          ),
+        );
+        reviewed.add(a.id);
+        final done = await settings.get(Settings.accountReviewDone);
+        expect(done, reviewed, reason: 'step ${i + 1}');
+        expect(
+          pendingReview(await repo.list(), done),
+          hasLength(ids.length - i - 1),
+          reason: 'step ${i + 1}',
+        );
+      }
+    });
+
+    test('an old stored value keeps its ids after the next save', () async {
+      final old = await seed(inst: 'cib', label: 'CIB');
+      final dao = SettingsDao(edb.db);
+      await dao.write(Settings.accountReviewDone.name, old.id, at: 0);
+      final card = (await ingestRepo.resolve(
+        AccountHint(
+          institutionCode: 'nbe',
+          last4: '4321',
+          currency: _egp,
+          label: 'NBE',
+        ),
+      )).account;
+      await actions.ignore(card);
+      expect(await settings.get(Settings.accountReviewDone), {old.id, card.id});
+    });
+
+    test('a failed remember keeps the step: session fallback', () async {
+      final session = <String>{};
+      final failing = DriftAccountReviewActions(
+        accounts: repo,
+        transactions: _NoTxns(),
+        dao: AccountsDao(edb.db),
+        readDone: () => settings.get(Settings.accountReviewDone),
+        writeDone: (_) async =>
+            throw SettingsException(SettingsException.invalidValue),
+        clock: () => DateTime.utc(2026, 12, 3),
+        onRememberFailed: session.add,
+      );
+      final a = await seed(inst: 'cib', label: 'CIB', last4: '7777');
+      await failing.save(
+        a,
+        ReviewDecision(label: 'Mine', kind: a.kind, currency: _egp),
+      );
+      expect((await repo.byId(a.id))!.label, 'Mine');
+      expect(session, {a.id});
+    });
+
+    test('without a session store the failure still surfaces', () async {
+      final failing = DriftAccountReviewActions(
+        accounts: repo,
+        transactions: _NoTxns(),
+        dao: AccountsDao(edb.db),
+        readDone: () async => <String>{},
+        writeDone: (_) async =>
+            throw SettingsException(SettingsException.invalidValue),
+        clock: () => DateTime.utc(2026, 12, 3),
+      );
+      final a = await seed(inst: 'cib', label: 'CIB', last4: '8888');
+      await expectLater(failing.ignore(a), throwsA(isA<SettingsException>()));
+    });
   });
 }

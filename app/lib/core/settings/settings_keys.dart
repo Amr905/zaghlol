@@ -23,19 +23,17 @@ enum BackupScheduleMode { off, daily, weekly, monthly }
 /// T-152: where backups go. `none` until the user picks one.
 enum BackupDestinationPref { none, drive, icloud }
 
-/// T-311: an account id as stored: a v4 UUID, or `inst:<institution>` for an
-/// institution-only account (the review setting's codec).
-final RegExp _accountIdPattern = RegExp(
+/// T-311: an account id in the old (T-311/T-312) review setting: a v4 UUID,
+/// or `inst:<institution>`. Only reads old stored values (T-378: v2 has no
+/// rule on an id; ingestion's ULID card ids never matched this).
+final RegExp _legacyAccountIdPattern = RegExp(
   r'^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
   r'|inst:.{1,32})$',
   dotAll: true,
   unicode: true,
 );
 
-/// T-312: an `inst:<code>` id holds the institution code as the sender or
-/// the registry gave it (`CIB-EG`, `bank.misr`, Arabic...), so `,` and `%`
-/// are escaped in the stored list.
-String _escapeId(String id) => id.replaceAll('%', '%25').replaceAll(',', '%2C');
+/// T-312: the old escape of `,` and `%` in a stored id (read only).
 String _unescapeId(String s) => s.replaceAll('%2C', ',').replaceAll('%25', '%');
 
 /// T-372: the `settings.key` of [Settings.accountCurrencyAssumed] (ingestion
@@ -44,39 +42,154 @@ const String accountCurrencyAssumedKey = 'account_currency_assumed';
 
 final RegExp _currencyCodePattern = RegExp(r'^[A-Z]{3}$');
 
-/// T-372: the codec of [Settings.accountCurrencyAssumed]: `id=CUR` pairs
-/// joined by `,`, sorted, with `%`, `,` and `=` escaped in the id. At most
-/// [maxEntries]; a stored text that doesn't decode reads as empty (nothing
-/// assumed, so nothing is ever corrected: the safe side).
+/// T-378: the stored form of a list of account ids, shared by
+/// [Settings.accountReviewDone] and [Settings.accountCurrencyAssumed].
+///
+/// Account ids come in several shapes (a v4 UUID, a ULID from ingestion,
+/// `inst:<code>` with any sender text), so v2 puts no rule on an id: each is
+/// stored as base64url (no padding) of its UTF-8 bytes, or `~` + base64url of
+/// its UTF-16BE code units when it is not well-formed UTF-16. The text is
+/// [prefix] + entries joined by `,`, at most [maxChars] long (the settings
+/// limit is 16 KiB). Old values (no prefix) are read by each key's legacy
+/// rules. Nothing here logs.
+abstract final class AccountIdCodec {
+  static const String prefix = 'v2|';
+
+  /// The longest stored text, well under the 16 KiB settings limit.
+  static const int maxChars = 15000;
+
+  static const String _wide = '~';
+
+  /// [id] as one entry (never holds `,`, `=` or `|`).
+  static String encodeId(String id) {
+    final bytes = utf8.encode(id);
+    if (utf8.decode(bytes, allowMalformed: true) == id) return _b64(bytes);
+    final units = <int>[
+      for (final u in id.codeUnits) ...[u >> 8, u & 0xff],
+    ];
+    return '$_wide${_b64(units)}';
+  }
+
+  /// The id of an [encodeId] entry; null when [entry] is not one, or is empty.
+  static String? decodeId(String entry) {
+    try {
+      if (entry.startsWith(_wide)) {
+        final b = _unb64(entry.substring(_wide.length));
+        if (b.isEmpty || b.length.isOdd) return null;
+        return String.fromCharCodes([
+          for (var i = 0; i < b.length; i += 2) (b[i] << 8) | b[i + 1],
+        ]);
+      }
+      final id = utf8.decode(_unb64(entry));
+      return id.isEmpty ? null : id;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  static String _b64(List<int> bytes) =>
+      base64Url.encode(bytes).replaceAll('=', '');
+
+  static List<int> _unb64(String s) {
+    if (s.isEmpty || s.contains('=')) throw const FormatException();
+    return base64Url.decode(base64Url.normalize(s));
+  }
+
+  /// The entries of a v2 [stored] text; null when [stored] is not v2.
+  static List<String>? entriesOf(String stored) {
+    if (!stored.startsWith(prefix)) return null;
+    final body = stored.substring(prefix.length);
+    return body.isEmpty ? const <String>[] : body.split(',');
+  }
+
+  /// [entries] as a v2 text ('' for none), sorted so equal sets store equal.
+  static String join(Iterable<String> entries) {
+    final sorted = entries.toList()..sort();
+    return sorted.isEmpty ? '' : '$prefix${sorted.join(',')}';
+  }
+}
+
+/// T-378: the codec of [Settings.accountReviewDone]: a set of account ids in
+/// the [AccountIdCodec] v2 form; T-311/T-312 values still read.
+abstract final class AccountReviewDoneCodec {
+  static Set<String>? decode(String s) {
+    if (s.isEmpty) return <String>{};
+    final entries = AccountIdCodec.entriesOf(s);
+    if (entries == null) return _legacy(s);
+    if (s.length > AccountIdCodec.maxChars) return null;
+    final out = <String>{};
+    for (final e in entries) {
+      final id = AccountIdCodec.decodeId(e);
+      if (id == null) return null;
+      out.add(id);
+    }
+    return out;
+  }
+
+  static String encode(Set<String> v) =>
+      AccountIdCodec.join([for (final id in v) AccountIdCodec.encodeId(id)]);
+
+  /// The T-311/T-312 form: escaped ids joined by `,`.
+  static Set<String>? _legacy(String s) {
+    final parts = [for (final p in s.split(',')) _unescapeId(p)];
+    if (parts.length > 300 ||
+        parts.any((p) => !_legacyAccountIdPattern.hasMatch(p))) {
+      return null;
+    }
+    return parts.toSet();
+  }
+}
+
+/// T-372: the codec of [Settings.accountCurrencyAssumed]: `id=CUR` pairs,
+/// sorted, with the id in the [AccountIdCodec] v2 form (T-378; the T-372
+/// escaped form still reads). At most [maxEntries]; a stored text that
+/// doesn't decode reads as empty (nothing assumed, so nothing is ever
+/// corrected: the safe side).
 abstract final class AccountCurrencyAssumedCodec {
   static const int maxEntries = 300;
 
-  static String _esc(String id) => _escapeId(id).replaceAll('=', '%3D');
   static String _unesc(String s) => _unescapeId(s.replaceAll('%3D', '='));
+
+  /// Whether [v] can be stored (count and size within the caps).
+  static bool fits(Map<String, String> v) {
+    if (v.length > maxEntries) return false;
+    try {
+      return decode(encode(v)) != null;
+    } on Object {
+      return false;
+    }
+  }
 
   static Map<String, String>? decode(String s) {
     if (s.isEmpty) return <String, String>{};
-    final out = <String, String>{};
-    final parts = s.split(',');
+    final entries = AccountIdCodec.entriesOf(s);
+    if (entries != null && s.length > AccountIdCodec.maxChars) return null;
+    final parts = entries ?? s.split(',');
     if (parts.length > maxEntries) return null;
+    final out = <String, String>{};
     for (final p in parts) {
-      final eq = p.indexOf('=');
+      final eq = p.lastIndexOf('=');
       if (eq <= 0) return null;
-      final id = _unesc(p.substring(0, eq));
+      final raw = p.substring(0, eq);
       final code = p.substring(eq + 1);
-      if (id.isEmpty ||
-          id.length > 64 ||
-          !_currencyCodePattern.hasMatch(code)) {
-        return null;
+      final String? id;
+      if (entries != null) {
+        id = AccountIdCodec.decodeId(raw);
+      } else {
+        // T-372 form: `=` in the id was escaped, so the first `=` splits.
+        if (p.indexOf('=') != eq) return null;
+        final legacy = _unesc(raw);
+        id = legacy.isEmpty || legacy.length > 64 ? null : legacy;
       }
+      if (id == null || !_currencyCodePattern.hasMatch(code)) return null;
       out[id] = code;
     }
     return out;
   }
 
-  static String encode(Map<String, String> v) => ([
-    for (final e in v.entries) '${_esc(e.key)}=${e.value}',
-  ]..sort()).join(',');
+  static String encode(Map<String, String> v) => AccountIdCodec.join([
+    for (final e in v.entries) '${AccountIdCodec.encodeId(e.key)}=${e.value}',
+  ]);
 }
 
 /// The settings. Defaults are the SRS assumptions named beside them.
@@ -384,21 +497,13 @@ abstract final class Settings {
   );
 
   /// T-311 (D-99): ids of the accounts and cards the user already went
-  /// through in the one-by-one review (or marked "not mine"). Account ids
-  /// are not slugs (they hold `-` and `:`), so this has its own codec.
+  /// through in the one-by-one review (or marked "not mine"). Any id shape
+  /// is stored (T-378), see [AccountReviewDoneCodec].
   static final accountReviewDone = SettingKey.custom<Set<String>>(
     'account_review_done',
     byDefault: const <String>{},
-    decode: (s) {
-      if (s.isEmpty) return <String>{};
-      final parts = [for (final p in s.split(',')) _unescapeId(p)];
-      if (parts.length > 300 ||
-          parts.any((p) => !_accountIdPattern.hasMatch(p))) {
-        return null;
-      }
-      return parts.toSet();
-    },
-    encode: (v) => ([for (final id in v) _escapeId(id)]..sort()).join(','),
+    decode: AccountReviewDoneCodec.decode,
+    encode: AccountReviewDoneCodec.encode,
   );
 
   /// T-372 (D-100 1): accounts and cards whose currency ingestion assumed
