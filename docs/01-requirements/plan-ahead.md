@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Document | `docs/01-requirements/plan-ahead.md` (addendum to `requirements.md`; sibling of `ask-llm.md`, `llm-categorise.md`) |
-| Version | 0.1 — features chosen and detail approved by the PO on 2026-12-03 (Cairo), **in a session that worked on an out-of-date copy of the docs**; ported here with new IDs. See §0 for what the PO still has to reconfirm |
+| Version | 0.1 — features chosen and detail approved by the PO on 2026-12-03 (Cairo), **in a session that worked on an out-of-date copy of the docs**; ported here with new IDs; port notes and D-109 **reconfirmed by the PO 2026-12-03 03:49** |
 | Date | 2026-12-03 |
 | Source | PO requests 2026-12-03 02:26–03:41 (Cairo) from the proposals canvas https://claude.ai/artifact/MVEPYaqqn31cYR4KD5yxfG |
-| Decisions | **D-102** savings goals · **D-103** forecast · **D-104** fees radar · **D-105** Home streak + next-due strip · **D-106** monthly recap · **D-107** finish-setup card + goal question · **D-108** deferred items · **D-109** release timing (to reconfirm) |
+| Decisions | **D-102** savings goals · **D-103** forecast · **D-104** fees radar · **D-105** Home streak + next-due strip · **D-106** monthly recap · **D-107** finish-setup card + goal question · **D-108** deferred items · **D-109** release timing (first release, reconfirmed) |
 | Design | `docs/02-design/plan-ahead-ux.md`, copy `docs/02-design/plan-ahead-copy.md` |
 | Later | `docs/01-requirements/future-plans.md` (FP-01…FP-05) |
 
@@ -27,7 +27,9 @@ The session that wrote this worked from a folder on the PO's PC that turned out 
 | 7 | New chat intents (FR-CHAT-06) are **local rule intents**; the LLM helper (ASK-LLM) is untouched. | ASK-LLM shipped after the old copy. |
 | 8 | Decision, assumption and edge-case numbers are new (the old session used D-48…D-56, which were taken). | Collision with `main`. |
 
-**For the PO to reconfirm**
+**Reconfirmed by the PO on 2026-12-03 03:49 (Cairo)** — both points below: first release stands (option a), and rows 1–3 are accepted.
+
+*What was asked:*
 - **D-109 release timing.** The PO chose "first release" after the Lead said none of the plan's tasks had started. That was wrong: the board was about 90 % done. Choosing "first release" now means holding a nearly finished app for this work. Options: (a) first release as chosen; (b) first update after launch, behind the remote flags (A-71).
 - Rows 1–3 above (dropping what already exists).
 
@@ -42,7 +44,7 @@ The session that wrote this worked from a folder on the PO's PC that turned out 
 | D-106 | **Monthly recap — «حصاد الشهر»**: a story-style recap of the finished month, shareable with amounts hidden by default. |
 | D-107 | **Onboarding: finish-setup card and goal question on Home**: a card with setup progress ("3 of 5") and one optional card «بتحوّش لحاجة؟» that leads into a goal. Contextual cards, not onboarding steps (D-21 stands). |
 | D-108 | **Deferred**: gameya ledger, "Can I afford it?", IOU ledger, iPhone test message, one free statement import for iPhone — `future-plans.md` FP-01…FP-05; OOS-20…OOS-24. |
-| D-109 | **Release timing — to reconfirm (§0).** PO's answer on 2026-12-03: first release. |
+| D-109 | **Release timing: first release.** Chosen by the PO on 2026-12-03 and reconfirmed at 03:49 (Cairo) after the correction in §0, knowing the board is about 90 % done. The remote flags (A-71) stay as a safety switch, on at launch. |
 
 ## 2. Entitlements (adds to SRS §5.2)
 
@@ -170,7 +172,7 @@ The session that wrote this worked from a folder on the PO's PC that turned out 
 | A-78 | Finish-setup steps are: capture, cards reviewed, payday, app lock, free backup. The backup step is listed from day one but its own reminder still waits 7 days (A-65). |
 
 ## 8. What this needs next
-1. PO reconfirms §0 (D-109 and the three dropped or reduced items).
+1. ~~PO reconfirms §0.~~ Done 2026-12-03 03:49.
 2. `requirements.md` gets the pointer rows (change log, §2 decisions, §5.2, §6 scope, §12, §14) in the same docs task that merges this file.
 3. Design: `plan-ahead-ux.md` was approved on the old copy; it needs a pass against the current Home, Insights and Money screens and the mockups in `docs/02-design/mockups/`.
 4. Technical spec (schema migration for goals and fee type, forecast and streak algorithms, recap builder), then tasks.
