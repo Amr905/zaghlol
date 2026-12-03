@@ -24,6 +24,9 @@ public class QuestionScrubberTests
     [InlineData("كارت ٤١١١٫١١١١٫١١١١٫١١١١", "كارت ⟦NUMBER⟧")]
     [InlineData("sent to 01 00 12 34 567", "sent to ⟦PHONE⟧")]
     [InlineData("sent to 0 1 0 0 1 2 3 4 5 6 7", "sent to ⟦PHONE⟧")]
+    [InlineData("phone 01001234567/4111111111111111", "phone ⟦PHONE⟧/⟦NUMBER⟧")]
+    [InlineData("card 4111111111111111 01001234567", "card ⟦NUMBER⟧ ⟦PHONE⟧")]
+    [InlineData("spent with 4,111,111,111,111,111", "spent with ⟦NUMBER⟧")]
     public void SensitiveLiteralsBecomeNeutralTokens(string text, string expected) => Assert.Equal(expected, QuestionScrubber.Scrub(text));
 
     [Theory]

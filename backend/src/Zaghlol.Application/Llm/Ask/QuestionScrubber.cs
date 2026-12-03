@@ -41,16 +41,25 @@ public static partial class QuestionScrubber
             spans.Add((match.Index, match.Index + match.Length, Phone));
         }
 
+        // A digit run that touches an address or phone match is checked again on the parts outside that match, so a card number next to a
+        // phone is still scrubbed (BUG-023 review).
+        var matched = spans.ToList();
         foreach (Match match in DigitRun().Matches(folded))
         {
-            var digits = match.Value.Count(char.IsAsciiDigit);
-            if (digits < 8 || KeepsAsTyped(match.Value) || spans.Any(s => s.Start < match.Index + match.Length && match.Index < s.End))
+            foreach (var (from, to) in Uncovered(match.Index, match.Index + match.Length, matched))
             {
-                continue;
-            }
+                foreach (Match part in DigitRun().Matches(folded[from..to]))
+                {
+                    var digits = part.Value.Count(char.IsAsciiDigit);
+                    if (digits < 8 || KeepsAsTyped(part.Value))
+                    {
+                        continue;
+                    }
 
-            var phone = match.Value.StartsWith('+') || EgyptianMobile().IsMatch(DigitsOnly(match.Value)) || Landline().IsMatch(DigitsOnly(match.Value));
-            spans.Add((match.Index, match.Index + match.Length, phone ? Phone : Number));
+                    var phone = part.Value.StartsWith('+') || EgyptianMobile().IsMatch(DigitsOnly(part.Value)) || Landline().IsMatch(DigitsOnly(part.Value));
+                    spans.Add((from + part.Index, from + part.Index + part.Length, phone ? Phone : Number));
+                }
+            }
         }
 
         if (spans.Count == 0)
@@ -96,6 +105,29 @@ public static partial class QuestionScrubber
         }
     });
 
+    /// <summary>The parts of <c>[start, end)</c> that no span of <paramref name="taken"/> covers.</summary>
+    private static List<(int From, int To)> Uncovered(int start, int end, List<(int Start, int End, string Token)> taken)
+    {
+        var parts = new List<(int From, int To)>();
+        var at = start;
+        foreach (var (s, e, _) in taken.Where(t => t.Start < end && start < t.End).OrderBy(t => t.Start))
+        {
+            if (s > at)
+            {
+                parts.Add((at, s));
+            }
+
+            at = Math.Max(at, e);
+        }
+
+        if (at < end)
+        {
+            parts.Add((at, end));
+        }
+
+        return parts;
+    }
+
     /// <summary>A digit run that is an amount or a date as typed stays (FR-LLM-03 keeps amounts; BUG-023).</summary>
     private static bool KeepsAsTyped(string run) => AmountShape().IsMatch(run) || DateShape().IsMatch(run);
 
@@ -114,7 +146,7 @@ public static partial class QuestionScrubber
     [GeneratedRegex(@"\+?[0-9]+(?:[ .,/_\-][0-9]+)*", RegexOptions.CultureInvariant, 250)]
     private static partial Regex DigitRun();
 
-    [GeneratedRegex(@"^(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,7})(?:\.[0-9]{1,2})?\z", RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"^(?:[0-9]{1,3}(?:,[0-9]{3}){1,3}|[0-9]{1,7})(?:\.[0-9]{1,2})?\z", RegexOptions.CultureInvariant, 250)]
     private static partial Regex AmountShape();
 
     [GeneratedRegex(@"^(?:[0-9]{1,2}[/.\-][0-9]{1,2}[/.\-](?:[0-9]{2}|[0-9]{4})|[0-9]{4}[/.\-][0-9]{1,2}[/.\-][0-9]{1,2})\z", RegexOptions.CultureInvariant, 250)]

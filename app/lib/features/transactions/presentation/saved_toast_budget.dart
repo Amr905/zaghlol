@@ -7,12 +7,12 @@ import '../../../core/l10n/money_format.dart';
 import '../../../core/settings/settings_providers.dart';
 import '../../budget/presentation/budget_providers_ui.dart';
 
-/// T-295: the "X left in Category" line of the Saved! toast, or null when the
-/// category has no budget in [currency] (or nothing is left). Amounts stay in
-/// their own currency. Never throws: the toast then just says "Saved!".
 /// How long the Saved! toast waits for the budget line (BUG-028).
 const Duration savedToastBudgetWait = Duration(milliseconds: 800);
 
+/// T-295: the "X left in Category" line of the Saved! toast, or null when the
+/// category has no budget in [currency] (or nothing is left). Amounts stay in
+/// their own currency. Never throws: the toast then just says "Saved!".
 Future<String?> savedToastBudgetLine(
   ProviderContainer container, {
   required String? categoryId,

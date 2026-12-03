@@ -39,6 +39,9 @@ void main() {
       'Arabic-Indic, dots': 'كام صرفت بـ ٤١١١.١١١١.١١١١.١١١١ الشهر اللي فات',
       "user's own card, dots":
           'how much on card 5555.6666.7777.4321 last month',
+      'next to a phone, slash (review)': 'phone 01001234567/4111111111111111',
+      'next to a phone, space (review)': 'card 4111111111111111 01001234567',
+      'comma-grouped card (review)': 'spent with 4,111,111,111,111,111',
     };
     cases.forEach((name, q) {
       test(name, () {

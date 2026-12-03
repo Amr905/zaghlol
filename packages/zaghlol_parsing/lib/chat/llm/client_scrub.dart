@@ -27,9 +27,9 @@ final RegExp _sepPhone = RegExp(
 // Amounts and dates in this shape are kept (see [_keepsAsTyped]).
 final RegExp _digitRun = RegExp(r'\+?[0-9]+(?:[ .,/_\-][0-9]+)*');
 // A typed amount: 1,250,000 / 1,250,000.50 / 1250000.50 (FR-LLM-03 keeps
-// amounts; at most 7 digits before a decimal point when not grouped).
+// amounts; at most 12 digits when comma-grouped, 7 when not).
 final RegExp _amountShape = RegExp(
-  r'^(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,7})(?:\.[0-9]{1,2})?$',
+  r'^(?:[0-9]{1,3}(?:,[0-9]{3}){1,3}|[0-9]{1,7})(?:\.[0-9]{1,2})?$',
 );
 // A date: 15/12/2025, 15-12-2025, 15.12.2025, 2025-12-15.
 final RegExp _dateShape = RegExp(
@@ -91,21 +91,30 @@ abstract final class ClientScrub {
     for (final m in _sepPhone.allMatches(f)) {
       spans.add(_Span(m.start, m.end, ScrubKind.phone));
     }
+    // A digit run that touches an address or phone match is checked again on
+    // the parts outside that match, so a card number next to a phone is still
+    // scrubbed (BUG-023 review).
+    final matched = List.of(spans);
     for (final m in _digitRun.allMatches(f)) {
-      final raw = m.group(0)!;
-      final digits = raw.replaceAll(RegExp('[^0-9]'), '');
-      if (digits.length < 8 || _keepsAsTyped(raw)) {
-        continue;
+      for (final (a, b) in _uncovered(m.start, m.end, matched)) {
+        for (final p in _digitRun.allMatches(f.substring(a, b))) {
+          final raw = p.group(0)!;
+          final digits = raw.replaceAll(RegExp('[^0-9]'), '');
+          if (digits.length < 8 || _keepsAsTyped(raw)) {
+            continue;
+          }
+          final plus = raw.startsWith('+');
+          final phone =
+              plus || _egPhone.hasMatch(digits) || _landline.hasMatch(digits);
+          spans.add(
+            _Span(
+              a + p.start,
+              a + p.end,
+              phone ? ScrubKind.phone : ScrubKind.number,
+            ),
+          );
+        }
       }
-      if (spans.any((s) => s.start < m.end && m.start < s.end)) {
-        continue;
-      }
-      final plus = raw.startsWith('+');
-      final phone =
-          plus || _egPhone.hasMatch(digits) || _landline.hasMatch(digits);
-      spans.add(
-        _Span(m.start, m.end, phone ? ScrubKind.phone : ScrubKind.number),
-      );
     }
     spans.sort((a, b) => a.start.compareTo(b.start));
     // Addresses were added first, so overlap removal keeps them.
@@ -122,6 +131,22 @@ abstract final class ClientScrub {
       for (final s in kept) ScrubToken(s.kind, _tokens[s.kind]!),
     ]);
   }
+}
+
+/// The parts of `[start, end)` that no span of [taken] covers.
+List<(int, int)> _uncovered(int start, int end, List<_Span> taken) {
+  final hits = [
+    for (final t in taken)
+      if (t.start < end && start < t.end) t,
+  ]..sort((x, y) => x.start.compareTo(y.start));
+  final out = <(int, int)>[];
+  var at = start;
+  for (final t in hits) {
+    if (t.start > at) out.add((at, t.start));
+    if (t.end > at) at = t.end;
+  }
+  if (at < end) out.add((at, end));
+  return out;
 }
 
 final class _Span {
