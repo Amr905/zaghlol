@@ -87,6 +87,17 @@ class TransactionsDao {
     )..where((t) => t.id.equals(id))).write(row),
   );
 
+  /// T-381 (D-104): sets the fee type of transaction [id] (one of
+  /// `FeeTypeCode.values`, fee_notes_dao.dart; null clears it). Only a `fee`
+  /// row takes a type (plan-ahead.md §2): any other row is left unchanged
+  /// and 0 is returned.
+  Future<int> setFeeType(String id, String? feeType) => guardWrite(
+    () =>
+        (_db.update(_db.transactions)
+              ..where((t) => t.id.equals(id) & t.direction.equals('fee')))
+            .write(TransactionsCompanion(feeType: Value(feeType))),
+  );
+
   /// Soft delete for Undo (FR-TXN-06). Only a live row changes: an already
   /// deleted row keeps its original `deleted_at` (the purge clock). Returns
   /// the number of rows changed (0 or 1).

@@ -1,5 +1,6 @@
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
+import '../fees/fee_type.dart';
 import '../merchant/merchant_cleaner.dart';
 import '../registry/registry_models.dart';
 
@@ -142,11 +143,22 @@ final class ParsedFields {
     required this.occurredAt,
     required this.occurredAtSource,
     this.fee,
+    this.feeType,
+    this.feeIncluded = false,
   });
 
   /// T-309: a conversion / foreign-transaction fee stated beside the charge.
   /// Stored as its own fee row, never added to [amount].
   final Money? fee;
+
+  /// T-385: type of [fee], or of [amount] for a fee notice (event `fee`);
+  /// null when the message has no fee. Never set by the generic parser.
+  final FeeType? feeType;
+
+  /// T-385: [fee] is already part of [amount] (the template says so), so it
+  /// must not be added to spending again (BR-FEE-02). Never true from the
+  /// generic parser.
+  final bool feeIncluded;
 
   /// Amount in the account currency (the billed amount for a foreign-currency
   /// purchase). Null only for balance-only notices.

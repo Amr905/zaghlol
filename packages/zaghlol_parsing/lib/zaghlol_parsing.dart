@@ -8,6 +8,7 @@ export 'categorize/keyword_scorer.dart';
 export 'categorize/llm_eligibility.dart';
 export 'categorize/types.dart';
 export 'custom/custom_template.dart';
+export 'fees/fee_type.dart';
 export 'generic/generic_parser.dart' show parseGeneric;
 export 'guard/capture_guard.dart';
 export 'guard/guard_config.dart';

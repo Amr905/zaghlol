@@ -1,3 +1,4 @@
+import '../fees/fee_type.dart';
 import '../normalize/amount_parser.dart';
 
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -180,7 +181,17 @@ final class Template {
     required this.groupNames,
     this.strongSenderOnly = false,
     this.counterpartyOwnAccount = false,
+    this.feeType,
+    this.feeIncluded = false,
   });
+
+  /// T-385: the template's own fee type (`feeType` key); first step of
+  /// `feeTypeOf`.
+  final FeeType? feeType;
+
+  /// T-385: the wording says the `fee` is already inside `amount`. Only a
+  /// template can say so; the generic parser never does.
+  final bool feeIncluded;
 
   final String id;
   final int version;

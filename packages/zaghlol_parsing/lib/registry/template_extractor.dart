@@ -1,5 +1,6 @@
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
+import '../fees/fee_type.dart';
 import '../merchant/merchant_cleaner.dart';
 import '../normalize/amount_parser.dart';
 import '../normalize/currency_markers.dart';
@@ -34,12 +35,21 @@ final class ExtractedFields {
     this.dueDate,
     this.statementDate,
     this.fee,
+    this.feeType,
+    this.feeIncluded = false,
     this.problems = const [],
   });
 
   /// T-309: the fee the message states beside the charge (own row, never
   /// added to [amount]).
   final Money? fee;
+
+  /// T-385: type of [fee] (or of the amount of a `fee` event); null when the
+  /// message has no fee.
+  final FeeType? feeType;
+
+  /// T-385: [fee] is already inside [amount] (template says so).
+  final bool feeIncluded;
 
   final String templateId;
   final TemplateEvent event;
@@ -345,6 +355,14 @@ ExtractedFields extractFields(
     dueDate: dueDate,
     statementDate: statementDate,
     fee: fee,
+    feeType: fee != null || template.event == TemplateEvent.fee
+        ? feeTypeOf(
+            template.feeType,
+            foldedBody ?? '',
+            template.event == TemplateEvent.fee ? null : template.event,
+          )
+        : null,
+    feeIncluded: fee != null && template.feeIncluded,
     problems: problems,
   );
 }

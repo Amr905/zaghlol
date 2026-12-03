@@ -2108,6 +2108,9 @@ final class IngestRawMessages {
   }) async {
     final fee = r.fields.fee;
     if (fee == null || !fee.isPositive) return;
+    // Included fee: already inside the amount (BR-FEE-02). T-390 writes the
+    // fee_notes row.
+    if (r.fields.feeIncluded) return;
     final key = fxFeeKeyOf(purchaseId);
     final existing = await _store.crossChannelCandidates(
       dedupeKey: key,

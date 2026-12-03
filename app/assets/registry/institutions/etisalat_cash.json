@@ -52,6 +52,44 @@
         "جنيه": "EGP",
         "egp": "EGP"
       }
+    },
+    {
+      "id": "etisalat_cash.fee_wallet.en",
+      "version": 13,
+      "lang": "en",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "feeType": "wallet",
+      "pattern": "cash out fee (?<cur>egp) (?<amount>[\\d,.]+) charged(?:\\. |\\.?$)(?:(?:avl|available)\\.? limit\\D{0,8}(?<available>[\\d,.]+)|(?:(?:avl|available) )?bal(?:ance)?\\D{0,16}(?<balance>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "etisalat_cash.fee_wallet.ar",
+      "version": 13,
+      "lang": "ar",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "feeType": "wallet",
+      "pattern": "تم خصم رسوم سحب نقدي (?<amount>[\\d,.]+) (?<cur>جم|جنيه|egp)(?:\\. |\\.?$)(?:(?:الرصيد|رصيدك)\\D{0,12}(?<balance>[\\d,.]+)|الحد(?: المتاح)?\\D{0,12}(?<available>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
     }
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "sender": "e&money",
+  "body": "تم خصم رسوم سحب نقدي ٦٫٠٠ جم٫ الرصيد ٤٠٠٫٠٠ جم",
+  "receivedAt": "2026-10-23T11:14:00+03:00",
+  "expect": {
+    "template": "etisalat_cash.fee_wallet.ar",
+    "event": "fee",
+    "direction": "expense",
+    "currency": "EGP",
+    "amount": "6.00",
+    "balance": "400.00",
+    "feeType": "wallet"
+  }
+}

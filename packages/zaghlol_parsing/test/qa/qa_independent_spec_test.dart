@@ -57,6 +57,7 @@ void main() {
         ); // 18..24 = 7 days including today
         expect(cycle.daysRemaining(today), 7);
         final s = safeToSpend(
+          setAside: Money.zero(egp),
           budget: m('5000.00'),
           spend: m('2800.00'),
           cycle: cycle,
@@ -70,6 +71,7 @@ void main() {
       final today = CivilDate(2026, 11, 10);
       expect(
         safeToSpend(
+          setAside: Money.zero(egp),
           budget: m('0.00'),
           spend: m('10.00'),
           cycle: cycle,
@@ -79,6 +81,7 @@ void main() {
       );
       expect(
         safeToSpend(
+          setAside: Money.zero(egp),
           budget: null,
           spend: m('10.00'),
           cycle: cycle,
@@ -88,6 +91,7 @@ void main() {
       );
       expect(
         safeToSpend(
+          setAside: Money.zero(egp),
           budget: m('100.00'),
           spend: m('250.00'),
           cycle: cycle,
@@ -102,6 +106,7 @@ void main() {
         final cycle = PaydaySchedule.single(1).cycleOn(CivilDate(2026, 11, 30));
         expect(
           safeToSpend(
+            setAside: Money.zero(egp),
             budget: m('900.00'),
             spend: m('600.00'),
             cycle: cycle,

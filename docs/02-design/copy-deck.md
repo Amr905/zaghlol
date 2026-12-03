@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **DRAFT — Parts 1 (T-026), 2 (T-027) and 3 (T-028)**. All three parts are drafted; native-speaker review is T-058. |
+| Status | **DRAFT — Parts 1 (T-026), 2 (T-027), 3 (T-028), 4 (ASK-LLM, auto-category) and 5 (T-380, PLAN-AHEAD)**. All parts are drafted; native-speaker review is T-058 (Part 5 included). |
 | Voice | `06-voice-and-tone.md` (D-34): Egyptian colloquial everywhere; simple standard Arabic only for legal text and disclaimers (Part 3). |
 | Sources | SRS `docs/01-requirements/requirements.md`; screens `02-screen-inventory.md`, `screens/10…70-*.md`, `07-flows-onboarding-cards-import.md`; mascot `04-design-system.md` §4 and `08-mascot-motion-and-bank-logos.md` (D-35); mockup copy in `mockups/source/*.py` (reused where it already fit the voice). |
 | Consumers | T-029 (ARB part 1), T-058 (native Egyptian-speaker review), T-087 (ARB parts 2–3). Keys map 1:1 to ARB keys (ADR-017). |
@@ -58,7 +58,7 @@ Isolate = the presentation layer wraps the value in FSI U+2068 … PDI U+2069 (�
 | `n` | String | Digits | yes | the printed number of a plural (§0.4) |
 | `count` | **int** | — | — | plural selector only, never printed |
 | `day` | String | Digits | yes | day of month, 1–31 |
-| `done` | String | Digits | yes | automations found |
+| `done` | String | Digits | yes | automations found; also setup steps done (Part 5) |
 | `index` | String | Digits | yes | pager position |
 | `max` | String | Digits | yes | upper bound in a validation message; also a quota total (Part 4 §4.12) |
 | `min` | String | Digits | yes | lower bound in a validation message |
@@ -156,7 +156,7 @@ Isolate = the presentation layer wraps the value in FSI U+2068 … PDI U+2069 (�
 | `subject` | String | Data: a category, a merchant, or the word for "overall" | yes | — |
 | `subs` | String | Money | yes | subscription cost |
 | `sum` | String | Money | yes | a sum of one currency |
-| `target` | String | Money | yes | a suggested amount |
+| `target` | String | Money | yes | a suggested amount; a savings goal's target (Part 5) |
 | `text` | String | Data (a chat bubble's text) | yes | screen-reader labels |
 | `value` | String | Money | yes | a valuation |
 | `year1` | String | Money | yes | Smart ROI, year one |
@@ -174,6 +174,9 @@ Isolate = the presentation layer wraps the value in FSI U+2068 … PDI U+2069 (�
 | `banks` | String | Data: institution names (registry, per locale) joined with the locale list format | yes | may contain Latin names. Part 3 |
 | `aiProvider` | String | Data: the AI provider's display name, from remote config | yes | Latin, never translated. Part 4 (ASK-LLM) |
 | `months` | String | Copy (`chat_unit_months`) | yes | a length in months, contains a number. Part 4 (ASK-LLM) |
+| `goal` | String | Data (a savings goal's name, typed by the user, 1–30 characters) | yes | may be Latin. Part 5 (PLAN-AHEAD) |
+| `item2` | String | Data, as `item` | yes | second bill or installment name in a sentence. Part 5 |
+| `feeType` | String | Copy (`insights_fees_type*`) | no | words only. Part 5 |
 
 ARB type for every Select placeholder is String (gen-l10n requirement).
 
@@ -220,6 +223,9 @@ ARB type for every Select placeholder is String (gen-l10n requirement).
 | `chat_quota_goldHint`, `chat_consent_quota` | count = the tier's monthly quota (remote config); the line is hidden when it is 0 (Part 4) |
 | `chat_unit_months`, `chat_whatIf_basis` | months are 1–60; the basis is 1–3 full periods, and 0 shows `chat_whatIf_notEnough` instead (Part 4) |
 | `categorization_aiCard_title`, `categorization_aiConsent_quota`, `categorization_aiQueue_goldHint` | the card shows from 3 shops; the consent and Gold hint lines are hidden when the tier quota is 0 (Part 4 §4.12) |
+| `home_streak_title`, `home_mascot_proudStreak` | a streak of 0 uses `home_streak_zero`; the milestone line shows from 7 days (Part 5) |
+| `money_goals_itemLeft`, `mascot_goal_onTrack` | a goal with 0 months or paydays left is reached or past its date, which has its own status (Part 5) |
+| `insights_fees_count`, `mascot_fees_atm` | a fee type is listed only when it has at least one fee; the tip needs at least one withdrawal (Part 5) |
 
 - Every plural row's note states `count:int, n` plus its other placeholders.
 - Egyptian noun forms used throughout:
@@ -285,6 +291,7 @@ A mascot line names its **Rive state** (`ZaghlolAvatar` input: `tourGuide`, `pro
 - **Part 2 (T-027)** and **Part 3 (T-028)** append their sections below their markers. They reuse `common_*` keys and don't redefine them; a new shared key goes into that part's own `common_*` subsection.
 - **Reuse rule:** a generic action ("Save", "Cancel", "Delete", "Confirm", "Edit", "Dismiss", "Send", "Link", "Yes/No", "Undo", "Try again") always uses its `common_action_*` key. A screen key with the same text as a common key is allowed only for a **field, section or bar label that belongs to that screen** and may be reworded separately (e.g. `transactions_edit_category` and `transactions_list_bulkCategory` both read «التصنيف»).
 - **Part 3** owns the error catalogue that maps `Failure` codes to copy.
+- **Part 5 (T-380)** holds the PLAN-AHEAD strings (savings goals, days ahead, fees radar, monthly recap, Home streak and setup card). Reused and not redefined: `home_prompt_finishSetup`, `common_action_*`, `commonAmountsHide` / `commonAmountsShow` (hide-amounts eye, D-67), `home_hero_daysToPayday`, `common_unit_visits`, `chat_unit_months`, `common_gold_*`.
 - **ARB generation (T-029/T-087):** keep gen-l10n `use-escaping: false` (the default), so apostrophes in EN ("doesn't", "{name}'s") stay literal. Run `flutter gen-l10n` early on `transfers_split_shareA11y`, which puts an apostrophe right after a closing brace. The three `common_error_*` keys in Part 1 are the generic fallbacks used by Part 1 screens, and Part 3 may point Failure codes at them.
 
 ---
@@ -3272,3 +3279,236 @@ Rive: the discovery card uses `tourGuide` still; the consent sheet header uses `
 - 2026-11-26 — first draft (ASK-LLM UX): **105 ARB keys** in §4.1–§4.11 (input and quota 15, consent 12, status 11, what I sent 11, clarify 7, data answers 9, what-if 7, suggestions 9, investment 13, refusals 4, privacy 7 — §4.11 counts `privacy_server_itemAskLlm`). Registry: `aiProvider`, `months`. No-zero rows: `chat_quota_goldHint`, `chat_consent_quota`, `chat_unit_months`, `chat_whatIf_basis`. Parts 1–3 rows unchanged. Native-speaker review (T-058 process) and legal sign-off of `chat_invest_disclaimer`, `chat_consent_storage` and `privacy_server_itemAskLlm` pending.
 - 2026-11-26 — §4.12 automatic category (T-329, LLM-CATEGORISE): **47 ARB keys** (chip and results 9, picker and undo 4, discovery card 5, consent 14, queue and counter 8, S-71 privacy 7 including `privacy_server_itemLlmCat`). Plurals: 6 (`=0` on `categorization_aiQueue_counter`, `…counterA11y`, `privacy_llmCat_quota`; no-zero: `categorization_aiCard_title`, `categorization_aiConsent_quota`, `categorization_aiQueue_goldHint`). Registry: no new names (`max` also a quota total). Part 4 total **152 keys**. Legal sign-off pending on `categorization_aiConsent_*` and `privacy_server_itemLlmCat`.
 - 2026-11-30 — T-370 (PO: no lifetime purchase, Gold is monthly and yearly only): retired `gold_paywall_lifetimeNote`; removed the `lifetime` branch from `settings_main_goldActive`, `gold_paywall_planName`, `gold_paywall_planPrice`, `gold_paywall_alreadyGold`, `gold_account_plan` and the `plan` placeholder registry row. **-1 ARB key.**
+
+<!-- ===================== PART 5 (T-380) appends below ===================== -->
+
+---
+
+# PART 5 — T-380: plan ahead (savings goals, days ahead, fees radar, monthly recap, Home streak and setup card)
+
+## 5.0 Approach (design note, docs-only)
+- **Source and scope**: the draft `plan-ahead-copy.md` (now superseded by this part), checked against `plan-ahead-ux.md` §11.5 and `docs/01-requirements/plan-ahead.md` (D-102…D-107, FR-GOAL, FR-FCST, FR-FEE, FR-RCP, FR-HOME-07/08, FR-ONB-13/14, FR-CHAT-06, FR-NTF-04). Screens: S-10 additions, S-12 additions, S-26, S-27, S-28, S-47, S-48, S-49, S-50 chips, S-70 and S-72 rows. Requirement text is not repeated here; each section names the FR it serves.
+- **Words**: Arabic says «شهر» for the budget period (D-84) and «قبض» for payday; English says "month" wherever users see the period (the draft's "cycle" is gone). Egyptian colloquial everywhere (D-34), except `insights_forecast_disclaimer`, which is simple standard Arabic because FR-FCST-06 makes it a disclaimer.
+- **Key families** (§0.1, three segments, as `plan-ahead-ux.md` §11.5): `home_*`, `money_goals_*` (S-47), `money_goalDetail_*` (S-48), `money_goalForm_*` (S-49), `insights_forecast_*` (S-26), `insights_fees_*` (S-27), `insights_recap_*` (S-28), `transactions_detail_*` (S-12 additions), `mascot_*`, `notifications_*`, `settings_prefs_*`, `chat_chips_*`.
+- **Reused, not redefined**: `home_prompt_finishSetup` (card and Settings title), `commonAmountsHide` / `commonAmountsShow`, `home_hero_daysToPayday` (the "N days to payday" line on S-26 as well as Home), `common_unit_visits`, `chat_unit_months`, `common_action_*` (including `common_action_undo`, `common_action_dismiss`, `common_action_notNow`), `common_gold_badge` and `common_gold_unlock` for the Gold-gram goal type, the hide-amounts rule (D-67: `****`, currency kept), `common_error_*` and `common_discard_*`. Put-aside and take-out sheets reuse the amount, date and note labels of S-13 (`transactions_edit_*`).
+- **Tone**: jokes only in Captain Zaghlol's lines. Money sheets, deletes, notifications and the forecast warning stay calm and carry no emoji (§0.8 gate 1). A missed streak day, a goal that is behind and a heavy month never shame (BR-STK-02, FR-RCP-05): there is no streak-broken string at all.
+- **States** each string covers: first-run or empty (`money_goals_empty*`, `home_streak_zero`, `insights_forecast_empty`, `insights_fees_empty`), loading (skeletons, no copy), populated, error (`common_error_*`), offline (forecast, goals and recap work offline, so no string), permission denied (no new permission), Gold-locked (`money_goalForm_typeGold` with `common_gold_badge`, `money_goals_goldNote`), amounts hidden (`****`, no string).
+- **Mirroring**: ✓ and the mascot do not mirror; bars, rings, the 7 streak dots and the story progress segments follow the reading direction, and chart time axes mirror (UX-D-01). Mirrored LTR checked in goldens: the percent and money placeholders are isolated (§0.6).
+- **Digits and money**: every number is a placeholder (§0.3). Money placeholders carry the currency, `ج.م` in Arabic and `EGP` in English, exactly as §0.5; totals stay per currency and a gram goal shows grams, not pounds. Forecast amounts always carry `≈`.
+- **Nothing new is sent to the backend**: no string here names or needs a server call. The fees footer claims only that the fee data stays on the phone (tone gate 4).
+
+### 5.0.1 Glossary additions
+| Concept | AR | EN |
+|---|---|---|
+| Savings goals | **الحصّالة** | Savings goals |
+| Goal | هدف | Goal |
+| Put money aside | **حط في الحصّالة** | Put money aside |
+| Take out | اسحب | Take out |
+| On track / behind | ماشي تمام / متأخر شوية | On track / A bit behind |
+| Forecast | **الأيام الجاية** | Days ahead |
+| Fees radar | **رادار الرسوم** | Fees radar |
+| Monthly recap | **حصاد الشهر** | Monthly recap |
+
+## 5.1 S-10 Home additions — `home_hero_*`, `home_streak_*`, `home_nextDue_*`, `home_setup_*`, `home_goalQ_*`
+The streak card and next-due strip are status, not prompts (FR-HOME-07/08). Setup steps are the ones the app tracks per platform (A-78, `plan-ahead-ux.md` §11.1): Android bank messages, notifications, cards review, app lock; iPhone Shortcuts, cards review, app lock. Payday and backup are **not** steps. The card title is the existing `home_prompt_finishSetup`; "n of m" counts every step of the platform. The old `home_prompt_finishSetupSteps` ("N steps left") is no longer used by the new card.
+
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `home_hero_afterGoals` | بعد الفواتير والحصّالة · {payday} | After bills and goals · {payday} | S · payday = `home_hero_daysToPayday` · replaces the hero support line only while goals set money aside (FR-GOAL-05) |
+| `home_streak_title` | `{count, plural, =1{يوم واحد تحت المسموح} =2{يومين ورا بعض تحت المسموح} few{{n} أيام ورا بعض تحت المسموح} many{{n} يوم ورا بعض تحت المسموح} other{{n} يوم ورا بعض تحت المسموح}}` | `{count, plural, =1{1 day under your limit} other{{n} days in a row under your limit}}` | T · count:int, n · C-39, BR-STK-01; a streak of 0 shows `home_streak_zero` |
+| `home_streak_best` | رقمك القياسي {n} | Your best: {n} | C · n = best run in days |
+| `home_streak_zero` | سلسلة جديدة بتبدأ النهارده | A new run starts today | L · neutral, no warning colour (BR-STK-02) |
+| `home_streak_explain` | اليوم بيتحسب لما مصاريفك تبقى قد المسموح أو أقل. | A day counts when you spend at or under your daily limit. | S · info sheet on the card |
+| `home_streak_dayKeptA11y` | {weekday}: تحت المسموح | {weekday}: under your limit | A · one per dot |
+| `home_streak_dayMissedA11y` | {weekday}: فوق المسموح | {weekday}: over your limit | A · neutral wording, no alarm |
+| `home_streak_dayOpenA11y` | {weekday}: اليوم لسه شغال | {weekday}: today, still open | A |
+| `home_nextDue_label` | `{count, plural, =0{جاي عليك: {item} النهارده} =1{جاي عليك: {item} بكرة} =2{جاي عليك: {item} بعد يومين} few{جاي عليك: {item} بعد {n} أيام} many{جاي عليك: {item} بعد {n} يوم} other{جاي عليك: {item} بعد {n} يوم}}` | `{count, plural, =0{Next: {item} today} =1{Next: {item} tomorrow} other{Next: {item} in {n} days}}` | L · count:int, n, item · FR-HOME-08, due in 0 to 7 days; opens S-26; the amount is drawn beside it by the UI |
+| `home_setup_progress` | {done} من {total} | {done} of {total} | C · done, total · C-41 and the Settings row (FR-ONB-13) |
+| `home_setup_sms` | زغلول بيقرا رسايل البنك | Zaghlol reads bank texts | L · Android step |
+| `home_setup_notifications` | زغلول بيقرا إشعارات البنوك | Zaghlol reads bank app alerts | L · Android step |
+| `home_setup_shortcuts` | اختصارات زغلول شغّالة | Zaghlol shortcuts are on | L · iPhone step |
+| `home_setup_cards` | كروتك اتراجعت | Cards reviewed | L · both platforms |
+| `home_setup_lock` | اقفل التطبيق | Lock the app | L · both platforms; the biometric wording stays in `home_prompt_appLockTitle` |
+| `home_setup_turnOn` | شغّل | Turn on | B · row button for SMS, notifications, shortcuts and app lock |
+| `home_setup_review` | راجعها | Review | B · row button for the cards step, opens the account review |
+| `home_setup_dismissA11y` | اقفل كارت الإعداد | Dismiss the setup card | A · × button, 48 dp |
+| `home_setup_dismissed` | تقدر تكمّل من الإعدادات | You can finish from Settings | N · snackbar after ×, plus `common_action_undo` (UX-A-13); the card never returns |
+| `home_setup_done` | الإعداد خلص ✓ | Setup complete ✓ | N · shown once, then the card disappears |
+| `home_goalQ_title` | بتحوّش لحاجة؟ | Saving for something? | T · FR-ONB-14, shown once and only after the first transactions |
+| `home_goalQ_umrah` | عمرة | Umrah | C · chip; opens S-49 with this name and icon filled in |
+| `home_goalQ_phone` | موبايل | Phone | C · chip |
+| `home_goalQ_wedding` | جواز | Wedding | C · chip |
+| `home_goalQ_emergency` | طوارئ | Emergencies | C · chip |
+| `home_goalQ_other` | حاجة تانية | Something else | C · chip; opens S-49 with an empty name |
+| `home_goalQ_dismissA11y` | اقفل السؤال | Dismiss the question | A · × button; dismissing is for good |
+| `home_mascot_proudStreak` | `{count, plural, =1{يوم نضيف! عاش يا كبير 👏} =2{يومين نضاف ورا بعض! عاش يا كبير 👏} few{{n} أيام نضاف ورا بعض! عاش يا كبير 👏} many{{n} يوم نضاف ورا بعض! عاش يا كبير 👏} other{{n} يوم نضاف ورا بعض! عاش يا كبير 👏}}` | `{count, plural, =1{A clean day! Well done 👏} other{{n} clean days in a row! Well done 👏}}` | M · count:int, n · Rive `proud`; BR-STK-01 milestones at 7, 14 and 30 days (UX-A-10), once each; no mascot line for a broken streak |
+
+## 5.2 Savings goals — S-47 `money_goals_*`, S-48 `money_goalDetail_*`, S-49 `money_goalForm_*`
+Money sheets are calm: no jokes, no emoji (§0.8 gate 1). Zaghlol only records progress and never moves money (BR-GOAL-05). A gold-gram goal shows grams and, under the ring, a "≈ EGP" line built from `common_*` price keys (FR-GOAL-07). Amounts follow hide-amounts mode.
+
+### 5.2.1 S-47 overview — `money_goals_*`
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `money_goals_title` | الحصّالة | Savings goals | T · also the block title on S-40 |
+| `money_goals_total` | محوّش لحد دلوقتي | Saved so far | L · one figure per currency or unit, never summed (FR-GOAL-06) |
+| `money_goals_perPayday` | {amount} كل قبض | {amount} every payday | L · planned set-aside per payday |
+| `money_goals_itemOf` | {saved} من {target} | {saved} of {target} | L · C-37 |
+| `money_goals_itemLeft` | `{count, plural, =1{فاضل شهر · {monthly} في الشهر} =2{فاضل شهرين · {monthly} في الشهر} few{فاضل {n} شهور · {monthly} في الشهر} many{فاضل {n} شهر · {monthly} في الشهر} other{فاضل {n} شهر · {monthly} في الشهر}}` | `{count, plural, =1{1 month left · {monthly} a month} other{{n} months left · {monthly} a month}}` | L · count:int, n, monthly · BR-GOAL-02, needed per month |
+| `money_goals_itemCatchUp` | زوّد {monthly} في الشهر وتلحق ميعادك | Add {monthly} a month to make your date | S · the one catch-up suggestion (FR-GOAL-04) |
+| `money_goals_statusOnTrack` | ماشي تمام | On track | C · mint chip |
+| `money_goals_statusBehind` | متأخر شوية | A bit behind | C · warning chip, never red |
+| `money_goals_statusReached` | اتقفل | Reached | C |
+| `money_goals_statusDatePassed` | الميعاد عدّى | Date passed | C · neutral chip (EC-76) |
+| `money_goals_goldNote` | الهدف بالجرام، مش بالجنيه | This goal is in grams, not pounds | S · gold-gram goals |
+| `money_goals_footer` | اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه. | What you save is taken out of "safe to spend today" before you see it. | S · shown while any goal sets money aside (FR-GOAL-05) |
+| `money_goals_emptyTitle` | بتحوّش لإيه؟ | What are you saving for? | T · C-28 empty state |
+| `money_goals_emptyBody` | اعمل هدف وزغلول يحسبلك تحط كام كل قبض. | Create a goal and Zaghlol works out how much to put aside each payday. | S |
+| `money_goals_new` | هدف جديد | New goal | B · also the S-49 sheet title in add mode |
+
+### 5.2.2 S-48 goal detail — `money_goalDetail_*`
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `money_goalDetail_needed` | محتاج كل قبض | Needed each payday | L · BR-GOAL-02 |
+| `money_goalDetail_planned` | إنت مخطط | You planned | L · the planned contribution |
+| `money_goalDetail_reserve` | اخصمه من المسموح اليومي | Take it out of my daily limit | L · switch (FR-GOAL-05); same label on S-49 |
+| `money_goalDetail_add` | حط في الحصّالة | Put money aside | B · opens the put-aside sheet (C-17) |
+| `money_goalDetail_takeOut` | اسحب | Take out | B |
+| `money_goalDetail_pickTxn` | اختار حركة | Pick a transaction | B · inside the put-aside sheet (FR-GOAL-02b) |
+| `money_goalDetail_added` | اتضاف على {goal} | Added to {goal} | N · goal · snackbar plus `common_action_undo` |
+| `money_goalDetail_tooMuch` | المبلغ أكبر من اللي في الهدف. | That is more than this goal holds. | S · take-out validation (BR-GOAL-04) |
+| `money_goalDetail_historyEmpty` | لسه مفيش حاجة. حط أول مبلغ. | Nothing here yet. Put aside your first amount. | S · empty history |
+| `money_goalDetail_linked` | ماشي مع رصيد {account} | Follows {account} | L · account · goal linked to an account (FR-GOAL-03); manual add and take-out are hidden |
+| `money_goalDetail_moveDate` | غيّر الميعاد | Move the date | B · when the date has passed (EC-76); no alarm |
+
+### 5.2.3 S-49 add / edit goal — `money_goalForm_*`
+Free users see `common_gold_badge` on the gram type; picking it opens S-68. Delete is a destructive dialog (C-18); the entries go and the linked transactions stay.
+
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `money_goalForm_name` | الاسم | Name | L · 1–30 characters |
+| `money_goalForm_target` | الهدف | Target | L |
+| `money_goalForm_by` | لحد إمتى؟ (اختياري) | By when? (optional) | L |
+| `money_goalForm_perPayday` | كل قبض (اختياري) | Each payday (optional) | L |
+| `money_goalForm_typeAmount` | مبلغ | Amount | C · segment (C-35) |
+| `money_goalForm_typeGold` | جرامات دهب | Gold grams | C · segment plus `common_gold_badge` |
+| `money_goalForm_suggest` | {amount} توصّلك في ميعادك | {amount} gets you there on time | L · suggestion chip, fills the planned amount |
+| `money_goalForm_currencyLocked` | الهدف ده فيه فلوس بـ {currency} بالفعل. | This goal already has savings in {currency}. | S · currency · blocks a currency change once entries exist |
+| `money_goalForm_deleteTitle` | تمسح الهدف؟ | Delete this goal? | T · C-18 |
+| `money_goalForm_deleteBody` | هتتمسح الإضافات اللي سجلتها. الحركات نفسها هتفضل. | Its entries will be removed. Your transactions stay. | S |
+
+### 5.2.4 Captain Zaghlol on goals — `mascot_goal_*` (FR-GOAL-08)
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `mascot_goal_onTrack` | `{count, plural, =1{ماشي بالمسطرة! {goal} فاضلها قبض واحد بس وتتقفل.} =2{ماشي بالمسطرة! {goal} فاضلها قبضين بس وتتقفل.} few{ماشي بالمسطرة! {goal} فاضلها {n} قبضات بس وتتقفل.} many{ماشي بالمسطرة! {goal} فاضلها {n} قبض بس وتتقفل.} other{ماشي بالمسطرة! {goal} فاضلها {n} قبض بس وتتقفل.}}` | `{count, plural, =1{Right on track! {goal} closes in just 1 payday.} other{Right on track! {goal} closes in just {n} paydays.}}` | M · count:int, n, goal · Rive `proud` |
+| `mascot_goal_milestone` | وصلت {percent} من {goal}! كمّل يا بطل 👏 | You're {percent} of the way to {goal}! Keep going 👏 | M · Rive `proud` · 25, 50 and 75 %, once per milestone |
+| `mascot_goal_reached` | {goal} اتقفل! مبروك يا كبير 🎉 | {goal} is done! Congratulations 🎉 | M · Rive `saved` · 100 %, once per goal |
+| `mascot_goal_behind` | {goal} محتاج زقة صغيرة: {amount} زيادة كل قبض. | {goal} needs a small push: {amount} more each payday. | M · Rive `tourGuide` · BR-GOAL-02 turns "behind", at most once per month per goal; calm, no emoji |
+
+## 5.3 S-26 Days ahead — `insights_forecast_*`
+Every figure is an estimate and carries `≈` (FR-FCST-06). The line "N days to payday" is `home_hero_daysToPayday`. The screen always says which starting point it used (FR-FCST-05). States: populated · empty (no payday) · early (under two weeks of data) · low day · offline (works) · amounts hidden.
+
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `insights_forecast_title` | الأيام الجاية | Days ahead | T · also the title of the "tight day" notification |
+| `insights_forecast_chartTitle` | فلوسك المتوقعة كل يوم | Expected money each day | L · C-38 |
+| `insights_forecast_estimate` | ≈ تقدير | ≈ estimate | C · badge on the chart and every figure |
+| `insights_forecast_low` | أقل يوم: {date} · هيفضل معاك ≈ {amount} | Tightest day: {date} · ≈ {amount} left | S · date, amount · FR-FCST-03; also bold on the bar, not colour alone |
+| `insights_forecast_upcoming` | اللي جاي | Coming up | L · list of dues (FR-FCST-04) |
+| `insights_forecast_itemAverage` | متوسط آخر {months} | Average of the last {months} | L · months = `chat_unit_months` · the everyday-spending row (BR-FCST-02) |
+| `insights_forecast_startBalance` | الحسبة بادئة من رصيدك المعروف ({when}). | Starts from your known balances ({when}). | S · when · FR-FCST-05 |
+| `insights_forecast_startBudget` | الحسبة بادئة من اللي فاضل في ميزانيتك. | Starts from what's left in your budget. | S · FR-FCST-05 fallback |
+| `insights_forecast_disclaimer` | هذه أرقام تقديرية وليست رصيدًا فعليًا. | These figures are estimates, not an actual balance. | S · **simple standard Arabic** · FR-FCST-06 |
+| `insights_forecast_empty` | قولي ميعاد القبض وأوريك الأيام الجاية. | Tell me your payday and I'll show you the days ahead. | S · C-28 empty state, button `common_action_continue` |
+| `insights_forecast_early` | الحسبة هتبقى أدق بعد أسبوعين. | Gets sharper after two weeks. | S · EC-77/A-75 |
+| `insights_forecast_barA11y` | {date}: ≈ {amount} | {date}: ≈ {amount} | A · one per bar; hidden amounts read `common_*` hidden text |
+| `insights_forecast_barLowA11y` | {date}: ≈ {amount}، أضيق يوم | {date}: ≈ {amount}, the tightest day | A · the low bar |
+| `mascot_forecast_low` | يوم {date} عليه {item} و{item2} مع بعض. خليك خفيف يومين قبلها. | {date} has {item} and {item2} together. Go easy for two days before. | M · Rive `shocked` with calm copy · FR-FCST-03; one warning per month per low day; no emoji |
+
+## 5.4 S-27 Fees radar — `insights_fees_*`, S-12 `transactions_detail_fee*`, `mascot_fees_*`
+Only fees stated in a message or marked by the user are counted (FR-FEE-05). The tip never names a bank or provider (FR-FEE-03). States: populated · empty · amounts hidden · offline (works). Fee types are Copy placeholders (`feeType`).
+
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `insights_fees_title` | رادار الرسوم | Fees radar | T |
+| `insights_fees_total` | رسوم دفعتها الشهر ده | Fees you paid this month | L · per currency (BR-FEE-03) |
+| `insights_fees_deltaMore` | {amount} أكتر من {month} | {amount} more than {month} | L · amount, month · against the previous month, named per D-82 |
+| `insights_fees_deltaLess` | {amount} أقل من {month} | {amount} less than {month} | L · amount, month |
+| `insights_fees_count` | `{count, plural, =1{حركة واحدة} =2{حركتين} few{{n} حركات} many{{n} حركة} other{{n} حركة}}` | `{count, plural, =1{1 transaction} other{{n} transactions}}` | C · count:int, n · per fee type |
+| `insights_fees_section` | راحوا فين؟ | Where did they go? | L |
+| `insights_fees_typeFx` | فرق عملة على مشتريات بره | Foreign-currency fees | L · FR-FEE-01 |
+| `insights_fees_typeAtm` | سحب من ATM بنك تاني | ATM at another bank | L |
+| `insights_fees_typeTransfer` | رسوم تحويل | Transfer fees | L |
+| `insights_fees_typeWallet` | سحب كاش من المحفظة | Wallet cash-out | L |
+| `insights_fees_typeCard` | مصاريف كارت أو حساب | Card or account fees | L |
+| `insights_fees_typeLate` | غرامة تأخير | Late-payment fee | L |
+| `insights_fees_typeOther` | رسوم تانية | Other fees | L |
+| `insights_fees_footer` | زغلول بيلقط الرسوم من نفس رسايل البنك اللي بيقراها. بيانات الرسوم بتفضل على موبايلك. | Zaghlol reads fees from the same bank messages. Your fee data stays on your phone. | S · limited to financial data (tone gate 4) |
+| `insights_fees_counted` | بنحسب بس الرسوم المكتوبة في الرسالة أو اللي إنت علّمتها. | Only fees stated in a message or marked by you are counted. | S · FR-FEE-05 |
+| `insights_fees_empty` | مفيش رسوم الشهر ده. عاش! | No fees this month. Nice! | S · C-28 empty state |
+| `transactions_detail_feeLine` | رسوم: {amount} · {feeType} | Fee: {amount} · {feeType} | L · amount, feeType · S-12 |
+| `transactions_detail_feeIncluded` | محسوبة جوه المبلغ | Included in the amount | L · BR-FEE-02 |
+| `transactions_detail_feeSeparate` | اتخصمت لوحدها | Charged separately | L · BR-FEE-02 |
+| `transactions_detail_feeMark` | دي رسوم | Mark as a fee | L · text button (FR-FEE-04) |
+| `transactions_detail_feeUnmark` | مش رسوم | Not a fee | L · text button |
+| `mascot_fees_atm` | `{count, plural, =1{سحبة واحدة من ماكينة بنك تاني كلّفتك {amount}. اسحب من ماكينة بنكك وتوفّرها.} =2{سحبتين من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} few{{n} سحبات من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} many{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} other{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.}}` | `{count, plural, =1{1 withdrawal from another bank's machine cost you {amount}. Use your own bank's machine and keep it.} other{{n} withdrawals from another bank's machine cost you {amount}. Use your own bank's machine and keep it.}}` | M · count:int, n, amount · Rive `detective` · FR-FEE-03; no emoji |
+| `mascot_fees_fx` | مشترياتك بره كلّفتك {amount} فرق عملة الشهر ده. | Your purchases abroad cost you {amount} in currency fees this month. | M · amount · Rive `detective` · FR-FEE-03 |
+
+## 5.5 S-28 Monthly recap — `insights_recap_*`, `mascot_recap_*`
+Story viewer (C-40): never auto-advances (UX-D-13); Reduce Motion shows the same cards still. Share goes through S-73 with hide amounts on (FR-RCP-03). A card is left out when its data is missing; no recap under 14 days of data (A-74). The title month follows D-82.
+
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `insights_recap_title` | حصاد {month} | {month} recap | T · month |
+| `insights_recap_progress` | {n} من {total} | {n} of {total} | C · n, total · story progress |
+| `insights_recap_savedLabel` | وفّرت من دخلك | saved of your income | L · under the big percent |
+| `insights_recap_savedBest` | أحسن شهر ليك من ساعة ما بدأنا. | Your best month since we started. | S |
+| `insights_recap_merchant` | أكتر مكان روحته · {visits} | Most visited · {visits} | L · visits = `common_unit_visits` |
+| `insights_recap_quietDay` | أهدى يوم في الأسبوع · ولا جنيه | Quietest day of the week · nothing spent | S |
+| `insights_recap_categoryDown` | {category} نزل {percent} عن {month} | {category} down {percent} vs {month} | L · category, percent, month |
+| `insights_recap_categoryUp` | {category} زاد {percent} عن {month} | {category} up {percent} vs {month} | L · neutral tone, no warning |
+| `insights_recap_goals` | حطيت {amount} في الحصّالة | You put {amount} into your goals | L · amount |
+| `insights_recap_share` | شارك الحصاد | Share this card | B · opens S-73 |
+| `insights_recap_shareNote` | المبالغ مستخبية في الصورة. النِسب بس اللي بتظهر. | Amounts are hidden in the image. Only percentages show. | S · FR-RCP-03 |
+| `insights_recap_closeA11y` | اقفل الحصاد | Close the recap | A · 48 dp |
+| `insights_recap_nextA11y` | الكارت اللي بعده | Next card | A · right tap zone in LTR, left in RTL (follows the reading direction) |
+| `insights_recap_prevA11y` | الكارت اللي قبله | Previous card | A |
+| `mascot_recap_good` | شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟ | A clean month. Shall we beat it next month? | M · Rive `proud` · FR-RCP-05, good month; no emoji |
+| `mascot_recap_hard` | شهر تقيل وعدّى. نبدأ الجديد على نضافة؟ | A heavy month, and it's behind you. Fresh start? | M · Rive `tourGuide` · FR-RCP-05, hard month; encouraging, never shaming |
+
+## 5.6 Notifications, Settings and Ask — `notifications_*`, `settings_prefs_*`, `chat_chips_*`
+Notification titles reuse the feature name (`insights_forecast_title`, `insights_recap_title`, `notifications_settings_goals`). Each text with a goal name has a `…Hidden` text for "hide amounts on the lock screen" (FR-NTF-03). All are calm: no jokes, no emoji. Each type can be switched off; quiet hours apply (FR-NTF-04).
+
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `notifications_settings_goals` | الحصّالة | Savings goals | L · switch, S-70 · milestone and falling behind |
+| `notifications_settings_tightDays` | الأيام الضيقة | Tight days ahead | L · switch |
+| `notifications_settings_tightBelow` | نبّهني لو نزلت عن | Warn me below | L · amount field beside the switch, default 0 (FR-FCST-03) |
+| `notifications_settings_recap` | حصاد الشهر | Monthly recap | L · switch |
+| `notifications_alert_goalMilestone` | وصلت {percent} من {goal} | You reached {percent} of {goal} | N · percent, goal |
+| `notifications_alert_goalMilestoneHidden` | وصلت لنسبة جديدة في هدف من الحصّالة. | You reached a new milestone on a savings goal. | N · hidden variant, no goal name |
+| `notifications_alert_goalBehind` | {goal} محتاج زقة صغيرة. افتح الحصّالة. | {goal} needs a small push. Open Savings goals. | N · goal · FR-NTF-04 "falling behind"; new line, not in the draft |
+| `notifications_alert_goalBehindHidden` | في هدف محتاج زقة صغيرة. افتح الحصّالة. | A goal needs a small push. Open Savings goals. | N · hidden variant |
+| `notifications_alert_tightDay` | بكرة يوم ضيق شوية. افتح «الأيام الجاية». | Tomorrow looks a bit tight. Open Days ahead. | N · evening before, outside quiet hours (UX-A-11); no amount, so no hidden variant |
+| `notifications_alert_recapReady` | حصاد {month} جاهز | Your {month} recap is ready | N · month · first morning of the new month |
+| `settings_prefs_showStreak` | ورّيني السلسلة في الرئيسية | Show my streak on Home | L · switch, S-72 (FR-HOME-07) |
+| `chat_chips_goal` | فاضلي كام على {goal}؟ | How much is left for {goal}? | L · goal · S-50 suggestion chip (FR-CHAT-06); shown only when a goal exists |
+| `chat_chips_fees` | دفعت رسوم كام الشهر ده؟ | How much did I pay in fees this month? | S · chip |
+| `chat_chips_tight` | أنهي يوم أضيق قبل القبض؟ | Which day is tightest before payday? | S · chip; the answer is marked "≈" |
+
+### Android notification channels (not ARB; native strings, T-029 skips them)
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `native_android_channelGoals` | الحصّالة | Savings goals | L · `res/values{,-ar}/strings.xml` |
+| `native_android_channelTightDays` | الأيام الضيقة | Tight days ahead | L |
+| `native_android_channelRecap` | حصاد الشهر | Monthly recap | L |
+
+## 5.Q Open points for the native-speaker review (T-058) and the PO
+1. **Generalised lines.** The draft's streak line was only for 7 days, and its goal line only for "halfway". `home_mascot_proudStreak` and `mascot_goal_milestone` now take a number or a percent so that the 7/14/30-day and 25/50/75 % moments (UX-A-10, FR-GOAL-08) each have copy.
+2. **Setup steps follow A-78**, so the draft's "payday set" and "free backup" steps are gone, and the step labels for notifications and Shortcuts, plus the `home_setup_turnOn` and `home_setup_review` buttons, are new wording.
+3. **Fees footer.** The draft said "nothing leaves your phone"; it now says the fee data stays on the phone, so it never reads as "no server".
+4. **New lines the draft did not have**: `notifications_alert_goalBehind` and its Hidden text (FR-NTF-04 lists "falling behind" but the draft had no text), `notifications_alert_goalMilestoneHidden`, the A11y keys (streak dots, forecast bars, recap controls, dismiss buttons), and the three Android channel names.
+5. **Not covered here**: the "What is counted?" sheet on S-26 (`plan-ahead-ux.md` §11.2), the "Put towards a goal" action on S-12, the put-aside sheet's own field labels (S-13 labels are reused) and the weekday-letter labels under bars. They need a short follow-up copy task when the UI is built. When no payday exists the forecast runs to the end of the calendar month (EC-78), and the reused `home_hero_daysToPayday` line must then say days to month end; that wording is a Part 1 question.
+6. **Humour check (§0.8 gate 3)**: the only joke-like lines are `insights_recap_quietDay` ("nothing spent") and the mascot lines; none targets the person, religion, family or politics. «عمرة» is a chip the PO listed; it is a goal name, not a joke.
+
+## 5.K Key count and changelog (Part 5)
+- 2026-12-03 — T-380 (PLAN-AHEAD, D-102…D-107): **135 ARB keys + 3 native channel names**. Home 28 (hero 1, streak 7, next due 1, setup 11, goal question 7, mascot 1), goals 40 (overview 15, detail 11, form 10, mascot 4), days ahead 14, fees radar 23, recap 16, notifications, Settings and Ask 14. Plurals: 7 (`=0` on `home_nextDue_label`; no-zero: `home_streak_title`, `home_mascot_proudStreak`, `money_goals_itemLeft`, `mascot_goal_onTrack`, `insights_fees_count`, `mascot_fees_atm`). Registry: added `goal`, `item2`, `feeType`; widened `done` and `target`. Parts 1–4 unchanged apart from the three registry notes and the no-zero table. `home_prompt_finishSetupSteps` stays until the Home setup card task retires it. Reuses: `home_prompt_finishSetup`, `commonAmountsHide` / `commonAmountsShow`. Native-speaker review pending.
