@@ -5,7 +5,8 @@ namespace Zaghlol.Application.Llm.Ask;
 
 /// <summary>
 /// Server-side scrub of the incoming question (ask-llm §1, FR-LLM-03): defence in depth behind the phone's own scrub and masker. It
-/// replaces e-mail addresses, InstaPay addresses, phone numbers and runs of 8 or more digits (Arabic-Indic digits included) with the same
+/// replaces e-mail addresses, InstaPay addresses, phone numbers and runs of 8 or more digits (Arabic-Indic and fullwidth digits included; groups joined by
+/// one space, dot, comma, slash, underscore or dash count as one run unless they are an amount or a date) with the same
 /// neutral tokens the phone uses, and leaves the phone's own tokens (<c>⟦PHONE⟧</c>, <c>⟦CARD_1⟧</c> ...) and everything else alone. Pure: no I/O and
 /// nothing logged. It cannot find names; those are the phone masker's job (FR-LLM-18) and the validator rejects plans that name one.
 /// </summary>
@@ -43,7 +44,7 @@ public static partial class QuestionScrubber
         foreach (Match match in DigitRun().Matches(folded))
         {
             var digits = match.Value.Count(char.IsAsciiDigit);
-            if (digits < 8 || spans.Any(s => s.Start < match.Index + match.Length && match.Index < s.End))
+            if (digits < 8 || KeepsAsTyped(match.Value) || spans.Any(s => s.Start < match.Index + match.Length && match.Index < s.End))
             {
                 continue;
             }
@@ -84,10 +85,19 @@ public static partial class QuestionScrubber
             {
                 >= '٠' and <= '٩' => (char)('0' + (c - '٠')),
                 >= '۰' and <= '۹' => (char)('0' + (c - '۰')),
+                >= '０' and <= '９' => (char)('0' + (c - '０')),
+                '٫' or '．' => '.',
+                '٬' or '،' or '，' => ',',
+                '／' => '/',
+                '＿' => '_',
+                '－' => '-',
                 _ => c,
             };
         }
     });
+
+    /// <summary>A digit run that is an amount or a date as typed stays (FR-LLM-03 keeps amounts; BUG-023).</summary>
+    private static bool KeepsAsTyped(string run) => AmountShape().IsMatch(run) || DateShape().IsMatch(run);
 
     private static string DigitsOnly(string value) => new([.. value.Where(char.IsAsciiDigit)]);
 
@@ -100,8 +110,15 @@ public static partial class QuestionScrubber
     [GeneratedRegex(@"(?<![0-9])(?:\+?20|0020|0)[ .\-]?1[0125](?:[ .\-]?[0-9]){8}(?![0-9])", RegexOptions.CultureInvariant, 250)]
     private static partial Regex SeparatedPhone();
 
-    [GeneratedRegex(@"\+?[0-9]+(?:[ \-][0-9]{3,})*", RegexOptions.CultureInvariant, 250)]
+    // Digit groups joined by one separator each (space, dot, comma, slash, underscore, dash), BUG-023.
+    [GeneratedRegex(@"\+?[0-9]+(?:[ .,/_\-][0-9]+)*", RegexOptions.CultureInvariant, 250)]
     private static partial Regex DigitRun();
+
+    [GeneratedRegex(@"^(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,7})(?:\.[0-9]{1,2})?\z", RegexOptions.CultureInvariant, 250)]
+    private static partial Regex AmountShape();
+
+    [GeneratedRegex(@"^(?:[0-9]{1,2}[/.\-][0-9]{1,2}[/.\-](?:[0-9]{2}|[0-9]{4})|[0-9]{4}[/.\-][0-9]{1,2}[/.\-][0-9]{1,2})\z", RegexOptions.CultureInvariant, 250)]
+    private static partial Regex DateShape();
 
     [GeneratedRegex(@"^(?:0020|20)?0?1[0125][0-9]{8}\z", RegexOptions.CultureInvariant, 250)]
     private static partial Regex EgyptianMobile();

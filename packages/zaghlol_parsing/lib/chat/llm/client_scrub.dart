@@ -21,9 +21,24 @@ final RegExp _sepPhone = RegExp(
   r'(?<![0-9])(?:\+?20|0020|0)[ .\-]?1[0125](?:[ .\-]?[0-9]){8}(?![0-9])',
 );
 
-// A first group of any length, then groups of 3+ digits joined by one space
-// or dash: "0100 123 4567", "4111-1111-1111-1111", "+20 100 123 4567".
-final RegExp _digitRun = RegExp(r'\+?[0-9]+(?:[ \-][0-9]{3,})*');
+// Digit groups joined by one separator each (space, dot, comma, slash,
+// underscore, dash; Arabic and fullwidth forms are folded to these first):
+// "0100 123 4567", "4111.1111.1111.1111", "01 00 12 34 567" (BUG-023).
+// Amounts and dates in this shape are kept (see [_keepsAsTyped]).
+final RegExp _digitRun = RegExp(r'\+?[0-9]+(?:[ .,/_\-][0-9]+)*');
+// A typed amount: 1,250,000 / 1,250,000.50 / 1250000.50 (FR-LLM-03 keeps
+// amounts; at most 7 digits before a decimal point when not grouped).
+final RegExp _amountShape = RegExp(
+  r'^(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,7})(?:\.[0-9]{1,2})?$',
+);
+// A date: 15/12/2025, 15-12-2025, 15.12.2025, 2025-12-15.
+final RegExp _dateShape = RegExp(
+  r'^(?:[0-9]{1,2}[/.\-][0-9]{1,2}[/.\-](?:[0-9]{2}|[0-9]{4})|[0-9]{4}[/.\-][0-9]{1,2}[/.\-][0-9]{1,2})$',
+);
+
+/// True for a digit run that is an amount or a date as typed: it stays.
+bool _keepsAsTyped(String run) =>
+    _amountShape.hasMatch(run) || _dateShape.hasMatch(run);
 final RegExp _egPhone = RegExp(r'^(?:0020|20)?0?1[0125][0-9]{8}$');
 final RegExp _landline = RegExp(r'^0[2-9][0-9]{7,8}$');
 
@@ -79,7 +94,7 @@ abstract final class ClientScrub {
     for (final m in _digitRun.allMatches(f)) {
       final raw = m.group(0)!;
       final digits = raw.replaceAll(RegExp('[^0-9]'), '');
-      if (digits.length < 8) {
+      if (digits.length < 8 || _keepsAsTyped(raw)) {
         continue;
       }
       if (spans.any((s) => s.start < m.end && m.start < s.end)) {
