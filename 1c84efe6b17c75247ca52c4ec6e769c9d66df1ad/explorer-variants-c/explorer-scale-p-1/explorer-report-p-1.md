@@ -1,0 +1,521 @@
+# Explorer run 2026-12-03 (Android emulator, mode scale, synthetic data)
+
+Screens: 34. Taps: 331. Issues: 1 (exceptions 0, overflows 0, dead taps 0, dead ends 0, not reopened 1, left app 0).
+
+## Issues
+
+| Screen | Kind | Where | Detail |
+|---|---|---|---|
+| ١ من ٢ (x-25) | restore | ١ من ٢ | the screen could not be reopened after its state changed |
+
+## Allowed (expected, not counted)
+
+| Screen | Kind | Where | Why it is expected |
+|---|---|---|---|
+| تشوف أنهي كروت؟ (x-02) | dead-tap | listtile "كل الكروت" | every card is already selected, so tapping "All cards" is a no-op |
+| تشوف أنهي كروت؟ (x-02) | dead-tap | checkbox "Checkbox" | every card is already selected, so tapping "All cards" is a no-op |
+| ? (x-31) | restore | ? | the detail screen is titled by its category emoji, which a category change replaces |
+
+## Screens
+
+### 1. الرئيسية (`x-01`, Scaffold, depth 0)
+
+Tappable: 7. Tapped: 34.
+
+- inkwell "كل الكروت" -> opens "تشوف أنهي كروت؟" (BottomSheet)
+- inkwell "icon U+e34d" -> opens "شارك إنجازك" (Scaffold)
+- iconbutton "الإعدادات" -> opens "الإعدادات" (Scaffold)
+- inkwell "مسموحلك تصرف النهارده / ⁨⁨١٬٣٧١٫٧٠⁩⁩ ج.م / لحد ما تقولي ميعاد قبضك" -> opens "الميزانية" (Scaffold)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- inkwell "مسموحلك تصرف النهارده / ⁨⁨****⁩⁩ ج.م / لحد ما تقولي ميعاد قبضك" -> opens "الميزانية" (seen)
+- iconbutton "إظهار المبالغ" -> changed the screen
+- inkwell "صرفت / ⁨٢٢٠٫٤٧⁩" -> opens "الحركات" (Scaffold)
+- inkwell "فاضل ⁨٠٫٠٠ USD⁩ / دخل ⁨٠⁩ · خرج ⁨٠⁩" -> opens "الشهر ده بالـUSD" (Scaffold)
+- inkwell "عاش يا وحش! صارف أقل من خطتك لحد دلوقتي 👏" -> changed the screen
+- inkwell "إيه يا عم، بتزغزغني؟ 😄" -> changed the screen
+- inkwell "أنا هنا يا كبير، وفلوسك في عينيّا" -> changed the screen
+- inkwell "كل قرش بتحوشه بيطلّعلي ريشة جديدة 🪶" -> changed the screen
+- inkwell "الكابتن جاهز، وإنت القائد" -> changed the screen
+- inkwell "اللي يحوش النهارده يتفسح بكره" -> changed the screen
+- inkwell "أنا بقرا رسايل البنوك بس، الباقي مش شغلي" -> changed the screen
+- inkwell "حمامة ولا محاسب؟ الاتنين!" -> changed the screen
+- inkwell "جناحي سريع وحساباتي مظبوطة" -> changed the screen
+- inkwell "عايز تعرف فلوسك راحت فين؟ افتح الحسبة" -> changed the screen
+- inkwell "أنا بحسب والدهب بيلمع، وإنت بتحوّش" -> changed the screen
+- switch "Switch" -> changed the screen
+- inkwell "راجعهم" -> opens "١ من ٤" (Scaffold)
+- inkwell "حركتين مستنيين رأيك 👀" -> opens "مستني رأيك 👀" (Scaffold)
+- button "شوف الكل" -> opens "الحركات" (seen)
+- inkwell "🛒 / Carrefour Maadi / CIB ⁦•••• 1234⁩ · ١٠:٠٩ ص" -> opens "🛒" (Scaffold)
+- inkwell "🍔 / Uber / NBE ⁦•••• 4455⁩ · ٢ ديسمبر" -> opens "🍔" (Scaffold)
+- inkwell "🚗 / Vodafone / Wallet · ١ ديسمبر" -> opens "🚗" (Scaffold)
+- inkwell "🧾 / Talabat / Cash · ٣٠ نوفمبر" -> opens "•" (Scaffold)
+- inkwell "🏠 / Spinneys / WISE ⁦•••• 9876⁩ · ٢٩ نوفمبر" -> opens "🏠" (Scaffold)
+- inkwell "🛍️ / Careem / NBE ⁦•••• 4455⁩ · ٢٨ نوفمبر" -> opens "🛍️" (Scaffold)
+- inkwell "💳 / Breadfast / Wallet · ٢٧ نوفمبر" -> opens "💳" (Scaffold)
+- inkwell "📺 / Cilantro / Cash · ٢٦ نوفمبر" -> opens "📺" (Scaffold)
+- inkwell "💊 / Fawry / CIB ⁦•••• 1234⁩ · ٢٥ نوفمبر" -> opens "💊" (Scaffold)
+- inkwell "🎓 / Metro Market / WISE ⁦•••• 9876⁩ · ٢٤ نوفمبر" -> opens "🎓" (Scaffold)
+
+### 2. تشوف أنهي كروت؟ (`x-02`, BottomSheet, depth 1)
+
+Tappable: 12. Tapped: 13.
+
+- listtile "كل الكروت" -> NOTHING HAPPENED
+- checkbox "Checkbox" -> NOTHING HAPPENED
+- listtile "Debit ••1234 ⁦•••• 1234⁩ / ديبت" -> changed the screen
+- checkbox "Checkbox" -> changed the screen
+- listtile "Credit card ••4455 ⁦•••• 4455⁩ / كريدت" -> changed the screen
+- checkbox "Checkbox" -> changed the screen
+- listtile "Wallet / محفظة" -> changed the screen
+- checkbox "Checkbox" -> changed the screen
+- listtile "Cash / كاش" -> changed the screen
+- checkbox "Checkbox" -> changed the screen
+- listtile "Dollar account ⁦•••• 9876⁩ / حساب بنك" -> changed the screen
+- checkbox "Checkbox" -> changed the screen
+- inkwell "تمام" -> closed BottomSheet
+
+### 3. شارك إنجازك (`x-03`, Scaffold, depth 1)
+
+Tappable: 4. Tapped: 4.
+
+- inkwell "تحت الميزانية" -> no change (already selected)
+- listtile "اعرض المبالغ / وإنت مقفلها بتظهر النسب بس." -> changed the screen
+- switch "Switch" -> changed the screen
+- inkwell "icon U+e16a" -> closed Scaffold
+
+### 4. الإعدادات (`x-04`, Scaffold, depth 1)
+
+Tappable: 9. Tapped: 10.
+
+- inkwell "زغلول جولد / إنت على الباقة المجانية" -> opens "استرجع مشترياتي" (Scaffold)
+- inkwell "التفضيلات" -> opens "التفضيلات" (Scaffold)
+- inkwell "جولد وحسابك" -> opens "جولد وحسابك" (Scaffold)
+- inkwell "التنبيهات" -> opens "التنبيهات" (Scaffold)
+- inkwell "زغلول بيقرا منين / كله شغال" -> opens "زغلول بيقرا منين" (Scaffold)
+- inkwell "التصنيفات" -> opens "التصنيفات" (Scaffold)
+- inkwell "نسخة احتياطية / لسه مفيش نسخة" -> opens "نسخة احتياطية" (Scaffold)
+- inkwell "إكسيل وكشوف البنوك" -> opens "إكسيل وكشوف البنوك" (Scaffold)
+- inkwell "خصوصيتك" -> opens "خصوصيتك" (Scaffold)
+- inkwell "عن زغلول" -> opens "عن زغلول" (Scaffold)
+
+### 5. الميزانية (`x-05`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 6.
+
+- iconbutton "الشهر اللي قبله" -> changed the screen
+- inkwell "EGP" -> no change (already selected)
+- inkwell "USD" -> changed the screen
+- inkwell "حط ميزانية" -> opens "الميزانية" (seen)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+
+### 6. الحركات (`x-06`, Scaffold, depth 1)
+
+Tappable: 13. Tapped: 16.
+
+- inkwell "كل الكروت" -> opens "تشوف أنهي كروت؟" (seen)
+- inkwell "شهر المرتب ده" -> opens "المدة" (BottomSheet)
+- inkwell "icon U+e16a" -> changed the screen
+- inkwell "المدة" -> opens "المدة" (BottomSheet)
+- inkwell "التصنيف" -> opens "التصنيف" (BottomSheet)
+- inkwell "EGP" -> changed the screen
+- inkwell "USD" -> changed the screen
+- inkwell "🏠 / Spinneys / WISE ⁦•••• 9876⁩ · ٦:٠٩ ص · بإيدك" -> opens "🏠" (Scaffold)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- button "اختار" -> changed the screen
+- inkwell "Spinneys / WISE ⁦•••• 9876⁩ · ٦:٠٩ ص · بإيدك / ⁨⁨-١٧٫٩٨ USD⁩⁩" -> changed the screen
+- iconbutton "إلغاء" -> changed the screen
+- inkwell "💵 / Spinneys / WISE ⁦•••• 9876⁩ · ١٠:٠٩ ص · بإيدك" -> opens "💵" (Scaffold)
+- inkwell "📺 / Spinneys / WISE ⁦•••• 9876⁩ · ٧:٠٩ ص · بإيدك" -> opens "📺" (Scaffold)
+- inkwell "🐷 / Metro Market / WISE ⁦•••• 9876⁩ · ٩:٠٩ ص · بإيدك" -> opens "🐷" (Scaffold)
+
+### 7. الشهر ده بالـUSD (`x-07`, Scaffold, depth 1)
+
+Tappable: 0. Tapped: 0.
+
+
+### 8. ١ من ٤ (`x-08`, Scaffold, depth 1)
+
+Tappable: 11. Tapped: 12.
+
+- button "تخطي" -> changed the screen
+- button "بعدين" -> closed Scaffold
+- inkwell "ديبت" -> no change (already selected)
+- inkwell "كريدت" -> changed the screen
+- inkwell "حساب بنك" -> changed the screen
+- inkwell "تمام، اللي بعده" -> changed the screen
+- inkwell "ده مش بتاعي" -> changed the screen
+- inkwell "محفظة" -> no change (already selected)
+- inkwell "جنيه" -> no change (already selected)
+- inkwell "دولار" -> changed the screen
+- inkwell "عملة تانية" -> opens "اختار العملة" (BottomSheet)
+- button "تراجع" -> changed the screen
+
+### 9. مستني رأيك 👀 (`x-09`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 9.
+
+- inkwell "الكل ٢" -> no change (already selected)
+- inkwell "تصنيف" -> changed the screen
+- inkwell "رسايل جديدة" -> changed the screen
+- listtile "شوف الرسالة الأصلية" -> changed the screen
+- listtile "اخفي الرسالة الأصلية" -> changed the screen
+- inkwell "اكتب التفاصيل" -> opens "تحب تسجل إيه؟" (BottomSheet)
+- inkwell "سيبها" -> changed the screen
+- button "تراجع" -> changed the screen
+- inkwell "اطلب دعم البنك ده" -> opens "اطلب دعم بنكك" (BottomSheet)
+
+### 10. 🛒 (`x-10`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "خزين البيت والسوبرماركت" -> opens "التصنيف" (BottomSheet)
+- inkwell "ملاحظة / synthetic note" -> opens "ملاحظة" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 11. 🍔 (`x-11`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "أكل بره وكافيهات ودليفري" -> opens "التصنيف" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (BottomSheet)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 12. 🚗 (`x-12`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "مواصلات وبنزين وعربية" -> opens "التصنيف" (BottomSheet)
+- inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 13. • (`x-13`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "اختار" -> opens "التصنيف" (BottomSheet)
+- inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 14. 🏠 (`x-14`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "إيجار ومصاريف البيت" -> opens "التصنيف" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (BottomSheet)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 15. 🛍️ (`x-15`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "لبس وشوبينج وإلكترونيات" -> opens "التصنيف" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (BottomSheet)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 16. 💳 (`x-16`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "أقساط وجمعيات وكريدت" -> opens "التصنيف" (BottomSheet)
+- inkwell "ملاحظة / synthetic note" -> opens "ملاحظة" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 17. 📺 (`x-17`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "اشتراكات وتطبيقات" -> opens "التصنيف" (BottomSheet)
+- inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 18. 💊 (`x-18`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "صحة وأدوية وجيم" -> opens "التصنيف" (BottomSheet)
+- inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 19. 🎓 (`x-19`, Scaffold, depth 1)
+
+Tappable: 7. Tapped: 10.
+
+- inkwell "تعليم ومدارس وكورسات" -> opens "التصنيف" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+- inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (BottomSheet)
+- inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+- inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+- listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+
+### 20. الحسبة (`x-20`, Scaffold, depth 0)
+
+Tappable: 10. Tapped: 10.
+
+- inkwell "كل الكروت" -> opens "تشوف أنهي كروت؟" (seen)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- inkwell "الشارتات" -> no change (already selected)
+- inkwell "الميزانية" -> changed the screen
+- inkwell "الفواتير" -> changed the screen
+- inkwell "ضيف" -> opens "ضيف فاتورة أو قسط" (Scaffold)
+- inkwell "١٢ / ديسمبر / Home internet" -> opens "عدّل الفاتورة" (Scaffold)
+- inkwell "اتدفع" -> changed the screen
+- inkwell "٢٥ / ديسمبر / Credit card ••4455" -> opens "عدّل الفاتورة" (seen)
+
+### 21. ضيف فاتورة أو قسط (`x-21`, Scaffold, depth 1)
+
+Tappable: 8. Tapped: 14.
+
+- inkwell "اشتراك" -> no change (already selected)
+- inkwell "قسط" -> changed the screen
+- inkwell "كريدت كارد" -> changed the screen
+- inkwell "جمعية" -> changed the screen
+- inkwell "EGP / USD / EUR" -> changed the screen
+- inkwell "EGP" -> changed the screen
+- inkwell "كل شهر" -> no change (already selected)
+- inkwell "كل تلات شهور" -> changed the screen
+- inkwell "icon U+e16a" -> closed Scaffold
+- inkwell "كل ستة شهور" -> changed the screen
+- inkwell "كل أسبوع" -> changed the screen
+- inkwell "كل سنة" -> changed the screen
+- inkwell "الدفعة الجاية" -> opens "اختيار التاريخ" (Dialog)
+- inkwell "احفظ" -> changed the screen
+
+### 22. عدّل الفاتورة (`x-22`, Scaffold, depth 1)
+
+Tappable: 8. Tapped: 15.
+
+- inkwell "اشتراك" -> changed the screen
+- inkwell "قسط" -> changed the screen
+- inkwell "كريدت كارد" -> changed the screen
+- inkwell "جمعية" -> changed the screen
+- inkwell "EGP / USD / EUR" -> changed the screen
+- inkwell "EGP" -> changed the screen
+- inkwell "كل شهر" -> no change (already selected)
+- inkwell "كل تلات شهور" -> changed the screen
+- inkwell "icon U+e16a" -> closed Scaffold
+- inkwell "كل ستة شهور" -> changed the screen
+- inkwell "كل أسبوع" -> changed the screen
+- inkwell "كل سنة" -> changed the screen
+- inkwell "١٢ ديسمبر ٢٠٢٦" -> opens "اختيار التاريخ" (Dialog)
+- inkwell "احفظ" -> closed Scaffold
+- inkwell "امسح" -> opens "تمسح Home internet؟" (Dialog)
+
+### 23. فلوسي (`x-23`, Scaffold, depth 0)
+
+Tappable: 4. Tapped: 8.
+
+- inkwell "ضيف" -> opens "تضيف إيه؟" (BottomSheet)
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- inkwell "راجعهم" -> opens "١ من ٢" (Scaffold)
+- inkwell "Cash / بإيدك وبصوتك / مش معروف — حط الرصيد" -> opens "Cash" (Scaffold)
+- inkwell "WISE / WISE ⁦•••• 9876⁩ / من رسالة البنك · ٣ ديسمبر ٢٠٢٦" -> opens "WISE" (Scaffold)
+- button "ضيف حساب أو كارت بعملة تانية" -> opens "تضيف إيه؟" (seen)
+- inkwell "تابع دهبك وشهاداتك وكل أصولك في مكان واحد" -> opens "استرجع مشترياتي" (Scaffold)
+
+### 24. تضيف إيه؟ (`x-24`, BottomSheet, depth 1)
+
+Tappable: 5. Tapped: 5.
+
+- inkwell "كريدت كارد / الليميت وميعاد السداد" -> opens "من أنهي بنك؟" (Scaffold)
+- inkwell "كارت ديبت / حساب بنك / مرتب ومصاريف" -> opens "من أنهي بنك؟" (Scaffold)
+- inkwell "محفظة / فودافون كاش، أورانج كاش، إي آند كاش" -> opens "من أنهي بنك؟" (Scaffold)
+- inkwell "حساب بأكتر من عملة / Wise، Revolut، Payoneer" -> opens "من أنهي بنك؟" (Scaffold)
+- inkwell "تقسيط / فاليو، سيمبل، كونتكت" -> opens "من أنهي بنك؟" (Scaffold)
+
+### 25. ١ من ٢ (`x-25`, Scaffold, depth 1)
+
+Tappable: 11. Tapped: 14.
+
+- button "تخطي" -> changed the screen
+- button "بعدين" -> closed Scaffold
+- inkwell "ديبت" -> changed the screen
+- inkwell "كريدت" -> changed the screen
+- inkwell "حساب بنك" -> changed the screen
+- inkwell "محفظة" -> changed the screen
+- inkwell "جنيه" -> no change (already selected)
+- inkwell "دولار" -> changed the screen
+- inkwell "عملة تانية" -> opens "اختار العملة" (BottomSheet)
+- inkwell "تمام، اللي بعده" -> opens "نغيّر العملة؟" (Dialog)
+- inkwell "ده مش بتاعي" -> changed the screen
+- button "تراجع" -> changed the screen
+- inkwell "تمام، خلصت" -> changed the screen
+- inkwell "تمام" -> closed Scaffold
+
+### 26. Cash (`x-26`, Scaffold, depth 1)
+
+Tappable: 5. Tapped: 11.
+
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عرض القائمة" -> changed the screen
+- inkwell "ادمجه مع كارت تاني" -> opens "تدمجه مع أنهي كارت؟" (Scaffold)
+- iconbutton "تفاصيل الكارت" -> opens "تفاصيل الكارت" (Scaffold)
+- button "حط الرصيد" -> opens "رصيد Cash" (BottomSheet)
+- inkwell "• / Talabat / Cash · ٧:٠٩ ص · بإيدك" -> opens "•" (seen)
+- inkwell "📺 / Cilantro / Cash · ١٠:٠٩ ص · بإيدك" -> opens "📺" (seen)
+- inkwell "🎁 / Uber / Cash · ٦:٠٩ ص · بإيدك" -> opens "🎁" (Scaffold)
+- inkwell "🔁 / Careem / Cash · ٩:٠٩ ص · بإيدك" -> opens "🔁" (Scaffold)
+- inkwell "💳 / Talabat / Cash · ٨:٠٩ ص · بإيدك" -> opens "💳" (seen)
+
+### 27. WISE (`x-27`, Scaffold, depth 1)
+
+Tappable: 5. Tapped: 13.
+
+- iconbutton "إخفاء المبالغ" -> changed the screen
+- iconbutton "إظهار المبالغ" -> changed the screen
+- iconbutton "عرض القائمة" -> changed the screen
+- inkwell "زغلول يقرا إيه من الكارت" -> opens "زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟" (BottomSheet)
+- iconbutton "تفاصيل الكارت" -> opens "تفاصيل الكارت" (Scaffold)
+- button "حط المبلغ اللي في الحساب دلوقتي" -> opens "رصيد Dollar account" (BottomSheet)
+- inkwell "🏠 / Spinneys / WISE ⁦•••• 9876⁩ · ٦:٠٩ ص · بإيدك" -> opens "🏠" (seen)
+- inkwell "🎓 / Metro Market / WISE ⁦•••• 9876⁩ · ٨:٠٩ ص · بإيدك" -> opens "🎓" (seen)
+- inkwell "💵 / Spinneys / WISE ⁦•••• 9876⁩ · ١٠:٠٩ ص · بإيدك" -> opens "💵" (Scaffold)
+- inkwell "🚗 / Metro Market / WISE ⁦•••• 9876⁩ · ٥:٠٩ ص · بإيدك" -> opens "🚗" (seen)
+- inkwell "📺 / Spinneys / WISE ⁦•••• 9876⁩ · ٧:٠٩ ص · بإيدك" -> opens "📺" (seen)
+- inkwell "زغلول بيقرا إيه / الرسايل ✓ · الإشعارات ✓" -> opens "زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟" (BottomSheet)
+- inkwell "كل حركات الكارت" -> opens "الحركات" (seen)
+
+### 28. استرجع مشترياتي (`x-28`, Scaffold, depth 1)
+
+Tappable: 2. Tapped: 2.
+
+- inkwell "icon U+e16a" -> closed Scaffold
+- button "استرجع مشترياتي" -> changed the screen
+
+### 29. زغلول (`x-29`, Scaffold, depth 0)
+
+Tappable: 4. Tapped: 9.
+
+- inkwell "icon U+e402" -> changed the screen
+- inkwell "امسح المحادثة" -> changed the screen
+- chip "الإجمالي الشهر ده" -> changed the screen
+- chip "قارن الشهر ده باللي فات" -> changed the screen
+- chip "أكتر أماكن بصرف فيها" -> changed the screen
+- chip "إيه أكبر حاجة صرفتها؟" -> changed the screen
+- chip "اقصف جبهتي" -> changed the screen
+- chip "حوشت كام الشهر ده؟" -> changed the screen
+- inkwell "icon U+e392" -> changed the screen
+
+### 30. سجّل بسرعة (`x-30`, BottomSheet, depth 0)
+
+Tappable: 5. Tapped: 5.
+
+- inkwell "قولها / بصوتك في ثانيتين" -> opens "?" (Scaffold)
+- inkwell "اكتبها / مصروف أو دخل" -> opens "مصروف جديد" (Scaffold)
+- inkwell "صوّرها / سكرين شوت أو إيصال" -> opens "اقرا سكرين شوت" (Scaffold)
+- inkwell "جولد / أصل / دهب، شهادة، عملة" -> opens "استرجع مشترياتي" (seen)
+- inkwell "غيّرت عملة / من عملة لعملة، زي دولار لجنيه" -> opens "تغيير عملة" (Scaffold)
+
+### 31. ? (`x-31`, Scaffold, depth 1)
+
+Tappable: 2. Tapped: 1.
+
+- inkwell "وافق" -> closed BottomSheet
+
+### 32. مصروف جديد (`x-32`, Scaffold, depth 1)
+
+Tappable: 9. Tapped: 9.
+
+- inkwell "مصروف" -> no change (already selected)
+- inkwell "دخل" -> changed the screen
+- inkwell "تحويل" -> changed the screen
+- inkwell "EGP" -> opens "العملة" (BottomSheet)
+- inkwell "من حساب / Debit ••1234 ⁦•••• 1234⁩" -> opens "من حساب" (BottomSheet)
+- inkwell "لحساب / اختار" -> opens "لحساب" (BottomSheet)
+- inkwell "إمتى / النهارده" -> opens "اختيار التاريخ" (Dialog)
+- inkwell "icon U+e16a" -> opens "تسيب اللي كتبته؟" (Dialog)
+- inkwell "احفظ" -> changed the screen
+
+### 33. اقرا سكرين شوت (`x-33`, Scaffold, depth 1)
+
+Tappable: 1. Tapped: 1.
+
+- inkwell "icon U+e16a" -> closed Scaffold
+
+### 34. تغيير عملة (`x-34`, Scaffold, depth 1)
+
+Tappable: 8. Tapped: 10.
+
+- gesture "Debit ••1234 •١٢٣٤ / Credit card ••4455 •٤٤٥٥ / Wallet" -> changed the screen
+- inkwell "Debit ••1234 •١٢٣٤" -> changed the screen
+- gesture "EGP / USD / EUR" -> changed the screen
+- inkwell "EGP" -> changed the screen
+- gesture "Debit ••1234 •١٢٣٤ / Credit card ••4455 •٤٤٥٥ / Wallet" -> changed the screen
+- inkwell "Credit card ••4455 •٤٤٥٥" -> changed the screen
+- gesture "EGP / USD / EUR" -> changed the screen
+- inkwell "USD" -> changed the screen
+- listtile "التاريخ / الخميس، ٣ ديسمبر" -> opens "اختيار التاريخ" (Dialog)
+- inkwell "احفظ التغيير" -> changed the screen
+
