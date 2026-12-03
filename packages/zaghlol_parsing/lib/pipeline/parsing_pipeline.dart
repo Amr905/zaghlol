@@ -396,6 +396,10 @@ final class ParsingPipeline {
       confidence = confidence * r.factorPermille ~/ 1000;
     }
 
+    final keptFee = extracted.fee != null && extracted.fee!.isPositive
+        ? extracted.fee
+        : null;
+
     return ParseParsed(
       institutionCode: institution.code,
       templateId: template.id,
@@ -417,9 +421,11 @@ final class ParsingPipeline {
         time: time,
         occurredAt: occurredAt,
         occurredAtSource: source,
-        fee: extracted.fee != null && extracted.fee!.isPositive
-            ? extracted.fee
+        fee: keptFee,
+        feeType: keptFee != null || template.event == TemplateEvent.fee
+            ? extracted.feeType
             : null,
+        feeIncluded: extracted.feeIncluded && keptFee != null,
       ),
       confidencePermille: confidence.clamp(0, 1000),
       reasons: ordered,

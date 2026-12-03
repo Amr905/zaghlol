@@ -369,6 +369,226 @@
         "yearPolicy": "nearest_past"
       },
       "source": "synthetic-unverified"
+    },
+    {
+      "id": "nbe.fee_atm.en",
+      "version": 13,
+      "lang": "en",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "feeType": "atm",
+      "pattern": "atm fee (?<cur>egp) (?<amount>[\\d,.]+) (?:was )?charged(?: to card \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:avl|available)\\.? limit\\D{0,8}(?<available>[\\d,.]+)|(?:(?:avl|available) )?bal(?:ance)?\\D{0,16}(?<balance>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.fee_atm.ar",
+      "version": 13,
+      "lang": "ar",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "feeType": "atm",
+      "pattern": "تم خصم رسوم سحب (?<amount>[\\d,.]+) (?<cur>جم|جنيه|egp)(?: من بطاقه \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:الرصيد|رصيدك)\\D{0,12}(?<balance>[\\d,.]+)|الحد(?: المتاح)?\\D{0,12}(?<available>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.fee_transfer.en",
+      "version": 13,
+      "lang": "en",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "pattern": "transfer fee (?<cur>egp) (?<amount>[\\d,.]+) (?:was )?charged(?: to card \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:avl|available)\\.? limit\\D{0,8}(?<available>[\\d,.]+)|(?:(?:avl|available) )?bal(?:ance)?\\D{0,16}(?<balance>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.fee_transfer.ar",
+      "version": 13,
+      "lang": "ar",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "pattern": "تم خصم رسوم تحويل (?<amount>[\\d,.]+) (?<cur>جم|جنيه|egp)(?: من بطاقه \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:الرصيد|رصيدك)\\D{0,12}(?<balance>[\\d,.]+)|الحد(?: المتاح)?\\D{0,12}(?<available>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.fee_card.en",
+      "version": 13,
+      "lang": "en",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "pattern": "annual card fee (?<cur>egp) (?<amount>[\\d,.]+) (?:was )?charged(?: to card \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:avl|available)\\.? limit\\D{0,8}(?<available>[\\d,.]+)|(?:(?:avl|available) )?bal(?:ance)?\\D{0,16}(?<balance>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.fee_card.ar",
+      "version": 13,
+      "lang": "ar",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "pattern": "تم خصم مصاريف سنويه (?<amount>[\\d,.]+) (?<cur>جم|جنيه|egp)(?: من بطاقه \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:الرصيد|رصيدك)\\D{0,12}(?<balance>[\\d,.]+)|الحد(?: المتاح)?\\D{0,12}(?<available>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.fee_late.en",
+      "version": 13,
+      "lang": "en",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "pattern": "late payment fee (?<cur>egp) (?<amount>[\\d,.]+) (?:was )?charged(?: to card \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:avl|available)\\.? limit\\D{0,8}(?<available>[\\d,.]+)|(?:(?:avl|available) )?bal(?:ance)?\\D{0,16}(?<balance>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.fee_late.ar",
+      "version": 13,
+      "lang": "ar",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "pattern": "تم خصم غرامه تاخير (?<amount>[\\d,.]+) (?<cur>جم|جنيه|egp)(?: من بطاقه \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:الرصيد|رصيدك)\\D{0,12}(?<balance>[\\d,.]+)|الحد(?: المتاح)?\\D{0,12}(?<available>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.fee_other.en",
+      "version": 13,
+      "lang": "en",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "pattern": "service charge (?<cur>egp) (?<amount>[\\d,.]+) (?:was )?charged(?: to card \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:avl|available)\\.? limit\\D{0,8}(?<available>[\\d,.]+)|(?:(?:avl|available) )?bal(?:ance)?\\D{0,16}(?<balance>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.fee_other.ar",
+      "version": 13,
+      "lang": "ar",
+      "channel": [
+        "sms"
+      ],
+      "event": "fee",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "pattern": "تم خصم عموله خدمه (?<amount>[\\d,.]+) (?<cur>جم|جنيه|egp)(?: من بطاقه \\*{1,4}(?<last4>\\d{4}))?(?:\\. |\\.?$)(?:(?:الرصيد|رصيدك)\\D{0,12}(?<balance>[\\d,.]+)|الحد(?: المتاح)?\\D{0,12}(?<available>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.atm_withdrawal_fee_included.en",
+      "version": 13,
+      "lang": "en",
+      "channel": [
+        "sms"
+      ],
+      "event": "atm_withdrawal",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "feeIncluded": true,
+      "pattern": "atm withdrawal (?<cur>egp) (?<amount>[\\d,.]+) incl(?:uding|\\.)? fee (?<feecur>egp) (?<fee>[\\d,.]+) (?:with|on) card \\*{1,4}(?<last4>\\d{4})(?:\\. |\\.?$)(?:(?:avl|available)\\.? limit\\D{0,8}(?<available>[\\d,.]+)|(?:(?:avl|available) )?bal(?:ance)?\\D{0,16}(?<balance>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
+    },
+    {
+      "id": "nbe.atm_withdrawal_fee_included.ar",
+      "version": 13,
+      "lang": "ar",
+      "channel": [
+        "sms"
+      ],
+      "event": "atm_withdrawal",
+      "direction": "expense",
+      "baseConfidence": 0.92,
+      "source": "synthetic-unverified",
+      "feeIncluded": true,
+      "pattern": "تم سحب نقدي (?<amount>[\\d,.]+) (?<cur>جم|جنيه|egp) شامل رسوم (?<fee>[\\d,.]+) (?<feecur>جم|جنيه|egp) ببطاقه (?:فيزا|ماستركارد) \\*{1,4}(?<last4>\\d{4})(?:\\. |\\.?$)(?:(?:الرصيد|رصيدك)\\D{0,12}(?<balance>[\\d,.]+)|الحد(?: المتاح)?\\D{0,12}(?<available>[\\d,.]+))?",
+      "currencyMap": {
+        "جم": "EGP",
+        "جنيه": "EGP",
+        "egp": "EGP"
+      }
     }
   ]
 }
