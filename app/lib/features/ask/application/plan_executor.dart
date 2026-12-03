@@ -44,6 +44,7 @@ class PlanExecutor {
     Currency? primary,
     InvestThresholds? investThresholds,
     this.suggestThresholds = const SuggestThresholds(),
+    this.essentialCategoryIds = defaultEssentialCategoryIds,
   }) : primary = primary ?? Currency.of('EGP'),
        investThresholds = investThresholds ?? InvestThresholds.defaults();
 
@@ -58,6 +59,10 @@ class PlanExecutor {
   final Currency primary;
   final InvestThresholds investThresholds;
   final SuggestThresholds suggestThresholds;
+
+  /// Category ids never suggested for a cut (Q-25). The app passes the
+  /// catalogue's needs/obligations categories (BUG-024).
+  final Set<String> essentialCategoryIds;
 
   /// Computes [plan]. Never throws: a failed read is
   /// `LlmFallbackAnswer(failed)`.
@@ -917,6 +922,7 @@ class PlanExecutor {
         ),
       ],
       thresholds: suggestThresholds,
+      essentialCategories: essentialCategoryIds,
     );
     return LlmSuggestAnswer(perCurrency: result);
   }

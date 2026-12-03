@@ -26,6 +26,8 @@ import '../../catalog_sync/application/sync_providers.dart'
 import '../../wealth/data/prices_providers.dart';
 import '../../wealth/domain/price_feed.dart' show Approx;
 import '../../insights/data/chart_providers.dart';
+import '../../insights/presentation/chart_explain_providers.dart'
+    show essentialCategoryIdsProvider;
 import '../application/llm_ask_flow.dart';
 import '../application/plan_executor.dart';
 import 'ask_entities_source.dart';
@@ -114,6 +116,9 @@ final planExecutorProvider = FutureProvider<PlanExecutor>((ref) async {
   final cycles = await ref.watch(cycleRepositoryProvider.future);
   final schedule = await ref.watch(paydayScheduleProvider.future);
   final cfg = ref.watch(remoteConfigProvider).value;
+  // BUG-024: the real catalogue ids of essential categories (rent is
+  // `housing`), so PL-SUGGEST never suggests cutting them.
+  final essentials = await ref.watch(essentialCategoryIdsProvider.future);
   return PlanExecutor(
     charts: charts,
     accounts: () => accounts.listWithBalances(includeHidden: true),
@@ -129,6 +134,7 @@ final planExecutorProvider = FutureProvider<PlanExecutor>((ref) async {
       s4SharePct: cfg?.s4SharePct ?? 20,
       s4SavingPct: cfg?.s4SavingPct ?? 25,
     ),
+    essentialCategoryIds: {...defaultEssentialCategoryIds, ...essentials},
   );
 }, name: 'planExecutorProvider');
 

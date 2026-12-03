@@ -26,8 +26,10 @@ final class MascotCandidate {
   final String? subject;
 }
 
-/// Seed set from Q-25 (category ids); callers may pass their own.
+/// Seed set from Q-25 (category ids); callers may pass their own. Rent is
+/// the catalogue's `housing` category (BUG-024); `rent` stays for older ids.
 const Set<String> defaultEssentialCategoryIds = {
+  'housing',
   'rent',
   'bills',
   'groceries',
