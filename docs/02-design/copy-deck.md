@@ -3404,6 +3404,57 @@ Free users see `common_gold_badge` on the gram type; picking it opens S-68. Dele
 | `mascot_goal_reached` | {goal} اتقفل! مبروك يا كبير 🎉 | {goal} is done! Congratulations 🎉 | M · Rive `saved` · 100 %, once per goal |
 | `mascot_goal_behind` | {goal} محتاج زقة صغيرة: {amount} زيادة كل قبض. | {goal} needs a small push: {amount} more each payday. | M · Rive `tourGuide` · BR-GOAL-02 turns "behind", at most once per month per goal; calm, no emoji |
 
+### 5.2.5 Added by T-387 (FU-489) — goals UI states, sheets and S-12 action
+Calm money sheets, no jokes (§0.8). Strings for the put-aside and take-out sheet fields, validation, the Home-less S-40 block, archive and discard dialogs, and `transactions_detail_goal*` on S-12. **Need the T-058 native-speaker review.**
+
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `money_goals_blockStart` | بتحوّش لحاجة؟ ابدأ هدف | Saving for something? Start a goal | S · S-40 block when there are no goals |
+| `money_goals_seeAll` | شوف الكل | See all | B · S-40 block |
+| `money_goals_archived` | الأهداف اللي اتأرشفت | Archived goals | L · S-47 overflow |
+| `money_goals_itemA11y` | {goal}: {saved} من {target}، {percent} | {goal}: {saved} of {target}, {percent} | A · goal,saved,target,percent |
+| `money_goals_keepSaving` | كمّل حوّش | Keep saving | B · reached goal action |
+| `money_goalDetail_toGo` | فاضل {amount} | {amount} to go | L · amount |
+| `money_goalDetail_targetDate` | الميعاد {date} | Target {date} | L · date |
+| `money_goalDetail_historyTitle` | السجل | History | T |
+| `money_goalDetail_entryManual` | حطّيت | Put aside | L · history row |
+| `money_goalDetail_entryWithdraw` | سحبت | Took out | L · history row |
+| `money_goalDetail_entryTxn` | من حركة | From a transaction | L · history row |
+| `money_goalDetail_amount` | المبلغ | Amount | L · put-aside and take-out sheet |
+| `money_goalDetail_grams` | الجرامات | Grams | L · gold goal sheet |
+| `money_goalDetail_date` | التاريخ | Date | L |
+| `money_goalDetail_note` | ملاحظة (اختياري) | Note (optional) | L |
+| `money_goalDetail_dateFuture` | التاريخ مينفعش يبقى في المستقبل. | The date cannot be in the future. | S · validation |
+| `money_goalDetail_amountInvalid` | اكتب مبلغ أكبر من صفر. | Enter an amount above zero. | S · validation |
+| `money_goalDetail_failed` | حصلت مشكلة ومفيش حاجة اتغيرت. جرّب تاني. | Something went wrong and nothing changed. Try again. | S · typed repository error, calm |
+| `money_goalDetail_entryRemoved` | الإضافة اتمسحت | Entry removed | N · snackbar plus undo |
+| `money_goalDetail_restore` | رجّع الهدف | Restore goal | B · archived goal |
+| `money_goalDetail_archivedNote` | الهدف ده في الأرشيف. | This goal is archived. | S |
+| `money_goalDetail_noTxns` | مفيش حركات بنفس العملة تنفع. | No transactions in this currency to pick. | S · pick a transaction |
+| `money_goalForm_editTitle` | تعديل الهدف | Edit goal | T |
+| `money_goalForm_iconA11y` | اختار أيقونة | Choose an icon | A |
+| `money_goalForm_karat` | عيار {karat} | {karat}K | C · karat |
+| `money_goalForm_currency` | العملة | Currency | L |
+| `money_goalForm_nameInvalid` | الاسم لازم يكون من حرف واحد لحد تلاتين حرف. | The name needs 1 to 30 characters. | S · validation |
+| `money_goalForm_nameTaken` | عندك هدف بنفس الاسم. | You already have a goal with this name. | S · validation |
+| `money_goalForm_targetInvalid` | اكتب هدف أكبر من صفر. | Enter a target above zero. | S · validation |
+| `money_goalForm_dateInvalid` | اختار شهر جاي. | Pick a month in the future. | S · validation |
+| `money_goalForm_amountInvalid` | المبلغ مينفعش يبقى بالسالب. | The amount cannot be negative. | S · validation |
+| `money_goalForm_datePick` | اختار الشهر | Pick a month | B |
+| `money_goalForm_dateClear` | من غير ميعاد | No date | B |
+| `money_goalForm_archive` | أرشف الهدف | Archive goal | B |
+| `money_goalForm_delete` | امسح الهدف | Delete goal | B · destructive |
+| `money_goalForm_discardTitle` | تسيب التعديلات؟ | Discard your changes? | T · N-03 |
+| `money_goalForm_discardBody` | التعديلات اللي عملتها مش هتتحفظ. | Your changes will not be saved. | S |
+| `money_goalForm_discardKeep` | كمّل تعديل | Keep editing | B |
+| `money_goalForm_discardLeave` | سيبها | Discard | B |
+| `transactions_detail_goalPut` | حطها في هدف | Put towards a goal | B · S-12 action (FR-GOAL-02b) |
+| `transactions_detail_goalSheetTitle` | اختار الهدف | Choose a goal | T |
+| `transactions_detail_goalNone` | مفيش هدف بنفس العملة. اعمل هدف الأول. | No goal in this currency yet. Create one first. | S |
+| `transactions_detail_goalChipA11y` | اتحطت في {goal}. افتح الهدف | Put towards {goal}. Open the goal | A · goal |
+| `transactions_detail_goalRemove` | شيلها من الهدف | Remove from goal | B |
+| `transactions_detail_goalFailed` | مقدرناش نحطها في الهدف ومفيش حاجة اتغيرت. | We could not put it in the goal and nothing changed. | S · calm |
+
 ## 5.3 S-26 Days ahead — `insights_forecast_*`
 Every figure is an estimate and carries `≈` (FR-FCST-06). The line "N days to payday" is `home_hero_daysToPayday`. The screen always says which starting point it used (FR-FCST-05). States: populated · empty (no payday) · early (under two weeks of data) · low day · offline (works) · amounts hidden.
 

@@ -43,6 +43,7 @@ import '../features/home/presentation/currency_view_screen.dart';
 import '../features/transfers/presentation/exchange_entry_screen.dart';
 import '../features/transfers/presentation/link_transfer_sheet.dart';
 import '../features/transfers/presentation/split_sheet.dart';
+import '../features/goals/presentation/goals_navigation.dart';
 import 'app_config.dart';
 import '../features/wealth/presentation/net_worth_breakdown_screen.dart';
 import 'app_screens.dart';
@@ -135,6 +136,11 @@ List<Override> navigationWiringOverrides(
     (ref) =>
         (context, accountId) =>
             unawaited(openCardDetailById(context, accountId)),
+  ),
+  // T-387: a goal's history row opens that transaction (S-12).
+  goalTransactionOpenerProvider.overrideWith(
+    (ref) =>
+        (context, txnId) => unawaited(openTransactionDetail(context, txnId)),
   ),
   // T-162: live status rows of Settings.
   goldPlanProvider.overrideWith(
