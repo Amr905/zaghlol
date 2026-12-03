@@ -82,7 +82,7 @@ void main() {
           reason: bad,
         );
       }
-      for (final ok in FeeType.values) {
+      for (final ok in FeeTypeCode.values) {
         expect(
           await failureOf(
             edb.db,
@@ -431,9 +431,9 @@ void main() {
 
   group('fees', () {
     test('setFeeType types only fee rows', () async {
-      expect(await txns.setFeeType('f1', FeeType.atm), 1);
-      expect(await txns.setFeeType('t1', FeeType.atm), 0);
-      expect((await txns.byId('f1'))!.feeType, FeeType.atm);
+      expect(await txns.setFeeType('f1', FeeTypeCode.atm), 1);
+      expect(await txns.setFeeType('t1', FeeTypeCode.atm), 0);
+      expect((await txns.byId('f1'))!.feeType, FeeTypeCode.atm);
       expect((await txns.byId('t1'))!.feeType, isNull);
     });
 
@@ -444,17 +444,17 @@ void main() {
         await fees.upsert(
           txnId: 't1',
           fee: Money(egp, 150),
-          feeType: FeeType.card,
+          feeType: FeeTypeCode.card,
         );
         await fees.upsert(
           txnId: 't1',
           fee: Money(egp, 175),
-          feeType: FeeType.transfer,
+          feeType: FeeTypeCode.transfer,
         );
         await fees.upsert(
           txnId: 't2',
           fee: Money(egp, 50),
-          feeType: FeeType.card,
+          feeType: FeeTypeCode.card,
         );
         final n = (await fees.byTxn('t1'))!;
         expect((n.feeMinor, n.currency, n.feeType), (175, 'EGP', 'transfer'));

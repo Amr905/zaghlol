@@ -12,7 +12,7 @@ import 'write_errors.dart';
 
 /// The fee types of `transactions.fee_type` and `fee_notes.fee_type`
 /// (FR-FEE-01). Any other value is refused by the database CHECKs.
-abstract final class FeeType {
+abstract final class FeeTypeCode {
   static const String fx = 'fx';
   static const String atm = 'atm';
   static const String transfer = 'transfer';
@@ -38,7 +38,7 @@ class FeeNotesDao {
   final AppDatabase _db;
 
   /// Sets the fee note of transaction [txnId] ([fee] positive, [feeType] in
-  /// [FeeType.values]). Replaces an earlier note of the same transaction.
+  /// [FeeTypeCode.values]). Replaces an earlier note of the same transaction.
   Future<void> upsert({
     required String txnId,
     required Money fee,
