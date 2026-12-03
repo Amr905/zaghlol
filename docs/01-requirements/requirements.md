@@ -37,6 +37,7 @@
 | 1.15 | 2026-11-26 | PO request LLM-CATEGORISE (02:36): **D-94…D-96 (draft)** automatic category for unknown merchants through an LLM, addendum `llm-categorise.md` (pointer §7.7a); BR-SYNC-03 amendment D-96; OQ-LCAT-01…08. Awaiting PO approval. |
 | 1.16 | 2026-11-27 | T-364 (docs, no new decision): BR-SYNC-03 now carries the D-90 text (approved) and the D-96 merchant-name text (**D-94…D-96 stay draft**), including request ID, consent terms and attestation (FU-419). The `llmCatFeedback` clause is **unchanged and still awaits PO wording** (FU-412, FU-441; draft in `T-359.md`). Open and not decided here: OQ-ASK-10, OQ-ASK-11, FU-421 consent copy legal sign-off. |
 | 1.13 | 2026-11-21 | Privacy consistency pass (batch 54, `docs/06-release/privacy-consistency.md`), wording only, no new data: BG-02 drops "no server" (D-13); INT-07 names the consented online recognizer (D-42); NFR-PRIV-06 adds account, tombstone and audit retention; D-57(b) notes the order ID kept in helpdesk tickets. |
+| 1.17 | 2026-12-03 | PO PLAN-AHEAD: **D-102…D-109** (savings goals, forecast, fees radar, Home streak and next-due strip, monthly recap, finish-setup card and goal question, deferred items, release timing). Requirements, business rules, edge cases and assumptions A-69…A-78 live in the addendum `plan-ahead.md`; this document carries pointers (§2, §5.2, §6, §12, §14) and the amended BR-BUD-03. Copy: `copy-deck.md` Part 5 (T-380). |
 
 ---
 
@@ -133,6 +134,14 @@ Zaghlol is a personal-finance app for Egyptian consumers that captures spending 
 | D-99 | *(2026-11-29, PO, option B of the post-import mockup)* **After the SMS import the user reviews accounts and cards one by one.** One screen per found account or card with a progress bar: bank, masked number, how many transactions and the last one; type, currency (prefilled from the parser's guess), a note when an EGP card has purchases in another currency (they count in EGP), a suggested linked account for a debit card (never linked until the user confirms), a name. "Next" saves; "Not mine" hides the account (reversible, nothing deleted); "Later" skips. Runs after the first inbox scan and once for every account or card ingestion creates later; a badge on the Money tab and a Home tip stay until every item is reviewed. A currency change re-labels the account only (stored amounts never convert) and asks first when the account has transactions. | T-311; FR-ACC-01, FR-ACC-04, T-266, D-28, D-29, D-69. |
 | D-100 | *(2026-12-02, PO answers to the batch 89/99 questions)* (1) **A card or account first seen through a foreign-currency-only SMS gets its currency from evidence, not from that message:** other messages of the same card or account (an amount, balance or available limit in a currency with no original-amount pair) decide; a credit card whose limit is stated in EGP is an EGP card; with no evidence the bank's home currency. When later evidence contradicts a currency the app assumed, the account's currency is corrected (only while the user has not set it) and its earlier foreign purchases are re-stored as converted estimates. (2) **«ده مش بتاعي» excludes the account:** its transactions stop counting in totals, budgets, charts and insights (still kept, with Undo), and the app tells the user so in a message when they tap it and on the hidden account. (3) **Bank fees category** (Lead assumption, PO "not sure" → yes pending): system category `fees` «رسوم ومصاريف بنكية» / "Bank fees"; conversion-fee rows go there. (4) **A posted estimate and a later posted billed SMS from the same sender for the same purchase are merged** into one transaction with the bank's amount (FU-417). | PO |
 | D-101 | *(2026-12-02 23:59, PO)* (1) Hide account = not counted (option A; D-69 superseded). (2) **When a card's currency is corrected to EGP, its earlier foreign transfers and income are converted to EGP too** (same path as purchases: bank amount when known, else the daily-rate estimate marked ≈, else a «ما عرفناش السعر» item). (3) **Recurring detection keeps reading «مش بتاعي» accounts**: their bills still show as suggestions until the user removes them. | PO |
+| D-102 | *(2026-12-03, PO, PLAN-AHEAD)* Savings goals «الحصّالة». | Full text: `plan-ahead.md` §1; FR-GOAL, BR-GOAL; amends BR-BUD-03. |
+| D-103 | *(2026-12-03, PO, PLAN-AHEAD)* Cash-flow forecast «الأيام الجاية». | Full text: `plan-ahead.md` §1; FR-FCST, BR-FCST. |
+| D-104 | *(2026-12-03, PO, PLAN-AHEAD)* Fees radar «رادار الرسوم». | Full text: `plan-ahead.md` §1; FR-FEE, BR-FEE. |
+| D-105 | *(2026-12-03, PO, PLAN-AHEAD)* Home streak and next-due strip. | Full text: `plan-ahead.md` §1; FR-HOME-07/08, BR-STK. |
+| D-106 | *(2026-12-03, PO, PLAN-AHEAD)* Monthly recap «حصاد الشهر». | Full text: `plan-ahead.md` §1; FR-RCP. |
+| D-107 | *(2026-12-03, PO, PLAN-AHEAD)* Finish-setup card and goal question on Home. | Full text: `plan-ahead.md` §1; FR-ONB-13/14. |
+| D-108 | *(2026-12-03, PO, PLAN-AHEAD)* Deferred items. | `plan-ahead.md` §1; `future-plans.md` FP-01…FP-05; OOS-20…OOS-24. |
+| D-109 | *(2026-12-03, PO, PLAN-AHEAD)* Release timing. | `plan-ahead.md` §0 and §1; local switches instead of remote flags: A-71, ADR-028. |
 | D-70 | *(2026-11-10, T-015 Q1/Q2)* **Lost database key: one-time Welcome line; key stored by the app's own channel.** (a) When the app wipes a database it can no longer unlock (the key is missing or unusable on this phone, D-50 / FR-SEC-05), the fresh Welcome shows a **one-time** line telling the user the old data on this phone couldn't be unlocked and pointing to restore from their Zaghlol backup (R-20). Copy is owned by UX (copy-deck Q-44). The flag is set by the database owner (T-016) from the key bootstrap's `KeyCreated(afterWipe)` and cleared once shown. (b) Technical, recorded in ADR-002 (Amendment 2026-11-10): the database key is kept in Keystore/Keychain through the app's own platform channel, not `flutter_secure_storage`. | FR-SEC-05, D-50, R-20; ADR-002; T-015, T-016, startup screen owner. |
 | D-52 | *(2026-11-06)* **Gold on one phone, moved at most once a month.** Replaces D-46's 3-install limit; the rest of D-46 stands (attestation required on restore; account-linked purchases move only between installs signed in to that account). (a) Gold from one purchase is held by **exactly one install at a time**, across Android and iOS. (b) The owner can move Gold to another phone **once per rolling 30 days**; moving between platforms counts as that move; restoring on the **same phone** is never a move. (c) Inside the 30 days, a restore or sign-in on a different phone is **refused**; the user sees when the next move is possible and is pointed to support; support can make an **audited manual move**. (d) The phone Gold moved away from loses Gold at its next online refresh, or — if it stays offline — within the entitlement token lifetime (~~**at most 14 days**, architect's design~~ *superseded by D-60: at most 7 days*); offline use of at least 5 days (FR-GOLD-04) is kept. | FR-GOLD-02/03/07/08/09, BR-GOLD-07, §5.1 R-04, EC-64…EC-66, EC-68, R-19, R-21; ADR-012 Amendment to be revised by the architect. |
 | D-53 | *(2026-11-06)* **FR-GOLD-09 wording.** "Expired attestation" applies only to Android **Play Integrity**, whose verdict carries a timestamp. On iOS, **App Attest** assertions are bound to a per-install key and a monotonic counter, with no expiry and no server challenge; the iOS failure cases are unknown/unattested key, invalid signature and counter not increasing (replay). | FR-GOLD-09. |
@@ -238,6 +247,7 @@ Feature flags (D-07, D-10) are controlled remotely by R-05 through the backend (
 | Multi-currency tracking & per-currency reports | ✔ (A-55) | ✔ |
 | Backup includes all settings & customizations | ✔ | ✔ |
 | Gold on both Android and iOS | — | ✔ with optional sign-in |
+| PLAN-AHEAD: savings goals, forecast, fees radar, monthly recap, streak, next-due strip, finish-setup card, goal question (D-102…D-107) | Per `plan-ahead.md` §2 | Per `plan-ahead.md` §2 |
 
 ### 5.3 Device permissions
 
@@ -290,6 +300,10 @@ Feature flags (D-07, D-10) are controlled remotely by R-05 through the backend (
 | Security & app lock | SEC | On |
 | Localization | L10N | On |
 | Home/lock-screen widgets | WID | On (Should) |
+| Savings goals «الحصّالة» (addendum `plan-ahead.md`) | GOAL | On (local switch, ADR-028) |
+| Cash-flow forecast «الأيام الجاية» (addendum `plan-ahead.md`) | FCST | On (local switch, ADR-028) |
+| Fees radar «رادار الرسوم» (addendum `plan-ahead.md`) | FEE | On (local switch, ADR-028) |
+| Monthly recap «حصاد الشهر» (addendum `plan-ahead.md`) | RCP | On (local switch, ADR-028) |
 
 Canonical screen set: the spec's §13 16-screen set, with §5 content mapped onto it (A-09). The UX phase will reconcile numbering.
 
@@ -699,7 +713,7 @@ Specified in the addendum **`docs/01-requirements/ask-llm.md`** (FR-LLM, BR-LLM,
 ### Budget
 - **BR-BUD-01** Payday day is 1–28. Cycle = payday … day before next payday.
 - **BR-BUD-02** Alert thresholds default 80% and 100%; each fires once per category per cycle.
-- **BR-BUD-03** Safe daily spend = max(0, total budget − cycle spend) ÷ days remaining including today.
+- **BR-BUD-03** *(amended by D-102)* Safe daily spend = max(0, total budget − cycle spend − goal amounts set aside (BR-GOAL-01, `plan-ahead.md` §4)) ÷ days remaining including today.
 - **BR-BUD-04** Ideal burn line on day *d* = total budget × *d* ÷ cycle length.
 
 ### Mascot triggers
@@ -958,6 +972,11 @@ Specified in the addendum **`docs/01-requirements/ask-llm.md`** (FR-LLM, BR-LLM,
 | OOS-17 | Per-card budgets, default category per card, card groups/tags (Personal/Business) | Not selected in D-25 — later options |
 | OOS-18 | Open-banking APIs of online banks (e.g. Wise/Revolut/Monzo APIs) | Privacy promise (OOS-03); capture stays message/notification/statement-based |
 | OOS-19 | Crypto assets | Not requested |
+| OOS-20 | Gameya ledger «دفتر الجمعية» | D-108; `plan-ahead.md` §6; `future-plans.md` FP-01 |
+| OOS-21 | "Can I afford it?" what-if in Ask Zaghlol | D-108; `plan-ahead.md` §6; FP-02 |
+| OOS-22 | IOU ledger «ليك وعليك» | D-108; `plan-ahead.md` §6; FP-03 |
+| OOS-23 | iPhone "send yourself a test message" Shortcut check | D-108; `plan-ahead.md` §6; FP-04 |
+| OOS-24 | One free statement import for iPhone users during onboarding | D-108; `plan-ahead.md` §6; FP-05 |
 
 ## 13. Risks
 
@@ -1057,6 +1076,7 @@ Specified in the addendum **`docs/01-requirements/ask-llm.md`** (FR-LLM, BR-LLM,
 | A-66 | "Always capture this sender" for generically parsed messages still sends each message to the review queue until the user has confirmed 3 parses from that sender. |
 | A-67 | "One free backup" = one backup **slot** (the user can refresh it anytime), not a single lifetime backup. Reminder when older than 30 days. |
 | A-68 | Among user rules the order is counterparty, then `merchant_norm`, then catalog merchant (most specific first); any rule beats the catalog (BR-CAT-01). Proposed by T-074, kept by T-075; PO may overrule. |
+| A-69…A-78 | PLAN-AHEAD assumptions (goal tiers, forecast, fees radar and recap tiers, local switches instead of remote flags, stale-balance rule, recap minimum data, goal question timing, finish-setup steps): see `plan-ahead.md` §7. A-71 and A-73 were replaced on 2026-12-03 (ADR-028). |
 
 ## 15. Open questions (non-blocking for approval unless marked)
 

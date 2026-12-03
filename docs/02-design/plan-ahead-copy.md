@@ -1,5 +1,7 @@
 # Plan ahead — copy (PLAN-AHEAD), Egyptian Arabic + English
 
+> **Superseded by `copy-deck.md` Part 5 (T-380).** The strings now live there under final keys; this draft is kept for history only. Do not edit it.
+
 Draft strings for D-102…D-106 and D-107, written to `06-voice-and-tone.md`. They are **not yet in `copy-deck.md`**; the copy task merges them under that file's key rules and runs `copy_deck_check.py`. Arabic says «شهر» for the budget period (D-84). Jokes only in Captain Zaghlol's lines; money sheets and warnings stay calm. Every Arabic line still needs the native-speaker review in `06` §6. `{x}` = a value filled in by the app.
 
 ## Glossary additions

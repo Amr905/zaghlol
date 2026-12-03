@@ -16,6 +16,8 @@ Brand inputs from the spec §1: Teal `#174C4F`, Coin Gold `#F0B33A`, Chart Green
 | Rose `#F43F5E` | 3.5 ✘ (text) | **4.6** ✔ | Fills/charts on light; text uses Rose-700 `#BE123C` (6.0); dark text Rose-400 `#FB7185` (6.3) |
 Text needs ≥ 4.5:1, large text and graphical elements ≥ 3:1.
 
+> **PLAN-AHEAD components:** C-37 Goal card, C-38 Forecast bars, C-39 Streak card, C-40 Story viewer and C-41 Setup checklist card are specified in `plan-ahead-ux.md` §7 (colours from `05-theme-2026.md` §0). Not repeated here.
+
 ### 1.2 Semantic tokens
 | Token | Light | Dark | Use |
 |---|---|---|---|
