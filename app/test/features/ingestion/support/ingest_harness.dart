@@ -264,6 +264,10 @@ final class FaultyStore implements IngestStorePort {
   @override
   Future<void> setTransferPairKind(String pairId, String kind) =>
       _step(() => _inner.setTransferPairKind(pairId, kind));
+
+  @override
+  Future<RestorePair?> transferPairOf(String txnId) =>
+      _step(() => _inner.transferPairOf(txnId));
   @override
   Future<int> restoreFx(
     String txnId, {

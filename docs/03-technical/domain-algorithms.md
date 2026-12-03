@@ -72,6 +72,11 @@ on transfer_out O (or transfer_in I) persisted:
 cross-currency (FR-CUR-06, A-61, T-272): opposite directions, different currencies, different accounts,
   within 3 days, |O.amount × rate − I.amount| ≤ 15% (or any amounts when no rate is known)
   → ONE review 'fx_pair_suggestion' (never auto-paired; a dismissal is remembered)
+exact original (T-377, FU-468, D-101 2): before the suggestion step, a leg stored converted
+  (original_amount set) whose original equals the other leg's stored amount exactly (currency and
+  minor units), opposite directions, different ledgers, |Δt| ≤ 5 min, both source sms/notification,
+  one candidate on each side, not unlinked/dismissed → pair(kind=cross_currency); anything less
+  exact stays a suggestion. Nothing is converted or rewritten.
 fx_conversion event: two legs in one account → pair(kind=fx_conversion), both internal (written by ingest)
 manual exchange ("I exchanged money"): out + in legs + pair in one DB transaction
   (fx_conversion in one account, else cross_currency)

@@ -1839,8 +1839,27 @@ final class IngestRawMessages {
     // estimate (or a row kept with no rate) with the bank's amount: same
     // card exactly, both posted, the estimate at most 7 days older. A
     // deleted row counts (the message folds into it; it is never changed).
+    // T-377 (FU-470): a credit rarely names a merchant, so a reference or
+    // counterparty both sides carry must agree.
+    final ref = _matchKey(f.ref);
+    final party = _counterpartyOf(f.counterparty);
+    bool sameParty(TxnCandidate c) {
+      final mine = ref;
+      final theirs = _matchKey(c.referenceNo);
+      if (mine != null && theirs != null && mine != theirs) return false;
+      final value = _matchKey(c.counterpartyValue);
+      if (party != null &&
+          value != null &&
+          c.counterpartyKind == party.$1 &&
+          _matchKey(party.$2) != value) {
+        return false;
+      }
+      return true;
+    }
+
     bool confirms(TxnCandidate c) =>
         billed &&
+        sameParty(c) &&
         c.source == source &&
         c.status == TxnStatus.posted &&
         status == TxnStatus.posted &&
@@ -1968,14 +1987,23 @@ final class IngestRawMessages {
       final shares = await _store.splitSharesMinor(target.id);
       if (shares != null && (kept || shares > billed.minor)) replace = false;
     }
-    // T-376: a kept transfer leg may sit in a same-currency pair; its
-    // currency never changes under the pair here (the pair's kind would no
-    // longer match its legs). It gets the settledAmountDiffers item.
+    // T-376/T-377 (FU-471): a kept transfer leg with no pair is switched
+    // like an income. In a pair it is switched too and the pair re-kinded
+    // (T-375 `pairKindAfterRestore`: two currencies → cross_currency); the
+    // other leg is never written. A leg of an exchange inside one account
+    // is never switched (one currency on both legs of one account is not
+    // an exchange): it gets the settledAmountDiffers item.
+    RestorePair? pair;
     if (replace &&
         kept &&
         (target.direction == TxnDirection.transferIn ||
             target.direction == TxnDirection.transferOut)) {
-      replace = false;
+      pair = await _store.transferPairOf(target.id);
+      if (pair != null &&
+          (pair.kind == RestorePairKind.fxConversion ||
+              pair.otherAccountId == target.accountId)) {
+        replace = false;
+      }
     }
     final patch = TxnPatch(
       status: settle ? TxnStatus.posted : null,
@@ -1991,6 +2019,27 @@ final class IngestRawMessages {
         target.occurredAtMs,
         target.tzOffsetMin,
       );
+    }
+    if (replace && pair != null && billed != null) {
+      final newKind = pairKindAfterRestore(
+        pair.kind,
+        leg: billed.currency,
+        other: pair.otherCurrency,
+      );
+      if (newKind != null) {
+        await _store.setTransferPairKind(pair.id, newKind);
+      }
+      final otherId = pair.otherId;
+      final otherAccount = pair.otherAccountId;
+      final otherAt = pair.otherOccurredAtMs;
+      final otherTz = pair.otherTzOffsetMin;
+      if (otherId != null &&
+          otherAccount != null &&
+          otherAt != null &&
+          otherTz != null) {
+        // The other leg's cycle reads this pair (exchange or transfer).
+        local.txn(otherId, otherAccount, otherAt, otherTz);
+      }
     }
     if (replace && kept) {
       // The open «ما عرفناش السعر» item is answered by the bank.
@@ -2971,6 +3020,13 @@ final class IngestRawMessages {
       ),
       _ => null,
     };
+  }
+
+  /// T-377 (FU-470): [s] trimmed, lower-case, inner spaces collapsed;
+  /// null when empty.
+  static String? _matchKey(String? s) {
+    final t = _nonEmpty(s);
+    return t?.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
   }
 
   static String? _nonEmpty(String? s) {

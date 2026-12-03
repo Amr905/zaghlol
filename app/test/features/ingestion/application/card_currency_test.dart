@@ -57,6 +57,7 @@ const String _card = r' card \\*(?<last4>\\d{4})';
 const String _billed = r' \\((?<cur>egp) (?<amount>[\\d,.]+)\\)';
 const String _fee = r'(?: fee egp (?<fee>[\\d,.]+))?';
 const String _ref = r'(?: ref [0-9]+)?';
+const String _inRef = r'(?: ref (?<ref>[0-9]+))?';
 
 final String _bank =
     '''
@@ -75,8 +76,8 @@ final String _bank =
     ${_t('fxb.sms', 'card_purchase_fx', '^zbank: purchase (?<cur>usd) $_amt$_m$_card$_ref\$')},
     ${_t('fxa.sms', 'card_purchase_fx', '^zbank: purchase (?<ocur>usd) $_oamt$_m$_card$_billed$_fee$_ref\$')},
     ${_t('fxlim.sms', 'card_purchase_fx', '^zbank: purchase (?<cur>usd) $_amt$_m$_card limit (?<acur>usd|egp) (?<available>[\\\\d,.]+)\$')},
-    ${_t('in.sms', 'transfer_in', '^zbank: received (?<cur>usd|egp) $_amt$_card\$', direction: 'income')},
-    ${_t('inb.sms', 'transfer_in', '^zbank: received (?<ocur>usd) $_oamt$_card$_billed\$', direction: 'income')},
+    ${_t('in.sms', 'transfer_in', '^zbank: received (?<cur>usd|egp) $_amt$_card$_inRef\$', direction: 'income')},
+    ${_t('inb.sms', 'transfer_in', '^zbank: received (?<ocur>usd) $_oamt$_card$_billed$_inRef\$', direction: 'income')},
     ${_t('sal.sms', 'salary', '^zbank: salary (?<cur>usd|egp) $_amt$_card\$', direction: 'income')},
     ${_t('out.sms', 'transfer_out', '^zbank: sent (?<cur>usd|egp) $_amt$_card\$')},
     ${_t('bal.sms', 'balance_only', '^zbank: card \\\\*(?<last4>\\\\d{4}) balance (?<cur>usd|egp) (?<balance>[\\\\d,.]+)\$', direction: 'neutral')},
@@ -1019,31 +1020,6 @@ void main() {
       expect(inLeg['original_amount_minor'], isNull);
     });
 
-    test('negative: a transfer leg kept in USD (no rate) is not switched to '
-        'EGP by a later credited message; it gets a settledAmountDiffers '
-        'item', () async {
-      await egpCard();
-      await run([sms('i1', 'ZBANK: Received USD 500.00 card *1234')]);
-      final kept = await only('transfer_in');
-      expect(kept['currency'], 'USD');
-      await run([
-        sms(
-          'a1',
-          'ZBANK: Received USD 500.00 card *1234 (EGP 25,150.00)',
-          rx: t0 + _day,
-        ),
-      ]);
-      final t = await only('transfer_in');
-      expect(t['id'], kept['id']);
-      expect(t['currency'], 'USD');
-      expect(t['amount_minor'], 50000);
-      expect(await reviewsWith('settledAmountDiffers'), hasLength(1));
-      expect(
-        (await reviewsWith(ReviewReason.fxRateMissing)).single['resolved_at'],
-        isNull,
-      );
-    });
-
     test('a USD income into a USD account is unchanged', () async {
       await rate(_r50);
       await AccountsDao(w.db).insert(
@@ -1105,6 +1081,237 @@ void main() {
           .single;
       expect(sms1['currency'], 'EGP');
       expect(sms1['amount_estimated'], 1);
+    });
+  });
+
+  group('T-377 (FU-468, FU-470, FU-471)', () {
+    Future<void> egpCard() =>
+        AccountsDao(w.db)
+            .insert(account('egp', institution: zbankCode, last4: '1234'));
+
+    Future<void> usdAccount() => AccountsDao(w.db).insert(
+      account('usd', institution: 'BNK', last4: '7777', currency: 'USD'),
+    );
+
+    /// A USD leg read from the other bank's SMS on the user's USD account.
+    Future<void> usdLeg(String id, String direction, int minor) => w.db
+        .into(w.db.transactions)
+        .insert(
+          txn(
+            id,
+            accountId: 'usd',
+            direction: direction,
+            amountMinor: minor,
+            currency: 'USD',
+            occurredAt: t0,
+          ).copyWith(source: const Value('sms')),
+        );
+
+    TransferPairingUseCase pairingUseCase() => TransferPairingUseCase(
+      w.db,
+      loadSchedule: () async => PaydaySchedule.single(1),
+      clock: () => DateTime.fromMillisecondsSinceEpoch(w.clockMs),
+    );
+
+    Future<IngestBatchResult> runPaired(
+      TransferPairingUseCase pairing,
+      List<IncomingMessage> batch,
+    ) => w.useCase(registry: registry, hooks: [TransferPairingHook(pairing)])(
+      batch,
+    );
+
+    Future<Map<String, Object?>> pairOf(String txnId) async => (await w.rows(
+      'SELECT p.id, p.kind, p.out_txn_id, p.in_txn_id FROM transfer_pairs p '
+      'WHERE p.out_txn_id = ? OR p.in_txn_id = ?',
+      [txnId, txnId],
+    )).single;
+
+    Future<List<Map<String, Object?>>> openItems() async => [
+      for (final r in await w.reviews())
+        if (r['resolved_at'] == null) r,
+    ];
+
+    test('FU-468: a converted leg whose USD original exactly equals the '
+        'other SMS leg\'s amount pairs as cross_currency, no suggestion '
+        '(either order)', () async {
+      await rate(_r50);
+      await egpCard();
+      await usdAccount();
+      // Order 1: the USD leg is there first.
+      await usdLeg('in1', 'transfer_in', 10000);
+      final pairing = pairingUseCase();
+      await runPaired(pairing, [
+        sms('o1', 'ZBANK: Sent USD 100.00 card *1234'),
+      ]);
+      final out = (await rows("direction = 'transfer_out'")).single;
+      expect(out['currency'], 'EGP');
+      expect(out['amount_minor'], 500000);
+      expect(out['original_amount_minor'], 10000);
+      final p = await pairOf(out['id']! as String);
+      expect(p['kind'], TransferPairKind.crossCurrency);
+      expect(p['in_txn_id'], 'in1');
+      expect(
+        (await w.reviews()).where(
+          (r) => r['kind'] == ReviewKind.fxPairSuggestion,
+        ),
+        isEmpty,
+      );
+      // Amounts untouched, both legs internal.
+      final legs = {
+        for (final r in await w.rows(
+          'SELECT id, amount_minor, currency, is_internal FROM transactions',
+        ))
+          r['id']: (r['amount_minor'], r['currency'], r['is_internal']),
+      };
+      expect(legs, {'in1': (10000, 'USD', 1), out['id']: (500000, 'EGP', 1)});
+
+      // Order 2: the converted leg is there first, the USD leg arrives.
+      await runPaired(pairing, [
+        sms('o2', 'ZBANK: Sent USD 40.00 card *1234', rx: t0 + 60 * _min),
+      ]);
+      final out2 = (await rows(
+        "direction = 'transfer_out' AND original_amount_minor = 4000",
+      )).single;
+      await w.db
+          .into(w.db.transactions)
+          .insert(
+            txn(
+              'in2',
+              accountId: 'usd',
+              direction: 'transfer_in',
+              amountMinor: 4000,
+              currency: 'USD',
+              occurredAt: t0 + 61 * _min,
+            ).copyWith(source: const Value('sms')),
+          );
+      final r = await pairing.onPersisted('in2');
+      expect(r.status, PairingStatus.paired);
+      expect(r.pairKind, TransferPairKind.crossCurrency);
+      expect((await pairOf('in2'))['out_txn_id'], out2['id']);
+    });
+
+    test('FU-468 negative: off by one minor unit is a suggestion only, '
+        'nothing paired', () async {
+      await rate(_r50);
+      await egpCard();
+      await usdAccount();
+      await usdLeg('in1', 'transfer_in', 10001);
+      await runPaired(pairingUseCase(), [
+        sms('o1', 'ZBANK: Sent USD 100.00 card *1234'),
+      ]);
+      final out = (await rows("direction = 'transfer_out'")).single;
+      expect(
+        await w.rows(
+          'SELECT id FROM transactions WHERE transfer_pair_id IS NOT NULL',
+        ),
+        isEmpty,
+      );
+      final offer = (await w.reviews()).singleWhere(
+        (r) => r['kind'] == ReviewKind.fxPairSuggestion,
+      );
+      expect(offer['txn_id'], out['id']);
+      expect(offer['payload'], contains('in1'));
+    });
+
+    test('FU-470: a credited message whose reference differs from the '
+        'estimate\'s is not merged into it; the same reference is', () async {
+      await rate(_r50);
+      await egpCard();
+      await run([sms('i1', 'ZBANK: Received USD 500.00 card *1234 ref 111')]);
+      final est = (await rows("direction = 'transfer_in'")).single;
+      expect(est['amount_estimated'], 1);
+      await run([
+        sms(
+          'a1',
+          'ZBANK: Received USD 500.00 card *1234 (EGP 25,150.00) ref 222',
+          rx: t0 + _day,
+        ),
+      ]);
+      final two = await rows("direction = 'transfer_in'");
+      expect(two, hasLength(2));
+      expect(
+        two.firstWhere((r) => r['id'] == est['id'])['amount_estimated'],
+        1,
+      );
+      expect(await reviewsWith(ReviewReason.fxEstimateConfirmed), isEmpty);
+
+      await run([
+        sms(
+          'a2',
+          'ZBANK: Received USD 500.00 card *1234 (EGP 25,100.00) ref 111',
+          rx: t0 + _day + _min,
+        ),
+      ]);
+      final after = await rows("direction = 'transfer_in'");
+      expect(after, hasLength(2));
+      final t = after.firstWhere((r) => r['id'] == est['id']);
+      expect(t['amount_minor'], 2510000);
+      expect(t['amount_estimated'], 0);
+      expect(t['fx_rate_source'], 'bank');
+    });
+
+    test('FU-471: an unpaired transfer leg kept in USD (no rate) is switched '
+        'to the bank\'s EGP amount by a later credited message, with one '
+        'item at most (answered)', () async {
+      await egpCard();
+      await run([sms('i1', 'ZBANK: Received USD 500.00 card *1234')]);
+      final kept = (await rows("direction = 'transfer_in'")).single;
+      expect(kept['currency'], 'USD');
+      expect(await openItems(), hasLength(1));
+      await run([
+        sms(
+          'a1',
+          'ZBANK: Received USD 500.00 card *1234 (EGP 25,150.00)',
+          rx: t0 + _day,
+        ),
+      ]);
+      final t = (await rows("direction = 'transfer_in'")).single;
+      expect(t['id'], kept['id']);
+      expect(t['currency'], 'EGP');
+      expect(t['amount_minor'], 2515000);
+      expect(t['original_amount_minor'], 50000);
+      expect(t['original_currency'], 'USD');
+      expect(t['fx_rate_source'], 'bank');
+      expect(await reviewsWith('settledAmountDiffers'), isEmpty);
+      expect(await openItems(), isEmpty);
+      expect(
+        (await reviewsWith(ReviewReason.fxRateMissing)).single['resolved_at'],
+        isNotNull,
+      );
+    });
+
+    test('FU-471: a kept leg in a same-currency pair is switched and its pair '
+        're-kinded cross_currency; the other leg is unchanged, no second '
+        'item', () async {
+      await egpCard();
+      await usdAccount();
+      await usdLeg('out1', 'transfer_out', 50000);
+      final pairing = pairingUseCase();
+      await runPaired(pairing, [
+        sms('i1', 'ZBANK: Received USD 500.00 card *1234'),
+      ]);
+      final kept = (await rows("direction = 'transfer_in'")).single;
+      expect(kept['currency'], 'USD');
+      expect((await pairOf('out1'))['kind'], TransferPairKind.auto);
+      await runPaired(pairing, [
+        sms(
+          'a1',
+          'ZBANK: Received USD 500.00 card *1234 (EGP 25,150.00)',
+          rx: t0 + _day,
+        ),
+      ]);
+      final t = (await rows("direction = 'transfer_in'")).single;
+      expect(t['id'], kept['id']);
+      expect(t['currency'], 'EGP');
+      expect(t['amount_minor'], 2515000);
+      final p = await pairOf('out1');
+      expect(p['in_txn_id'], kept['id']);
+      expect(p['kind'], TransferPairKind.crossCurrency);
+      final other = (await rows("id = 'out1'")).single;
+      expect(other['currency'], 'USD');
+      expect(other['amount_minor'], 50000);
+      expect(await reviewsWith('settledAmountDiffers'), isEmpty);
+      expect(await openItems(), isEmpty);
     });
   });
 }

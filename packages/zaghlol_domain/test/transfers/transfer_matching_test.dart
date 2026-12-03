@@ -15,12 +15,14 @@ TransferLeg leg(
   int minor = 100000,
   Currency? cur,
   Duration at = Duration.zero,
+  Money? original,
 }) => TransferLeg(
   id: id,
   accountId: acc,
   isOut: out,
   amount: Money(cur ?? egp, minor),
   occurredAt: t0.add(at),
+  original: original,
 );
 
 void main() {
@@ -271,6 +273,69 @@ void main() {
         ),
         isEmpty,
       );
+    });
+  });
+
+  group('T-377 (FU-468): exact original amount', () {
+    // A USD 100.00 transfer-out on an EGP card, stored as EGP 5,000.00 ≈.
+    TransferLeg converted({Duration at = Duration.zero, String id = 'o'}) =>
+        leg(
+          id,
+          'egp',
+          out: true,
+          minor: 500000,
+          at: at,
+          original: Money(usd, 10000),
+        );
+
+    test('original equals the other leg\'s amount: pairs, either side', () {
+      final o = converted();
+      final i = leg('i', 'usd', out: false, minor: 10000, cur: usd);
+      expect((decideExactOriginal(o, [i]) as PairWith).counterpart.id, 'i');
+      expect((decideExactOriginal(i, [o]) as PairWith).counterpart.id, 'o');
+      // Never a same-currency match.
+      expect(decideSameCurrency(o, [i]), isA<NoMatch>());
+    });
+
+    test('off by one minor unit, another currency, same direction, same '
+        'account or past the window: no match', () {
+      final o = converted();
+      for (final other in [
+        leg('i', 'usd', out: false, minor: 10001, cur: usd),
+        leg('i', 'usd', out: false, minor: 9999, cur: usd),
+        leg('i', 'usd', out: false, minor: 10000, cur: Currency.of('EUR')),
+        leg('i', 'usd', out: true, minor: 10000, cur: usd),
+        leg('i', 'egp', out: false, minor: 10000, cur: usd),
+        leg(
+          'i',
+          'usd',
+          out: false,
+          minor: 10000,
+          cur: usd,
+          at: const Duration(minutes: 5, seconds: 1),
+        ),
+      ]) {
+        expect(decideExactOriginal(o, [other]), isA<NoMatch>());
+        expect(decideExactOriginal(other, [o]), isA<NoMatch>());
+      }
+    });
+
+    test('a leg with no original matches nothing across currencies', () {
+      final o = leg('o', 'egp', out: true, minor: 10000);
+      final i = leg('i', 'usd', out: false, minor: 10000, cur: usd);
+      expect(decideExactOriginal(o, [i]), isA<NoMatch>());
+    });
+
+    test('two candidates on either side: never paired', () {
+      final o = converted();
+      final i1 = leg('i1', 'usd', out: false, minor: 10000, cur: usd);
+      final i2 = leg('i2', 'usd2', out: false, minor: 10000, cur: usd);
+      expect(decideExactOriginal(o, [i1, i2]), isA<NoMatch>());
+      // The in leg sees two converted out legs.
+      final o2 = converted(id: 'o2', at: const Duration(minutes: 1));
+      expect(decideExactOriginal(i1, [o, o2]), isA<NoMatch>());
+      // From one out leg: its only candidate has another candidate too.
+      expect(decideExactOriginal(o, [i1, o2]), isA<NoMatch>());
     });
   });
 }

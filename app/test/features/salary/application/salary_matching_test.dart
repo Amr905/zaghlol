@@ -639,4 +639,93 @@ void main() {
       },
     );
   });
+
+  group('T-377 (FU-469, D-101 2): a credit converted from USD', () {
+    /// A USD credit the bank sent to the EGP account, stored as an EGP
+    /// estimate (≈) with its USD original, at local noon of [date].
+    Future<String> converted(
+      String id,
+      int usdMinor,
+      CivilDate date, {
+      int rate = 50,
+    }) async {
+      await TransactionsDao(db).insert(
+        TransactionsCompanion.insert(
+          id: id,
+          accountId: 'acc1',
+          source: 'sms',
+          direction: 'income',
+          amountMinor: usdMinor * rate,
+          currency: egp.code,
+          originalAmountMinor: Value(usdMinor),
+          originalCurrency: Value(usd.code),
+          amountEstimated: const Value(1),
+          fxRateE9: Value(rate * 1000000000),
+          fxRateSource: const Value('daily'),
+          occurredAt: date.epochDay * day + 10 * 3600000,
+          occurredTzOffsetMin: 120,
+          categorySource: 'none',
+          createdAt: t0,
+          updatedAt: t0,
+        ),
+      );
+      return id;
+    }
+
+    test('a USD plan ties the EGP ≈ credit by its USD original', () async {
+      await setPlan(minor: 100000, c: usd);
+      await converted('c1', 100000, payday);
+      expect(await arrive('c1'), SalaryMatchStatus.tagged);
+      expect(await service.expected(payday), isNull);
+      expect(await incomes(egp), [5000000]);
+      expect(await incomes(usd), isEmpty);
+    });
+
+    test('a hand-entered USD salary is not counted twice beside the EGP ≈ '
+        'credit, whichever comes first', () async {
+      // Manual first: the credit replaces it.
+      await setPlan(minor: 100000, c: usd);
+      final man = await manual(minor: 100000, currency: usd);
+      await converted('c1', 100000, payday.plusDays(1));
+      expect(await arrive('c1'), SalaryMatchStatus.merged);
+      expect(await deleted(man), isTrue);
+      expect(await incomes(usd), isEmpty);
+      expect(await incomes(egp), [5000000]);
+      expect(await cycleIncome(payday, usd), 0);
+      expect(await cycleIncome(payday, egp), 5000000);
+
+      // Credit first (next month, no plan tie yet): the manual entry finds
+      // it instead of adding a second income.
+      final next = CivilDate(2026, 12, 25);
+      await service.setPlan(null);
+      await converted('c2', 100000, next);
+      expect(await arrive('c2'), SalaryMatchStatus.none);
+      await setPlan(minor: 100000, c: usd);
+      final r = await service.recordManual(
+        NewTransaction(
+          accountId: 'acc1',
+          direction: TxnDirection.income,
+          amount: Money(usd, 100000),
+          occurredAt: DateTime.fromMillisecondsSinceEpoch(
+            next.epochDay * day + 10 * 3600000,
+            isUtc: true,
+          ),
+          occurredTzOffsetMin: 120,
+        ),
+      );
+      expect(r, isA<SalaryFoundExisting>());
+      expect((r as SalaryFoundExisting).txnId, 'c2');
+      expect(await incomes(usd), isEmpty);
+    });
+
+    test('negative: a USD plan never ties an EGP credit with no USD '
+        'original, nor one converted from another USD amount', () async {
+      await setPlan(minor: 100000, c: usd);
+      await sms('e1', 5000000, payday);
+      expect(await arrive('e1'), SalaryMatchStatus.none);
+      await converted('c1', 50000, payday.plusDays(1));
+      expect(await arrive('c1'), SalaryMatchStatus.none);
+      expect(await service.expected(payday), isNotNull);
+    });
+  });
 }
