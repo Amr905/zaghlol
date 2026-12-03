@@ -22,10 +22,12 @@ part 'app_schema.g.dart';
 /// and `outbox` rebuilt with the `ai` category source and the auto-category
 /// outbox kinds, plus `ai_merchant_suggestions` and `llm_cat_queue` in
 /// financial_d.drift (T-356). v8: `transactions.amount_estimated`,
-/// `fx_rate_e9` and `fx_rate_source` (T-309, D-97). Must equal
+/// `fx_rate_e9` and `fx_rate_source` (T-309, D-97). v9: `transactions.fee_type`
+/// plus `goals`, `goal_entries`, `fee_notes`, `streak_days` and `recaps` in
+/// financial_e.drift (T-381, PLAN-AHEAD). Must equal
 /// [AppSchema.schemaVersion], which drift_dev reads as a literal (a test
 /// checks both).
-const int appSchemaVersion = 8;
+const int appSchemaVersion = 9;
 
 /// Key/value facts about the database itself (T-016), e.g.
 /// `restore_notice_due`. Not user settings (those are `settings`, T-019).
@@ -49,6 +51,7 @@ class DbMeta extends Table {
     'financial_b.drift',
     'financial_c.drift',
     'financial_d.drift',
+    'financial_e.drift',
   },
 )
 abstract class AppSchema extends _$AppSchema {
@@ -56,5 +59,5 @@ abstract class AppSchema extends _$AppSchema {
 
   // A literal: drift_dev reads it from the source (make-migrations).
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 }

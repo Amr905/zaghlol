@@ -45,6 +45,14 @@ const Map<String, String> moneyPartners = {
   'networth_snapshots.liabilities_minor': 'unit',
   'zakah_ledger.amount_minor': 'unit',
   'zakah_ledger.paid_minor': 'unit',
+  // T-381: in the goal's unit: minor units of `currency` for a money goal,
+  // milligrams for a gold goal (a table CHECK ties unit, currency, karat).
+  'goals.target_minor': 'unit',
+  'goals.planned_minor': 'unit',
+  'goal_entries.amount_minor': '-> goals.unit',
+  'fee_notes.fee_minor': 'currency',
+  'streak_days.limit_minor': 'currency',
+  'streak_days.spend_minor': 'currency',
 };
 
 /// Table → the DAO file (lib/core/db/…) that reads or writes it.
@@ -90,6 +98,11 @@ const Map<String, String> daoOf = {
   'voice_usage': 'daos/misc_daos.dart',
   'undo_batches': 'daos/misc_daos.dart',
   'diag_log': 'daos/misc_daos.dart',
+  'goals': 'daos/goals_dao.dart',
+  'goal_entries': 'daos/goal_entries_dao.dart',
+  'fee_notes': 'daos/fee_notes_dao.dart',
+  'streak_days': 'daos/streak_days_dao.dart',
+  'recaps': 'daos/recaps_dao.dart',
 };
 
 String camel(String snake) {

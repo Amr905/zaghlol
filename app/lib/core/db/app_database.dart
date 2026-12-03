@@ -19,6 +19,7 @@ import 'migrations/v5_recurring_cadence.dart';
 import 'migrations/v6_linked_account.dart';
 import 'migrations/v7_llm_categorise.dart';
 import 'migrations/v8_fx_estimate.dart';
+import 'migrations/v9_plan_ahead.dart';
 import 'schema/app_schema.dart';
 import 'schema/app_schema.steps.dart';
 import 'schema_shape.dart';
@@ -57,7 +58,7 @@ class AppDatabase extends AppSchema {
 
   /// The version steps, `from` → `to` (T-017: v1 → v2; T-018: v2 → v3;
   /// T-019: v3 → v4; T-196: v4 → v5; T-266: v5 → v6; T-356: v6 → v7; T-309:
-  /// v7 → v8).
+  /// v7 → v8; T-381: v8 → v9).
   /// Any other pair is refused before anything runs. Runs inside the upgrade
   /// transaction set up by [migration]; tests override this
   /// (FakeNextDatabase).
@@ -77,6 +78,7 @@ class AppDatabase extends AppSchema {
         from5To6: (m, _) => _from5To6(),
         from6To7: (m, _) => _from6To7(),
         from7To8: (m, _) => _from7To8(),
+        from8To9: (m, _) => _from8To9(),
       ),
     );
   }
@@ -217,6 +219,19 @@ class AppDatabase extends AppSchema {
   /// `amount_estimated` (0) for every existing row.
   Future<void> _from7To8() async {
     for (final sql in v8AddTransactionColumns) {
+      await customStatement(sql);
+    }
+  }
+
+  /// v8 → v9 (T-381): the frozen statements of migrations/v9_plan_ahead.dart:
+  /// `transactions.fee_type` (NULL), the five PLAN-AHEAD tables and their
+  /// indexes, then the `fee_type` backfill of the existing fee rows.
+  Future<void> _from8To9() async {
+    await customStatement(v9AddFeeTypeColumn);
+    for (final (_, sql) in v9AddedObjects) {
+      await customStatement(sql);
+    }
+    for (final sql in v9FeeTypeBackfill) {
       await customStatement(sql);
     }
   }

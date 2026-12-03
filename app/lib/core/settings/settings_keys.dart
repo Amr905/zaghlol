@@ -585,4 +585,39 @@ abstract final class Settings {
     min: 0,
     max: 999999999999999,
   );
+
+  // T-381 (PLAN-AHEAD, plan-ahead.md §2).
+
+  /// D-105: the Home streak card; on by default.
+  static final streakShow = SettingKey.boolean('streak.show', byDefault: true);
+
+  /// D-105: the longest run of kept days so far (only grows).
+  static final streakBest = SettingKey.integer(
+    'streak.best',
+    byDefault: 0,
+    min: 0,
+    max: 999999,
+  );
+
+  // Notifications of the new features; on by default (FR-NTF-01).
+  static final notifGoals = SettingKey.boolean('notif.goals', byDefault: true);
+  static final notifTightDay = SettingKey.boolean(
+    'notif.tight_day',
+    byDefault: true,
+  );
+  static final notifMonthlyRecap = SettingKey.boolean(
+    'notif.monthly_recap',
+    byDefault: true,
+  );
+
+  /// D-103: warn when the forecast's lowest point in [currency] drops below
+  /// this many minor units (default 0). Key `forecast.warn_below.<code>`
+  /// with the code in lower case (setting keys are `[a-z0-9_.]`).
+  static SettingKey<int> forecastWarnBelow(Currency currency) =>
+      SettingKey.integer(
+        'forecast.warn_below.${currency.code.toLowerCase()}',
+        byDefault: 0,
+        min: 0,
+        max: 999999999999999,
+      );
 }
