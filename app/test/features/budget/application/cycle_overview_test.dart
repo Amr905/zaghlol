@@ -31,6 +31,7 @@ void main() {
   group('buildCycleOverview', () {
     test('spec example: 2,200 left on day 24 gives 314 whole pounds', () {
       final o = buildCycleOverview(
+        setAside: const {},
         cycle: cycle,
         today: day(2026, 11, 24),
         totals: {egp: totals(egp, spend: 280000)},
@@ -46,6 +47,7 @@ void main() {
       'no budget: safe to spend null; income target is not a basis (Q4)',
       () {
         final o = buildCycleOverview(
+          setAside: const {},
           cycle: cycle,
           today: day(2026, 11, 10),
           totals: {egp: totals(egp, income: 900000, spend: 10)},
@@ -60,6 +62,7 @@ void main() {
 
     test('a budgeted currency without activity has zero totals', () {
       final o = buildCycleOverview(
+        setAside: const {},
         cycle: cycle,
         today: day(2026, 11, 10),
         totals: {egp: totals(egp, spend: 5)},
@@ -72,6 +75,7 @@ void main() {
 
     test('overspent: 0 not null; each currency independent', () {
       final o = buildCycleOverview(
+        setAside: const {},
         cycle: cycle,
         today: day(2026, 11, 10),
         totals: {egp: totals(egp, spend: 900), usd: totals(usd, spend: 1)},

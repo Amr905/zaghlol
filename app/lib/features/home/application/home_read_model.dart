@@ -10,6 +10,7 @@ import '../../accounts/data/accounts_providers.dart';
 import '../../budget/application/budget_providers.dart';
 import '../../budget/application/cycle_app_wiring.dart';
 import '../../budget/application/cycle_overview.dart';
+import '../../goals/data/goals_providers.dart' show readSetAside;
 import '../../capture/application/capture_providers.dart';
 import '../../capture/domain/scan_plan.dart';
 import '../../ingestion/data/review_repository.dart'
@@ -210,11 +211,13 @@ final homeModelProvider = FutureProvider<HomeModel>((ref) async {
 
   final cycle = schedule.cycleOn(today);
   final budgets = await repo.cycleBudgets();
+  final setAside = await readSetAside(ref, cycle);
   final all = buildCycleOverview(
     cycle: cycle,
     today: today,
     totals: await repo.totals(cycle),
     budgets: budgets,
+    setAside: setAside,
     incomeTarget: target,
   );
   final overview = filter.isEmpty
@@ -224,6 +227,7 @@ final homeModelProvider = FutureProvider<HomeModel>((ref) async {
           today: today,
           totals: await repo.totals(cycle, accounts: filter),
           budgets: budgets,
+          setAside: setAside,
           incomeTarget: target,
         );
   // T-278: cards for the other currencies (activity this month or a balance).

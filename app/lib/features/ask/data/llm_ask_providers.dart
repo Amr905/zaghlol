@@ -21,6 +21,7 @@ import '../../../core/llm/llm_quota_snapshot.dart';
 import '../../../ingestion/bundled_registry.dart';
 import '../../accounts/data/accounts_providers.dart';
 import '../../budget/application/budget_providers.dart';
+import '../../goals/data/goals_providers.dart' show goalsRepositoryProvider;
 import '../../catalog_sync/application/sync_providers.dart'
     show llmConfigResyncProvider;
 import '../../wealth/data/prices_providers.dart';
@@ -114,6 +115,7 @@ final planExecutorProvider = FutureProvider<PlanExecutor>((ref) async {
   final charts = await ref.watch(chartRepositoryProvider.future);
   final accounts = await ref.watch(accountsRepositoryProvider.future);
   final cycles = await ref.watch(cycleRepositoryProvider.future);
+  final goals = await ref.watch(goalsRepositoryProvider.future);
   final schedule = await ref.watch(paydayScheduleProvider.future);
   final cfg = ref.watch(remoteConfigProvider).value;
   // BUG-024: the real catalogue ids of essential categories (rent is
@@ -123,6 +125,7 @@ final planExecutorProvider = FutureProvider<PlanExecutor>((ref) async {
     charts: charts,
     accounts: () => accounts.listWithBalances(includeHidden: true),
     cycleBudgets: cycles.cycleBudgets,
+    setAside: goals.setAsideByCurrency,
     schedule: () async => schedule,
     entities: () =>
         loadAskEntities(db, () => accounts.list(includeHidden: true)),

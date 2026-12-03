@@ -68,6 +68,9 @@ abstract final class DiagCodes {
     entitlementSubMismatch,
     accountIidMismatch,
     resumeFailed,
+    goalCreated,
+    goalDeleted,
+    goalEntryAdded,
   ];
 
   static const DiagCode flutterError = DiagCode._('FLUTTER_ERROR');
@@ -114,4 +117,10 @@ abstract final class DiagCodes {
 
   /// FU-126: a foreground-resume job failed (cycle sweep). Code only.
   static const DiagCode resumeFailed = DiagCode._('RESUME_FAILED');
+
+  /// T-386: a savings goal was created, deleted, or got an entry. Code only:
+  /// never the goal's name or an amount.
+  static const DiagCode goalCreated = DiagCode._('GOAL_CREATED');
+  static const DiagCode goalDeleted = DiagCode._('GOAL_DELETED');
+  static const DiagCode goalEntryAdded = DiagCode._('GOAL_ENTRY_ADDED');
 }

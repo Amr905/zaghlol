@@ -11,6 +11,7 @@ import '../../../core/settings/settings_providers.dart';
 import '../../ingestion/data/device_local_zone.dart';
 import '../../ingestion/domain/ingest_ports.dart' show LocalZone;
 import '../../transactions/data/transactions_providers.dart' show clockProvider;
+import '../../goals/data/goals_providers.dart' show readSetAside;
 import '../data/cycle_cache_invalidator.dart';
 import '../data/cycle_repository.dart';
 import '../data/payday_schedule_store.dart';
@@ -132,6 +133,7 @@ final currentCycleOverviewProvider = FutureProvider<CycleOverview>((ref) async {
     today: today,
     totals: await repo.totals(cycle),
     budgets: await repo.cycleBudgets(),
+    setAside: await readSetAside(ref, cycle),
     incomeTarget: target,
   );
 });

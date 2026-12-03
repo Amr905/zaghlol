@@ -98,6 +98,7 @@ void main() {
     charts: ChartRepository(db),
     accounts: () async => accounts,
     cycleBudgets: () async => budgets,
+    setAside: (_) async => const {},
     schedule: () async => PaydaySchedule.single(25),
     entities: () async => ents,
     today: () => CivilDate(2026, 12, 10),
