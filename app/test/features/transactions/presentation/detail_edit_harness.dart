@@ -188,6 +188,7 @@ Future<void> pumpEditor(
   Locale locale = const Locale('en'),
   double textScale = 1.0,
   bool dark = false,
+  List<Override> overrides = const [],
 }) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -197,6 +198,7 @@ Future<void> pumpEditor(
         transactionEditorProvider.overrideWith((ref) async => editor),
         if (repo != null)
           transactionRepositoryProvider.overrideWith((ref) async => repo),
+        ...overrides,
       ],
       Builder(
         builder: (context) => Scaffold(

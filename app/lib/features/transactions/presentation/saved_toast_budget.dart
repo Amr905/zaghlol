@@ -10,6 +10,9 @@ import '../../budget/presentation/budget_providers_ui.dart';
 /// T-295: the "X left in Category" line of the Saved! toast, or null when the
 /// category has no budget in [currency] (or nothing is left). Amounts stay in
 /// their own currency. Never throws: the toast then just says "Saved!".
+/// How long the Saved! toast waits for the budget line (BUG-028).
+const Duration savedToastBudgetWait = Duration(milliseconds: 800);
+
 Future<String?> savedToastBudgetLine(
   ProviderContainer container, {
   required String? categoryId,
@@ -19,7 +22,11 @@ Future<String?> savedToastBudgetLine(
 }) async {
   if (categoryId == null) return null;
   try {
-    final data = await container.read(budgetScreenDataProvider.future);
+    // BUG-028: a budget provider that is still loading or retrying must not
+    // hold the toast back; without an answer in time the toast has no line.
+    final data = await container
+        .read(budgetScreenDataProvider.future)
+        .timeout(savedToastBudgetWait);
     for (final cur in data.currencies) {
       if (cur.currency != currency) continue;
       for (final r in cur.rows) {

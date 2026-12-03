@@ -397,11 +397,18 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
       }
       // T-295: Saved! toast for a new manual/typed transaction (not edits,
       // not transfers, not the salary path which has its own banner).
-      if (!_isEdit && addedIds.isNotEmpty && _type != TxnEditType.transfer) {
-        final line = _type == TxnEditType.expense
+      final toast =
+          !_isEdit && addedIds.isNotEmpty && _type != TxnEditType.transfer;
+      final isExpense = _type == TxnEditType.expense;
+      final categoryId = _categoryId;
+      // BUG-028: the row is saved, so the editor closes now. The budget line
+      // is looked up afterwards and never holds the screen open.
+      navigator.pop(true);
+      if (toast) {
+        final line = isExpense
             ? await savedToastBudgetLine(
                 container,
-                categoryId: _categoryId,
+                categoryId: categoryId,
                 currency: amount.currency,
                 languageCode: lang,
                 l10n: l,
@@ -414,7 +421,6 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
           onUndo: () => unawaited(_undoAdd(container, addedIds)),
         );
       }
-      navigator.pop(true);
     } on SafeException {
       unawaited(ZHaptics.ui(ZUiHaptic.error));
       if (mounted) {

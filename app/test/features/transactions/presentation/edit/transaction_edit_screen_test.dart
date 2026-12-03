@@ -1,12 +1,17 @@
 // T-080 S-13 widget tests: add, edit, validation, errors, unsaved, ar/en,
 // text scale 1.3. Synthetic data only.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
+import 'package:zaghlol/features/budget/presentation/budget_providers_ui.dart';
+import 'package:zaghlol/features/budget/presentation/budget_view.dart';
 import 'package:zaghlol/features/transactions/domain/transaction.dart';
 import 'package:zaghlol/features/transactions/presentation/edit/transaction_edit_screen.dart';
 import 'package:zaghlol/features/transactions/presentation/edit/txn_form.dart';
+import 'package:zaghlol/features/transactions/presentation/saved_toast_budget.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../detail_edit_harness.dart';
@@ -62,6 +67,35 @@ void main() {
     expect(leg.accountId, 'acc1');
     expect(leg.categoryId, 'food');
     expect(find.text('open'), findsOneWidget, reason: 'sheet closed');
+  });
+
+  // BUG-028 (QA 3 Dec): the budget line of the Saved! toast must never keep
+  // the editor open. Budget data that never arrives (a provider still
+  // loading or retrying) stands in for the device failure.
+  testWidgets('BUG-028: Save closes the editor at once, even when the '
+      'budget line never arrives', (tester) async {
+    final ed = FakeEditor();
+    final never = Completer<BudgetScreenData>();
+    await pumpEditor(
+      tester,
+      ed,
+      overrides: [budgetScreenDataProvider.overrideWith((ref) => never.future)],
+    );
+    await tester.enterText(find.byType(TextField).first, '125.50');
+    await chooseCategory(tester, 'Food');
+    await tester.tap(find.text('Save'));
+    // The close animation takes about 0.5 s; the old order waited for the
+    // budget line first (800 ms here, forever on the device).
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(ed.added.single.single.amount.minor, 12550);
+    expect(find.text('Add expense'), findsNothing, reason: 'editor closed');
+    expect(find.text('open'), findsOneWidget);
+    // The toast still comes, without a budget line, once the wait is over.
+    await tester.pump(savedToastBudgetWait);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(SnackBar), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
   testWidgets('add income picks the income direction', (tester) async {
