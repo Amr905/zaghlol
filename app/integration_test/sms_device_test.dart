@@ -19,6 +19,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart' show HitTestEntry, HitTestResult;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -407,7 +408,32 @@ void main() {
     );
     await shot(t, 'sms-03-review');
     if (originals.evaluate().isNotEmpty) {
+      say('REVIEW_ORIGINAL before=${t.getRect(originals.first)}');
       await t.ensureVisible(originals.first);
+      await settle(t, 400);
+      // BUG-030 diagnosis: where the row is, and what a tap at its centre hits.
+      final at = t.getCenter(originals.first, warnIfMissed: false);
+      final hit = HitTestResult();
+      t.binding.hitTestInView(hit, at, t.view.viewId);
+      final scrollables = find.ancestor(
+        of: originals.first,
+        matching: find.byType(Scrollable),
+      );
+      for (final e in scrollables.evaluate()) {
+        final p = (e as StatefulElement).state as ScrollableState;
+        say(
+          'REVIEW_ORIGINAL scrollable rect=${t.getRect(find.byElementPredicate((x) => x == e))} '
+          'pixels=${p.position.pixels} max=${p.position.maxScrollExtent} axis=${p.position.axis}',
+        );
+      }
+      say(
+        'REVIEW_ORIGINAL after=${t.getRect(originals.first)} tapAt=$at hits='
+        '${hit.path.take(8).map((HitTestEntry h) => h.target.runtimeType).join('>')}',
+      );
+      say(
+        'REVIEW_ORIGINAL overlays snack=${find.byType(SnackBar).evaluate().length} '
+        'banner=${find.byType(MaterialBanner).evaluate().length}',
+      );
       await t.tap(originals.first);
       await settle(t, 800);
       check(
