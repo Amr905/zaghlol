@@ -401,6 +401,7 @@ Added 2026-11-19 at the PO's request (SRS v1.9, D-67…D-69). Bottom-bar and dar
 | [T-376](tasks/T-376.md) | Convert foreign income and transfers at ingest on a card whose currency differs (FU-464; Lead assumption) | D-101 | Critical (C4) | Opus | flutter-core-engineer | T-375 | I | 102 | DONE (batch 102) |
 | [T-377](tasks/T-377.md) | FX follow-ups: exact-match exchange auto-pair, salary original currency, safer merge, unpaired kept legs (FU-468…FU-471) | D-101 | Critical (C4) | Opus | flutter-core-engineer | T-376 | I | 103 | DONE (batch 103) |
 | [T-378](tasks/T-378.md) | Account review still can't remember a reviewed card (id codec); selected buttons dark green per design (PO device report) | D-99 | High (C3) | Opus | flutter-core-engineer | T-312 | U | 104 | DONE (batch 104) |
+| [T-379](tasks/T-379.md) | Splash: Captain Zaghlol logo instead of the plain app icon (Android 12+, < 12, iOS) | Brand | Medium (C2) | Sonnet | native-platform-engineer | — | N | 105 | DONE (batch 105) |
 | [T-263](tasks/T-263.md) | Sharing an image to Zaghlol opens the scan, never "not implemented" | US-P02 | High | Sonnet | native-platform-engineer | — | — | 77 | DONE (batch 76) |
 | [T-266](tasks/T-266.md) | Link a debit card to its bank account (one balance, set by the user) | US-P05 | High | Sonnet | flutter-core-engineer | — | — | 77 | DONE (batch 77) |
 | [T-268](tasks/T-268.md) | Mascot animation matches the approved art; left hand not cut | US-P07 | Medium | Sonnet | flutter-ui-engineer | — | — | 77 | SUPERSEDED by T-274 (not merged) |
