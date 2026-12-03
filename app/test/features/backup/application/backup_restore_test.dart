@@ -29,6 +29,7 @@ import '../../../core/db/schema_v5_database.dart';
 import '../../../core/db/schema_v6_database.dart';
 import '../../../core/db/schema_v7_database.dart';
 import '../../../core/db/v8_columns.dart';
+import '../../../core/db/v9_columns.dart';
 import 'snapshot_test_support.dart';
 
 Matcher snapCode(BackupSnapshotErrorCode c) => throwsA(
@@ -44,8 +45,19 @@ Stream<List<int>> bytesStream(Uint8List b) async* {
   }
 }
 
-/// T-309: the columns v8 appended to `transactions`.
-final Set<String> v8Columns = v8TransactionColumns.toSet();
+/// T-381: the tables v9 added (empty after restoring an older backup) and
+/// the columns appended since v7 (`transactions`).
+const List<String> v9Tables = [
+  'goals',
+  'goal_entries',
+  'fee_notes',
+  'streak_days',
+  'recaps',
+];
+final Set<String> v8v9Columns = {
+  ...v8TransactionColumns,
+  ...v9TransactionColumns,
+};
 
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
@@ -418,7 +430,7 @@ void main() {
         dst.close();
       },
     );
-    const newTables = ['ai_merchant_suggestions', 'llm_cat_queue'];
+    const newTables = ['ai_merchant_suggestions', 'llm_cat_queue', ...v9Tables];
     final carried = [
       for (final t in backedUpTables)
         if (!newTables.contains(t)) t,
@@ -445,9 +457,10 @@ void main() {
     final outcome = await b.service().restore(bytesStream(file), passphrase);
     expect(outcome.schemaVersion, 6);
     expect(await userVersionOf(b.db), appSchemaVersion);
-    // v8 (T-309) appended the FX columns: compared without them.
+    // v8 (T-309) appended the FX columns, v9 (T-381) fee_type: compared
+    // without them.
     expect(
-      await dump(b.db, carried, without: {'transactions': v8Columns}),
+      await dump(b.db, carried, without: {'transactions': v8v9Columns}),
       v6Rows,
     );
     for (final t in newTables) {
@@ -487,9 +500,14 @@ void main() {
         inBackground: false,
       ),
     );
+    // T-381: v9 tables are not in a v7 file; they restore empty.
+    final v7Tables = [
+      for (final t in backedUpTables)
+        if (!v9Tables.contains(t)) t,
+    ];
     final Map<String, List<String>> v7Rows;
     try {
-      v7Rows = await dump(raw, backedUpTables);
+      v7Rows = await dump(raw, v7Tables);
     } finally {
       await raw.close();
     }
@@ -499,9 +517,12 @@ void main() {
     expect(outcome.schemaVersion, 7);
     expect(await userVersionOf(b.db), appSchemaVersion);
     expect(
-      await dump(b.db, backedUpTables, without: {'transactions': v8Columns}),
+      await dump(b.db, v7Tables, without: {'transactions': v8v9Columns}),
       v7Rows,
     );
+    for (final t in v9Tables) {
+      expect((await dump(b.db, [t]))[t], isEmpty, reason: t);
+    }
     final fx = await b.db
         .customSelect(
           'SELECT count(*) AS n FROM transactions WHERE amount_estimated <> 0 '

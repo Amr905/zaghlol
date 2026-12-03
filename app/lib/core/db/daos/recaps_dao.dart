@@ -27,18 +27,19 @@ class RecapsDao {
     required int at,
   }) => guardWrite(
     () async =>
-        await _db
-            .into(_db.recaps)
-            .insert(
-              RecapsCompanion.insert(
-                periodStart: periodStart,
-                currency: currency.code,
-                payload: jsonEncode(payload),
-                createdAt: at,
-              ),
-              mode: InsertMode.insertOrIgnore,
-            ) >
-        0,
+        await _db.customUpdate(
+          'INSERT INTO recaps (period_start, currency, payload, created_at) '
+          'VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO NOTHING',
+          variables: [
+            Variable.withString(periodStart),
+            Variable.withString(currency.code),
+            Variable.withString(jsonEncode(payload)),
+            Variable.withInt(at),
+          ],
+          updates: {_db.recaps},
+          updateKind: UpdateKind.insert,
+        ) ==
+        1,
   );
 
   Future<RecapRow?> find(String periodStart, Currency currency) =>

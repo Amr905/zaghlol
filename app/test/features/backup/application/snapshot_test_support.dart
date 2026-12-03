@@ -192,6 +192,24 @@ Future<void> populateSource(AppDatabase db) async {
         '$t0, $t0, 1, $t0)',
     'INSERT INTO outbox (id, kind, payload, created_at) VALUES '
         "('obA', 'llm_cat_confirmation', '{\"m\":\"zawya coffee\"}', $t0)",
+    // T-381 (PLAN-AHEAD): a money goal with a transaction entry, a gold
+    // goal, a fee note, a closed streak day and a recap (all backed up).
+    'INSERT INTO goals (id, name, icon, unit, currency, target_minor, '
+        'planned_minor, linked_account_id, status, created_at, updated_at) '
+        "VALUES ('g1', 'Trip', 'plane', 'money', 'EGP', 2000000, 100000, "
+        "'acc1', 'active', $t0, $t0)",
+    'INSERT INTO goals (id, name, icon, unit, karat, target_minor, status, '
+        "created_at, updated_at) VALUES ('g2', 'Gold', 'gold', 'gold', 21, "
+        "10000, 'active', $t0, $t0)",
+    'INSERT INTO goal_entries (id, goal_id, kind, amount_minor, txn_id, '
+        "entry_date, created_at) VALUES ('ge1', 'g1', 'txn', 18500, 'ai1', "
+        "'2026-11-01', $t0)",
+    'INSERT INTO fee_notes (txn_id, fee_minor, currency, fee_type) VALUES '
+        "('ai1', 150, 'EGP', 'card')",
+    'INSERT INTO streak_days (day, currency, limit_minor, spend_minor, kept, '
+        "closed_at) VALUES ('2026-11-01', 'EGP', 50000, 18500, 1, $t0)",
+    'INSERT INTO recaps (period_start, currency, payload, created_at) VALUES '
+        "('2026-10-01', 'EGP', '{\"income\":1}', $t0)",
   ]);
 }
 
