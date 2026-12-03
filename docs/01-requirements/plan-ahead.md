@@ -175,4 +175,4 @@ The session that wrote this worked from a folder on the PO's PC that turned out 
 1. ~~PO reconfirms §0.~~ Done 2026-12-03 03:49.
 2. `requirements.md` gets the pointer rows (change log, §2 decisions, §5.2, §6 scope, §12, §14) in the same docs task that merges this file.
 3. ~~Design pass against the current app.~~ Done 2026-12-03: `plan-ahead-ux.md` §11 (awaits PO approval). Mockups still to redraw (§11.6).
-4. Technical spec (schema migration for goals and fee type, forecast and streak algorithms, recap builder), then tasks.
+4. Technical spec: `docs/03-technical/plan-ahead.md` + ADR-028, drafted 2026-12-03 (awaits PO approval; its §8 proposes changes to A-71 and A-73). Then tasks.
