@@ -10,6 +10,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/features/budget/data/cycle_repository.dart';
 import 'package:zaghlol/features/forecast/data/forecast_repository.dart';
+import 'package:zaghlol/features/forecast/domain/forecast_view.dart';
 import 'package:zaghlol/features/ingestion/data/device_local_zone.dart';
 import 'package:zaghlol/features/insights/data/chart_repository.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -105,7 +106,7 @@ void main() {
         warnBelow: Money.zero(Currency.of('EGP')),
       );
       sw.stop();
-      expect(view, isNotNull);
+      expect(view, isA<ForecastReady>());
       return sw.elapsedMilliseconds;
     }
 

@@ -144,7 +144,8 @@ left(0)  = start − goals − dues(today) + income(today)
 left(i)  = left(i−1) − everyday − dues(d_i) + income(d_i)
 tightest = argmin left(i);  warn when min < forecast.warn_below
 ```
-`dues` already excludes paid occurrences. A due is never also in `everyday` because matched occurrences are left out of the average (BR-FCST-03). Estimated amounts (a bill with no fixed amount: mean of its last 3 charges) carry an `estimated` flag for the "≈" in the list.
+`dues` already excludes paid occurrences. A due is never also in `everyday` because matched occurrences are left out of the average (BR-FCST-03). A `card_due` item counts as a due only when the start is the real balances; with the budget-left start it is left out, because the card's purchases are already inside the period's spend. A due whose date has passed and is not paid is counted on day 0 (the oldest unpaid charge of each item). The read returns a typed result: a view, or an empty reason (`disabled`, `noStart`, `nothingComing`).
+Estimated amounts (a bill with no fixed amount: mean of its last 3 charges) carry an `estimated` flag for the "≈" in the list.
 
 ### 3.4 Fee type (FR-FEE-01, FR-FEE-08)
 `feeTypeOf(templateEvent, feeText, parentEvent) → FeeType`, pure, in this order:

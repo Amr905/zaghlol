@@ -78,13 +78,15 @@ final forecastRepositoryProvider = FutureProvider<ForecastRepository>((
   );
 }, name: 'forecastRepositoryProvider');
 
-/// The forecast of one currency; null when switched off or when there is no
-/// starting point (no fresh balance and no budget).
-final forecastProvider = FutureProvider.family<ForecastView?, ForecastKey>((
+/// The forecast of one currency, or the typed reason there is none (switched
+/// off, no starting point, nothing coming).
+final forecastProvider = FutureProvider.family<ForecastOutcome, ForecastKey>((
   ref,
   key,
 ) async {
-  if (!ForecastGate.enabled) return null;
+  if (!ForecastGate.enabled) {
+    return const ForecastEmpty(ForecastEmptyReason.disabled);
+  }
   final repo = await ref.watch(forecastRepositoryProvider.future);
   final schedule = await ref.watch(paydayScheduleProvider.future);
   final today = ref.watch(todayProvider);

@@ -58,9 +58,36 @@ class ForecastRepository {
 
   /// The forecast of [currency] from [today] to the end of the current
   /// period (at most 35 days). [accountIds]: the card filter (empty = all).
-  /// Null when there is no starting point at all (no fresh balance and no
-  /// budget in this currency).
-  Future<ForecastView?> load({
+  /// [ForecastEmpty] when there is no starting point (no fresh balance and no
+  /// budget in this currency) or nothing to project.
+  Future<ForecastOutcome> load({
+    required Currency currency,
+    required CivilDate today,
+    required PaydaySchedule schedule,
+    required Money setAside,
+    required Money warnBelow,
+    Set<String> accountIds = const {},
+  }) async {
+    final view = await loadView(
+      currency: currency,
+      today: today,
+      schedule: schedule,
+      setAside: setAside,
+      warnBelow: warnBelow,
+      accountIds: accountIds,
+    );
+    if (view == null) return const ForecastEmpty(ForecastEmptyReason.noStart);
+    final r = view.result;
+    if (r.dueItems.isEmpty &&
+        r.incomeItems.isEmpty &&
+        view.everydayPerDay.isZero) {
+      return const ForecastEmpty(ForecastEmptyReason.nothingComing);
+    }
+    return ForecastReady(view);
+  }
+
+  /// The view itself; null when there is no starting point.
+  Future<ForecastView?> loadView({
     required Currency currency,
     required CivilDate today,
     required PaydaySchedule schedule,
@@ -80,7 +107,14 @@ class ForecastRepository {
       if (start == null) return null;
     }
 
-    final dues = await _dues(today, last, filter);
+    // A card's payment is counted only with a real-balance start: with the
+    // budget-left start the card's purchases are already in the month's spend.
+    final dues = await _dues(
+      today,
+      last,
+      filter,
+      includeCardDue: startSource == ForecastStartSource.balances,
+    );
     final incomes = [
       ...await _salary(currency, today, last, accountIds),
       ...await _certificates(currency, today, last, accountIds),
@@ -176,16 +210,30 @@ class ForecastRepository {
   Future<List<ForecastItem>> _dues(
     CivilDate today,
     CivilDate last,
-    ChartFilter filter,
-  ) async {
-    final listed = await _charts.upcomingDues(today, filter);
-    final paid = await _paidOccurrences(today, last);
+    ChartFilter filter, {
+    required bool includeCardDue,
+  }) async {
+    final listed = await _charts.forecastDues(
+      today,
+      last,
+      filter,
+      includeCardDue: includeCardDue,
+    );
+    if (listed.isEmpty) return const [];
+    var from = today;
+    for (final d in listed) {
+      if (d.date < from) from = d.date;
+    }
+    final paid = await _paidOccurrences(from, last);
+    // The recurring data has no "amount varies" marker (one fixed
+    // `amount_minor` per item), so no due is flagged `estimated` (T-405).
     return [
       for (final d in listed)
-        if (d.date <= last && !paid.contains('${d.itemId}|${d.date.toIso()}'))
+        if (!paid.contains('${d.itemId}|${d.date.toIso()}'))
           ForecastItem(
             id: 'due:${d.itemId}:${d.date.toIso()}',
-            date: d.date,
+            // An overdue unpaid due is still owed: it lands on day 0.
+            date: d.date < today ? today : d.date,
             amount: d.amount,
           ),
     ];

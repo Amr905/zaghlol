@@ -37,12 +37,26 @@ void main() {
   ExpectedSalary? expected;
   List<CertificatePayoutEvent> payouts = [];
 
-  Future<ForecastView?> load({
+  Future<ForecastOutcome> loadOutcome({
     Set<String> accounts = const {},
     Money? setAside,
     Money? warn,
     Currency? currency,
   }) => repo.load(
+    currency: currency ?? egp,
+    today: today,
+    schedule: schedule,
+    setAside: setAside ?? Money.zero(currency ?? egp),
+    warnBelow: warn ?? Money.zero(currency ?? egp),
+    accountIds: accounts,
+  );
+
+  Future<ForecastView?> load({
+    Set<String> accounts = const {},
+    Money? setAside,
+    Money? warn,
+    Currency? currency,
+  }) => repo.loadView(
     currency: currency ?? egp,
     today: today,
     schedule: schedule,
@@ -183,7 +197,22 @@ void main() {
     });
 
     test('no balance and no budget: nothing to start from', () async {
-      expect(await load(), isNull);
+      final o = await loadOutcome();
+      expect(o, isA<ForecastEmpty>());
+      expect((o as ForecastEmpty).reason, ForecastEmptyReason.noStart);
+    });
+
+    test('a start but nothing coming: nothingComing', () async {
+      await balance('a1', 100000);
+      final o = await loadOutcome();
+      expect(o, isA<ForecastEmpty>());
+      expect((o as ForecastEmpty).reason, ForecastEmptyReason.nothingComing);
+    });
+
+    test('a start with a due is ready, not empty', () async {
+      await balance('a1', 100000);
+      await item('b', amount: 1000, next: '2026-11-15');
+      expect(await loadOutcome(), isA<ForecastReady>());
     });
 
     test('hidden, credit and cash-without-balance are not counted', () async {
@@ -271,6 +300,57 @@ void main() {
       await item('theirs', amount: 9000, next: '2026-11-12', acc: 'h');
       final v = (await load())!;
       expect(v.result.dueItems.map((d) => d.id), ['due:mine:2026-11-12']);
+    });
+
+    test('an overdue unpaid due lands on day 0 (T-405)', () async {
+      await balance('a1', 100000);
+      await item('late', amount: 7000, next: '2026-11-03');
+      await item('lastmonth', amount: 3000, next: '2026-10-20');
+      final v = (await load())!;
+      expect(v.result.dueItems.map((d) => d.id).toSet(), {
+        'due:late:2026-11-03',
+        'due:lastmonth:2026-10-20',
+        'due:lastmonth:2026-11-20',
+      });
+      expect(v.result.days[0].date, today);
+      expect(v.result.days[0].dues.minor, 10000);
+      expect(v.result.days[10].dues.minor, 3000); // the 20th, in time
+    });
+
+    test('an overdue due that is paid is not counted', () async {
+      await balance('a1', 100000);
+      await item('late', amount: 7000, next: '2026-11-03');
+      await db
+          .into(db.recurringOccurrences)
+          .insert(
+            RecurringOccurrencesCompanion.insert(
+              itemId: 'late',
+              dueDate: '2026-11-03',
+              paidAt: Value(nowMs),
+            ),
+          );
+      final v = (await load())!;
+      expect(
+        v.result.dueItems.where((d) => d.id.startsWith('due:late')),
+        isEmpty,
+      );
+    });
+
+    test('card due: counted with the balance start (T-405)', () async {
+      await balance('a1', 100000);
+      await item('card', kind: 'card_due', amount: 40000, next: '2026-11-14');
+      final v = (await load())!;
+      expect(v.startSource, ForecastStartSource.balances);
+      expect(v.result.dueItems.map((d) => d.id), ['due:card:2026-11-14']);
+    });
+
+    test('card due: left out with the budget-left start (T-405)', () async {
+      await budget(100000);
+      await item('card', kind: 'card_due', amount: 40000, next: '2026-11-14');
+      await item('bill', amount: 1000, next: '2026-11-15');
+      final v = (await load())!;
+      expect(v.startSource, ForecastStartSource.budgetLeft);
+      expect(v.result.dueItems.map((d) => d.id), ['due:bill:2026-11-15']);
     });
 
     test('card filter keeps the dues of the filtered accounts', () async {
