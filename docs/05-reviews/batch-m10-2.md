@@ -1,3 +1,5 @@
+> Batch M10-2 (branch `batch/2026-12-03-107`). Named M10-2 so it cannot collide with the other lane's batch numbers.
+
 # Batch review — batch 107 (`batch/2026-12-03-107`)
 
 | Field | Value |
