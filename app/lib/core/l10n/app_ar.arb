@@ -14587,5 +14587,847 @@
     "privacyServerItemLlmCat": "اسم المحل لتخمين التصنيف لو وافقت، وإجابتك «صح» أو «مش صح» على التخمين، من غير أي حاجة تدل عليك، وعدّاد التخمينات في الشهر",
     "@privacyServerItemLlmCat": {
       "description": "S · BR-SYNC-03 amendment (D-96); added to the §3.10 list while `llm_categorise` is on"
+    },
+  "homeHeroAfterGoals": "بعد الفواتير والحصّالة · {payday}",
+  "@homeHeroAfterGoals": {
+    "description": "S · payday = home_hero_daysToPayday · replaces the hero support line only while goals set money aside (FR-GOAL-05)",
+    "placeholders": {
+      "payday": {
+        "type": "String"
+      }
     }
+  },
+  "homeStreakTitle": "{count, plural, =1{يوم واحد تحت المسموح} =2{يومين ورا بعض تحت المسموح} few{{n} أيام ورا بعض تحت المسموح} many{{n} يوم ورا بعض تحت المسموح} other{{n} يوم ورا بعض تحت المسموح}}",
+  "@homeStreakTitle": {
+    "description": "T · count:int, n · C-39, BR-STK-01; a streak of 0 shows home_streak_zero",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStreakBest": "رقمك القياسي {n}",
+  "@homeStreakBest": {
+    "description": "C · n = best run in days",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStreakZero": "سلسلة جديدة بتبدأ النهارده",
+  "@homeStreakZero": {
+    "description": "L · neutral, no warning colour (BR-STK-02)"
+  },
+  "homeStreakExplain": "اليوم بيتحسب لما مصاريفك تبقى قد المسموح أو أقل.",
+  "@homeStreakExplain": {
+    "description": "S · info sheet on the card"
+  },
+  "homeStreakDayKeptA11y": "{weekday}: تحت المسموح",
+  "@homeStreakDayKeptA11y": {
+    "description": "A · one per dot",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStreakDayMissedA11y": "{weekday}: فوق المسموح",
+  "@homeStreakDayMissedA11y": {
+    "description": "A · neutral wording, no alarm",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStreakDayOpenA11y": "{weekday}: اليوم لسه شغال",
+  "@homeStreakDayOpenA11y": {
+    "description": "A",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextDueLabel": "{count, plural, =0{جاي عليك: {item} النهارده} =1{جاي عليك: {item} بكرة} =2{جاي عليك: {item} بعد يومين} few{جاي عليك: {item} بعد {n} أيام} many{جاي عليك: {item} بعد {n} يوم} other{جاي عليك: {item} بعد {n} يوم}}",
+  "@homeNextDueLabel": {
+    "description": "L · count:int, n, item · FR-HOME-08, due in 0 to 7 days; opens S-26; the amount is drawn beside it by the UI",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSetupProgress": "{done} من {total}",
+  "@homeSetupProgress": {
+    "description": "C · done, total · C-41 and the Settings row (FR-ONB-13)",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSetupSms": "زغلول بيقرا رسايل البنك",
+  "@homeSetupSms": {
+    "description": "L · Android step"
+  },
+  "homeSetupNotifications": "زغلول بيقرا إشعارات البنوك",
+  "@homeSetupNotifications": {
+    "description": "L · Android step"
+  },
+  "homeSetupShortcuts": "اختصارات زغلول شغّالة",
+  "@homeSetupShortcuts": {
+    "description": "L · iPhone step"
+  },
+  "homeSetupCards": "كروتك اتراجعت",
+  "@homeSetupCards": {
+    "description": "L · both platforms"
+  },
+  "homeSetupLock": "اقفل التطبيق",
+  "@homeSetupLock": {
+    "description": "L · both platforms; the biometric wording stays in home_prompt_appLockTitle"
+  },
+  "homeSetupTurnOn": "شغّل",
+  "@homeSetupTurnOn": {
+    "description": "B · row button for SMS, notifications, shortcuts and app lock"
+  },
+  "homeSetupReview": "راجعها",
+  "@homeSetupReview": {
+    "description": "B · row button for the cards step, opens the account review"
+  },
+  "homeSetupDismissA11y": "اقفل كارت الإعداد",
+  "@homeSetupDismissA11y": {
+    "description": "A · × button, 48 dp"
+  },
+  "homeSetupDismissed": "تقدر تكمّل من الإعدادات",
+  "@homeSetupDismissed": {
+    "description": "N · snackbar after ×, plus common_action_undo (UX-A-13); the card never returns"
+  },
+  "homeSetupDone": "الإعداد خلص ✓",
+  "@homeSetupDone": {
+    "description": "N · shown once, then the card disappears"
+  },
+  "homeGoalQTitle": "بتحوّش لحاجة؟",
+  "@homeGoalQTitle": {
+    "description": "T · FR-ONB-14, shown once and only after the first transactions"
+  },
+  "homeGoalQUmrah": "عمرة",
+  "@homeGoalQUmrah": {
+    "description": "C · chip; opens S-49 with this name and icon filled in"
+  },
+  "homeGoalQPhone": "موبايل",
+  "@homeGoalQPhone": {
+    "description": "C · chip"
+  },
+  "homeGoalQWedding": "جواز",
+  "@homeGoalQWedding": {
+    "description": "C · chip"
+  },
+  "homeGoalQEmergency": "طوارئ",
+  "@homeGoalQEmergency": {
+    "description": "C · chip"
+  },
+  "homeGoalQOther": "حاجة تانية",
+  "@homeGoalQOther": {
+    "description": "C · chip; opens S-49 with an empty name"
+  },
+  "homeGoalQDismissA11y": "اقفل السؤال",
+  "@homeGoalQDismissA11y": {
+    "description": "A · × button; dismissing is for good"
+  },
+  "homeMascotProudStreak": "{count, plural, =1{يوم نضيف! عاش يا كبير 👏} =2{يومين نضاف ورا بعض! عاش يا كبير 👏} few{{n} أيام نضاف ورا بعض! عاش يا كبير 👏} many{{n} يوم نضاف ورا بعض! عاش يا كبير 👏} other{{n} يوم نضاف ورا بعض! عاش يا كبير 👏}}",
+  "@homeMascotProudStreak": {
+    "description": "M · count:int, n · Rive proud; BR-STK-01 milestones at 7, 14 and 30 days (UX-A-10), once each; no mascot line for a broken streak",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalsTitle": "الحصّالة",
+  "@moneyGoalsTitle": {
+    "description": "T · also the block title on S-40"
+  },
+  "moneyGoalsTotal": "محوّش لحد دلوقتي",
+  "@moneyGoalsTotal": {
+    "description": "L · one figure per currency or unit, never summed (FR-GOAL-06)"
+  },
+  "moneyGoalsPerPayday": "{amount} كل قبض",
+  "@moneyGoalsPerPayday": {
+    "description": "L · planned set-aside per payday",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalsItemOf": "{saved} من {target}",
+  "@moneyGoalsItemOf": {
+    "description": "L · C-37",
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalsItemLeft": "{count, plural, =1{فاضل شهر · {monthly} في الشهر} =2{فاضل شهرين · {monthly} في الشهر} few{فاضل {n} شهور · {monthly} في الشهر} many{فاضل {n} شهر · {monthly} في الشهر} other{فاضل {n} شهر · {monthly} في الشهر}}",
+  "@moneyGoalsItemLeft": {
+    "description": "L · count:int, n, monthly · BR-GOAL-02, needed per month",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "monthly": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalsItemCatchUp": "زوّد {monthly} في الشهر وتلحق ميعادك",
+  "@moneyGoalsItemCatchUp": {
+    "description": "S · the one catch-up suggestion (FR-GOAL-04)",
+    "placeholders": {
+      "monthly": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalsStatusOnTrack": "ماشي تمام",
+  "@moneyGoalsStatusOnTrack": {
+    "description": "C · mint chip"
+  },
+  "moneyGoalsStatusBehind": "متأخر شوية",
+  "@moneyGoalsStatusBehind": {
+    "description": "C · warning chip, never red"
+  },
+  "moneyGoalsStatusReached": "اتقفل",
+  "@moneyGoalsStatusReached": {
+    "description": "C"
+  },
+  "moneyGoalsStatusDatePassed": "الميعاد عدّى",
+  "@moneyGoalsStatusDatePassed": {
+    "description": "C · neutral chip (EC-76)"
+  },
+  "moneyGoalsGoldNote": "الهدف بالجرام، مش بالجنيه",
+  "@moneyGoalsGoldNote": {
+    "description": "S · gold-gram goals"
+  },
+  "moneyGoalsFooter": "اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه.",
+  "@moneyGoalsFooter": {
+    "description": "S · shown while any goal sets money aside (FR-GOAL-05)"
+  },
+  "moneyGoalsEmptyTitle": "بتحوّش لإيه؟",
+  "@moneyGoalsEmptyTitle": {
+    "description": "T · C-28 empty state"
+  },
+  "moneyGoalsEmptyBody": "اعمل هدف وزغلول يحسبلك تحط كام كل قبض.",
+  "@moneyGoalsEmptyBody": {
+    "description": "S"
+  },
+  "moneyGoalsNew": "هدف جديد",
+  "@moneyGoalsNew": {
+    "description": "B · also the S-49 sheet title in add mode"
+  },
+  "moneyGoalDetailNeeded": "محتاج كل قبض",
+  "@moneyGoalDetailNeeded": {
+    "description": "L · BR-GOAL-02"
+  },
+  "moneyGoalDetailPlanned": "إنت مخطط",
+  "@moneyGoalDetailPlanned": {
+    "description": "L · the planned contribution"
+  },
+  "moneyGoalDetailReserve": "اخصمه من المسموح اليومي",
+  "@moneyGoalDetailReserve": {
+    "description": "L · switch (FR-GOAL-05); same label on S-49"
+  },
+  "moneyGoalDetailAdd": "حط في الحصّالة",
+  "@moneyGoalDetailAdd": {
+    "description": "B · opens the put-aside sheet (C-17)"
+  },
+  "moneyGoalDetailTakeOut": "اسحب",
+  "@moneyGoalDetailTakeOut": {
+    "description": "B"
+  },
+  "moneyGoalDetailPickTxn": "اختار حركة",
+  "@moneyGoalDetailPickTxn": {
+    "description": "B · inside the put-aside sheet (FR-GOAL-02b)"
+  },
+  "moneyGoalDetailAdded": "اتضاف على {goal}",
+  "@moneyGoalDetailAdded": {
+    "description": "N · goal · snackbar plus common_action_undo",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalDetailTooMuch": "المبلغ أكبر من اللي في الهدف.",
+  "@moneyGoalDetailTooMuch": {
+    "description": "S · take-out validation (BR-GOAL-04)"
+  },
+  "moneyGoalDetailHistoryEmpty": "لسه مفيش حاجة. حط أول مبلغ.",
+  "@moneyGoalDetailHistoryEmpty": {
+    "description": "S · empty history"
+  },
+  "moneyGoalDetailLinked": "ماشي مع رصيد {account}",
+  "@moneyGoalDetailLinked": {
+    "description": "L · account · goal linked to an account (FR-GOAL-03); manual add and take-out are hidden",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalDetailMoveDate": "غيّر الميعاد",
+  "@moneyGoalDetailMoveDate": {
+    "description": "B · when the date has passed (EC-76); no alarm"
+  },
+  "moneyGoalFormName": "الاسم",
+  "@moneyGoalFormName": {
+    "description": "L · 1–30 characters"
+  },
+  "moneyGoalFormTarget": "الهدف",
+  "@moneyGoalFormTarget": {
+    "description": "L"
+  },
+  "moneyGoalFormBy": "لحد إمتى؟ (اختياري)",
+  "@moneyGoalFormBy": {
+    "description": "L"
+  },
+  "moneyGoalFormPerPayday": "كل قبض (اختياري)",
+  "@moneyGoalFormPerPayday": {
+    "description": "L"
+  },
+  "moneyGoalFormTypeAmount": "مبلغ",
+  "@moneyGoalFormTypeAmount": {
+    "description": "C · segment (C-35)"
+  },
+  "moneyGoalFormTypeGold": "جرامات دهب",
+  "@moneyGoalFormTypeGold": {
+    "description": "C · segment plus common_gold_badge"
+  },
+  "moneyGoalFormSuggest": "{amount} توصّلك في ميعادك",
+  "@moneyGoalFormSuggest": {
+    "description": "L · suggestion chip, fills the planned amount",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalFormCurrencyLocked": "الهدف ده فيه فلوس بـ {currency} بالفعل.",
+  "@moneyGoalFormCurrencyLocked": {
+    "description": "S · currency · blocks a currency change once entries exist",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalFormDeleteTitle": "تمسح الهدف؟",
+  "@moneyGoalFormDeleteTitle": {
+    "description": "T · C-18"
+  },
+  "moneyGoalFormDeleteBody": "هتتمسح الإضافات اللي سجلتها. الحركات نفسها هتفضل.",
+  "@moneyGoalFormDeleteBody": {
+    "description": "S"
+  },
+  "mascotGoalOnTrack": "{count, plural, =1{ماشي بالمسطرة! {goal} فاضلها قبض واحد بس وتتقفل.} =2{ماشي بالمسطرة! {goal} فاضلها قبضين بس وتتقفل.} few{ماشي بالمسطرة! {goal} فاضلها {n} قبضات بس وتتقفل.} many{ماشي بالمسطرة! {goal} فاضلها {n} قبض بس وتتقفل.} other{ماشي بالمسطرة! {goal} فاضلها {n} قبض بس وتتقفل.}}",
+  "@mascotGoalOnTrack": {
+    "description": "M · count:int, n, goal · Rive proud",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mascotGoalMilestone": "وصلت {percent} من {goal}! كمّل يا بطل 👏",
+  "@mascotGoalMilestone": {
+    "description": "M · Rive proud · 25, 50 and 75 %, once per milestone",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "mascotGoalReached": "{goal} اتقفل! مبروك يا كبير 🎉",
+  "@mascotGoalReached": {
+    "description": "M · Rive saved · 100 %, once per goal",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "mascotGoalBehind": "{goal} محتاج زقة صغيرة: {amount} زيادة كل قبض.",
+  "@mascotGoalBehind": {
+    "description": "M · Rive tourGuide · BR-GOAL-02 turns \"behind\", at most once per month per goal; calm, no emoji",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsForecastTitle": "الأيام الجاية",
+  "@insightsForecastTitle": {
+    "description": "T · also the title of the \"tight day\" notification"
+  },
+  "insightsForecastChartTitle": "فلوسك المتوقعة كل يوم",
+  "@insightsForecastChartTitle": {
+    "description": "L · C-38"
+  },
+  "insightsForecastEstimate": "≈ تقدير",
+  "@insightsForecastEstimate": {
+    "description": "C · badge on the chart and every figure"
+  },
+  "insightsForecastLow": "أقل يوم: {date} · هيفضل معاك ≈ {amount}",
+  "@insightsForecastLow": {
+    "description": "S · date, amount · FR-FCST-03; also bold on the bar, not colour alone",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsForecastUpcoming": "اللي جاي",
+  "@insightsForecastUpcoming": {
+    "description": "L · list of dues (FR-FCST-04)"
+  },
+  "insightsForecastItemAverage": "متوسط آخر {months}",
+  "@insightsForecastItemAverage": {
+    "description": "L · months = chat_unit_months · the everyday-spending row (BR-FCST-02)",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsForecastStartBalance": "الحسبة بادئة من رصيدك المعروف ({when}).",
+  "@insightsForecastStartBalance": {
+    "description": "S · when · FR-FCST-05",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsForecastStartBudget": "الحسبة بادئة من اللي فاضل في ميزانيتك.",
+  "@insightsForecastStartBudget": {
+    "description": "S · FR-FCST-05 fallback"
+  },
+  "insightsForecastDisclaimer": "هذه أرقام تقديرية وليست رصيدًا فعليًا.",
+  "@insightsForecastDisclaimer": {
+    "description": "S · **simple standard Arabic** · FR-FCST-06"
+  },
+  "insightsForecastEmpty": "قولي ميعاد القبض وأوريك الأيام الجاية.",
+  "@insightsForecastEmpty": {
+    "description": "S · C-28 empty state, button common_action_continue"
+  },
+  "insightsForecastEarly": "الحسبة هتبقى أدق بعد أسبوعين.",
+  "@insightsForecastEarly": {
+    "description": "S · EC-77/A-75"
+  },
+  "insightsForecastBarA11y": "{date}: ≈ {amount}",
+  "@insightsForecastBarA11y": {
+    "description": "A · one per bar; hidden amounts read common_* hidden text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsForecastBarLowA11y": "{date}: ≈ {amount}، أضيق يوم",
+  "@insightsForecastBarLowA11y": {
+    "description": "A · the low bar",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mascotForecastLow": "يوم {date} عليه {item} و{item2} مع بعض. خليك خفيف يومين قبلها.",
+  "@mascotForecastLow": {
+    "description": "M · Rive shocked with calm copy · FR-FCST-03; one warning per month per low day; no emoji",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "item2": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsFeesTitle": "رادار الرسوم",
+  "@insightsFeesTitle": {
+    "description": "T"
+  },
+  "insightsFeesTotal": "رسوم دفعتها الشهر ده",
+  "@insightsFeesTotal": {
+    "description": "L · per currency (BR-FEE-03)"
+  },
+  "insightsFeesDeltaMore": "{amount} أكتر من {month}",
+  "@insightsFeesDeltaMore": {
+    "description": "L · amount, month · against the previous month, named per D-82",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsFeesDeltaLess": "{amount} أقل من {month}",
+  "@insightsFeesDeltaLess": {
+    "description": "L · amount, month",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsFeesCount": "{count, plural, =1{حركة واحدة} =2{حركتين} few{{n} حركات} many{{n} حركة} other{{n} حركة}}",
+  "@insightsFeesCount": {
+    "description": "C · count:int, n · per fee type",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsFeesSection": "راحوا فين؟",
+  "@insightsFeesSection": {
+    "description": "L"
+  },
+  "insightsFeesTypeFx": "فرق عملة على مشتريات بره",
+  "@insightsFeesTypeFx": {
+    "description": "L · FR-FEE-01"
+  },
+  "insightsFeesTypeAtm": "سحب من ATM بنك تاني",
+  "@insightsFeesTypeAtm": {
+    "description": "L"
+  },
+  "insightsFeesTypeTransfer": "رسوم تحويل",
+  "@insightsFeesTypeTransfer": {
+    "description": "L"
+  },
+  "insightsFeesTypeWallet": "سحب كاش من المحفظة",
+  "@insightsFeesTypeWallet": {
+    "description": "L"
+  },
+  "insightsFeesTypeCard": "مصاريف كارت أو حساب",
+  "@insightsFeesTypeCard": {
+    "description": "L"
+  },
+  "insightsFeesTypeLate": "غرامة تأخير",
+  "@insightsFeesTypeLate": {
+    "description": "L"
+  },
+  "insightsFeesTypeOther": "رسوم تانية",
+  "@insightsFeesTypeOther": {
+    "description": "L"
+  },
+  "insightsFeesFooter": "زغلول بيلقط الرسوم من نفس رسايل البنك اللي بيقراها. بيانات الرسوم بتفضل على موبايلك.",
+  "@insightsFeesFooter": {
+    "description": "S · limited to financial data (tone gate 4)"
+  },
+  "insightsFeesCounted": "بنحسب بس الرسوم المكتوبة في الرسالة أو اللي إنت علّمتها.",
+  "@insightsFeesCounted": {
+    "description": "S · FR-FEE-05"
+  },
+  "insightsFeesEmpty": "مفيش رسوم الشهر ده. عاش!",
+  "@insightsFeesEmpty": {
+    "description": "S · C-28 empty state"
+  },
+  "transactionsDetailFeeLine": "رسوم: {amount} · {feeType}",
+  "@transactionsDetailFeeLine": {
+    "description": "L · amount, feeType · S-12",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "feeType": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsDetailFeeIncluded": "محسوبة جوه المبلغ",
+  "@transactionsDetailFeeIncluded": {
+    "description": "L · BR-FEE-02"
+  },
+  "transactionsDetailFeeSeparate": "اتخصمت لوحدها",
+  "@transactionsDetailFeeSeparate": {
+    "description": "L · BR-FEE-02"
+  },
+  "transactionsDetailFeeMark": "دي رسوم",
+  "@transactionsDetailFeeMark": {
+    "description": "L · text button (FR-FEE-04)"
+  },
+  "transactionsDetailFeeUnmark": "مش رسوم",
+  "@transactionsDetailFeeUnmark": {
+    "description": "L · text button"
+  },
+  "mascotFeesAtm": "{count, plural, =1{سحبة واحدة من ماكينة بنك تاني كلّفتك {amount}. اسحب من ماكينة بنكك وتوفّرها.} =2{سحبتين من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} few{{n} سحبات من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} many{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} other{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.}}",
+  "@mascotFeesAtm": {
+    "description": "M · count:int, n, amount · Rive detective · FR-FEE-03; no emoji",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mascotFeesFx": "مشترياتك بره كلّفتك {amount} فرق عملة الشهر ده.",
+  "@mascotFeesFx": {
+    "description": "M · amount · Rive detective · FR-FEE-03",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapTitle": "حصاد {month}",
+  "@insightsRecapTitle": {
+    "description": "T · month",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapProgress": "{n} من {total}",
+  "@insightsRecapProgress": {
+    "description": "C · n, total · story progress",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapSavedLabel": "وفّرت من دخلك",
+  "@insightsRecapSavedLabel": {
+    "description": "L · under the big percent"
+  },
+  "insightsRecapSavedBest": "أحسن شهر ليك من ساعة ما بدأنا.",
+  "@insightsRecapSavedBest": {
+    "description": "S"
+  },
+  "insightsRecapMerchant": "أكتر مكان روحته · {visits}",
+  "@insightsRecapMerchant": {
+    "description": "L · visits = common_unit_visits",
+    "placeholders": {
+      "visits": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapQuietDay": "أهدى يوم في الأسبوع · ولا جنيه",
+  "@insightsRecapQuietDay": {
+    "description": "S"
+  },
+  "insightsRecapCategoryDown": "{category} نزل {percent} عن {month}",
+  "@insightsRecapCategoryDown": {
+    "description": "L · category, percent, month",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapCategoryUp": "{category} زاد {percent} عن {month}",
+  "@insightsRecapCategoryUp": {
+    "description": "L · neutral tone, no warning",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapGoals": "حطيت {amount} في الحصّالة",
+  "@insightsRecapGoals": {
+    "description": "L · amount",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapShare": "شارك الحصاد",
+  "@insightsRecapShare": {
+    "description": "B · opens S-73"
+  },
+  "insightsRecapShareNote": "المبالغ مستخبية في الصورة. النِسب بس اللي بتظهر.",
+  "@insightsRecapShareNote": {
+    "description": "S · FR-RCP-03"
+  },
+  "insightsRecapCloseA11y": "اقفل الحصاد",
+  "@insightsRecapCloseA11y": {
+    "description": "A · 48 dp"
+  },
+  "insightsRecapNextA11y": "الكارت اللي بعده",
+  "@insightsRecapNextA11y": {
+    "description": "A · right tap zone in LTR, left in RTL (follows the reading direction)"
+  },
+  "insightsRecapPrevA11y": "الكارت اللي قبله",
+  "@insightsRecapPrevA11y": {
+    "description": "A"
+  },
+  "mascotRecapGood": "شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟",
+  "@mascotRecapGood": {
+    "description": "M · Rive proud · FR-RCP-05, good month; no emoji"
+  },
+  "mascotRecapHard": "شهر تقيل وعدّى. نبدأ الجديد على نضافة؟",
+  "@mascotRecapHard": {
+    "description": "M · Rive tourGuide · FR-RCP-05, hard month; encouraging, never shaming"
+  },
+  "notificationsSettingsGoals": "الحصّالة",
+  "@notificationsSettingsGoals": {
+    "description": "L · switch, S-70 · milestone and falling behind"
+  },
+  "notificationsSettingsTightDays": "الأيام الضيقة",
+  "@notificationsSettingsTightDays": {
+    "description": "L · switch"
+  },
+  "notificationsSettingsTightBelow": "نبّهني لو نزلت عن",
+  "@notificationsSettingsTightBelow": {
+    "description": "L · amount field beside the switch, default 0 (FR-FCST-03)"
+  },
+  "notificationsSettingsRecap": "حصاد الشهر",
+  "@notificationsSettingsRecap": {
+    "description": "L · switch"
+  },
+  "notificationsAlertGoalMilestone": "وصلت {percent} من {goal}",
+  "@notificationsAlertGoalMilestone": {
+    "description": "N · percent, goal",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsAlertGoalMilestoneHidden": "وصلت لنسبة جديدة في هدف من الحصّالة.",
+  "@notificationsAlertGoalMilestoneHidden": {
+    "description": "N · hidden variant, no goal name"
+  },
+  "notificationsAlertGoalBehind": "{goal} محتاج زقة صغيرة. افتح الحصّالة.",
+  "@notificationsAlertGoalBehind": {
+    "description": "N · goal · FR-NTF-04 \"falling behind\"; new line, not in the draft",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsAlertGoalBehindHidden": "في هدف محتاج زقة صغيرة. افتح الحصّالة.",
+  "@notificationsAlertGoalBehindHidden": {
+    "description": "N · hidden variant"
+  },
+  "notificationsAlertTightDay": "بكرة يوم ضيق شوية. افتح «الأيام الجاية».",
+  "@notificationsAlertTightDay": {
+    "description": "N · evening before, outside quiet hours (UX-A-11); no amount, so no hidden variant"
+  },
+  "notificationsAlertRecapReady": "حصاد {month} جاهز",
+  "@notificationsAlertRecapReady": {
+    "description": "N · month · first morning of the new month",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrefsShowStreak": "ورّيني السلسلة في الرئيسية",
+  "@settingsPrefsShowStreak": {
+    "description": "L · switch, S-72 (FR-HOME-07)"
+  },
+  "chatChipsGoal": "فاضلي كام على {goal}؟",
+  "@chatChipsGoal": {
+    "description": "L · goal · S-50 suggestion chip (FR-CHAT-06); shown only when a goal exists",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChipsFees": "دفعت رسوم كام الشهر ده؟",
+  "@chatChipsFees": {
+    "description": "S · chip"
+  },
+  "chatChipsTight": "أنهي يوم أضيق قبل القبض؟",
+  "@chatChipsTight": {
+    "description": "S · chip; the answer is marked \"≈\""
+  }
 }
