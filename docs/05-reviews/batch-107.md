@@ -144,3 +144,11 @@ Nothing found. `flutter gen-l10n` gives no diff, and the l10n tests pass.
 
 ## Follow-ups to file
 m-1…m-11 and n-1…n-8 above (owners as listed). M-1 goes to the fix round.
+
+## Lead delta check (fix round, 2026-12-03)
+Fix branch `fix/batch-107` (`7592a391`), merged into the batch. 2 files, +48.
+- **M-1 (T-388 + Lead glue `38b235eb`), fixed.** `readSetAside` (`goals_providers.dart`) now also watches `cycleDataVersionProvider` (1 line), so every reader of the set-aside, the forecast included, re-reads when transactions change. New test `forecastSetAsideProvider follows a transaction soft-delete` (`goals_repository_test.dart`): 130.00 → soft-delete + cycle bump, no manual invalidation → 200.00; USD reads 0. The fix agent reports it fails without the line (`Expected: <20000> Actual: <13000>`); the Lead read the diff and ran `test/features/goals` on the merged batch (passes).
+
+**Verdict after the fix round: T-388 APPROVED.** All tasks approved. T-400 (C1): Lead spot-check — 135 keys per ARB file, generated files consistent (reviewer's `gen-l10n` gave no diff), l10n parity and no-«دورة» tests green.
+
+Follow-ups filed: FU-490…FU-495 (`docs/implementation-status.md`).
