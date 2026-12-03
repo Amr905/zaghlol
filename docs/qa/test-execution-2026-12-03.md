@@ -62,3 +62,7 @@ E2E-03 (an SMS that arrives while the app is force-stopped is saved at the next 
 - Live backend LLM endpoints (attestation, quota, spend cap) were not called; only unit tests ran.
 - iOS was not run (CI only).
 - Converted income/transfer details (FU-467: the detail screen shows original and rate only for purchases) are a known follow-up, not re-reported.
+
+## After the fixes (`batch/2026-12-03-qa`)
+
+`device-flows` run 47019643127 on the batch branch: E2E-04 passes, and the device-flows Type step saves and shows the row on Home (BUG-028 fixed on the device). The two checks behind BUG-029 and BUG-030 fail again, so both are real and still open. The rest of the run matches `main`.

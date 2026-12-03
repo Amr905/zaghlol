@@ -29,9 +29,9 @@ Every bug below was reproduced or read directly in the code during this audit. N
 | BUG-025 | MEDIUM (FIXED, QA batch 3 Dec) | `backend-ci` is red on `main` since batch 100: a seed test still expects 16 categories | T-374, CLAUDE.md §6 (batch merge) |
 | BUG-026 | MEDIUM (FIXED, QA batch 3 Dec) | "Not mine" accounts still count in subscriptions, instalments, bills due, Home upcoming dues and net worth | T-373, D-100 (2) |
 | BUG-027 | MEDIUM (FIXED, QA batch 3 Dec) | A EUR, SAR, GBP or KWD purchase on an EGP card never gets a daily-rate estimate, though the app holds the rates | D-97, T-309, T-376 |
-| BUG-028 | HIGH (FIXED, QA batch 3 Dec; device re-check pending) | Saving a new expense with a category leaves the editor open; the row is saved but Home never shows it (emulator, twice) | FR-TXN-01 (manual add), T-295, E2E-04 |
-| BUG-029 | LOW | On a 320 × 640 dp screen the floating Add button covers Home content at rest (emulator, once) | T-237 device check, FAB-mockup |
-| BUG-030 | LOW | Review screen: "Show original" no longer reveals the SMS text (emulator, once) | FR-REV (original SMS on review cards, batch 30) |
+| BUG-028 | HIGH (FIXED, QA batch 3 Dec; confirmed on the emulator) | Saving a new expense with a category leaves the editor open; the row is saved but Home never shows it (emulator, twice) | FR-TXN-01 (manual add), T-295, E2E-04 |
+| BUG-029 | LOW | On a 320 × 640 dp screen the floating Add button covers Home content at rest (emulator, twice) | T-237 device check, FAB-mockup |
+| BUG-030 | LOW | Review screen: "Show original" no longer reveals the SMS text (emulator, twice) | FR-REV (original SMS on review cards, batch 30) |
 
 BUG-015…018 were found on the emulator in a second session (19 Nov, evening). BUG-023…030 were found in QA round 3 (3 Dec, `main` @ `f5635068`) by independent tests in `*/test/qa/` and the `device-flows` emulator run 47006313414. No CRITICAL bug was found. That statement covers only what was tested: see `release-readiness.md` for what was not.
 
@@ -273,6 +273,7 @@ BUG-015…018 were found on the emulator in a second session (19 Nov, evening). 
 - **Likely root cause (hypothesis, not proven):** since T-295 the editor calls `navigator.pop` only after `await savedToastBudgetLine(...)`. That function awaits `budgetScreenDataProvider.future`. If that provider (or one it watches, such as `paydayScheduleProvider`) throws on a fresh install, Riverpod 3's default automatic retry keeps it loading for minutes, the future does not complete, and the editor never pops. That's the same pattern as BUG-015. Unit and widget tests run with `retry` switched off, which would explain why they pass.
 - **Recommended fix:** pop first, then compute the budget line and show the toast (or bound the wait with a short timeout). Then check the providers on this path for errors on a fresh install, and decide retry per provider (the BUG-015 sweep).
 - **Fix (QA batch, 3 Dec):** the editor closes as soon as the row is saved; the budget line is looked up afterwards, with an 800 ms limit (`savedToastBudgetWait`), and the toast shows without it when it is late. Widget test `BUG-028: Save closes the editor at once …` fails with the old order. The device cause is not proven; the branch's `device-flows` run is the check.
+- **Device check (3 Dec):** `device-flows` run 47019643127 on `batch/2026-12-03-qa`: E2E-04 passes and the device-flows Type step reaches `04-home-with-row` (both failed on `main`).
 
 ## BUG-029 — Add button covers Home content on a small screen
 
@@ -280,6 +281,7 @@ BUG-015…018 were found on the emulator in a second session (19 Nov, evening). 
 - **Evidence:** `sms_device_cash_test.dart`: `CASH_DEVICE HOME content under Add: 1` on a 320 × 640 dp screen (Add at `LTRB(129, 547, 191, 609)`). The check passed on 26 Nov.
 - **Likely cause:** Home has grown since 26 Nov (the automatic-category discovery card, T-362, and the payday title, T-305), and the bottom padding that keeps the last item clear of the floating Add button no longer covers it at rest.
 - **Next step:** open the job's screenshot `cash-02-zaghlol-add-vs-send` (artifact `device-flows-android-api34-scenario`), which the QA workspace could not download.
+- **Re-check (3 Dec):** failed again in `device-flows` run 47019643127 on `batch/2026-12-03-qa` (the QA fixes don't touch this area), so it is not flakiness. Still open. Possibly the same cause for BUG-029 and BUG-030: content scrolled to the bottom edge sits under the floating Add button and bottom bar, so a tap there lands on the button (the review card's widget itself has not changed since 26 Nov). The screenshots `cash-02-…` and `sms-03-review` (artifacts `…-scenario`, `…-flows`) will settle it.
 
 ## BUG-030 — "Show original" on a review card does not show the SMS
 
@@ -288,6 +290,7 @@ BUG-015…018 were found on the emulator in a second session (19 Nov, evening). 
 - **Next step:** look at screenshot `sms-03-review` and the review card changes since 26 Nov (T-357 counterparty kind, T-361 AI chip and Right/Wrong controls on rows).
 
 ---
+- **Re-check (3 Dec):** failed again in `device-flows` run 47019643127 on `batch/2026-12-03-qa` (the QA fixes don't touch this area), so it is not flakiness. Still open. Possibly the same cause for BUG-029 and BUG-030: content scrolled to the bottom edge sits under the floating Add button and bottom bar, so a tap there lands on the button (the review card's widget itself has not changed since 26 Nov). The screenshots `cash-02-…` and `sms-03-review` (artifacts `…-scenario`, `…-flows`) will settle it.
 
 ## Not bugs: expectations I withdrew
 
