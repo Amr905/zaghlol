@@ -68,6 +68,7 @@ final goalsRepositoryProvider = FutureProvider<GoalsRepository>((ref) async {
 /// change.
 Future<Map<Currency, Money>> readSetAside(Ref ref, Cycle cycle) async {
   ref.watch(goalsDataVersionProvider);
+  ref.watch(cycleDataVersionProvider);
   final repo = await ref.watch(goalsRepositoryProvider.future);
   return repo.setAsideByCurrency(cycle);
 }
