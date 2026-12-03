@@ -156,6 +156,11 @@ CREATE TABLE transactions (
   amount_estimated INTEGER NOT NULL DEFAULT 0
     CHECK (amount_estimated IN (0, 1) AND (amount_estimated = 0
       OR (original_amount_minor IS NOT NULL AND fx_rate_e9 IS NOT NULL))),
+  -- T-381 (v9, D-104; added by ALTER TABLE, so last): the kind of a `fee`
+  -- row. Only fee rows carry one (a code rule: an added column can't get a
+  -- table CHECK without a rebuild).
+  fee_type TEXT
+    CHECK (fee_type IS NULL OR fee_type IN ('fx', 'atm', 'transfer', 'wallet', 'card', 'late', 'other')),
   CHECK ((original_amount_minor IS NULL) = (original_currency IS NULL))
 ) AS TransactionRow;
 

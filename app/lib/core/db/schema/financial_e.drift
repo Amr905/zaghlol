@@ -1,0 +1,123 @@
+import 'financial.drift';
+import 'financial_c.drift';
+
+-- T-381: schema v9, PLAN-AHEAD (D-102, D-104, D-105, D-106; plan-ahead.md
+-- §2; design note in docs/04-tasks/tasks/T-381.md). Savings goals and their
+-- entries, fees stated inside a transaction's amount, closed streak days and
+-- monthly recaps. All of it is the user's data: in the encrypted database,
+-- carried by backups (FR-GOAL-09, FR-BAK-06), emptied by "Delete everything",
+-- never sent anywhere.
+--
+-- CHECK style as financial_c.drift: every INTEGER column is
+-- `typeof(x) = 'integer'` (or an IN (0, 1) flag), amounts lie within
+-- ±(2^53 − 1), currency codes are three uppercase ASCII letters, text with a
+-- form or length CHECK refuses NUL (tested on the bytes), civil dates are
+-- real dates (`date(x) IS x`). Times are epoch milliseconds (UTC).
+-- Gold amounts are integer milligrams.
+
+-- FR-GOAL-01…05. A money goal has a currency and no karat; a gold goal a
+-- karat and no currency. target_minor and planned_minor are in the goal's
+-- unit: minor units of `currency`, or milligrams of gold. `reserve` = "take
+-- it out of my daily limit" (FR-GOAL-05). Names are unique among active
+-- goals in code.
+CREATE TABLE goals (
+  id TEXT NOT NULL PRIMARY KEY
+    CHECK (length(id) BETWEEN 1 AND 64 AND instr(CAST(id AS BLOB), x'00') = 0),
+  name TEXT NOT NULL
+    CHECK (length(name) BETWEEN 1 AND 30
+      AND name NOT GLOB ('*[' || char(1) || '-' || char(31) || char(127) || '-' || char(159) || ']*')
+      AND instr(CAST(name AS BLOB), x'00') = 0),
+  icon TEXT NOT NULL
+    CHECK (length(icon) BETWEEN 1 AND 32 AND icon NOT GLOB '*[^a-z0-9_]*'
+      AND instr(CAST(icon AS BLOB), x'00') = 0),
+  unit TEXT NOT NULL CHECK (unit IN ('money', 'gold')),
+  currency TEXT
+    CHECK (currency IS NULL OR (currency GLOB '[A-Z][A-Z][A-Z]' AND instr(CAST(currency AS BLOB), x'00') = 0)),
+  karat INTEGER
+    CHECK (karat IS NULL OR (typeof(karat) = 'integer' AND karat IN (18, 21, 24))),
+  target_minor INTEGER
+    CHECK (target_minor IS NULL OR (typeof(target_minor) = 'integer'
+      AND target_minor BETWEEN 1 AND 9007199254740991)),
+  target_date TEXT CHECK (target_date IS NULL OR date(target_date) IS target_date),
+  planned_minor INTEGER NOT NULL DEFAULT 0
+    CHECK (typeof(planned_minor) = 'integer' AND planned_minor BETWEEN 0 AND 9007199254740991),
+  reserve INTEGER NOT NULL DEFAULT 1 CHECK (reserve IN (0, 1)),
+  linked_account_id TEXT REFERENCES accounts(id) ON DELETE SET NULL,
+  status TEXT NOT NULL CHECK (status IN ('active', 'reached', 'archived')),
+  sort_order INTEGER NOT NULL DEFAULT 0
+    CHECK (typeof(sort_order) = 'integer' AND sort_order BETWEEN 0 AND 1000000),
+  reached_at INTEGER CHECK (reached_at IS NULL OR typeof(reached_at) = 'integer'),
+  created_at INTEGER NOT NULL CHECK (typeof(created_at) = 'integer'),
+  updated_at INTEGER NOT NULL CHECK (typeof(updated_at) = 'integer'),
+  CHECK ((unit = 'money' AND currency IS NOT NULL AND karat IS NULL)
+    OR (unit = 'gold' AND currency IS NULL AND karat IS NOT NULL)),
+  CHECK (status <> 'reached' OR reached_at IS NOT NULL)
+) AS GoalRow;
+
+-- FR-GOAL-06…08. amount_minor is in the goal's unit and always positive;
+-- the sign comes from `kind` (withdraw subtracts). A `txn` entry names its
+-- transaction and goes with it (EC-75); a transaction counts once per goal.
+-- asset_id: for gold goals, the holding the grams came from.
+CREATE TABLE goal_entries (
+  id TEXT NOT NULL PRIMARY KEY
+    CHECK (length(id) BETWEEN 1 AND 64 AND instr(CAST(id AS BLOB), x'00') = 0),
+  goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('manual', 'txn', 'withdraw')),
+  amount_minor INTEGER NOT NULL
+    CHECK (typeof(amount_minor) = 'integer' AND amount_minor BETWEEN 1 AND 9007199254740991),
+  txn_id TEXT REFERENCES transactions(id) ON DELETE CASCADE,
+  asset_id TEXT REFERENCES assets(id) ON DELETE SET NULL,
+  entry_date TEXT NOT NULL CHECK (date(entry_date) IS entry_date),
+  note TEXT
+    CHECK (note IS NULL OR (length(note) BETWEEN 1 AND 200 AND instr(CAST(note AS BLOB), x'00') = 0)),
+  created_at INTEGER NOT NULL CHECK (typeof(created_at) = 'integer'),
+  CHECK ((kind = 'txn') = (txn_id IS NOT NULL)),
+  UNIQUE (goal_id, txn_id)
+) AS GoalEntryRow;
+
+CREATE INDEX ix_goal_entries_goal_date ON goal_entries (goal_id, entry_date);
+CREATE INDEX ix_goal_entries_txn ON goal_entries (txn_id) WHERE txn_id IS NOT NULL;
+
+-- BR-FEE-02: a fee the message says is inside the transaction's own amount.
+-- Never a second transaction (spend would count it twice) and read by no
+-- spend query; the fees radar adds it to the `fee` rows.
+CREATE TABLE fee_notes (
+  txn_id TEXT NOT NULL PRIMARY KEY REFERENCES transactions(id) ON DELETE CASCADE,
+  fee_minor INTEGER NOT NULL
+    CHECK (typeof(fee_minor) = 'integer' AND fee_minor BETWEEN 1 AND 9007199254740991),
+  currency TEXT NOT NULL
+    CHECK (currency GLOB '[A-Z][A-Z][A-Z]' AND instr(CAST(currency AS BLOB), x'00') = 0),
+  fee_type TEXT NOT NULL
+    CHECK (fee_type IN ('fx', 'atm', 'transfer', 'wallet', 'card', 'late', 'other'))
+) AS FeeNoteRow;
+
+-- BR-STK-01/02: one closed day per currency. limit_minor is the daily limit
+-- Home showed that morning (never below 0); spend_minor the day's net spend
+-- (a refund day can be negative).
+CREATE TABLE streak_days (
+  day TEXT NOT NULL CHECK (date(day) IS day),
+  currency TEXT NOT NULL
+    CHECK (currency GLOB '[A-Z][A-Z][A-Z]' AND instr(CAST(currency AS BLOB), x'00') = 0),
+  limit_minor INTEGER NOT NULL
+    CHECK (typeof(limit_minor) = 'integer' AND limit_minor BETWEEN 0 AND 9007199254740991),
+  spend_minor INTEGER NOT NULL
+    CHECK (typeof(spend_minor) = 'integer'
+      AND spend_minor BETWEEN -9007199254740991 AND 9007199254740991),
+  kept INTEGER NOT NULL CHECK (kept IN (0, 1)),
+  closed_at INTEGER NOT NULL CHECK (typeof(closed_at) = 'integer'),
+  PRIMARY KEY (day, currency)
+) AS StreakDayRow;
+
+-- FR-RCP-01…06: one recap per period and currency. payload is a JSON object
+-- of figures and ids only; the words come from l10n when it is shown.
+CREATE TABLE recaps (
+  period_start TEXT NOT NULL CHECK (date(period_start) IS period_start),
+  currency TEXT NOT NULL
+    CHECK (currency GLOB '[A-Z][A-Z][A-Z]' AND instr(CAST(currency AS BLOB), x'00') = 0),
+  payload TEXT NOT NULL
+    CHECK (length(CAST(payload AS BLOB)) <= 16384
+      AND CASE WHEN json_valid(payload) THEN json_type(payload) = 'object' ELSE 0 END),
+  created_at INTEGER NOT NULL CHECK (typeof(created_at) = 'integer'),
+  seen_at INTEGER CHECK (seen_at IS NULL OR typeof(seen_at) = 'integer'),
+  PRIMARY KEY (period_start, currency)
+) AS RecapRow;

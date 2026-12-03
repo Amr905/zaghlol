@@ -151,6 +151,13 @@ allKeys = [
   ),
   (key: Settings.mascotTipState, byDefault: '', other: '2.1.0.3'),
   (key: Settings.voiceOnlineConsent, byDefault: false, other: true),
+  (key: Settings.streakShow, byDefault: true, other: false),
+  (key: Settings.streakBest, byDefault: 0, other: 30),
+  (key: Settings.notifGoals, byDefault: true, other: false),
+  (key: Settings.notifTightDay, byDefault: true, other: false),
+  (key: Settings.notifMonthlyRecap, byDefault: true, other: false),
+  (key: Settings.forecastWarnBelow(egp), byDefault: 0, other: 150000),
+  (key: Settings.forecastWarnBelow(kwd), byDefault: 0, other: 1234567),
 ];
 
 void main() {
@@ -192,13 +199,29 @@ void main() {
   });
 
   test('every key is in the allKeys table (none forgotten)', () {
-    final declared =
-        File('lib/core/settings/settings_keys.dart')
-            .readAsStringSync()
-            .split('static final')
-            .length -
-        1;
-    expect(allKeys.length, declared);
+    final src = File('lib/core/settings/settings_keys.dart').readAsStringSync();
+    final declared = src.split('static final').length - 1;
+    // T-381: per-currency keys are one accessor (`static SettingKey<…>
+    // name(Currency)`), listed in allKeys once per sample currency.
+    final perCurrency = src.split('static SettingKey<').length - 1;
+    expect(perCurrency, 1);
+    final samples = allKeys
+        .where((k) => k.key.name.startsWith('forecast.warn_below.'))
+        .length;
+    expect(samples, 2);
+    expect(allKeys.length - samples, declared);
+  });
+
+  test('T-381: forecast.warn_below is per currency, keyed by the lower-case '
+      'code; one currency never reads another', () async {
+    expect(Settings.forecastWarnBelow(egp).name, 'forecast.warn_below.egp');
+    await repo.set(Settings.forecastWarnBelow(egp), 50000);
+    expect(await repo.get(Settings.forecastWarnBelow(kwd)), 0);
+    expect(await repo.get(Settings.forecastWarnBelow(egp)), 50000);
+    await expectLater(
+      repo.set(Settings.forecastWarnBelow(egp), -1),
+      throwsA(isA<SettingsException>()),
+    );
   });
 
   test('documented defaults', () async {

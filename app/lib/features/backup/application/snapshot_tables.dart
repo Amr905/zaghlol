@@ -39,6 +39,13 @@ const List<String> backedUpTables = [
   'recurring_occurrences',
   'recurring_dismissals', // T-196: "Not a bill" decisions travel with the user
   'assets',
+  // T-381 (PLAN-AHEAD, FR-GOAL-09): goals after accounts, assets and
+  // transactions they name; entries after their goal.
+  'goals',
+  'goal_entries',
+  'fee_notes',
+  'streak_days',
+  'recaps',
   'price_quotes',
   'fx_rates',
   'networth_snapshots',

@@ -33,6 +33,7 @@ import 'migration_v3_test.dart' show dumpEntries;
 import 'migration_v6_test.dart' show v5SampleTables;
 import 'schema_v6_database.dart';
 import 'v8_columns.dart';
+import 'v9_columns.dart';
 
 /// Every table of a v6 file the samples fill.
 final List<String> v6SampleTables = {...v5SampleTables, 'outbox'}.toList();
@@ -219,7 +220,9 @@ void main() {
         expect(r.columns, await columnsOf(db6, r.table), reason: r.table);
         expect(r.columns, [
           for (final c in await columnsOf(db7, r.table))
-            if (!v8TransactionColumns.contains(c)) c,
+            if (!v8TransactionColumns.contains(c) &&
+                !v9TransactionColumns.contains(c))
+              c,
         ], reason: r.table);
       }
     });
@@ -265,7 +268,10 @@ void main() {
         // v8 (T-309) appended the FX columns to `transactions`.
         expect(await columnsOf(db, t), [
           ...before.columns[t]!,
-          if (t == 'transactions') ...v8TransactionColumns,
+          if (t == 'transactions') ...[
+            ...v8TransactionColumns,
+            ...v9TransactionColumns,
+          ],
         ], reason: t);
         expect(
           await exactRows(db, t, before.columns[t]!),
