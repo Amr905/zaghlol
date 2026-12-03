@@ -9,6 +9,8 @@
 
 Ids and batch numbers were free on `main` at `2f43a5d`. **Re-check right before the first batch**: the PO-phone-feedback lane takes new ids from `main` too.
 
+> **Batch naming (2026-12-04):** M10 batches are **M10-1, M10-2, …** — branch `batch/<date>-m10-<n>`, report `docs/05-reviews/batch-m10-<n>.md`. The numbers 106…110 below are the planned order only (106 = M10-1, done; 107 = M10-2, done; 108 = M10-3; 109 = M10-4; 110 = M10-5). The other Lead lane reused 106 on 2026-12-03.
+
 ## Lanes
 | Lane | Area | Tasks |
 |---|---|---|

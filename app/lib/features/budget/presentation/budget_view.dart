@@ -94,6 +94,7 @@ BudgetScreenData buildBudgetScreenData({
   required CivilDate today,
   required Map<Currency, CycleTotals> totals,
   required Map<Currency, Money> basis,
+  required Map<Currency, Money> setAside,
   required List<BudgetInput> budgets,
   Map<String, Money> carries = const {},
   required bool calendarMonth,
@@ -104,6 +105,7 @@ BudgetScreenData buildBudgetScreenData({
     today: today,
     totals: totals,
     budgets: basis,
+    setAside: setAside,
   );
   final isCurrent = cycle.contains(today);
   final views = <CurrencyBudgetView>[];

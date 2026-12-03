@@ -45,6 +45,9 @@ final class CycleOverview {
   final Money? incomeTarget;
 }
 
+/// [setAside] is what goals still reserve this cycle per currency (BR-GOAL-01;
+/// a missing currency is zero). Required, so a new caller cannot forget it.
+///
 /// A currency with a budget and no activity yields zero totals, not a
 /// missing key (design note §5).
 CycleOverview buildCycleOverview({
@@ -52,6 +55,7 @@ CycleOverview buildCycleOverview({
   required CivilDate today,
   required Map<Currency, CycleTotals> totals,
   required Map<Currency, Money> budgets,
+  required Map<Currency, Money> setAside,
   Money? incomeTarget,
 }) {
   final out = <Currency, CurrencyOverview>{};
@@ -72,7 +76,7 @@ CycleOverview buildCycleOverview({
       totals: t,
       budget: b,
       safeToSpend: safeToSpend(
-        setAside: Money.zero(c),
+        setAside: setAside[c] ?? Money.zero(c),
         budget: b,
         spend: t.spend,
         cycle: cycle,

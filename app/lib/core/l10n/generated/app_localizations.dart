@@ -15299,6 +15299,820 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اسم المحل لتخمين التصنيف لو وافقت، وإجابتك «صح» أو «مش صح» على التخمين، من غير أي حاجة تدل عليك، وعدّاد التخمينات في الشهر'**
   String get privacyServerItemLlmCat;
+
+  /// S · payday = home_hero_daysToPayday · replaces the hero support line only while goals set money aside (FR-GOAL-05)
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الفواتير والحصّالة · {payday}'**
+  String homeHeroAfterGoals(String payday);
+
+  /// T · count:int, n · C-39, BR-STK-01; a streak of 0 shows home_streak_zero
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد تحت المسموح} =2{يومين ورا بعض تحت المسموح} few{{n} أيام ورا بعض تحت المسموح} many{{n} يوم ورا بعض تحت المسموح} other{{n} يوم ورا بعض تحت المسموح}}'**
+  String homeStreakTitle(int count, String n);
+
+  /// C · n = best run in days
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك القياسي {n}'**
+  String homeStreakBest(String n);
+
+  /// L · neutral, no warning colour (BR-STK-02)
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة جديدة بتبدأ النهارده'**
+  String get homeStreakZero;
+
+  /// S · info sheet on the card
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم بيتحسب لما مصاريفك تبقى قد المسموح أو أقل.'**
+  String get homeStreakExplain;
+
+  /// A · one per dot
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekday}: تحت المسموح'**
+  String homeStreakDayKeptA11y(String weekday);
+
+  /// A · neutral wording, no alarm
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekday}: فوق المسموح'**
+  String homeStreakDayMissedA11y(String weekday);
+
+  /// A
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekday}: اليوم لسه شغال'**
+  String homeStreakDayOpenA11y(String weekday);
+
+  /// L · count:int, n, item · FR-HOME-08, due in 0 to 7 days; opens S-26; the amount is drawn beside it by the UI
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{جاي عليك: {item} النهارده} =1{جاي عليك: {item} بكرة} =2{جاي عليك: {item} بعد يومين} few{جاي عليك: {item} بعد {n} أيام} many{جاي عليك: {item} بعد {n} يوم} other{جاي عليك: {item} بعد {n} يوم}}'**
+  String homeNextDueLabel(int count, String item, String n);
+
+  /// C · done, total · C-41 and the Settings row (FR-ONB-13)
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String homeSetupProgress(String done, String total);
+
+  /// L · Android step
+  ///
+  /// In ar, this message translates to:
+  /// **'زغلول بيقرا رسايل البنك'**
+  String get homeSetupSms;
+
+  /// L · Android step
+  ///
+  /// In ar, this message translates to:
+  /// **'زغلول بيقرا إشعارات البنوك'**
+  String get homeSetupNotifications;
+
+  /// L · iPhone step
+  ///
+  /// In ar, this message translates to:
+  /// **'اختصارات زغلول شغّالة'**
+  String get homeSetupShortcuts;
+
+  /// L · both platforms
+  ///
+  /// In ar, this message translates to:
+  /// **'كروتك اتراجعت'**
+  String get homeSetupCards;
+
+  /// L · both platforms; the biometric wording stays in home_prompt_appLockTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل التطبيق'**
+  String get homeSetupLock;
+
+  /// B · row button for SMS, notifications, shortcuts and app lock
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل'**
+  String get homeSetupTurnOn;
+
+  /// B · row button for the cards step, opens the account review
+  ///
+  /// In ar, this message translates to:
+  /// **'راجعها'**
+  String get homeSetupReview;
+
+  /// A · × button, 48 dp
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل كارت الإعداد'**
+  String get homeSetupDismissA11y;
+
+  /// N · snackbar after ×, plus common_action_undo (UX-A-13); the card never returns
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تكمّل من الإعدادات'**
+  String get homeSetupDismissed;
+
+  /// N · shown once, then the card disappears
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعداد خلص ✓'**
+  String get homeSetupDone;
+
+  /// T · FR-ONB-14, shown once and only after the first transactions
+  ///
+  /// In ar, this message translates to:
+  /// **'بتحوّش لحاجة؟'**
+  String get homeGoalQTitle;
+
+  /// C · chip; opens S-49 with this name and icon filled in
+  ///
+  /// In ar, this message translates to:
+  /// **'عمرة'**
+  String get homeGoalQUmrah;
+
+  /// C · chip
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايل'**
+  String get homeGoalQPhone;
+
+  /// C · chip
+  ///
+  /// In ar, this message translates to:
+  /// **'جواز'**
+  String get homeGoalQWedding;
+
+  /// C · chip
+  ///
+  /// In ar, this message translates to:
+  /// **'طوارئ'**
+  String get homeGoalQEmergency;
+
+  /// C · chip; opens S-49 with an empty name
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجة تانية'**
+  String get homeGoalQOther;
+
+  /// A · × button; dismissing is for good
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل السؤال'**
+  String get homeGoalQDismissA11y;
+
+  /// M · count:int, n · Rive proud; BR-STK-01 milestones at 7, 14 and 30 days (UX-A-10), once each; no mascot line for a broken streak
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم نضيف! عاش يا كبير 👏} =2{يومين نضاف ورا بعض! عاش يا كبير 👏} few{{n} أيام نضاف ورا بعض! عاش يا كبير 👏} many{{n} يوم نضاف ورا بعض! عاش يا كبير 👏} other{{n} يوم نضاف ورا بعض! عاش يا كبير 👏}}'**
+  String homeMascotProudStreak(int count, String n);
+
+  /// T · also the block title on S-40
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصّالة'**
+  String get moneyGoalsTitle;
+
+  /// L · one figure per currency or unit, never summed (FR-GOAL-06)
+  ///
+  /// In ar, this message translates to:
+  /// **'محوّش لحد دلوقتي'**
+  String get moneyGoalsTotal;
+
+  /// L · planned set-aside per payday
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} كل قبض'**
+  String moneyGoalsPerPayday(String amount);
+
+  /// L · C-37
+  ///
+  /// In ar, this message translates to:
+  /// **'{saved} من {target}'**
+  String moneyGoalsItemOf(String saved, String target);
+
+  /// L · count:int, n, monthly · BR-GOAL-02, needed per month
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فاضل شهر · {monthly} في الشهر} =2{فاضل شهرين · {monthly} في الشهر} few{فاضل {n} شهور · {monthly} في الشهر} many{فاضل {n} شهر · {monthly} في الشهر} other{فاضل {n} شهر · {monthly} في الشهر}}'**
+  String moneyGoalsItemLeft(int count, String monthly, String n);
+
+  /// S · the one catch-up suggestion (FR-GOAL-04)
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد {monthly} في الشهر وتلحق ميعادك'**
+  String moneyGoalsItemCatchUp(String monthly);
+
+  /// C · mint chip
+  ///
+  /// In ar, this message translates to:
+  /// **'ماشي تمام'**
+  String get moneyGoalsStatusOnTrack;
+
+  /// C · warning chip, never red
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر شوية'**
+  String get moneyGoalsStatusBehind;
+
+  /// C
+  ///
+  /// In ar, this message translates to:
+  /// **'اتقفل'**
+  String get moneyGoalsStatusReached;
+
+  /// C · neutral chip (EC-76)
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد عدّى'**
+  String get moneyGoalsStatusDatePassed;
+
+  /// S · gold-gram goals
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف بالجرام، مش بالجنيه'**
+  String get moneyGoalsGoldNote;
+
+  /// S · shown while any goal sets money aside (FR-GOAL-05)
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه.'**
+  String get moneyGoalsFooter;
+
+  /// T · C-28 empty state
+  ///
+  /// In ar, this message translates to:
+  /// **'بتحوّش لإيه؟'**
+  String get moneyGoalsEmptyTitle;
+
+  /// S
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل هدف وزغلول يحسبلك تحط كام كل قبض.'**
+  String get moneyGoalsEmptyBody;
+
+  /// B · also the S-49 sheet title in add mode
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف جديد'**
+  String get moneyGoalsNew;
+
+  /// L · BR-GOAL-02
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج كل قبض'**
+  String get moneyGoalDetailNeeded;
+
+  /// L · the planned contribution
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت مخطط'**
+  String get moneyGoalDetailPlanned;
+
+  /// L · switch (FR-GOAL-05); same label on S-49
+  ///
+  /// In ar, this message translates to:
+  /// **'اخصمه من المسموح اليومي'**
+  String get moneyGoalDetailReserve;
+
+  /// B · opens the put-aside sheet (C-17)
+  ///
+  /// In ar, this message translates to:
+  /// **'حط في الحصّالة'**
+  String get moneyGoalDetailAdd;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب'**
+  String get moneyGoalDetailTakeOut;
+
+  /// B · inside the put-aside sheet (FR-GOAL-02b)
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار حركة'**
+  String get moneyGoalDetailPickTxn;
+
+  /// N · goal · snackbar plus common_action_undo
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضاف على {goal}'**
+  String moneyGoalDetailAdded(String goal);
+
+  /// S · take-out validation (BR-GOAL-04)
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ أكبر من اللي في الهدف.'**
+  String get moneyGoalDetailTooMuch;
+
+  /// S · empty history
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة. حط أول مبلغ.'**
+  String get moneyGoalDetailHistoryEmpty;
+
+  /// L · account · goal linked to an account (FR-GOAL-03); manual add and take-out are hidden
+  ///
+  /// In ar, this message translates to:
+  /// **'ماشي مع رصيد {account}'**
+  String moneyGoalDetailLinked(String account);
+
+  /// B · when the date has passed (EC-76); no alarm
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الميعاد'**
+  String get moneyGoalDetailMoveDate;
+
+  /// L · 1–30 characters
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get moneyGoalFormName;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف'**
+  String get moneyGoalFormTarget;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد إمتى؟ (اختياري)'**
+  String get moneyGoalFormBy;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'كل قبض (اختياري)'**
+  String get moneyGoalFormPerPayday;
+
+  /// C · segment (C-35)
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ'**
+  String get moneyGoalFormTypeAmount;
+
+  /// C · segment plus common_gold_badge
+  ///
+  /// In ar, this message translates to:
+  /// **'جرامات دهب'**
+  String get moneyGoalFormTypeGold;
+
+  /// L · suggestion chip, fills the planned amount
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} توصّلك في ميعادك'**
+  String moneyGoalFormSuggest(String amount);
+
+  /// S · currency · blocks a currency change once entries exist
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف ده فيه فلوس بـ {currency} بالفعل.'**
+  String moneyGoalFormCurrencyLocked(String currency);
+
+  /// T · C-18
+  ///
+  /// In ar, this message translates to:
+  /// **'تمسح الهدف؟'**
+  String get moneyGoalFormDeleteTitle;
+
+  /// S
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتمسح الإضافات اللي سجلتها. الحركات نفسها هتفضل.'**
+  String get moneyGoalFormDeleteBody;
+
+  /// M · count:int, n, goal · Rive proud
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ماشي بالمسطرة! {goal} فاضلها قبض واحد بس وتتقفل.} =2{ماشي بالمسطرة! {goal} فاضلها قبضين بس وتتقفل.} few{ماشي بالمسطرة! {goal} فاضلها {n} قبضات بس وتتقفل.} many{ماشي بالمسطرة! {goal} فاضلها {n} قبض بس وتتقفل.} other{ماشي بالمسطرة! {goal} فاضلها {n} قبض بس وتتقفل.}}'**
+  String mascotGoalOnTrack(int count, String goal, String n);
+
+  /// M · Rive proud · 25, 50 and 75 %, once per milestone
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت {percent} من {goal}! كمّل يا بطل 👏'**
+  String mascotGoalMilestone(String percent, String goal);
+
+  /// M · Rive saved · 100 %, once per goal
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal} اتقفل! مبروك يا كبير 🎉'**
+  String mascotGoalReached(String goal);
+
+  /// M · Rive tourGuide · BR-GOAL-02 turns "behind", at most once per month per goal; calm, no emoji
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal} محتاج زقة صغيرة: {amount} زيادة كل قبض.'**
+  String mascotGoalBehind(String goal, String amount);
+
+  /// T · also the title of the "tight day" notification
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام الجاية'**
+  String get insightsForecastTitle;
+
+  /// L · C-38
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوسك المتوقعة كل يوم'**
+  String get insightsForecastChartTitle;
+
+  /// C · badge on the chart and every figure
+  ///
+  /// In ar, this message translates to:
+  /// **'≈ تقدير'**
+  String get insightsForecastEstimate;
+
+  /// S · date, amount · FR-FCST-03; also bold on the bar, not colour alone
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل يوم: {date} · هيفضل معاك ≈ {amount}'**
+  String insightsForecastLow(String date, String amount);
+
+  /// L · list of dues (FR-FCST-04)
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي جاي'**
+  String get insightsForecastUpcoming;
+
+  /// L · months = chat_unit_months · the everyday-spending row (BR-FCST-02)
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط آخر {months}'**
+  String insightsForecastItemAverage(String months);
+
+  /// S · when · FR-FCST-05
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسبة بادئة من رصيدك المعروف ({when}).'**
+  String insightsForecastStartBalance(String when);
+
+  /// S · FR-FCST-05 fallback
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسبة بادئة من اللي فاضل في ميزانيتك.'**
+  String get insightsForecastStartBudget;
+
+  /// S · **simple standard Arabic** · FR-FCST-06
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه أرقام تقديرية وليست رصيدًا فعليًا.'**
+  String get insightsForecastDisclaimer;
+
+  /// S · C-28 empty state, button common_action_continue
+  ///
+  /// In ar, this message translates to:
+  /// **'قولي ميعاد القبض وأوريك الأيام الجاية.'**
+  String get insightsForecastEmpty;
+
+  /// S · EC-77/A-75
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسبة هتبقى أدق بعد أسبوعين.'**
+  String get insightsForecastEarly;
+
+  /// A · one per bar; hidden amounts read common_* hidden text
+  ///
+  /// In ar, this message translates to:
+  /// **'{date}: ≈ {amount}'**
+  String insightsForecastBarA11y(String date, String amount);
+
+  /// A · the low bar
+  ///
+  /// In ar, this message translates to:
+  /// **'{date}: ≈ {amount}، أضيق يوم'**
+  String insightsForecastBarLowA11y(String date, String amount);
+
+  /// M · Rive shocked with calm copy · FR-FCST-03; one warning per month per low day; no emoji
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date} عليه {item} و{item2} مع بعض. خليك خفيف يومين قبلها.'**
+  String mascotForecastLow(String date, String item, String item2);
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'رادار الرسوم'**
+  String get insightsFeesTitle;
+
+  /// L · per currency (BR-FEE-03)
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم دفعتها الشهر ده'**
+  String get insightsFeesTotal;
+
+  /// L · amount, month · against the previous month, named per D-82
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} أكتر من {month}'**
+  String insightsFeesDeltaMore(String amount, String month);
+
+  /// L · amount, month
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} أقل من {month}'**
+  String insightsFeesDeltaLess(String amount, String month);
+
+  /// C · count:int, n · per fee type
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حركة واحدة} =2{حركتين} few{{n} حركات} many{{n} حركة} other{{n} حركة}}'**
+  String insightsFeesCount(int count, String n);
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'راحوا فين؟'**
+  String get insightsFeesSection;
+
+  /// L · FR-FEE-01
+  ///
+  /// In ar, this message translates to:
+  /// **'فرق عملة على مشتريات بره'**
+  String get insightsFeesTypeFx;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب من ATM بنك تاني'**
+  String get insightsFeesTypeAtm;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم تحويل'**
+  String get insightsFeesTypeTransfer;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب كاش من المحفظة'**
+  String get insightsFeesTypeWallet;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريف كارت أو حساب'**
+  String get insightsFeesTypeCard;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'غرامة تأخير'**
+  String get insightsFeesTypeLate;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم تانية'**
+  String get insightsFeesTypeOther;
+
+  /// S · limited to financial data (tone gate 4)
+  ///
+  /// In ar, this message translates to:
+  /// **'زغلول بيلقط الرسوم من نفس رسايل البنك اللي بيقراها. بيانات الرسوم بتفضل على موبايلك.'**
+  String get insightsFeesFooter;
+
+  /// S · FR-FEE-05
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحسب بس الرسوم المكتوبة في الرسالة أو اللي إنت علّمتها.'**
+  String get insightsFeesCounted;
+
+  /// S · C-28 empty state
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش رسوم الشهر ده. عاش!'**
+  String get insightsFeesEmpty;
+
+  /// L · amount, feeType · S-12
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم: {amount} · {feeType}'**
+  String transactionsDetailFeeLine(String amount, String feeType);
+
+  /// L · BR-FEE-02
+  ///
+  /// In ar, this message translates to:
+  /// **'محسوبة جوه المبلغ'**
+  String get transactionsDetailFeeIncluded;
+
+  /// L · BR-FEE-02
+  ///
+  /// In ar, this message translates to:
+  /// **'اتخصمت لوحدها'**
+  String get transactionsDetailFeeSeparate;
+
+  /// L · text button (FR-FEE-04)
+  ///
+  /// In ar, this message translates to:
+  /// **'دي رسوم'**
+  String get transactionsDetailFeeMark;
+
+  /// L · text button
+  ///
+  /// In ar, this message translates to:
+  /// **'مش رسوم'**
+  String get transactionsDetailFeeUnmark;
+
+  /// M · count:int, n, amount · Rive detective · FR-FEE-03; no emoji
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سحبة واحدة من ماكينة بنك تاني كلّفتك {amount}. اسحب من ماكينة بنكك وتوفّرها.} =2{سحبتين من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} few{{n} سحبات من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} many{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} other{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.}}'**
+  String mascotFeesAtm(int count, String amount, String n);
+
+  /// M · amount · Rive detective · FR-FEE-03
+  ///
+  /// In ar, this message translates to:
+  /// **'مشترياتك بره كلّفتك {amount} فرق عملة الشهر ده.'**
+  String mascotFeesFx(String amount);
+
+  /// T · month
+  ///
+  /// In ar, this message translates to:
+  /// **'حصاد {month}'**
+  String insightsRecapTitle(String month);
+
+  /// C · n, total · story progress
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} من {total}'**
+  String insightsRecapProgress(String n, String total);
+
+  /// L · under the big percent
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّرت من دخلك'**
+  String get insightsRecapSavedLabel;
+
+  /// S
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسن شهر ليك من ساعة ما بدأنا.'**
+  String get insightsRecapSavedBest;
+
+  /// L · visits = common_unit_visits
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر مكان روحته · {visits}'**
+  String insightsRecapMerchant(String visits);
+
+  /// S
+  ///
+  /// In ar, this message translates to:
+  /// **'أهدى يوم في الأسبوع · ولا جنيه'**
+  String get insightsRecapQuietDay;
+
+  /// L · category, percent, month
+  ///
+  /// In ar, this message translates to:
+  /// **'{category} نزل {percent} عن {month}'**
+  String insightsRecapCategoryDown(
+    String category,
+    String percent,
+    String month,
+  );
+
+  /// L · neutral tone, no warning
+  ///
+  /// In ar, this message translates to:
+  /// **'{category} زاد {percent} عن {month}'**
+  String insightsRecapCategoryUp(String category, String percent, String month);
+
+  /// L · amount
+  ///
+  /// In ar, this message translates to:
+  /// **'حطيت {amount} في الحصّالة'**
+  String insightsRecapGoals(String amount);
+
+  /// B · opens S-73
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الحصاد'**
+  String get insightsRecapShare;
+
+  /// S · FR-RCP-03
+  ///
+  /// In ar, this message translates to:
+  /// **'المبالغ مستخبية في الصورة. النِسب بس اللي بتظهر.'**
+  String get insightsRecapShareNote;
+
+  /// A · 48 dp
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل الحصاد'**
+  String get insightsRecapCloseA11y;
+
+  /// A · right tap zone in LTR, left in RTL (follows the reading direction)
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت اللي بعده'**
+  String get insightsRecapNextA11y;
+
+  /// A
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت اللي قبله'**
+  String get insightsRecapPrevA11y;
+
+  /// M · Rive proud · FR-RCP-05, good month; no emoji
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟'**
+  String get mascotRecapGood;
+
+  /// M · Rive tourGuide · FR-RCP-05, hard month; encouraging, never shaming
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر تقيل وعدّى. نبدأ الجديد على نضافة؟'**
+  String get mascotRecapHard;
+
+  /// L · switch, S-70 · milestone and falling behind
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصّالة'**
+  String get notificationsSettingsGoals;
+
+  /// L · switch
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام الضيقة'**
+  String get notificationsSettingsTightDays;
+
+  /// L · amount field beside the switch, default 0 (FR-FCST-03)
+  ///
+  /// In ar, this message translates to:
+  /// **'نبّهني لو نزلت عن'**
+  String get notificationsSettingsTightBelow;
+
+  /// L · switch
+  ///
+  /// In ar, this message translates to:
+  /// **'حصاد الشهر'**
+  String get notificationsSettingsRecap;
+
+  /// N · percent, goal
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت {percent} من {goal}'**
+  String notificationsAlertGoalMilestone(String percent, String goal);
+
+  /// N · hidden variant, no goal name
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لنسبة جديدة في هدف من الحصّالة.'**
+  String get notificationsAlertGoalMilestoneHidden;
+
+  /// N · goal · FR-NTF-04 "falling behind"; new line, not in the draft
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal} محتاج زقة صغيرة. افتح الحصّالة.'**
+  String notificationsAlertGoalBehind(String goal);
+
+  /// N · hidden variant
+  ///
+  /// In ar, this message translates to:
+  /// **'في هدف محتاج زقة صغيرة. افتح الحصّالة.'**
+  String get notificationsAlertGoalBehindHidden;
+
+  /// N · evening before, outside quiet hours (UX-A-11); no amount, so no hidden variant
+  ///
+  /// In ar, this message translates to:
+  /// **'بكرة يوم ضيق شوية. افتح «الأيام الجاية».'**
+  String get notificationsAlertTightDay;
+
+  /// N · month · first morning of the new month
+  ///
+  /// In ar, this message translates to:
+  /// **'حصاد {month} جاهز'**
+  String notificationsAlertRecapReady(String month);
+
+  /// L · switch, S-72 (FR-HOME-07)
+  ///
+  /// In ar, this message translates to:
+  /// **'ورّيني السلسلة في الرئيسية'**
+  String get settingsPrefsShowStreak;
+
+  /// L · goal · S-50 suggestion chip (FR-CHAT-06); shown only when a goal exists
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضلي كام على {goal}؟'**
+  String chatChipsGoal(String goal);
+
+  /// S · chip
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت رسوم كام الشهر ده؟'**
+  String get chatChipsFees;
+
+  /// S · chip; the answer is marked "≈"
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهي يوم أضيق قبل القبض؟'**
+  String get chatChipsTight;
 }
 
 class _AppLocalizationsDelegate

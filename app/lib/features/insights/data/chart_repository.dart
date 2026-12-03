@@ -170,6 +170,17 @@ class ChartRepository {
         .get(),
   );
 
+  Future<List<QueryRow>> _plainSelect(String sql, List<Variable> args) =>
+      guardRead(
+        () => _db
+            .customSelect(
+              sql,
+              variables: args,
+              readsFrom: {_db.transactions, _db.accounts},
+            )
+            .get(),
+      );
+
   Money _m(int minor, ChartFilter f) =>
       Money.fromStorage(minor, f.currency.code);
 
@@ -192,6 +203,23 @@ class ChartRepository {
     final d = rows.single.readNullable<int>('d');
     return d == null ? null : CivilDate.fromEpochDay(d);
   });
+
+  /// T-388: whether a live, counted transaction in [currency] exists on or
+  /// before local [day]. One index seek (the forecast uses it to tell full
+  /// periods from partial ones without scanning every row). Not memoized.
+  Future<bool> hasDataOnOrBefore(CivilDate day, Currency currency) async {
+    final rows = await _select(
+      'SELECT 1 AS x FROM transactions t '
+      'WHERE t.deleted_at IS NULL AND ${accountCountsSql('t')} '
+      'AND t.currency = ? AND t.occurred_at < ? AND $_localDay <= ? LIMIT 1',
+      [
+        Variable.withString(currency.code),
+        Variable.withInt((day.epochDay + 1) * _dayMs + _maxOffsetMs),
+        Variable.withInt(day.epochDay),
+      ],
+    );
+    return rows.isNotEmpty;
+  }
 
   /// The currencies with spend or income in [p] (sorted by code), so the UI
   /// can offer a currency switch (FR-CHT-05).
@@ -276,6 +304,53 @@ class ChartRepository {
     return [
       for (var i = 0; i < p.lengthDays; i++)
         daily[p.from.epochDay + i]?.spend ?? 0,
+    ];
+  }
+
+  /// T-388 (BR-FCST-03): like [dailySpend], but leaving out transactions
+  /// linked to a recurring occurrence (a known due) and transactions
+  /// assigned to a goal, so the forecast's everyday figure never holds an
+  /// amount it counts elsewhere. Live (never memoized): occurrence and goal
+  /// links raise no TransactionsChanged.
+  Future<List<int>> dailyEverydaySpend(ChartPeriod p, ChartFilter f) async {
+    final s = _spend(p, f);
+    // The cash pool (a scan of every cash event) only changes a cash payment
+    // (an expense on a cash account); without one in [p] the cover is zero.
+    final pay = await _plainSelect(
+      'SELECT 1 AS x FROM transactions t JOIN accounts a ON a.id = t.account_id '
+      "WHERE a.kind = 'cash' AND a.is_hidden = 0 AND t.deleted_at IS NULL "
+      "AND t.direction = 'expense' AND t.occurred_at >= ? AND t.occurred_at < ? "
+      'LIMIT 1',
+      [
+        Variable.withInt(p.from.epochDay * _dayMs - _maxOffsetMs),
+        Variable.withInt((p.to.epochDay + 1) * _dayMs + _maxOffsetMs),
+      ],
+    );
+    final withCash = pay.isNotEmpty;
+    final net = withCash ? _netSpend : '(t.amount_minor - $_linked)';
+    final sql =
+        'SELECT $_localDay AS d, sum($net) AS s FROM transactions t '
+        'WHERE ${s.where} '
+        'AND NOT EXISTS (SELECT 1 FROM recurring_occurrences o WHERE o.txn_id = t.id) '
+        'AND NOT EXISTS (SELECT 1 FROM goal_entries g WHERE g.txn_id = t.id) '
+        'GROUP BY d';
+    final Set<ResultSetImplementation<dynamic, dynamic>> reads = {
+      _db.transactions,
+      _db.offsetLinks,
+      _db.accounts,
+      _db.recurringOccurrences,
+      _db.goalEntries,
+    };
+    final rows = withCash
+        ? await _select(sql, s.args, reads: reads)
+        : await guardRead(
+            () => _db
+                .customSelect(sql, variables: s.args, readsFrom: reads)
+                .get(),
+          );
+    final byDay = {for (final r in rows) r.read<int>('d'): r.read<int>('s')};
+    return [
+      for (var i = 0; i < p.lengthDays; i++) byDay[p.from.epochDay + i] ?? 0,
     ];
   }
 

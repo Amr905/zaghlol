@@ -33,6 +33,16 @@ final class GoalWriteException extends SafeException {
 
   /// A money amount for a gold goal, or a gold amount for a money goal.
   static const String unitMismatch = 'GOAL_UNIT_MISMATCH';
+
+  /// A withdraw of more than is saved (T-386).
+  static const String withdrawExceedsSaved = 'GOAL_WITHDRAW_EXCEEDS_SAVED';
+
+  /// Another active goal already has the name (T-386).
+  static const String nameTaken = 'GOAL_NAME_TAKEN';
+
+  /// The transaction cannot be assigned to a goal: missing, deleted, not an
+  /// expense or transfer-out, or already in the goal (T-386).
+  static const String txnNotEligible = 'GOAL_TXN_NOT_ELIGIBLE';
 }
 
 class GoalsDao {

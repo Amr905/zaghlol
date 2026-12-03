@@ -262,6 +262,7 @@ void main() {
       today: cycles.today,
       totals: totals,
       basis: {egp: Money(egp, 10000) + basisCarry(egp, specs, carries)},
+      setAside: const {},
       carries: carries,
       budgets: [BudgetInput(spec: specs.single, nameAr: 'أ', nameEn: 'F')],
       calendarMonth: false,

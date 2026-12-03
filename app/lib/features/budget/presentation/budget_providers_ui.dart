@@ -7,6 +7,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/app_database_providers.dart';
 import '../../../core/db/daos/budgets_dao.dart';
 import '../application/budget_providers.dart';
+import '../../goals/data/goals_providers.dart' show readSetAside;
 import '../application/cycle_app_wiring.dart';
 import '../application/rollover_carry.dart';
 import '../data/budget_mapper.dart';
@@ -92,6 +93,7 @@ final budgetScreenDataProvider = FutureProvider<BudgetScreenData>((ref) async {
         e.key: e.value + basisCarry(e.key, specs, carries),
     },
     carries: carries,
+    setAside: await readSetAside(ref, cycle),
     budgets: [
       for (final r in rows)
         if (r.categoryId != null && tryBudgetSpecOf(r) != null)
