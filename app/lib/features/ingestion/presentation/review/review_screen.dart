@@ -268,7 +268,16 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             ),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsetsDirectional.all(ZSpacing.screen),
+                key: const ValueKey('review-list'),
+                // C-02: the list ends with the shell's Add clearance, so the
+                // last card's "Show original" can scroll clear of the raised
+                // Add (BUG-030).
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  ZSpacing.screen,
+                  ZSpacing.screen,
+                  ZSpacing.screen,
+                  ZSpacing.fabClearance,
+                ),
                 itemCount: shown.length + 1,
                 separatorBuilder: (_, _) => const SizedBox(height: ZSpacing.md),
                 itemBuilder: (context, i) => i == 0
