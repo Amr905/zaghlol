@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Proposed (Phase 3, awaiting PO approval) |
+| Status | Accepted (PO, 2026-12-03 04:31 Cairo) |
 | Date | 2026-12-03 |
 | Deciders | Product owner (PLAN-AHEAD, D-102…D-109), solution-architect |
 | References | `docs/03-technical/plan-ahead.md`; `docs/01-requirements/plan-ahead.md` A-71; `app/lib/core/flags/feature_flags.dart`; `GoldGate.chartsOpenToFree` |
@@ -21,4 +21,4 @@ Option 3. No entry is added to `FeatureFlag` or to the backend's flag set. A fea
 ## Consequences
 - These features behave the same online and offline, which is the product's promise.
 - There is no remote kill switch. The risk is accepted because the features only read and write local data and move no money; a faulty release is fixed by an update.
-- A-71 is replaced by this ADR (PO to confirm).
+- A-71 is replaced by this ADR (PO confirmed 2026-12-03).

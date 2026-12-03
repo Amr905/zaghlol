@@ -162,9 +162,9 @@ The session that wrote this worked from a folder on the PO's PC that turned out 
 |----|------------|
 | A-69 | Goals in any currency are Free with no limit on their number; goals in grams of gold are Gold, because gold holdings are Gold (FR-WLT-02). |
 | A-70 | Forecast, fees radar and monthly recap are Free (growth goal D-08; charts are also open to Free today, CHARTS-FREE). |
-| A-71 | Each of the five new features sits behind its own remote feature flag (FR-BE-05), so it can be held back if a problem appears; all are on at launch (D-109). |
+| A-71 | ~~Each feature behind its own remote flag.~~ **Replaced (ADR-028, PO 2026-12-03 04:31):** local switches in the app, all on; no remote flag, because remote flags read OFF when the phone has not reached the server. |
 | A-72 | A balance is "stale" for the forecast after 7 days without a message that states it. |
-| A-73 | A system category «رسوم بنكية» / "Bank fees" is added to the catalog (Obligations bucket) — the system list grows by one. *(To check against the current catalog seed in Phase 3; no such category was found on `main`.)* |
+| A-73 | ~~A new "Bank fees" category.~~ **Not needed (PO 2026-12-03 04:31):** the system category «رسوم» (`sys:fees`) already exists and fee rows use it. |
 | A-74 | A recap needs at least 14 days of captured data in the cycle. |
 | A-75 | Everyday spending for the forecast uses the last 3 cycles; streak and forecast start only after a budget or payday exists. |
 | A-76 | The recap covers the budget cycle (payday to payday), and is named by the D-82 rule (a period starting after day 20 carries the next month's name), like Home, charts and the weekly summary. |
@@ -175,4 +175,4 @@ The session that wrote this worked from a folder on the PO's PC that turned out 
 1. ~~PO reconfirms §0.~~ Done 2026-12-03 03:49.
 2. `requirements.md` gets the pointer rows (change log, §2 decisions, §5.2, §6 scope, §12, §14) in the same docs task that merges this file.
 3. ~~Design pass against the current app.~~ Done 2026-12-03: `plan-ahead-ux.md` §11 (awaits PO approval). Mockups still to redraw (§11.6).
-4. Technical spec: `docs/03-technical/plan-ahead.md` + ADR-028, drafted 2026-12-03 (awaits PO approval; its §8 proposes changes to A-71 and A-73). Then tasks.
+4. Technical spec: `docs/03-technical/plan-ahead.md` + ADR-028, approved by the PO 2026-12-03 04:31 (A-71 and A-73 changed accordingly). Then tasks.
