@@ -42,7 +42,7 @@ Downloading packages...
 Got dependencies in `/home/runner/work/zaghlol/zaghlol`!
 39 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
-00:00 +0: loading /home/runner/work/zaghlol/zaghlol/app/integration_test/e2e_locale_device_test.dart
+00:00 +0: loading /home/runner/work/zaghlol/zaghlol/app/integration_test/sms_killed_device_test.dart
 Running Gradle task 'assembleDevSmsDebug'...                    
 WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): cryptography_flutter, rive_native
 Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
@@ -52,48 +52,18 @@ If no such version exists, report the issue to the plugin. If necessary, here is
 an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
 
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
-Running Gradle task 'assembleDevSmsDebug'...                       34.8s
+Running Gradle task 'assembleDevSmsDebug'...                       51.4s
 ✓ Built build/app/outputs/flutter-apk/app-devsms-debug.apk
-Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      1,457ms
-00:00 +0: language and digits on every tab and sub-screen
-E2E10 SEEDED settings
-E2E10 MAIN_RETURNED
+Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      2,110ms
+00:00 +0: T-236 phase kill
+KILLED_DEVICE PHASE kill
 NOTIF_PROBE launch route=false
-E2E10 SEEDED transactions=1
-E2E10 SHOT switch-ar
-E2E10 SHOT switch-digits
-E2E10 SHOT ar-indic-home
-E2E10 SHOT ar-indic-money
-E2E10 SHOT ar-indic-insights
-E2E10 SHOT ar-indic-zaghlol
-E2E10 SHOT ar-indic-transactions
-E2E10 SHOT ar-indic-review
-E2E10 SHOT ar-indic-settings
-E2E10 SHOT ar-indic-preferences
-E2E10 SHOT ar-western-home
-E2E10 SHOT ar-western-money
-E2E10 SHOT ar-western-insights
-E2E10 SHOT ar-western-zaghlol
-E2E10 SHOT ar-western-transactions
-E2E10 SHOT ar-western-review
-E2E10 SHOT ar-western-settings
-E2E10 SHOT ar-western-preferences
-E2E10 SHOT en-western-home
-E2E10 SHOT en-western-money
-E2E10 SHOT en-western-insights
-E2E10 SHOT en-western-zaghlol
-E2E10 SHOT en-western-transactions
-E2E10 SHOT en-western-review
-E2E10 SHOT en-western-settings
-E2E10 SHOT en-western-preferences
-E2E10 SHOT en-indic-home
-E2E10 SHOT en-indic-money
-E2E10 SHOT en-indic-insights
-E2E10 SHOT en-indic-zaghlol
-E2E10 SHOT en-indic-transactions
-E2E10 SHOT en-indic-review
-E2E10 SHOT en-indic-settings
-E2E10 SHOT en-indic-preferences
-E2E10 SUMMARY problems=0 flutterErrors=0
-02:17 +1: (tearDownAll)
-02:17 +1: All tests passed!
+KILLED_DEVICE CAPS smsFlavor=true smsGranted=true notificationAccess=false
+KILLED_DEVICE NATIVE_AT_LAUNCH spooled_waiting=0 received=1
+KILLED_DEVICE SHOT killed-kill-01-home
+KILLED_DEVICE KILL saved=true after_launch_ms=1230 received=1 spooled_waiting_now=0 spooled_waiting_at_launch=0
+KILLED_DEVICE RECEIVED_AT_DELTA_MS 1426
+KILLED_DEVICE SHOT killed-kill-02-home
+KILLED_DEVICE RESULT problems=0
+00:07 +1: (tearDownAll)
+00:08 +1: All tests passed!

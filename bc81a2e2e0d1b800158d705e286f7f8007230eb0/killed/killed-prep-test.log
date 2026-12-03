@@ -42,7 +42,7 @@ Downloading packages...
 Got dependencies in `/home/runner/work/zaghlol/zaghlol`!
 39 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
-00:00 +0: loading /home/runner/work/zaghlol/zaghlol/app/integration_test/e2e_wipe_device_test.dart
+00:00 +0: loading /home/runner/work/zaghlol/zaghlol/app/integration_test/sms_killed_device_test.dart
 Running Gradle task 'assembleDevSmsDebug'...                    
 WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): cryptography_flutter, rive_native
 Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
@@ -52,22 +52,19 @@ If no such version exists, report the issue to the plugin. If necessary, here is
 an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
 
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
-Running Gradle task 'assembleDevSmsDebug'...                       32.4s
+Running Gradle task 'assembleDevSmsDebug'...                       54.4s
 ✓ Built build/app/outputs/flutter-apk/app-devsms-debug.apk
-Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      1,542ms
-00:00 +0: Delete everything returns the app to first launch
-E2E12 SEEDED settings
-E2E12 MAIN_RETURNED
+Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      2,291ms
+00:00 +0: T-236 phase prep
+KILLED_DEVICE PHASE prep
 NOTIF_PROBE launch route=false
-E2E12 SEEDED transactions=2
-E2E12 SHOT 01-before
-E2E12 SCHEDULED_AT 1796287711000
-E2E12 SHOT 02-dialog
-NOTIF_PROBE launch route=false
-E2E12 WIPE_MS 1227
-E2E12 SHOT 03-welcome
-E2E12 ACCOUNTS_AFTER 0
-E2E12 WIPED
-E2E12 SUMMARY problems=0 flutterErrors=0
-00:36 +1: (tearDownAll)
-00:36 +1: All tests passed!
+KILLED_DEVICE CAPS smsFlavor=true smsGranted=true notificationAccess=false
+KILLED_DEVICE NATIVE_AT_LAUNCH spooled_waiting=0 received=0
+KILLED_DEVICE SHOT killed-prep-01-home
+KILLED_DEVICE IGNORE_RULE created=true guard=GuardWriteResult(written)
+KILLED_DEVICE USER_SENDER UserSenderSaved
+KILLED_DEVICE GUARD_WRITE written
+KILLED_DEVICE SHOT killed-prep-02-done
+KILLED_DEVICE RESULT problems=0
+00:08 +1: (tearDownAll)
+00:08 +1: All tests passed!
