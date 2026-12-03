@@ -286,7 +286,8 @@ class _State extends ConsumerState<TransactionsListScreen> {
     final notifier = ref.read(txnSelectionProvider.notifier);
     return ListView.builder(
       controller: _scroll,
-      padding: const EdgeInsetsDirectional.only(bottom: ZSpacing.xl),
+      // C-02: end clearance for the shell's raised Add (BUG-030 sweep).
+      padding: const EdgeInsetsDirectional.only(bottom: ZSpacing.fabClearance),
       itemCount: groups.length,
       itemBuilder: (context, i) {
         final (day, rows) = groups[i];

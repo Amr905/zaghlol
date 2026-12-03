@@ -30,8 +30,8 @@ Every bug below was reproduced or read directly in the code during this audit. N
 | BUG-026 | MEDIUM (FIXED, QA batch 3 Dec) | "Not mine" accounts still count in subscriptions, instalments, bills due, Home upcoming dues and net worth | T-373, D-100 (2) |
 | BUG-027 | MEDIUM (FIXED, QA batch 3 Dec) | A EUR, SAR, GBP or KWD purchase on an EGP card never gets a daily-rate estimate, though the app holds the rates | D-97, T-309, T-376 |
 | BUG-028 | HIGH (FIXED, QA batch 3 Dec; confirmed on the emulator) | Saving a new expense with a category leaves the editor open; the row is saved but Home never shows it (emulator, twice) | FR-TXN-01 (manual add), T-295, E2E-04 |
-| BUG-029 | LOW | On a 320 × 640 dp screen the floating Add button covers Home content at rest (emulator, twice) | T-237 device check, FAB-mockup |
-| BUG-030 | LOW | Review screen: "Show original" no longer reveals the SMS text (emulator, twice) | FR-REV (original SMS on review cards, batch 30) |
+| BUG-029 | LOW (design question for the PO) | On a 320 × 640 dp screen the floating Add button covers Home content at rest (emulator, twice) | T-237 device check, FAB-mockup |
+| BUG-030 | LOW (FIXED, 3 Dec: device-test timing, not the app) | Review screen: "Show original" no longer reveals the SMS text (emulator, twice) | FR-REV (original SMS on review cards, batch 30) |
 
 BUG-015…018 were found on the emulator in a second session (19 Nov, evening). BUG-023…030 were found in QA round 3 (3 Dec, `main` @ `f5635068`) by independent tests in `*/test/qa/` and the `device-flows` emulator run 47006313414. No CRITICAL bug was found. That statement covers only what was tested: see `release-readiness.md` for what was not.
 
@@ -282,6 +282,8 @@ BUG-015…018 were found on the emulator in a second session (19 Nov, evening). 
 - **Likely cause:** Home has grown since 26 Nov (the automatic-category discovery card, T-362, and the payday title, T-305), and the bottom padding that keeps the last item clear of the floating Add button no longer covers it at rest.
 - **Next step:** open the job's screenshot `cash-02-zaghlol-add-vs-send` (artifact `device-flows-android-api34-scenario`), which the QA workspace could not download.
 - **Re-check (3 Dec):** failed again in `device-flows` run 47019643127 on `batch/2026-12-03-qa` (the QA fixes don't touch this area), so it is not flakiness. Still open. Possibly the same cause for BUG-029 and BUG-030: content scrolled to the bottom edge sits under the floating Add button and bottom bar, so a tap there lands on the button (the review card's widget itself has not changed since 26 Nov). The screenshots `cash-02-…` and `sms-03-review` (artifacts `…-scenario`, `…-flows`) will settle it.
+- **Classification (3 Dec):** design C-02 raises the Add 34 dp into the body on purpose and asks only that lists end with 40 dp so their last row can scroll clear. It does not promise that nothing sits under the Add while a long Home is at the top. Home meets C-02 (it ends with `fabClearance`). The device check (`sms_device_cash_test.dart`, "Add covers no Home content at rest") is stricter than the design, and it fails now that Home has more content (T-362's discovery card, T-305's payday title). **PO decision needed:** either keep C-02 and relax the check to "the end of Home scrolls clear of Add", or change the design (for example, enough empty space under Home's last item at the top position, or a lower Add). No code changed.
+- **Screenshot (3 Dec, `device-shots` branch, `1c84efe6…/flows/cash-03-home-add.png`):** at rest on 320 × 640, the Add circle covers part of the bottom tip card ("Got a paper receipt? Snap it from the Add button and I'll …"); scrolling reveals it. In the full `device-flows` run this check is reported but does not fail the job (`device-flows.sh` ignores `cash_rc` outside `SMS_ONLY`).
 
 ## BUG-030 — "Show original" on a review card does not show the SMS
 
@@ -291,6 +293,8 @@ BUG-015…018 were found on the emulator in a second session (19 Nov, evening). 
 
 ---
 - **Re-check (3 Dec):** failed again in `device-flows` run 47019643127 on `batch/2026-12-03-qa` (the QA fixes don't touch this area), so it is not flakiness. Still open. Possibly the same cause for BUG-029 and BUG-030: content scrolled to the bottom edge sits under the floating Add button and bottom bar, so a tap there lands on the button (the review card's widget itself has not changed since 26 Nov). The screenshots `cash-02-…` and `sms-03-review` (artifacts `…-scenario`, `…-flows`) will settle it.
+- **C-02 gap found while diagnosing (fixed, 3 Dec):** the review list ended with 16 dp and the transactions list with 24 dp. Design C-02 asks for 40 dp (`ZSpacing.fabClearance`) so the last row can scroll clear of the raised Add, and both now have it. Test: `review_add_clearance_test.dart`.
+- **Cause and fix (3 Dec):** the device test's own diagnostics (`device-flows` run 47080330019) showed the row at y 544–602 before `ensureVisible` and at 240–298 after it. On the device, the old test tapped right after `ensureVisible`, before the scroll had reached the screen, so it tapped the row's old centre (160, 573), under the raised Add. The row only lands there since T-296 put a header on top of the review list. The test now waits 400 ms after `ensureVisible`, and the check passes on the emulator. The app's "Show original" works.
 
 ## Not bugs: expectations I withdrew
 
