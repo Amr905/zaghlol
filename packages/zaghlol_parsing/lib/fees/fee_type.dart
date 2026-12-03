@@ -43,7 +43,6 @@ FeeType feeTypeOf(
     TemplateEvent.cardPurchaseFx => FeeType.fx,
     TemplateEvent.atmWithdrawal => FeeType.atm,
     TemplateEvent.instapayOut || TemplateEvent.transferOut => FeeType.transfer,
-    TemplateEvent.walletTopup => FeeType.wallet,
     _ => null,
   };
   if (fromEvent != null) {

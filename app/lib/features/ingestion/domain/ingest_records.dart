@@ -258,6 +258,7 @@ final class TxnInsert {
     this.amountEstimated = false,
     this.fxRateE9,
     this.fxRateSource,
+    this.feeType,
   });
 
   final String id;
@@ -288,6 +289,9 @@ final class TxnInsert {
   final String? templateId;
   final int? parseConfidencePermille;
   final String? dedupeKey;
+
+  /// `FeeTypeCode` of a `fee` row (T-390); null for every other direction.
+  final String? feeType;
   final int createdAtMs;
 
   @override

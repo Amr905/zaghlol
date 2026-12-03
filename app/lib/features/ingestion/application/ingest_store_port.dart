@@ -242,6 +242,22 @@ abstract interface class IngestStorePort {
   /// T-076: the transaction whose `raw_message_id` is [rawId], if any.
   Future<ReparseTarget?> txnOfRaw(String rawId);
 
+  /// T-390: the first live non-fee transaction of [rawId] (the parent of a
+  /// fee stated inside its amount), if any.
+  Future<String?> parentTxnIdOfRaw(String rawId);
+
+  /// T-390: the fee note of [txnId] (a fee stated inside its amount, BR-FEE-02):
+  /// one per transaction, replaced when written again.
+  Future<void> upsertFeeNote({
+    required String txnId,
+    required Money fee,
+    required String feeType,
+  });
+
+  /// T-390: gives the live, unverified `fee` rows of [rawId] whose type is
+  /// still `other` (or unset) [feeType]. Returns the rows changed.
+  Future<int> retypeFeeRows(String rawId, String feeType, {required int atMs});
+
   /// T-250: ids of the transactions stored from [rawId] that may be offered
   /// for removal now that the message reads as a card due notice: live,
   /// machine-made spending the user never touched (not verified, no user
