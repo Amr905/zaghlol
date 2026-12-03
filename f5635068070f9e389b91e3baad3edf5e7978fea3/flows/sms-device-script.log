@@ -1,5 +1,0 @@
-==== SMS device
-Running Gradle task 'assembleDevSmsDebug'...                        7.2s
-[!] Gradle threw an error while downloading artifacts from the network.
-Gradle task assembleDevSmsDebug failed with exit code 1
-apk: none
