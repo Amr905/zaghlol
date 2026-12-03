@@ -72,6 +72,7 @@ CycleOverview buildCycleOverview({
       totals: t,
       budget: b,
       safeToSpend: safeToSpend(
+        setAside: Money.zero(c),
         budget: b,
         spend: t.spend,
         cycle: cycle,

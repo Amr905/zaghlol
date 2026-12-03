@@ -681,6 +681,7 @@ class PlanExecutor {
         ChartFilter(currency: c),
       )).amount;
       final s = safeToSpend(
+        setAside: Money.zero(c),
         budget: budgets[c],
         spend: spent,
         cycle: cycle,

@@ -16,6 +16,7 @@ export 'core/domain_event_bus.dart';
 export 'core/failure.dart';
 export 'core/result.dart';
 export 'core/safe_exception.dart';
+export 'goals/goal_rules.dart';
 export 'money/currency.dart';
 export 'money/fx_billing.dart';
 export 'money/money.dart';

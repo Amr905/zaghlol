@@ -308,6 +308,7 @@ void main() {
         final cyc = Cycle(start: d(2026, 10, 25), end: d(2026, 11, 24));
         final today = cyc.start.plusDays(r.nextInt(31));
         final safe = safeToSpend(
+          setAside: Money.zero(egp),
           budget: m(budget),
           spend: m(spend),
           cycle: cyc,
@@ -378,6 +379,7 @@ void main() {
     test('spec example: 2,200 left, 7 days = 31 428 minor (314 whole)', () {
       final cyc = Cycle(start: d(2026, 11, 1), end: d(2026, 11, 30));
       final safe = safeToSpend(
+        setAside: Money.zero(egp),
         budget: m(500000),
         spend: m(280000),
         cycle: cyc,
@@ -390,15 +392,28 @@ void main() {
     test('null for no / zero budget; 0 when overspent', () {
       final cyc = cycle;
       expect(
-        safeToSpend(budget: null, spend: m(5), cycle: cyc, today: inCycle),
-        isNull,
-      );
-      expect(
-        safeToSpend(budget: m(0), spend: m(5), cycle: cyc, today: inCycle),
+        safeToSpend(
+          setAside: Money.zero(egp),
+          budget: null,
+          spend: m(5),
+          cycle: cyc,
+          today: inCycle,
+        ),
         isNull,
       );
       expect(
         safeToSpend(
+          setAside: Money.zero(egp),
+          budget: m(0),
+          spend: m(5),
+          cycle: cyc,
+          today: inCycle,
+        ),
+        isNull,
+      );
+      expect(
+        safeToSpend(
+          setAside: Money.zero(egp),
           budget: m(100),
           spend: m(500),
           cycle: cyc,
@@ -411,6 +426,7 @@ void main() {
       final cyc = cycle;
       expect(
         safeToSpend(
+          setAside: Money.zero(egp),
           budget: m(1000),
           spend: m(0),
           cycle: cyc,
@@ -420,6 +436,7 @@ void main() {
       );
       expect(
         safeToSpend(
+          setAside: Money.zero(egp),
           budget: m(3100),
           spend: m(0),
           cycle: cyc,
@@ -431,6 +448,7 @@ void main() {
     test('currency mismatch throws', () {
       expect(
         () => safeToSpend(
+          setAside: Money.zero(egp),
           budget: m(100),
           spend: Money(gbp, 1),
           cycle: cycle,
