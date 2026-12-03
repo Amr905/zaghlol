@@ -12,6 +12,7 @@ export 'budget/cycle_totals.dart';
 export 'budget/payday_schedule.dart';
 export 'budget/safe_to_spend.dart';
 export 'core/domain_event.dart';
+export 'forecast/forecast.dart';
 export 'core/domain_event_bus.dart';
 export 'core/failure.dart';
 export 'core/result.dart';
