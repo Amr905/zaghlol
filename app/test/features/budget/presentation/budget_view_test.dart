@@ -36,6 +36,7 @@ void main() {
 
   test('budgets count only their own currency and never mix', () {
     final d = buildBudgetScreenData(
+      setAside: const {},
       cycle: cycle,
       today: today,
       totals: {
@@ -62,6 +63,7 @@ void main() {
 
   test('a past cycle has no safe-to-spend', () {
     final d = buildBudgetScreenData(
+      setAside: const {},
       cycle: cycle,
       today: CivilDate(2026, 12, 3),
       totals: {egp: totals(egp, 1000, {})},
@@ -76,6 +78,7 @@ void main() {
 
   test('no budget keeps the spend and flags empty', () {
     final d = buildBudgetScreenData(
+      setAside: const {},
       cycle: cycle,
       today: today,
       totals: {egp: totals(egp, 1000, {})},

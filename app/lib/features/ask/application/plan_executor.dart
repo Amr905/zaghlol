@@ -31,11 +31,15 @@ const int _basis = 3;
 /// The category id of a closed-catalogue slug (system categories).
 String llmCategoryIdOf(String slug) => 'sys:$slug';
 
+/// What goals set aside in a cycle, per currency (T-386).
+typedef SetAsideSource = Future<Map<Currency, Money>> Function(Cycle cycle);
+
 class PlanExecutor {
   PlanExecutor({
     required this.charts,
     required this.accounts,
     required this.cycleBudgets,
+    required this.setAside,
     required this.schedule,
     required this.entities,
     required this.today,
@@ -51,6 +55,10 @@ class PlanExecutor {
   final ChartRepository charts;
   final AccountsSource accounts;
   final BudgetsSource cycleBudgets;
+
+  /// What goals set aside in a cycle, per currency: the same value Home
+  /// shows (BR-GOAL-01).
+  final SetAsideSource setAside;
   final ScheduleSource schedule;
   final EntitiesSource entities;
   final CivilDate Function() today;
@@ -674,6 +682,7 @@ class PlanExecutor {
   Future<LlmAnswer> _safeSpend(_Ctx x) async {
     final cycle = x.schedule.cycleOn(x.today);
     final budgets = await cycleBudgets();
+    final aside = await setAside(cycle);
     final figures = <Money>[];
     for (final c in _ordered(budgets.keys)) {
       final spent = (await charts.scopedSpend(
@@ -681,7 +690,7 @@ class PlanExecutor {
         ChartFilter(currency: c),
       )).amount;
       final s = safeToSpend(
-        setAside: Money.zero(c),
+        setAside: aside[c] ?? Money.zero(c),
         budget: budgets[c],
         spend: spent,
         cycle: cycle,
