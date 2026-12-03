@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **APPROVED by the PO 2026-12-03 04:39 Cairo** (Phase 4). Not started: the PO has not yet said which Lead session builds it |
+| Status | **APPROVED by the PO 2026-12-03 04:39 Cairo** (Phase 4). Build started 2026-12-03 20:01 by the PLAN-AHEAD Lead session on the PO's word |
 | Date | 2026-12-03 |
 | Inputs | `docs/01-requirements/plan-ahead.md` (D-102…D-109), `docs/02-design/plan-ahead-ux.md` (+ §11), `docs/03-technical/plan-ahead.md` + ADR-028 (approved 2026-12-03 04:31) |
 | Tasks | T-380…T-402 (23): C1 1 · C2 8 · C3 8 · C4 4 · docs 2. Opus builders: T-381 (migration), T-399 (restore can overwrite data) |
