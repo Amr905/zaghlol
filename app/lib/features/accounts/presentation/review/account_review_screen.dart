@@ -717,14 +717,16 @@ class _StepState extends ConsumerState<_Step> {
                         spacing: ZSpacing.sm,
                         runSpacing: ZSpacing.sm,
                         children: [
-                          _Choice(
+                          ZChip(
+                            style: ZChipStyle.segment,
                             key: const ValueKey('review-link-none'),
                             label: l.accountReviewLinkNone,
                             selected: _linkTo == null,
                             onTap: () => setState(() => _linkTo = null),
                           ),
                           for (final t in _targets)
-                            _Choice(
+                            ZChip(
+                              style: ZChipStyle.segment,
                               key: ValueKey('review-link-${t.account.id}'),
                               label: t == suggested
                                   ? '${formatAccountWithCard(t.account.label, t.account.last4)} · ${l.accountReviewLinkSuggested}'
@@ -836,37 +838,6 @@ class _Segments extends StatelessWidget {
           Expanded(child: children[i]),
         ],
       ],
-    ),
-  );
-}
-
-/// A single-choice chip with a 48dp target and a selected state a screen
-/// reader announces.
-class _Choice extends StatelessWidget {
-  const _Choice({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    enabled: onTap != null,
-    label: label,
-    excludeSemantics: true,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: ZSpacing.minTarget),
-      child: Center(
-        widthFactor: 1,
-        child: ZChip(label: label, selected: selected, onTap: onTap),
-      ),
     ),
   );
 }

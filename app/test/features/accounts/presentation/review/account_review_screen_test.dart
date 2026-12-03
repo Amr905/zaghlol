@@ -175,6 +175,51 @@ void main() {
       expect(a.saved.single.$2.linkToId, 'bank');
     });
 
+    for (final dark in [false, true]) {
+      testWidgets('T-403 selected link uses primary fill (dark=$dark)', (
+        t,
+      ) async {
+        await t.binding.setSurfaceSize(const Size(390, 900));
+        addTearDown(() => t.binding.setSurfaceSize(null));
+        await t.pumpWidget(
+          host(
+            const AccountReviewScreen(),
+            actions: FakeActions(targets: targets()),
+            items: [account('a')],
+            dark: dark,
+          ),
+        );
+        await t.pumpAndSettle();
+        final cs = Theme.of(t.element(find.byType(AccountReviewScreen)))
+            .colorScheme;
+        Color fillOf(String key) {
+          final ink = find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(Ink),
+          );
+          return ((t.widget<Ink>(ink).decoration! as BoxDecoration).color)!;
+        }
+
+        Color textOf(String key) => t
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(ValueKey(key)),
+                matching: find.byType(Text),
+              ),
+            )
+            .style!
+            .color!;
+
+        expect(fillOf('review-link-none'), cs.primary);
+        expect(textOf('review-link-none'), cs.onPrimary);
+        expect(fillOf('review-link-other'), cs.primaryContainer);
+        await _tap(t, 'review-link-bank');
+        expect(fillOf('review-link-bank'), cs.primary);
+        expect(textOf('review-link-bank'), cs.onPrimary);
+        expect(fillOf('review-link-none'), cs.primaryContainer);
+      });
+    }
+
     testWidgets('a credit card has no link choice', (t) async {
       await _open(t, [
         account('a', kind: AccountKind.credit),
