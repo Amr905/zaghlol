@@ -634,10 +634,43 @@ final class DriftIngestStore implements IngestStorePort {
           readsFrom: {_db.fxRates},
         )
         .getSingleOrNull();
-    if (r == null) return null;
+    if (r == null) return _crossRateE9(base, quote, notBeforeMs);
     final rate = r.read<int>('rate_e9');
     return r.read<String>('base') == base ? rate : inverseRateE9(rate);
   });
+
+  /// BUG-027: the feed is quoted against one base (USD, `fx.base`), so EUR
+  /// -> EGP has no row of its own. Derive it through a common base C that
+  /// has both rows, both fresh enough: (C -> quote) / (C -> base), one
+  /// rounding (half up, as [inverseRateE9]). Null when there is no such C.
+  Future<int?> _crossRateE9(String base, String quote, int notBeforeMs) async {
+    final r = await _db
+        .customSelect(
+          'SELECT a.rate_e9 AS to_base, b.rate_e9 AS to_quote '
+          'FROM fx_rates a JOIN fx_rates b ON b.base = a.base '
+          'WHERE a.quote = ?1 AND b.quote = ?2 '
+          'AND a.as_of >= ?3 AND b.as_of >= ?3 '
+          'ORDER BY min(a.as_of, b.as_of) DESC, a.base LIMIT 1',
+          variables: [
+            Variable.withString(base),
+            Variable.withString(quote),
+            Variable.withInt(notBeforeMs),
+          ],
+          readsFrom: {_db.fxRates},
+        )
+        .getSingleOrNull();
+    if (r == null) return null;
+    final toBase = r.read<int>('to_base');
+    final toQuote = r.read<int>('to_quote');
+    if (toBase <= 0 || toQuote <= 0) return null;
+    final q = roundDiv(
+      BigInt.from(toQuote) * BigInt.from(1000000000),
+      BigInt.from(toBase),
+      MoneyRounding.halfAwayFromZero,
+    );
+    if (q <= BigInt.zero || q > BigInt.from(maxFxRateE9)) return null;
+    return q.toInt();
+  }
 
   @override
   Future<void> insertResolvedReview({
