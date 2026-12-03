@@ -31,7 +31,7 @@ Every bug below was reproduced or read directly in the code during this audit. N
 | BUG-027 | MEDIUM (FIXED, QA batch 3 Dec) | A EUR, SAR, GBP or KWD purchase on an EGP card never gets a daily-rate estimate, though the app holds the rates | D-97, T-309, T-376 |
 | BUG-028 | HIGH (FIXED, QA batch 3 Dec; confirmed on the emulator) | Saving a new expense with a category leaves the editor open; the row is saved but Home never shows it (emulator, twice) | FR-TXN-01 (manual add), T-295, E2E-04 |
 | BUG-029 | LOW (design question for the PO) | On a 320 × 640 dp screen the floating Add button covers Home content at rest (emulator, twice) | T-237 device check, FAB-mockup |
-| BUG-030 | LOW (FIXED, 3 Dec) | Review screen: "Show original" no longer reveals the SMS text (emulator, twice) | FR-REV (original SMS on review cards, batch 30) |
+| BUG-030 | LOW | Review screen: "Show original" no longer reveals the SMS text (emulator, twice) | FR-REV (original SMS on review cards, batch 30) |
 
 BUG-015…018 were found on the emulator in a second session (19 Nov, evening). BUG-023…030 were found in QA round 3 (3 Dec, `main` @ `f5635068`) by independent tests in `*/test/qa/` and the `device-flows` emulator run 47006313414. No CRITICAL bug was found. That statement covers only what was tested: see `release-readiness.md` for what was not.
 
@@ -292,7 +292,8 @@ BUG-015…018 were found on the emulator in a second session (19 Nov, evening). 
 
 ---
 - **Re-check (3 Dec):** failed again in `device-flows` run 47019643127 on `batch/2026-12-03-qa` (the QA fixes don't touch this area), so it is not flakiness. Still open. Possibly the same cause for BUG-029 and BUG-030: content scrolled to the bottom edge sits under the floating Add button and bottom bar, so a tap there lands on the button (the review card's widget itself has not changed since 26 Nov). The screenshots `cash-02-…` and `sms-03-review` (artifacts `…-scenario`, `…-flows`) will settle it.
-- **Root cause and fix (3 Dec):** the review screen is a route inside the Home tab of the shell, so the Add circle, raised 34 dp (+ 5 dp ring) above the bar, covers the bottom 39 dp of it. Design C-02 says lists end with 40 dp (`ZSpacing.fabClearance`) so the last row can scroll clear of the Add. The review list ended with 16 dp. Since T-296 put a header on top of the list, the last card reaches the bottom, its "Show original" row sits under the Add, and the device test's tap lands on Add. The review list now ends with `fabClearance`. The same check found the transactions list (also in the Home tab) ending with 24 dp; it gets `fabClearance` too. Test: `review_add_clearance_test.dart`.
+- **C-02 gap found while diagnosing (fixed, 3 Dec):** the review list ended with 16 dp and the transactions list with 24 dp. Design C-02 asks for 40 dp (`ZSpacing.fabClearance`) so the last row can scroll clear of the raised Add, and both now have it. Test: `review_add_clearance_test.dart`.
+- **Still open:** that was not the cause of BUG-030. On the emulator the tap still lands at (160, 573), on the Add button's "+" icon (text colour `onAccent`), both before and after the padding change. With the real router and shell at 320 × 640, a widget test scrolls the row to the top and the tap opens the SMS, so the device is in a state the widget test does not reproduce. `sms_device_test.dart` now prints the row's position before and after `ensureVisible`, the scrollables around it, what a tap at its centre hits, and any snack bar or banner on screen (`REVIEW_ORIGINAL` lines). Read those in the next `device-flows` run.
 
 ## Not bugs: expectations I withdrew
 
