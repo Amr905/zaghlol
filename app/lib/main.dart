@@ -31,6 +31,7 @@ import 'core/theme/app_theme.dart';
 import 'features/accounts/presentation/edit_card/edit_card_providers.dart'
     show cardCapturePortProvider;
 import 'features/budget/application/cycle_app_wiring.dart';
+import 'features/streak/data/streak_providers.dart';
 import 'features/capture/presentation/capture_controls.dart'
     show captureCardPortProvider;
 import 'features/capture/presentation/capture_lifecycle.dart';
@@ -225,6 +226,7 @@ class _LocalizedAppState extends ConsumerState<_LocalizedApp>
     if (state == AppLifecycleState.resumed) {
       unawaited(ref.read(resumeJobsProvider)());
       unawaited(ref.read(backupDueRunProvider)());
+      unawaited(ref.read(streakRunProvider)()); // T-392
       unawaited(
         ref
             .read(cycleResumeHandlerProvider)
@@ -252,6 +254,7 @@ class _LocalizedAppState extends ConsumerState<_LocalizedApp>
     });
     ref.watch(hapticsSyncProvider);
     ref.watch(cycleAppWiringProvider);
+    ref.watch(streakWiringProvider); // T-392
     ref.watch(pendingAlertsWatcherProvider); // FU-267
     // T-118: the home-screen widget follows the cycle overview.
     ref.watch(widgetBridgeWiringProvider);
