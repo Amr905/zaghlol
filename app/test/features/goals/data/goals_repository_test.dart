@@ -20,6 +20,10 @@ import 'package:zaghlol/core/platform/widget_bridge_api.g.dart';
 import 'package:zaghlol/features/ask/application/plan_executor.dart';
 import 'package:zaghlol/features/ask/domain/llm_answer_models.dart';
 import 'package:zaghlol/features/budget/application/budget_providers.dart';
+import 'package:zaghlol/features/budget/application/cycle_app_wiring.dart'
+    show cycleDataVersionProvider;
+import 'package:zaghlol/features/forecast/data/forecast_providers.dart'
+    show forecastSetAsideProvider;
 import 'package:zaghlol/features/budget/presentation/budget_providers_ui.dart';
 import 'package:zaghlol/features/goals/data/goal_entry_kinds.dart';
 import 'package:zaghlol/features/goals/data/goals_providers.dart';
@@ -389,6 +393,49 @@ void main() {
           't1',
         ]);
         expect(await db.select(db.goalEntries).get(), isEmpty);
+      },
+    );
+  });
+
+  group('forecast set-aside freshness (batch 107 M-1)', () {
+    test(
+      'forecastSetAsideProvider follows a transaction soft-delete',
+      () async {
+        final id = await goal(planned: 20000);
+        await addTxn('t1', amount: 7000);
+        await repo.assignTransaction(id, 't1');
+
+        final container = ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWith((ref) async => db),
+            clockProvider.overrideWithValue(() => now),
+            localZoneProvider.overrideWithValue(const FixedLocalZone(120)),
+          ],
+        );
+        addTearDown(container.dispose);
+        final sub = container.listen(
+          forecastSetAsideProvider('EGP'),
+          (_, _) {},
+        );
+        addTearDown(sub.close);
+
+        expect(
+          (await container.read(forecastSetAsideProvider('EGP').future)).minor,
+          13000,
+        );
+
+        await (db.update(db.transactions)..where((t) => t.id.equals('t1')))
+            .write(const TransactionsCompanion(deletedAt: Value(1)));
+        container.read(cycleDataVersionProvider.notifier).bump();
+
+        expect(
+          (await container.read(forecastSetAsideProvider('EGP').future)).minor,
+          20000,
+        );
+        expect(
+          (await container.read(forecastSetAsideProvider('USD').future)).minor,
+          0,
+        );
       },
     );
   });
