@@ -88,7 +88,7 @@ class TransactionsDao {
   );
 
   /// T-381 (D-104): sets the fee type of transaction [id] (one of
-  /// `FeeType.values`, fee_notes_dao.dart; null clears it). Only a `fee`
+  /// `FeeTypeCode.values`, fee_notes_dao.dart; null clears it). Only a `fee`
   /// row takes a type (plan-ahead.md §2): any other row is left unchanged
   /// and 0 is returned.
   Future<int> setFeeType(String id, String? feeType) => guardWrite(
