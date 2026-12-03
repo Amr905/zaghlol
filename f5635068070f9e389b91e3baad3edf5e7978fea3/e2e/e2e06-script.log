@@ -1,5 +1,6 @@
 ==== e2e06
 Success
+grep: /home/runner/work/_temp/device-flows/e2e06-test.log: No such file or directory
 ---- phase e2e06/x1
   sent: NBE
 ---- phase e2e06/x2

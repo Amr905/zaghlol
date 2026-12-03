@@ -1,6 +1,5 @@
 ==== e2e04
 Success
-grep: /home/runner/work/_temp/device-flows/e2e04-test.log: No such file or directory
 e2e04 exit: 1
 E2E_DEVICE E2E04 OK add: amount saved as 12550 minor
 E2E_DEVICE E2E04 OK add: category groceries

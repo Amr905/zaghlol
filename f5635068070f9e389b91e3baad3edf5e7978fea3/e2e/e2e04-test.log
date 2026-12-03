@@ -52,9 +52,9 @@ If no such version exists, report the issue to the plugin. If necessary, here is
 an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
 
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
-Running Gradle task 'assembleDevSmsDebug'...                       58.2s
+Running Gradle task 'assembleDevSmsDebug'...                       49.9s
 ✓ Built build/app/outputs/flutter-apk/app-devsms-debug.apk
-Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      2,165ms
+Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      2,295ms
 00:00 +0: manual add, edit, delete+undo, bulk edit+undo
 NOTIF_PROBE launch route=false
 E2E_DEVICE E2E04 OK add: amount saved as 12550 minor

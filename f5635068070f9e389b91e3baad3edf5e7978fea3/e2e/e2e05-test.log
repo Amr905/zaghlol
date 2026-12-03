@@ -52,9 +52,9 @@ If no such version exists, report the issue to the plugin. If necessary, here is
 an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
 
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
-Running Gradle task 'assembleDevSmsDebug'...                       48.0s
+Running Gradle task 'assembleDevSmsDebug'...                       44.6s
 ✓ Built build/app/outputs/flutter-apk/app-devsms-debug.apk
-Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      2,035ms
+Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      2,239ms
 00:00 +0: payday 25 budget, 80 % alert, safe to spend
 NOTIF_PROBE launch route=false
 E2E_DEVICE E2E05 OK cycle starts on the 25th
