@@ -1118,13 +1118,29 @@ class ChartRepository {
             r.status.equals('active') &
             r.currency.equals(f.currency.code),
       );
-    final rows = await guardRead(q.get);
+    final all = await guardRead(q.get);
+    // BUG-026 (T-373): an item on a "not mine" (hidden) account never
+    // counts: not in subscriptions, installments, dues or Ask answers.
+    final hidden = await _hiddenAccountIds();
+    final rows = hidden.isEmpty
+        ? all
+        : [
+            for (final r in all)
+              if (r.accountId == null || !hidden.contains(r.accountId)) r,
+          ];
     if (f.accountIds.isEmpty) return rows;
     return [
       for (final r in rows)
         if (r.accountId != null && f.accountIds.contains(r.accountId)) r,
     ];
   }
+
+  Future<Set<String>> _hiddenAccountIds() async => {
+    for (final a in await guardRead(
+      (_db.select(_db.accounts)..where((a) => a.isHidden.equals(1))).get,
+    ))
+      a.id,
+  };
 
   RecurrenceCadence _cadence(RecurringItemRow r) =>
       RecurrenceCadence.fromCode(r.cadence) ??

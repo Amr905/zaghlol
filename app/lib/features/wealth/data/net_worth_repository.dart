@@ -156,9 +156,18 @@ class NetWorthRepository {
                 (r) => r.kind.equals('installment') & r.status.equals('active'),
               ))
               .get();
+      // BUG-026 (T-373): a "not mine" account's balance is already left out;
+      // so are its installments.
+      final hidden = {
+        for (final a in await (_db.select(
+          _db.accounts,
+        )..where((a) => a.isHidden.equals(1))).get())
+          a.id,
+      };
       for (final r in items) {
         final total = r.totalCount;
         if (total == null) continue;
+        if (r.accountId != null && hidden.contains(r.accountId)) continue;
         if (r.accountId != null &&
             carded.contains('${r.accountId}|${r.currency}')) {
           continue;
