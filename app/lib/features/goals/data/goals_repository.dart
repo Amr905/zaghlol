@@ -81,6 +81,7 @@ class GoalsRepository {
     String? linkedAccountId,
   }) async {
     await _requireFreeName(name);
+    await _checkLink(null, planned.currency, linkedAccountId);
     final id = _newId();
     await _goals.insertMoneyGoal(
       id: id,
@@ -138,6 +139,14 @@ class GoalsRepository {
     Value<String?> linkedAccountId = const Value.absent(),
   }) async {
     if (name != null) await _requireFreeName(name, exceptId: id);
+    final link = linkedAccountId.present ? linkedAccountId.value : null;
+    if (link != null) {
+      final g = await _require(id);
+      if (g.unit != GoalUnit.money) {
+        throw GoalWriteException(GoalWriteException.unitMismatch);
+      }
+      await _checkLink(id, Currency.of(g.currency!), link);
+    }
     final n = await _goals.updateDetails(
       id,
       name: name,
@@ -163,6 +172,42 @@ class GoalsRepository {
       at: _nowMs(),
     );
     _changed(null);
+  }
+
+  /// A linked account must exist, be visible (D-101), be in the goal's
+  /// currency (D-98) and not be linked to another goal (FR-GOAL-03). Code-only
+  /// errors; [CurrencyMismatch] for the currency.
+  Future<void> _checkLink(
+    String? goalId,
+    Currency currency,
+    String? accountId,
+  ) async {
+    if (accountId == null) return;
+    final a = await _db
+        .customSelect(
+          'SELECT default_currency AS c, is_hidden AS h FROM accounts '
+          'WHERE id = ?1 AND merged_into_id IS NULL',
+          variables: [Variable.withString(accountId)],
+        )
+        .getSingleOrNull();
+    if (a == null) {
+      throw GoalWriteException(GoalWriteException.linkAccountNotFound);
+    }
+    if (a.read<int>('h') == 1) {
+      throw GoalWriteException(GoalWriteException.linkAccountHidden);
+    }
+    final own = Currency.of(a.read<String>('c'));
+    if (own != currency) throw CurrencyMismatch(currency, own);
+    final taken = await _db
+        .customSelect(
+          'SELECT 1 AS x FROM goals WHERE linked_account_id = ?1 '
+          "AND status <> 'archived' AND (?2 IS NULL OR id <> ?2) LIMIT 1",
+          variables: [Variable.withString(accountId), Variable<String>(goalId)],
+        )
+        .getSingleOrNull();
+    if (taken != null) {
+      throw GoalWriteException(GoalWriteException.linkAccountTaken);
+    }
   }
 
   /// Links goal [id] to an account (or [accountId] null: unlinks). A linked
@@ -201,32 +246,77 @@ class GoalsRepository {
   Future<List<GoalEntry>> entriesOf(String goalId) async =>
       (await _liveEntries(goalId: goalId))[goalId] ?? const [];
 
+  /// A `txn` entry follows its transaction (T-404, m-3, m-1): its amount and
+  /// date are read from the live transaction, and it counts only while the
+  /// transaction is live, in the goal's currency and still in the Savings
+  /// category (EC-75; moving it back, or an Undo, brings it back).
   Future<Map<String, List<GoalEntry>>> _liveEntries({String? goalId}) async {
     final rows = await _db
         .customSelect(
           'SELECT e.goal_id AS g, e.kind AS k, e.amount_minor AS a, '
-          'e.entry_date AS d FROM goal_entries e '
+          'e.entry_date AS d, t.amount_minor AS ta, t.occurred_at AS tat, '
+          't.occurred_tz_offset_min AS toff FROM goal_entries e '
+          'JOIN goals g ON g.id = e.goal_id '
           'LEFT JOIN transactions t ON t.id = e.txn_id '
-          'WHERE (e.txn_id IS NULL OR t.deleted_at IS NULL) '
+          'WHERE (e.txn_id IS NULL OR (t.deleted_at IS NULL '
+          'AND t.category_id = ?2 AND t.currency = g.currency)) '
           'AND (?1 IS NULL OR e.goal_id = ?1)',
-          variables: [Variable<String>(goalId)],
+          variables: [
+            Variable<String>(goalId),
+            Variable.withString(systemCategoryId('savings')),
+          ],
         )
         .get();
     final out = <String, List<GoalEntry>>{};
     for (final r in rows) {
       final kind = goalEntryKindOf(r.read<String>('k'));
-      final date = CivilDate.tryParse(r.read<String>('d'));
-      if (kind == null || date == null) continue;
+      if (kind == null) continue;
+      final live = kind == GoalEntryKind.transaction;
+      final date = live
+          ? CivilDate.fromLocalMs(r.read<int>('tat'), r.read<int>('toff'))
+          : CivilDate.tryParse(r.read<String>('d'));
+      if (date == null) continue;
       (out[r.read<String>('g')] ??= []).add(
-        GoalEntry(date: date, kind: kind, minor: r.read<int>('a')),
+        GoalEntry(
+          date: date,
+          kind: kind,
+          minor: live ? r.read<int>('ta') : r.read<int>('a'),
+        ),
       );
     }
     return out;
   }
 
   /// Saved so far (minor units, or milligrams), never below zero.
-  Future<int> saved(String goalId) async =>
-      savedAmount(await entriesOf(goalId));
+  /// A goal linked to an account saves what the account holds (§3.2); see
+  /// [savedState] for the "not counted" case.
+  Future<int> saved(String goalId) async => (await savedState(goalId)).minor;
+
+  /// Saved so far and whether it counts. A goal linked to a hidden account is
+  /// `counted: false` with 0 (D-101); a linked goal otherwise saves the
+  /// account's balance in the goal's currency (never below 0, 0 when the
+  /// account has no balance row).
+  Future<({int minor, bool counted})> savedState(String goalId) async {
+    final g = await _require(goalId);
+    final link = g.linkedAccountId;
+    if (link == null || g.unit != GoalUnit.money) {
+      return (minor: savedAmount(await entriesOf(goalId)), counted: true);
+    }
+    final r = await _db
+        .customSelect(
+          'SELECT a.is_hidden AS h, b.balance_minor AS b FROM accounts a '
+          'LEFT JOIN account_balances b ON b.account_id = a.id '
+          'AND b.currency = ?2 WHERE a.id = ?1',
+          variables: [
+            Variable.withString(link),
+            Variable.withString(g.currency!),
+          ],
+        )
+        .getSingleOrNull();
+    if (r == null || r.read<int>('h') == 1) return (minor: 0, counted: false);
+    final bal = r.readNullable<int>('b') ?? 0;
+    return (minor: bal < 0 ? 0 : bal, counted: true);
+  }
 
   /// A manual deposit into money goal [goalId] ([date]: today when null).
   Future<void> addManual(String goalId, Money amount, {CivilDate? date}) =>
@@ -336,21 +426,30 @@ class GoalsRepository {
     final currency = Currency.of(t.read<String>('c'));
     final own = Currency.of(goal.currency!);
     if (currency != own) throw CurrencyMismatch(own, currency);
-    if ((await _entries.forTxn(txnId)).any((e) => e.goalId == goalId)) {
-      throw GoalWriteException(GoalWriteException.txnNotEligible);
-    }
     final amount = Money(currency, t.read<int>('a'));
     final day = CivilDate.fromLocalMs(t.read<int>('at'), t.read<int>('off'));
-    await _recategorize?.call(txnId, systemCategoryId('savings'));
-    await _entries.addMoney(
-      id: _newId(),
-      goalId: goalId,
-      kind: goalEntryKindCode(GoalEntryKind.transaction),
-      amount: amount,
-      txnId: txnId,
-      entryDate: day.toIso(),
-      at: _nowMs(),
-    );
+    // One database transaction: the re-categorisation is rolled back when the
+    // entry cannot be written (m-5), and the "already assigned" check shares
+    // it with the insert (m-4).
+    await _db.transaction(() async {
+      for (final e in await _entries.forTxn(txnId)) {
+        throw GoalWriteException(
+          e.goalId == goalId
+              ? GoalWriteException.txnNotEligible
+              : GoalWriteException.txnAlreadyAssigned,
+        );
+      }
+      await _recategorize?.call(txnId, systemCategoryId('savings'));
+      await _entries.addMoney(
+        id: _newId(),
+        goalId: goalId,
+        kind: goalEntryKindCode(GoalEntryKind.transaction),
+        amount: amount,
+        txnId: txnId,
+        entryDate: day.toIso(),
+        at: _nowMs(),
+      );
+    });
     _changed(DiagCodes.goalEntryAdded);
   }
 
