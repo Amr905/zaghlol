@@ -28,6 +28,9 @@ Tier: F = Free, G = Gold, F/G = both with limits. Flag = hidden unless remote fe
 | S-23 | Edit budgets | تعديل الميزانية | Screen | F | FR-BUD-02/03/05/06 | 13-07 |
 | S-24 | Bills & installments | الفواتير والأقساط | Tab segment | F | FR-SUB-01…05 | 13-08 / 5-10 |
 | S-25 | Add / edit bill or installment | إضافة قسط / اشتراك | Sheet | F | FR-SUB-03/04 | 13-08 |
+| S-26 | Days ahead (forecast) | الأيام الجاية | Screen | F | FR-FCST-01…06 (`plan-ahead.md`) | — |
+| S-27 | Fees radar | رادار الرسوم | Screen | F | FR-FEE-01…08 (`plan-ahead.md`) | — |
+| S-28 | Monthly recap | حصاد الشهر | Overlay (story) | F | FR-RCP-01…06 (`plan-ahead.md`) | — |
 | **Quick add (FAB)** ||||||| 
 | S-30 | Quick add | سجل بسرعة | Sheet | F | FR-HOME-04 | 13-10 |
 | S-31 | Voice logger | قول لزغلول | Overlay | F/G | FR-VOI-01…05 | 13-10 / 5-6 |
@@ -40,6 +43,9 @@ Tier: F = Free, G = Gold, F/G = both with limits. Flag = hidden unless remote fe
 | S-44 | Add / edit asset | إضافة أصل | Screen | G | FR-WLT-02/04 | 13-15 / 5-11 |
 | S-45 | Prices (gold & currencies) | الأسعار | Screen | G | FR-WLT-03 | 13-15 |
 | S-46 | Zakah | الزكاة | Screen | G · Flag | FR-ZAK-01…06 | 13-16 |
+| S-47 | Savings goals | الحصّالة | Screen | F/G | FR-GOAL-04/06/08 (`plan-ahead.md`) | — |
+| S-48 | Goal detail | تفاصيل الهدف | Screen | F/G | FR-GOAL-02…05/07 (`plan-ahead.md`) | — |
+| S-49 | Add / edit goal | هدف جديد | Sheet | F/G | FR-GOAL-01, FR-ONB-14 (`plan-ahead.md`) | — |
 | **Zaghlol (tab 5)** ||||||| 
 | S-50 | Ask Zaghlol | اسأل زغلول | Tab | F | FR-CHAT-01…05 | 13-13 / 5-12 |
 | S-51 | Smart ROI tips | نصايح زغلول الذكية | Tab segment | G · Flag | FR-ROI-01…04 | 13-09 |
@@ -63,6 +69,8 @@ Tier: F = Free, G = Gold, F/G = both with limits. Flag = hidden unless remote fe
 **Home-screen widget** (FR-WID-01/02) is specified in `screens/80-widget.md` as W-01/W-02.
 
 **Total:** 46 screens/sheets + 2 widgets (S-06 added in 07-flows-onboarding-cards-import.md). Flagged: S-46, S-51.
+
+**PLAN-AHEAD (D-102…D-107) adds 6 screens:** S-26, S-27, S-28, S-47, S-48, S-49. Their layouts, states, entry points and the changes to S-10, S-12, S-20, S-24, S-40, S-50, S-60, S-70 and S-72 are in `plan-ahead-ux.md` (§11 overrides where it differs); copy is in `copy-deck.md` Part 5. They are not behind remote flags (ADR-028).
 
 ## Spec screens → this inventory
 | Spec §13 | → |

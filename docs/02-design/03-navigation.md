@@ -26,6 +26,7 @@ Changes from spec §10, all to stay inside approved requirements:
 - Tab 4 is labelled **"فلوسي / Money"**, not "Assets & Zakah": it must hold accounts and cards for everyone, and Zakah is hidden at launch (D-07). When the Zakah flag is on, a **Zakah** entry appears inside S-40; the tab label does not change (avoids relabelling for existing users).
 - Tab 5 shows **no badge**: the spec's badge counted Smart ROI opportunities, which is flagged off (D-10). When the flag is on, the badge shows the count of new ROI tips.
 - **Settings** is reached from the Home app bar (gear icon), not a tab.
+- **PLAN-AHEAD (D-102…D-107):** adds S-26 Days ahead, S-27 Fees radar and S-28 Monthly recap under Insights, and S-47 Savings goals, S-48 Goal detail and S-49 Add / edit goal under Money. No new tab and no new Insights segment. Hierarchy additions, deep links and rule N-09: `plan-ahead-ux.md` §6 and §11.2–§11.3 (§11 overrides where it differs).
 
 ## 2. Hierarchy
 ```
