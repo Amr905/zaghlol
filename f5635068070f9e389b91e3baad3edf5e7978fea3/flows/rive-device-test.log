@@ -44,21 +44,80 @@ Got dependencies in `/home/runner/work/zaghlol/zaghlol`!
 Try `flutter pub outdated` for more information.
 00:00 +0: loading /home/runner/work/zaghlol/zaghlol/app/integration_test/rive_mascot_device_test.dart
 Running Gradle task 'assembleDevSmsDebug'...                    
-WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): cryptography_flutter, rive_native
-Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
 
-Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
-If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
-an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+FAILURE: Build failed with an exception.
 
-If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
-Running Gradle task 'assembleDevSmsDebug'...                       26.4s
-✓ Built build/app/outputs/flutter-apk/app-devsms-debug.apk
-Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      1,749ms
-00:00 +0: RiveMascot loads and plays on the device (not the still)
-RIVE_DEVICE loaded=1 failedToLoad=0
-RIVE_DEVICE paintFailed=0
-00:14 +1: every state 0-14 and talk play their animation
-RIVE_DEVICE states ok=true missing=[] paintFailed=0
-00:46 +2: (tearDownAll)
-00:46 +2: All tests passed!
+* Where:
+Settings file '/home/runner/work/zaghlol/zaghlol/app/android/settings.gradle.kts' line: 20
+
+* What went wrong:
+Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+> A problem occurred configuring project ':gradle'.
+   > Could not resolve all artifacts for configuration 'classpath'.
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.2.21.
+        Required by:
+            buildscript of project ':gradle'
+         > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20.
+               > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'.
+                  > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+> There are 6 more failures with identical causes.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 6s
+Running Gradle task 'assembleDevSmsDebug'...                        6.8s
+[!] Gradle threw an error while downloading artifacts from the network.
+Retrying Gradle Build: #1, wait time: 100ms
+Running Gradle task 'assembleDevSmsDebug'...                    
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Settings file '/home/runner/work/zaghlol/zaghlol/app/android/settings.gradle.kts' line: 20
+
+* What went wrong:
+Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+> A problem occurred configuring project ':gradle'.
+   > Could not resolve all artifacts for configuration 'classpath'.
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.2.21.
+        Required by:
+            buildscript of project ':gradle'
+         > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20.
+               > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'.
+                  > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+> There are 6 more failures with identical causes.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 6s
+Running Gradle task 'assembleDevSmsDebug'...                        6.7s
+[!] Gradle threw an error while downloading artifacts from the network.
+00:00 +0 -1: loading /home/runner/work/zaghlol/zaghlol/app/integration_test/rive_mascot_device_test.dart [E]
+  Failed to load "/home/runner/work/zaghlol/zaghlol/app/integration_test/rive_mascot_device_test.dart": Gradle task assembleDevSmsDebug failed with exit code 1
+  package:flutter_tools/src/base/common.dart 34:3                    throwToolExit
+  package:flutter_tools/src/android/gradle.dart 653:7                AndroidGradleBuilder.buildGradleApp
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/android/gradle.dart 246:5                AndroidGradleBuilder.buildApk
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/android/android_device.dart 571:7        AndroidDevice.startApp
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/test/integration_test_device.dart 59:39  IntegrationTestTestDevice.start
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/test/flutter_platform.dart 679:51        FlutterPlatform._startTest.<fn>
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/base/async_guard.dart 108:24             asyncGuard.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  /home/runner/work/zaghlol/zaghlol/app/integration_test/rive_mascot_device_test.dart: loading /home/runner/work/zaghlol/zaghlol/app/integration_test/rive_mascot_device_test.dart
