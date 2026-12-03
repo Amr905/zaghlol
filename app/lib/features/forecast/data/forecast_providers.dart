@@ -8,6 +8,7 @@ import '../../../core/db/app_database_providers.dart';
 import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_providers.dart';
 import '../../budget/application/budget_providers.dart';
+import '../../goals/data/goals_providers.dart';
 import '../../insights/data/chart_providers.dart';
 import '../../salary/application/salary_providers.dart';
 import '../../transactions/data/transactions_providers.dart' show clockProvider;
@@ -34,12 +35,19 @@ final class ForecastKey {
 }
 
 /// The goals' set-aside of the current period in [code] (D-98).
-// T-386 wires this: it returns zero until the goals feature provides the real
-// value; the forecast subtracts it on day 0 (plan-ahead §3.3).
-final forecastSetAsideProvider = FutureProvider.family<Money, String>(
-  (ref, code) async => Money.zero(Currency.of(code)),
-  name: 'forecastSetAsideProvider',
-);
+// The same value Home, the budget screen, the widget and Ask read
+// (`readSetAside`, T-386); the forecast subtracts it on day 0 (plan-ahead
+// §3.3).
+final forecastSetAsideProvider = FutureProvider.family<Money, String>((
+  ref,
+  code,
+) async {
+  final currency = Currency.of(code);
+  final schedule = await ref.watch(paydayScheduleProvider.future);
+  final cycle = schedule.cycleOn(ref.watch(todayProvider));
+  final byCurrency = await readSetAside(ref, cycle);
+  return byCurrency[currency] ?? Money.zero(currency);
+}, name: 'forecastSetAsideProvider');
 
 /// `forecast.warn_below.<code>` of [code], in minor units.
 final forecastWarnBelowProvider = StreamProvider.family<int, String>((
