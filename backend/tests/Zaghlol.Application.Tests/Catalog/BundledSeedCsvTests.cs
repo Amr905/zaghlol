@@ -12,11 +12,12 @@ public class BundledSeedCsvTests
         CatalogSeedCsv.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "catalog", "catalog_seed.csv")));
 
     [Fact]
-    public void TheFileParsesIntoSixteenCategoriesAndTheMerchantList()
+    public void TheFileParsesIntoSeventeenCategoriesAndTheMerchantList()
     {
         var seed = Load();
 
-        Assert.Equal(16, seed.Categories.Count); // CAT-cash added InstaPay and Cash
+        Assert.Equal(17, seed.Categories.Count); // CAT-cash added InstaPay and Cash; T-374 added Bank fees (BUG-025)
+        Assert.Contains(seed.Categories, c => c.Code == "fees");
         Assert.InRange(seed.Merchants.Count, 600, 1200); // T-059: 854 merchants
         Assert.NotEmpty(seed.Keywords);
         Assert.All(seed.Merchants, m => Assert.NotEmpty(m.Aliases));
