@@ -24,8 +24,16 @@ Every bug below was reproduced or read directly in the code during this audit. N
 | BUG-020 | LOW | Decision IDs D-67…D-70 each name two different decisions in the SRS | requirements.md §2 |
 | BUG-021 | LOW (FIXED, QA batch 26 Nov) | Top-merchants explanation shows the visit count as a bare "(6)" | FR-CHT-03 |
 | BUG-022 | LOW | Top-merchants tip always says "one visit a week", whatever the merchant or the number of visits | FR-CHT-03 |
+| BUG-023 | HIGH (FIXED, QA batch 3 Dec) | Online helper sends a full card or phone number typed with dots, slashes, commas or underscores | FR-LLM-03, FR-LLM-18, D-92, T-328 |
+| BUG-024 | MEDIUM (FIXED, QA batch 3 Dec) | Saving suggestions can tell the user to cut rent (and transport): the essential list uses category codes the catalogue does not have | ask-llm §3.3, Q-25, T-326/T-342 |
+| BUG-025 | MEDIUM (FIXED, QA batch 3 Dec) | `backend-ci` is red on `main` since batch 100: a seed test still expects 16 categories | T-374, CLAUDE.md §6 (batch merge) |
+| BUG-026 | MEDIUM (FIXED, QA batch 3 Dec) | "Not mine" accounts still count in subscriptions, instalments, bills due, Home upcoming dues and net worth | T-373, D-100 (2) |
+| BUG-027 | MEDIUM (FIXED, QA batch 3 Dec) | A EUR, SAR, GBP or KWD purchase on an EGP card never gets a daily-rate estimate, though the app holds the rates | D-97, T-309, T-376 |
+| BUG-028 | HIGH (FIXED, QA batch 3 Dec; device re-check pending) | Saving a new expense with a category leaves the editor open; the row is saved but Home never shows it (emulator, twice) | FR-TXN-01 (manual add), T-295, E2E-04 |
+| BUG-029 | LOW | On a 320 × 640 dp screen the floating Add button covers Home content at rest (emulator, once) | T-237 device check, FAB-mockup |
+| BUG-030 | LOW | Review screen: "Show original" no longer reveals the SMS text (emulator, once) | FR-REV (original SMS on review cards, batch 30) |
 
-BUG-015…018 were found on the emulator in a second session (19 Nov, evening). No CRITICAL bug was found. That statement covers only what was tested: see `release-readiness.md` for what was not.
+BUG-015…018 were found on the emulator in a second session (19 Nov, evening). BUG-023…030 were found in QA round 3 (3 Dec, `main` @ `f5635068`) by independent tests in `*/test/qa/` and the `device-flows` emulator run 47006313414. No CRITICAL bug was found. That statement covers only what was tested: see `release-readiness.md` for what was not.
 
 ---
 
@@ -190,6 +198,94 @@ BUG-015…018 were found on the emulator in a second session (19 Nov, evening). 
 - **Actual:** the tip "Group your {merchant} shopping into one visit a week" is shown for the top merchant whenever it is not on the protected list. It does not look at the number of visits or the length of the period, so a merchant visited twice in a month, a ride app or a subscription gets the same advice.
 - **Expected (FR-CHT-03):** a tip computed from the user's data.
 - **Recommended fix:** show it only when visits per week in the period are above one (and for shop-type categories), otherwise fall back to an amount-based tip or none. Needs a product decision, so it is not changed here.
+
+
+## BUG-023 — Online helper sends full card and phone numbers typed with other separators
+
+- **Severity:** HIGH (privacy; the feature is behind the `ask_llm` flag, off by default). Found 3 Dec on `main` @ `f5635068`.
+- **Requirement:** FR-LLM-03 says the phone replaces "full card/account numbers (any run of ≥ 8 digits)" and phone numbers before anything is sent. CLAUDE.md §2.1 and D-92 make this a privacy rule.
+- **Steps:** run the app's own pipeline (`ClientScrub.apply` then `ReferenceMasker.mask`, as `llm_ask_flow.dart` does) on these questions:
+  - "how much did I spend with 4111.1111.1111.1111"
+  - "how much on card 5555.6666.7777.4321 last month" (4321 is the user's own card)
+  - "spent on 4111/1111/1111/1111?", "…4111,1111,1111,1111?", "…4111_1111_1111_1111"
+  - «كام صرفت بـ ٤١١١.١١١١.١١١١.١١١١ الشهر اللي فات»
+  - "what did I send to 01 00 12 34 567", "…0 1 0 0 1 2 3 4 5 6 7"
+- **Expected:** the 16-digit number and the phone number are replaced (`⟦NUMBER⟧`, `⟦PHONE⟧`), and the user's own card becomes `⟦CARD_1⟧`.
+- **Actual:** every one of these questions is sent unchanged. The space- and dash-separated forms are caught (controls pass).
+- **Evidence:** `packages/zaghlol_parsing/test/qa/qa_llm_scrub_test.dart`, 8 failing cases and 3 passing controls.
+- **Root cause:** `client_scrub.dart` joins digit groups only across one space or dash (`_digitRun`), and `_sepPhone` allows a separator only after the prefix and between single digits. The backend's `QuestionScrubber.cs` uses the same patterns, so the defence-in-depth layer misses the same cases. The masker's last-4 rule doesn't fire because the last 4 digits are glued to the rest by a dot.
+- **Recommended fix:** treat any run of digits joined by single separators from `[ .,/_\-]` (and their Arabic and fullwidth forms) as one number before the ≥ 8 check. Keep comma-grouped amounts (groups of exactly 3 after the first) as amounts. Make the same change in `QuestionScrubber.cs` and add the cases to the shared vectors.
+- **Fix (QA batch, 3 Dec):** `client_scrub.dart` and `QuestionScrubber.cs` join digit groups across one space, dot, comma, slash, underscore or dash (Arabic and fullwidth forms folded first) and keep a run only when it is an amount (`1,250,000.50`, `1250000.50`) or a date (`15/12/2025`, `2025-12-15`). Tests: the QA file now passes (17 cases), plus 9 new backend cases.
+
+## BUG-024 — Saving suggestions can suggest cutting rent
+
+- **Severity:** MEDIUM (wrong advice; behind `ask_llm`).
+- **Requirement:** ask-llm §3.3 says essential categories (Q-25: rent, bills, groceries, health, education, fees, debt, work transport) are never suggested for cuts.
+- **Steps:** `suggestSavings` with a rising `sys:housing` category (4,000 → 6,000 → 11,000 EGP), as `PlanExecutor._suggest` calls it.
+- **Expected:** no suggestion for rent.
+- **Actual:** "Housing, Rent & Home" is suggested (S1/S3).
+- **Evidence:** `packages/zaghlol_domain/test/qa/qa_suggest_essentials_test.dart` (2 failing, 1 control passing).
+- **Root cause:** `defaultEssentialCategoryIds` (mascot_rules.dart) holds `rent`, `utilities`, `installments`, `work_transport` and `transport_work`, none of which is a catalogue code. Rent is `housing` in the seeded catalogue. Chart explanations were already switched to the catalogue's needs/obligations buckets (`essentialCategoryIdsProvider`), but `PlanExecutor._suggest` still passes no set, so the hard-coded default applies.
+- **Recommended fix:** pass `essentialCategoryIdsProvider`'s set into `suggestSavings` from the plan executor, and fix the default list (`housing` for rent) for any other caller.
+- **Fix (QA batch, 3 Dec):** `planExecutorProvider` passes the catalogue's needs/obligations categories (`essentialCategoryIdsProvider`) to PL-SUGGEST, and the default list now holds `housing`.
+
+## BUG-025 — `backend-ci` fails on `main` since batch 100
+
+- **Severity:** MEDIUM (process: `main` is red; the next backend batch will fail CI for a reason it didn't cause).
+- **Evidence:** run 46779049195 (`batch/2026-12-02-100`, head `da799cf7`, now on `main`): job "build, format, test" fails `BundledSeedCsvTests.TheFileParsesIntoSixteenCategoriesAndTheMerchantList` ("Expected: 16, Actual: 17"). Reproduced locally on `f5635068` (1,557 passed, 1 failed).
+- **Root cause:** T-374 added the `fees` category to `tools/catalog_build/data/catalog_seed.csv`, which the backend copies. The test still expects 16. The batch's later commits did not touch `backend/`, so `backend-ci` did not run again, and PR #156 merged with the last backend run red.
+- **Recommended fix:** update the test to 17 (and say why). Process: before merging a batch, check the latest run of every workflow the batch triggered, not only the runs on the PR's head commit.
+- **Fix (QA batch, 3 Dec):** the test expects 17 categories and checks that `fees` is one of them.
+
+## BUG-026 — "Not mine" accounts still count in recurring-item totals and net worth
+
+- **Severity:** MEDIUM.
+- **Requirement:** T-373 / D-100 (2): a hidden ("not mine") account is excluded from "every total, budget, chart, insight … and Ask answer"; its balance is already left out of net worth.
+- **Steps:** two accounts, each with an active monthly subscription and an instalment; mark one "not mine".
+- **Expected:** the subscriptions chart, the instalment timeline (which feeds the online helper's PL-BILLS-DUE answer and the Home "upcoming dues") and net worth leave out the hidden account's items.
+- **Actual:** they still count. In net worth, a hidden BNPL account's balance is dropped but its instalments are still added as liabilities.
+- **Evidence:** `app/test/qa/qa_not_mine_recurring_test.dart` (3 failing, 1 control passing).
+- **Root cause:** `ChartRepository._recurring` and `NetWorthRepository.breakdown` select `recurring_items` with no `accountCountsSql` / `is_hidden` check. The T-373 design note covers transaction queries only.
+- **Recommended fix:** leave out items whose `account_id` is hidden in `_recurring` and in the net-worth instalment loop. Same for PL-SUGGEST's subscription input.
+- **Fix (QA batch, 3 Dec):** `ChartRepository._recurring` and the net-worth instalment loop leave out items on hidden accounts. One filter covers the subscriptions chart, instalment timeline, upcoming dues, PL-BILLS-DUE and PL-SUGGEST's S2.
+
+## BUG-027 — Non-USD foreign purchases on an EGP card never get a daily-rate estimate
+
+- **Severity:** MEDIUM.
+- **Requirement:** D-97 / T-309 (and T-376 for income and transfers): with no billed amount in the message, the original × today's daily rate is stored as an estimate (≈).
+- **Steps:** store the rates a USD-based feed delivers (1 USD = 50 EGP, 1 USD = 0.92 EUR) and ask the ingest store for a EUR → EGP daily rate.
+- **Expected:** ≈ 54.3478 EGP per EUR, the same path the app's own ≈ view uses (`FxTable.convertApprox` goes through the common USD base).
+- **Actual:** `null`, so ingest keeps the EUR amount on the EGP card and opens a "we don't know the rate" review item for every such message.
+- **Evidence:** `app/test/qa/qa_ingest_cross_rate_test.dart` (USD control and ≈-view control pass; EUR → EGP fails).
+- **Root cause:** `DriftIngestStore.dailyRateE9` looks only for a direct or inverse pair. The backend feed is quoted in USD (`PriceSymbols.FxBase`), with `SAR,EUR,GBP,KWD` as the default extra currencies (`PriceProviderFactory`), so only USD can ever convert.
+- **Recommended fix:** derive the cross rate through the feed's base (one rounding, as `FxTable` does). Use the older of the two `as_of` dates for the 72-hour check.
+- **Fix (QA batch, 3 Dec):** `DriftIngestStore.dailyRateE9` falls back to a cross rate through a common base that has both rows, each within the freshness limit, rounded once (half up).
+
+## BUG-028 — The add-expense editor stays open after Save
+
+- **Severity:** HIGH (the main manual-entry flow; the user sees nothing happen after Save, and a second save or a back press is likely). Found 3 Dec on the GitHub emulator (API 34, `devSms` debug), `main` @ `f5635068`.
+- **Steps (both device tests do this):** fresh install → Add → Type → amount 125.50 → category "Groceries & Supermarkets" → Save.
+- **Expected:** the editor closes, the "Saved!" toast shows and the row is on Home (E2E-04).
+- **Actual:**
+  - `device_flows_test.dart:158`: 1.5 s after Save, the "Add expense" editor title is still on screen (run 47006313414, attempt 1).
+  - `e2e04_manual_device_test.dart:94`: the row is in the database (amount 12550, `sys:groceries`, source `manual`, all checked), but it does not appear on Home within 30 s. Same result on the re-run (attempt 2), so this is not flakiness.
+  - Both jobs passed on 26 Nov (run 45850640938, `59e6c5ad`).
+- **Likely root cause (hypothesis, not proven):** since T-295 the editor calls `navigator.pop` only after `await savedToastBudgetLine(...)`. That function awaits `budgetScreenDataProvider.future`. If that provider (or one it watches, such as `paydayScheduleProvider`) throws on a fresh install, Riverpod 3's default automatic retry keeps it loading for minutes, the future does not complete, and the editor never pops. That's the same pattern as BUG-015. Unit and widget tests run with `retry` switched off, which would explain why they pass.
+- **Recommended fix:** pop first, then compute the budget line and show the toast (or bound the wait with a short timeout). Then check the providers on this path for errors on a fresh install, and decide retry per provider (the BUG-015 sweep).
+- **Fix (QA batch, 3 Dec):** the editor closes as soon as the row is saved; the budget line is looked up afterwards, with an 800 ms limit (`savedToastBudgetWait`), and the toast shows without it when it is late. Widget test `BUG-028: Save closes the editor at once …` fails with the old order. The device cause is not proven; the branch's `device-flows` run is the check.
+
+## BUG-029 — Add button covers Home content on a small screen
+
+- **Severity:** LOW. Seen once (run 47006313414, attempt 1). The re-run failed earlier in the Gradle build, so it gave no result.
+- **Evidence:** `sms_device_cash_test.dart`: `CASH_DEVICE HOME content under Add: 1` on a 320 × 640 dp screen (Add at `LTRB(129, 547, 191, 609)`). The check passed on 26 Nov.
+- **Likely cause:** Home has grown since 26 Nov (the automatic-category discovery card, T-362, and the payday title, T-305), and the bottom padding that keeps the last item clear of the floating Add button no longer covers it at rest.
+- **Next step:** open the job's screenshot `cash-02-zaghlol-add-vs-send` (artifact `device-flows-android-api34-scenario`), which the QA workspace could not download.
+
+## BUG-030 — "Show original" on a review card does not show the SMS
+
+- **Severity:** LOW. Seen once (same run; the re-run gave no result, as above).
+- **Evidence:** `sms_device_test.dart`: `REVIEW_SCREEN cardsWithOriginal=1 open=3`, then `PROBLEM Show original reveals the SMS text`. The check passed on 26 Nov.
+- **Next step:** look at screenshot `sms-03-review` and the review card changes since 26 Nov (T-357 counterparty kind, T-361 AI chip and Right/Wrong controls on rows).
 
 ---
 
