@@ -179,7 +179,7 @@ The PO asked the Lead to work on the tasks blocked on PO inputs (web research al
 2. **PO samples still useful:** a Vodafone Cash SMS, real bank statements, and any SMS the diagnostics screen shows as unread.
 3. **Remaining FUs:** the itemised table; about 20 UI items from batch 37 are not started (FU-257).
 
-Next free follow-up number: **FU-477** (PO-phone-feedback lane; batch 104 used FU-475…FU-476, batch 103 FU-472…FU-474, batch 102 FU-468…FU-471, batch 101 FU-463…FU-467, batch 100 FU-455…FU-462, batch 99 FU-454 (FU-428…FU-453 were taken by M9); the M9 lane also takes FU numbers — check main first)
+Next free follow-up number: **FU-484** (QA batches 3 Dec used FU-477…FU-483); before that **FU-477** (PO-phone-feedback lane; batch 104 used FU-475…FU-476, batch 103 FU-472…FU-474, batch 102 FU-468…FU-471, batch 101 FU-463…FU-467, batch 100 FU-455…FU-462, batch 99 FU-454 (FU-428…FU-453 were taken by M9); the M9 lane also takes FU numbers — check main first)
 Next free follow-up number: **FU-276** (FU-276 unused: batch 54 minors fixed in the fix round).
 
 ## Batch 39 (2026-11-18)
@@ -239,6 +239,14 @@ Not batch 78 (another session owns that number). (PO asked the QA session to pus
 - **Open:** BUG-020 (D-67…D-70 each name two decisions in the SRS; about 180 references to disambiguate; needs the PO or analyst to pick the new numbers). BUG-015 and BUG-018 need a look on a device. An Android adaptive icon is a follow-up.
 - **Watch for:** Riverpod 3 retries every failing provider by default. Only `catalog`, the database and now `goldOffersProvider` opt out. Any other provider with an error state and a manual "Try again" may show loading instead of its error; worth a sweep.
 - The sandbox cannot run the File KMS / OpenBao / host-secrets tests (163) or the 3 Docker tests: its `/` is owned by `nobody`, so the key-folder guard fires. CI is the only evidence for them.
+
+## QA round 3 (2026-12-03, `batch/2026-12-03-qa`): BUG-023…030, fixes BUG-023…028
+
+- Report: `docs/qa/bug-report.md` (BUG-023…030) and `docs/qa/test-execution-2026-12-03.md`. Next free bug number: **BUG-031**.
+- Fixed here: BUG-023 (online-helper scrub missed card/phone numbers typed with `. / , _` separators; Dart `client_scrub.dart` + backend `QuestionScrubber.cs`), BUG-024 (PL-SUGGEST essentials: catalogue `housing` = rent; executor gets `essentialCategoryIdsProvider`), BUG-025 (`backend-ci` red on `main` since batch 100: seed test expected 16 categories), BUG-026 ("not mine" accounts' recurring items in charts, dues, Ask and net worth), BUG-027 (ingest daily rate through the feed's USD base for EUR/SAR/GBP/KWD), BUG-028 (add-expense editor stayed open after Save on the emulator: the editor now pops before the Saved! toast's budget line, which waits at most 800 ms).
+- BUG-030 fixed (3 Dec): a device-test timing bug (the tap came before the `ensureVisible` scroll reached the screen), not an app bug. Separately, the review and transactions lists now end with `fabClearance` (C-02). BUG-029 is a PO question, not a code bug: at rest the raised Add covers part of Home's bottom tip card (screenshot on `device-shots`, `1c84efe6…/flows/cash-03-home-add.png`), which C-02 allows. Keep the design and relax the check, or change the design. Recorded in `docs/qa/bug-report.md`. Note: the full `device-flows` run does not fail on the cash test (`cash_rc` is ignored outside `SMS_ONLY`). Screenshots of every run are on the `device-shots` branch.
+- Process note (BUG-025): before merging a batch, check the latest run of every workflow the batch triggered, not only the runs on the PR's head commit (path filters skip later commits).
+- BUG-028's device cause is not proven (likely the Riverpod 3 retry pattern of BUG-015 on a budget provider). The retry sweep suggested on 26 Nov is still open.
 
 ## Ready next
 

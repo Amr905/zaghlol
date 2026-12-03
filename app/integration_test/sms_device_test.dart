@@ -407,7 +407,12 @@ void main() {
     );
     await shot(t, 'sms-03-review');
     if (originals.evaluate().isNotEmpty) {
+      final before = t.getRect(originals.first);
       await t.ensureVisible(originals.first);
+      // BUG-030: let the scroll reach the screen before tapping. On the device
+      // the tap otherwise used the row's old place, under the raised Add.
+      await settle(t, 400);
+      say('REVIEW_ORIGINAL before=$before after=${t.getRect(originals.first)}');
       await t.tap(originals.first);
       await settle(t, 800);
       check(
