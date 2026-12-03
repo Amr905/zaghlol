@@ -171,3 +171,14 @@ The code matches §3.3. Day 0 takes `setAside` and its items with no everyday sp
 ## Notes for the Lead
 - Only **M-1** needs the fix round. It belongs to lane P (T-385) but the fix site is ingestion (lane A). Option (a) is about 1 line plus a test and fits a Lead delta check.
 - Follow-ups to file: T-381 #1 (`FeeType` → `FeeTypeCode`, before or within T-390), T-385 #2/#3, T-380 #1/#2 (T-058), and T-382 #3 (kind mapping, T-386).
+
+## Lead delta check (fix round, 2026-12-03)
+Fix branch `fix/batch-106` (`b08918b4`), merged into the batch. 6 files, +62 / −11.
+- **M-1 (T-385), fixed.** `ingest_raw_messages.dart` `_insertFee` returns early when `r.fields.feeIncluded` (3 lines; both call sites, new and re-parse, go through it). New test `app/test/ingestion/included_fee_ingest_test.dart`: the synthetic NBE "ATM withdrawal EGP 1005.00 incl. fee EGP 5.00" message gives exactly one transaction of 100500 minor, no `fee` row. The fix agent reports the test fails with the early return removed; the Lead read the diff and ran the test on the merged batch (passes). No separate test for the re-parse path: **FU-484**, owner T-390.
+- **app-ci failure on the first batch run** (`spike_guard_base_test.dart`: devSms Guard base still at registry version 12): `spike_guard_base.json` regenerated with the test's own generator; test passes on the merged batch.
+- **T-381 minor #1, fixed here:** the DAO constants class is now `FeeTypeCode` (clash with `zaghlol_parsing` `FeeType`).
+- Earlier Lead glue on the batch (`883f9c29`): DAO `GoalEntryKind` → `GoalEntryKindCode` (clash with the domain enum); the reviewer checked it.
+
+**Verdict after the fix round: T-385 APPROVED.** All five tasks approved.
+
+Follow-ups filed: FU-484…FU-489 (`docs/implementation-status.md`).

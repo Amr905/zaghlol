@@ -502,12 +502,12 @@ Plan, lanes and batches: [`m10-plan-ahead-plan.md`](m10-plan-ahead-plan.md). Lan
 
 | ID | Title | Story | Cx | Model | Agent | Depends on | Lane | Wave | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-380](tasks/T-380.md) | PLAN-AHEAD docs: SRS pointer rows, copy deck Part 5, design pointers | D-102…D-109 | Docs | Sonnet | ux-designer | — | Doc | 106 | TODO |
-| [T-381](tasks/T-381.md) | Schema v9: goals, goal entries, fee type, fee notes, streak days, recaps (+ DAOs, migration tests) | D-102, D-104, D-105, D-106 | C4 | Opus | flutter-core-engineer | — | A | 106 | TODO |
-| [T-382](tasks/T-382.md) | Goals domain: progress, needed per month, status, set-aside; `safeToSpend` takes a set-aside amount | D-102 | C3 | Sonnet | flutter-core-engineer | — | Q | 106 | TODO |
-| [T-383](tasks/T-383.md) | Forecast domain: day series and tightest day | D-103 | C3 | Sonnet | flutter-core-engineer | — | Q | 106 | TODO |
+| [T-380](tasks/T-380.md) | PLAN-AHEAD docs: SRS pointer rows, copy deck Part 5, design pointers | D-102…D-109 | Docs | Sonnet | ux-designer | — | Doc | 106 | DONE (batch 106) |
+| [T-381](tasks/T-381.md) | Schema v9: goals, goal entries, fee type, fee notes, streak days, recaps (+ DAOs, migration tests) | D-102, D-104, D-105, D-106 | C4 | Opus | flutter-core-engineer | — | A | 106 | DONE (batch 106) |
+| [T-382](tasks/T-382.md) | Goals domain: progress, needed per month, status, set-aside; `safeToSpend` takes a set-aside amount | D-102 | C3 | Sonnet | flutter-core-engineer | — | Q | 106 | DONE (batch 106) |
+| [T-383](tasks/T-383.md) | Forecast domain: day series and tightest day | D-103 | C3 | Sonnet | flutter-core-engineer | — | Q | 106 | DONE (batch 106) |
 | [T-384](tasks/T-384.md) | Streak and recap domain rules | D-105, D-106 | C3 | Sonnet | flutter-core-engineer | — | Q | 107 | TODO |
-| [T-385](tasks/T-385.md) | Fee type classifier, registry `feeType` / included-fee support, fixtures | D-104 | C3 | Sonnet | parsing-engine-engineer | — | P | 106 | TODO |
+| [T-385](tasks/T-385.md) | Fee type classifier, registry `feeType` / included-fee support, fixtures | D-104 | C3 | Sonnet | parsing-engine-engineer | — | P | 106 | DONE (batch 106) |
 | [T-386](tasks/T-386.md) | Goals repository; set-aside wired into Home, budget, Ask and the widget | D-102 | C4 | Sonnet | flutter-core-engineer | T-381, T-382 | A | 107 | TODO |
 | [T-387](tasks/T-387.md) | Goals UI: S-47, S-48, S-49, Money block, "put towards a goal" on S-12 | D-102 | C2 | Sonnet | flutter-ui-engineer | T-386, T-380, T-402 | U | 108 | TODO |
 | [T-388](tasks/T-388.md) | Forecast read model: start amount, dues, incomes, everyday figure | D-103 | C3 | Sonnet | flutter-core-engineer | T-383 | A | 107 | TODO |
