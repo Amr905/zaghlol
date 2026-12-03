@@ -52,18 +52,18 @@ If no such version exists, report the issue to the plugin. If necessary, here is
 an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
 
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
-Running Gradle task 'assembleDevSmsDebug'...                       42.2s
+Running Gradle task 'assembleDevSmsDebug'...                       36.7s
 ✓ Built build/app/outputs/flutter-apk/app-devsms-debug.apk
-Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      2,288ms
+Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      1,697ms
 00:00 +0: T-236 phase kill
 KILLED_DEVICE PHASE kill
 NOTIF_PROBE launch route=false
 KILLED_DEVICE CAPS smsFlavor=true smsGranted=true notificationAccess=false
 KILLED_DEVICE NATIVE_AT_LAUNCH spooled_waiting=0 received=1
 KILLED_DEVICE SHOT killed-kill-01-home
-KILLED_DEVICE KILL saved=true after_launch_ms=1191 received=1 spooled_waiting_now=0 spooled_waiting_at_launch=0
-KILLED_DEVICE RECEIVED_AT_DELTA_MS 1495
+KILLED_DEVICE KILL saved=true after_launch_ms=1138 received=1 spooled_waiting_now=0 spooled_waiting_at_launch=0
+KILLED_DEVICE RECEIVED_AT_DELTA_MS 1359
 KILLED_DEVICE SHOT killed-kill-02-home
 KILLED_DEVICE RESULT problems=0
-00:07 +1: (tearDownAll)
-00:07 +1: All tests passed!
+00:06 +1: (tearDownAll)
+00:06 +1: All tests passed!

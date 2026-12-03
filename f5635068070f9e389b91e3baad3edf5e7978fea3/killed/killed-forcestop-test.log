@@ -52,62 +52,19 @@ If no such version exists, report the issue to the plugin. If necessary, here is
 an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
 
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
-Running Gradle task 'assembleDevSmsDebug'...                       48.7s
+Running Gradle task 'assembleDevSmsDebug'...                       40.6s
 ✓ Built build/app/outputs/flutter-apk/app-devsms-debug.apk
-Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      2,261ms
+Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      1,792ms
 00:00 +0: T-236 phase forcestop
 KILLED_DEVICE PHASE forcestop
 NOTIF_PROBE launch route=false
 KILLED_DEVICE CAPS smsFlavor=true smsGranted=true notificationAccess=false
 KILLED_DEVICE NATIVE_AT_LAUNCH spooled_waiting=0 received=0
 KILLED_DEVICE SHOT killed-forcestop-01-home
-KILLED_DEVICE FORCESTOP saved=false after_launch_ms=61101
-KILLED_DEVICE PROBLEM E2E-03: the SMS sent while force-stopped was saved
+KILLED_DEVICE FORCESTOP saved=true after_launch_ms=1284
+KILLED_DEVICE RECEIVED_AT_DELTA_MS 412
 KILLED_DEVICE IGNORED txn=0 raw=0 review=0 review_open_total=0
 KILLED_DEVICE SHOT killed-forcestop-02-home
-KILLED_DEVICE RESULT problems=1
-══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-The following TestFailure was thrown running a test:
-Expected: empty
-  Actual: ['E2E-03: the SMS sent while force-stopped was saved']
-E2E-03: the SMS sent while force-stopped was saved
-
-When the exception was thrown, this was the stack:
-#4      main.<anonymous closure> (file:///home/runner/work/zaghlol/zaghlol/app/integration_test/sms_killed_device_test.dart:397:5)
-<asynchronous suspension>
-#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided one frame from package:stack_trace)
-
-This was caught by the test expectation on the following line:
-  file:///home/runner/work/zaghlol/zaghlol/app/integration_test/sms_killed_device_test.dart line 397
-The test description was:
-  T-236 phase forcestop
-════════════════════════════════════════════════════════════════════════════════════════════════════
-01:13 +0 -1: T-236 phase forcestop [E]
-  'package:flutter_test/src/binding.dart': Failed assertion: line 1912 pos 9: '_pendingExceptionDetails != null': A test overrode FlutterError.onError but either failed to return it to its original state, or had unexpected additional errors that it could not handle. Typically, this is caused by using expect() before restoring FlutterError.onError.
-  dart:core                                                                  _AssertionError._throwNew
-  package:flutter_test/src/binding.dart 1912:9                               TestWidgetsFlutterBinding._runTest.handleUncaughtError
-  package:flutter_test/src/binding.dart 1921:13                              TestWidgetsFlutterBinding._runTest.<fn>
-  ===== asynchronous gap ===========================
-  dart:async                                                                 _CustomZone.registerBinaryCallback
-  package:flutter_test/src/binding.dart 1942:5                               TestWidgetsFlutterBinding._runTestBody
-  dart:async                                                                 _CustomZone.runBinary
-  package:flutter_test/src/binding.dart 1927:10                              TestWidgetsFlutterBinding._runTest
-  package:flutter_test/src/binding.dart 3060:12                              LiveTestWidgetsFlutterBinding.runTest
-  package:integration_test/integration_test.dart 237:17                      IntegrationTestWidgetsFlutterBinding.runTest
-  package:flutter_test/src/widget_tester.dart 184:24                         testWidgets.<fn>
-  ===== asynchronous gap ===========================
-  package:stream_channel                                                     _GuaranteeSink.add
-  tmp/flutter_tools.YFVMHK/flutter_test_listener.QXDLZF/listener.dart 56:22  main.<fn>
-  
-14:01 +0 -1: (tearDownAll)
-14:01 +0 -1: (tearDownAll) - did not complete [E]
-14:01 +0 -1: Some tests failed.
-
-Failing tests:
-  /home/runner/work/zaghlol/zaghlol/app/integration_test/sms_killed_device_test.dart: (tearDownAll) (did not complete)
-  /home/runner/work/zaghlol/zaghlol/app/integration_test/sms_killed_device_test.dart: T-236 phase forcestop
+KILLED_DEVICE RESULT problems=0
+00:12 +1: (tearDownAll)
+00:12 +1: All tests passed!
