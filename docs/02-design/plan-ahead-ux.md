@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved by the PO on 2026-12-03 03:41 (Cairo) **on an out-of-date copy of the design docs**; ported here. Needs one pass against the current screens before tasks are cut (see `plan-ahead.md` §0 and §8) |
+| Status | Approved by the PO on 2026-12-03 03:41 (Cairo) on an out-of-date copy of the design docs; ported, then **checked against the app on `main` on 2026-12-03 — §11 lists what that pass changed and overrides §1–§9 where they differ. §11 awaits PO approval** |
 | Requirements | `docs/01-requirements/plan-ahead.md` (D-102…D-109) |
 | Extends | S-10, S-12, S-20, S-24, S-40, S-50, S-60, S-70, S-72; adds **S-26, S-27, S-28, S-47, S-48, S-49** |
 | Copy | `plan-ahead-copy.md` (to be merged into `copy-deck.md` by its task; run `copy_deck_check.py` then) |
@@ -383,3 +383,51 @@ No new poses or Rive inputs: the new features reuse existing moments.
 | UX-A-11 | The "tight day" notification is sent the evening before, outside quiet hours |
 | UX-A-12 | Goal icons come from a fixed set of about 12 |
 | UX-A-13 | Dismissing the finish-setup card needs no confirmation; a snackbar offers Undo |
+
+## 11. Pass against the app on `main` (2026-12-03) — overrides §1–§9 where they differ
+
+The screen specs in `screens/*.md` have not followed the code since early November, so this pass was made against the code: `app/lib/features/home`, `insights/presentation/v2`, `accounts/presentation/money_tab.dart`, `recurring`, `notifications`, `settings`, `onboarding/application`, `ask`.
+
+### 11.1 Home (S-10)
+What Home is today, top to bottom: hero (primary currency only, D-86) → one card per other currency → scan banner → iOS setup nudge → **either** the mascot banner **or** the contextual cards (never both) → review pill → feed. The contextual block already holds: the payday-auto banner (D-81), **one** suggestion card chosen by the setup engine (payday → budget → backup, `onboarding/application/contextual.dart`), the app-lock offer, the finish-setup card and the account-review tip (D-99).
+
+| Element | Change from §1 | Builds on |
+|---|---|---|
+| Finish-setup card | It exists as a one-line warning-coloured row («كمّل الإعداد · فاضل N خطوات») that opens Settings. D-107 turns it into C-41: neutral `surface`, small Captain Zaghlol, "n of m", the steps listed with a button on each open one. **Steps stay the ones the app tracks** — Android: bank messages, notifications, cards review, app lock; iPhone: Shortcuts, cards review, app lock. **Payday and backup are not steps**: payday is set automatically from the salary (D-81) and backup keeps its own suggestion card after 7 days (A-65). "n of m" counts every step of the platform, done or not; the card still shows only while a step is left. | `FinishSetupCard`, `setup_steps.dart`, `setup_progress` |
+| Goal question | Becomes a fourth suggestion kind in the same engine, after backup: payday → budget → backup → **goal**. So it never appears beside another suggestion, and it is skipped while the mascot banner holds the slot. Same card shell as today's suggestion card, with choice chips instead of Yes / No. | `SetupSuggestionKind`, `SuggestionCard`, `setup_suggestions_handled` |
+| UX-D-09 (two prompt cards at most) | Replaced by the rule the app already has: one suggestion at a time, plus the app-lock offer and the finish-setup card when they apply. | `HomeContextualCards` |
+| Streak card, next-due strip | Placed after the review pill and before the feed. Both hidden in the empty state, while the first scan runs, and while a card filter is active (they describe the whole month, not one card). The strip reads the same dues as the Insights "Coming up" card. | `upcomingDuesProvider` |
+| Hero line | The existing support line gains "after bills and goals" only when something is set aside (FR-GOAL-05). No other hero change. | hero in `home_screen.dart` |
+| Eye button | Nothing new (D-67). The canvas artboard shows it as new and masks with dots; the app masks `****`. | `ZHideAmountsButton` |
+
+### 11.2 Insights (S-20, S-24, S-26, S-27, S-28)
+The Charts segment is the v2 layout (CHARTS-V2, T-209): **Overview / Categories / Trends**, with the 12 classic charts behind "All charts (12)". §2's entry points assumed the old chart list. Corrected:
+
+| Element | Entry point now |
+|---|---|
+| S-26 Days ahead | A link row «الأيام الجاية» at the foot of the Overview **Coming up** card (which already lists the next three dues); the Bills segment header button; the Home next-due strip; the notification. |
+| S-27 Fees radar | A v2 card on Overview, after Coming up: month's fee total + change → S-27. Hidden until a fee exists. It is **not** added to "All charts (12)". |
+| S-28 recaps list | A row «حصاد الشهور» at the foot of the **Trends** tab, under the saved-per-month chart. |
+
+- **Two estimates, one story.** The Overview hero already shows a spending *projection* for the month. S-26 shows *money left per day*. Both carry "≈", S-26's "What is counted?" sheet names the difference in one sentence, and S-26 reuses the hero's pace figure for everyday spending when the forecast has less than 3 months of history (replaces the wording of BR-FCST-02's fallback; the rule itself is settled in Phase 3).
+- S-26 and S-27 use the shared period control and its names (D-82), and `V2Card` for their summary cards.
+- S-28's title uses the same month name as the charts (D-82), e.g. a period starting 24 Nov is "December".
+
+### 11.3 Money (S-40, S-47…S-49)
+S-40 now has the net-worth breakdown (D-75), card types (D-73), bank badges (D-74) and the hidden-accounts row. The goals block sits between the net-worth hero and "Cards & accounts", unchanged from §3. Goals never count a hidden account's linked balance (D-101: hidden = not counted). A goal linked to an account (FR-GOAL-03) must be in that account's currency (D-98).
+
+### 11.4 Settings, notifications, Ask
+- **Notifications (S-70):** three new entries in the existing type list (`NotificationType`): savings goals, tight days ahead, monthly recap. The weekly summary stays as it is; the monthly recap notification is separate and goes out once, on the first morning of the new month's period.
+- **Preferences (S-72):** only "Show my streak on Home". Hide amounts already lives there.
+- **Ask (S-50):** the three new intents are added to the local grammar (`ask_grammar.dart`) and answered on the phone. They are tried before the online helper, like every local intent (FR-LLM-01), and add no data to what the helper may send.
+
+### 11.5 Copy
+`plan-ahead-copy.md` uses draft keys. When merged into `copy-deck.md` they take that file's naming (§0.1: `home_prompt_*`, `home_*`, `insights_*`, `money_goals_*`, `notifications_settings_*`, `mascot_*`) and plural forms (§0.4). Reused as they are: `home_prompt_finishSetup`, `commonAmountsHide` / `commonAmountsShow`. Replaced: `home_prompt_finishSetupSteps` (steps left) by a "{done} of {total}" line. English "cycle" in the draft becomes "month" where users see it (D-84 for Arabic; same in English for consistency).
+
+### 11.6 Mockups
+The canvas was drawn before this pass. Known differences from this spec: Home shows the eye as new and dot masks; the finish-setup card lists payday ("budget ready") and backup as steps; Home shows the setup card and the goal question together; the forecast and fees screens show no period control. They need redrawing with the app's real Home and Insights v2 before the UI tasks start, plus dark and English variants.
+
+### 11.7 For the PO
+1. Finish-setup steps: keep the app's own steps; payday and backup are not steps (changes A-78).
+2. The goal question waits its turn behind the payday, budget and backup suggestions.
+3. Entry points in §11.2.
