@@ -4912,12 +4912,6 @@ abstract class AppLocalizations {
   /// E
   ///
   /// In ar, this message translates to:
-  /// **'اتحفظ، بس معرفتش أفتكر إنك راجعته. دوس الزرار تاني.'**
-  String get accountReviewRememberFailed;
-
-  /// E
-  ///
-  /// In ar, this message translates to:
   /// **'الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.'**
   String get accountReviewLinkedBlocked;
 

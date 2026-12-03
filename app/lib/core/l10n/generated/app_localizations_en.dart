@@ -3203,10 +3203,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account isn\'t here anymore (it was merged or removed). Go on to the next one.';
 
   @override
-  String get accountReviewRememberFailed =>
-      'It was saved, but I couldn\'t remember that you reviewed it. Tap the button again.';
-
-  @override
   String get accountReviewLinkedBlocked =>
       'This account is linked to a card. Unlink it first, then change the type.';
 

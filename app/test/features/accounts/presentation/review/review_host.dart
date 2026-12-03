@@ -87,7 +87,7 @@ class FakeActions implements AccountReviewActions {
 
 Widget host(
   Widget child, {
-  required FakeActions actions,
+  required AccountReviewActions actions,
   Stream<List<Account>>? pending,
   List<Account> items = const [],
   Locale locale = const Locale('en'),

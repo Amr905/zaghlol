@@ -15,7 +15,6 @@ import '../../../../core/l10n/card_number.dart';
 import '../../../../core/l10n/date_format.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/l10n/locale_providers.dart';
-import '../../../../core/settings/setting_key.dart' show SettingsException;
 import '../../../../core/theme/z_tokens.dart';
 import '../../../../core/ui/institution_avatar.dart';
 import '../../../../core/ui/z_banner.dart';
@@ -526,7 +525,6 @@ class _StepState extends ConsumerState<_Step> {
         when code == AccountsException.notFound ||
             code == AccountsException.merged =>
       l.accountReviewGone,
-    SettingsException() => l.accountReviewRememberFailed,
     _ => l.accountReviewSaveFailed,
   };
 
@@ -645,13 +643,13 @@ class _StepState extends ConsumerState<_Step> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _Label(l.accountReviewTypeLabel),
-                    Wrap(
-                      spacing: ZSpacing.sm,
-                      runSpacing: ZSpacing.sm,
+                    _Segments(
+                      key: const ValueKey('review-type-row'),
                       children: [
                         for (final k in _kinds)
-                          _Choice(
+                          ZChip(
                             key: ValueKey('review-type-${k.code}'),
+                            style: ZChipStyle.segment,
                             label: accountKindLabel(l, k),
                             selected: k == _kind,
                             onTap: () => _pickKind(k),
@@ -660,11 +658,11 @@ class _StepState extends ConsumerState<_Step> {
                     ),
                     const SizedBox(height: ZSpacing.lg),
                     _Label(l.accountReviewCurrencyLabel),
-                    Wrap(
-                      spacing: ZSpacing.sm,
-                      runSpacing: ZSpacing.sm,
+                    _Segments(
+                      key: const ValueKey('review-currency-row'),
                       children: [
-                        _Choice(
+                        ZChip(
+                          style: ZChipStyle.segment,
                           key: const ValueKey('review-currency-egp'),
                           label: l.accountReviewCurrencyEgp,
                           selected: isEgp,
@@ -672,7 +670,8 @@ class _StepState extends ConsumerState<_Step> {
                               ? () => setState(() => _currency = _egp)
                               : null,
                         ),
-                        _Choice(
+                        ZChip(
+                          style: ZChipStyle.segment,
                           key: const ValueKey('review-currency-usd'),
                           label: l.accountReviewCurrencyUsd,
                           selected: _currency == _usd,
@@ -680,7 +679,8 @@ class _StepState extends ConsumerState<_Step> {
                               ? () => setState(() => _currency = _usd)
                               : null,
                         ),
-                        _Choice(
+                        ZChip(
+                          style: ZChipStyle.segment,
                           key: const ValueKey('review-currency-other'),
                           label: other
                               ? _currencyWord(l, _currency.code)
@@ -817,6 +817,25 @@ class _Label extends StatelessWidget {
     child: Text(
       text,
       style: ZType.label.copyWith(color: ZColors.of(context).textMuted),
+    ),
+  );
+}
+
+/// T-378: a row of equal-width segmented choices (mockup ReviewOne), 8 apart.
+class _Segments extends StatelessWidget {
+  const _Segments({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(width: ZSpacing.sm),
+          Expanded(child: children[i]),
+        ],
+      ],
     ),
   );
 }

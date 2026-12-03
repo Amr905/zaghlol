@@ -3285,10 +3285,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الحساب ده مبقاش موجود (اتدمج أو اتشال). كمّل على اللي بعده.';
 
   @override
-  String get accountReviewRememberFailed =>
-      'اتحفظ، بس معرفتش أفتكر إنك راجعته. دوس الزرار تاني.';
-
-  @override
   String get accountReviewLinkedBlocked =>
       'الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.';
 

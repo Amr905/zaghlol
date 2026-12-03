@@ -1493,11 +1493,13 @@ final class IngestRawMessages {
   }
 
   /// Records that [accountId] was created in an assumed [currency]. A full
-  /// map leaves it out (never corrected later: the safe side).
+  /// map (count or size, T-378) leaves it out (never corrected later: the
+  /// safe side), so the write never fails on the codec.
   Future<void> _assume(String accountId, Currency currency) async {
     final map = Map<String, String>.of(await _store.assumedCurrencies());
     if (map.length >= AccountCurrencyAssumedCodec.maxEntries) return;
     map[accountId] = currency.code;
+    if (!AccountCurrencyAssumedCodec.fits(map)) return;
     await _store.writeAssumedCurrencies(map, atMs: _nowMs());
   }
 

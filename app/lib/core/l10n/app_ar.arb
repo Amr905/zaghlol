@@ -4362,10 +4362,6 @@
   "@accountReviewGone": {
     "description": "E"
   },
-  "accountReviewRememberFailed": "اتحفظ، بس معرفتش أفتكر إنك راجعته. دوس الزرار تاني.",
-  "@accountReviewRememberFailed": {
-    "description": "E"
-  },
   "accountReviewLinkedBlocked": "الحساب ده مربوط بكارت. فك الربط الأول وبعدين غيّر النوع.",
   "@accountReviewLinkedBlocked": {
     "description": "E"
