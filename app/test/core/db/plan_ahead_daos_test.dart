@@ -285,7 +285,7 @@ void main() {
       await entries.addMoney(
         id: 'e1',
         goalId: 'g1',
-        kind: GoalEntryKind.manual,
+        kind: GoalEntryKindCode.manual,
         amount: Money(egp, 500),
         entryDate: '2026-11-01',
         at: t0,
@@ -315,9 +315,9 @@ void main() {
         entryDate: day,
         at: t0,
       );
-      await add('e1', GoalEntryKind.manual, 1000, '2026-10-31');
-      await add('e2', GoalEntryKind.txn, 2500, '2026-11-01', txnId: 't2');
-      await add('e3', GoalEntryKind.withdraw, 4000, '2026-11-30');
+      await add('e1', GoalEntryKindCode.manual, 1000, '2026-10-31');
+      await add('e2', GoalEntryKindCode.txn, 2500, '2026-11-01', txnId: 't2');
+      await add('e3', GoalEntryKindCode.withdraw, 4000, '2026-11-30');
       expect(await entries.totals('g1'), (
         manual: 1000,
         txn: 2500,
@@ -347,7 +347,7 @@ void main() {
       await entries.addMoney(
         id: 'e1',
         goalId: 'g1',
-        kind: GoalEntryKind.txn,
+        kind: GoalEntryKindCode.txn,
         amount: Money(egp, 2500),
         txnId: 't2',
         entryDate: '2026-11-01',
@@ -363,7 +363,7 @@ void main() {
         entries.addMoney(
           id: 'e1',
           goalId: 'g1',
-          kind: GoalEntryKind.manual,
+          kind: GoalEntryKindCode.manual,
           amount: Money(kwd, 1),
           entryDate: '2026-11-01',
           at: t0,
@@ -374,7 +374,7 @@ void main() {
         entries.addGold(
           id: 'e1',
           goalId: 'g1',
-          kind: GoalEntryKind.manual,
+          kind: GoalEntryKindCode.manual,
           milligrams: 100,
           entryDate: '2026-11-01',
           at: t0,
@@ -391,7 +391,7 @@ void main() {
         entries.addMoney(
           id: 'e1',
           goalId: 'nope',
-          kind: GoalEntryKind.manual,
+          kind: GoalEntryKindCode.manual,
           amount: Money(egp, 1),
           entryDate: '2026-11-01',
           at: t0,

@@ -14,7 +14,7 @@ import 'goals_dao.dart';
 import 'write_errors.dart';
 
 /// `goal_entries.kind` values.
-abstract final class GoalEntryKind {
+abstract final class GoalEntryKindCode {
   static const String manual = 'manual';
   static const String txn = 'txn';
   static const String withdraw = 'withdraw';
@@ -33,7 +33,7 @@ class GoalEntriesDao {
   /// Adds an entry of [amount] to money goal [goalId]. [amount] must be
   /// positive and in the goal's currency ([CurrencyMismatch]); a gold goal
   /// is [GoalWriteException.unitMismatch]. [txnId] is required exactly for
-  /// [GoalEntryKind.txn].
+  /// [GoalEntryKindCode.txn].
   Future<void> addMoney({
     required String id,
     required String goalId,
