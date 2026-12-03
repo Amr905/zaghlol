@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
+import '../fees/fee_type.dart';
 import '../merchant/merchant_cleaner.dart';
 import '../normalize/amount_parser.dart';
 import '../normalize/text_normalizer.dart';
@@ -573,6 +574,22 @@ Template? _template(ObjReader r, List<RegistryIssue> out) {
   }
   final strongSenderOnly = r.boolean('strongSenderOnly') ?? false;
   final counterpartyOwnAccount = r.boolean('counterpartyOwnAccount') ?? false;
+  final feeTypeText = r.string('feeType', maxLength: 16);
+  final feeType = FeeType.fromWire(feeTypeText);
+  if (feeTypeText != null && feeType == null) {
+    out.add(RegistryIssue('${r.path}.feeType', RegistryIssueCode.badValue));
+  }
+  final feeIncluded = r.boolean('feeIncluded') ?? false;
+  if (feeIncluded && !groups.contains('fee')) {
+    out.add(
+      RegistryIssue('${r.path}.feeIncluded', RegistryIssueCode.missingGroup),
+    );
+  }
+  if (feeType != null &&
+      !groups.contains('fee') &&
+      event != TemplateEvent.fee) {
+    out.add(RegistryIssue('${r.path}.feeType', RegistryIssueCode.badValue));
+  }
   var isAvailableLimit = false;
   final flags = r.object('flags');
   if (flags != null) {
@@ -600,6 +617,8 @@ Template? _template(ObjReader r, List<RegistryIssue> out) {
     baseConfidencePermille: confidence,
     strongSenderOnly: strongSenderOnly,
     counterpartyOwnAccount: counterpartyOwnAccount,
+    feeType: feeType,
+    feeIncluded: feeIncluded,
     pattern: pattern,
     currencyMap: currencyMap,
     date: date,

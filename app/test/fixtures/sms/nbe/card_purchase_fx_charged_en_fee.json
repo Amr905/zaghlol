@@ -16,6 +16,8 @@
     "originalCurrency": "USD",
     "balanceCurrency": "EGP",
     "fee": "46.50",
-    "feeCurrency": "EGP"
+    "feeCurrency": "EGP",
+    "feeType": "fx",
+    "feeIncluded": "false"
   }
 }
