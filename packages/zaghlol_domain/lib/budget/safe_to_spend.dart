@@ -18,14 +18,17 @@ Money? budgetBasis(Money? overall, Iterable<Money> categoryBudgets) {
 /// Safe to spend per remaining day, in minor units of the budget's currency,
 /// rounded down. Null when [budget] is null or zero (EC-24); zero when
 /// overspent. [spend] is the net cycle spend in the same currency.
+/// [setAside] is what goals still reserve this cycle (BR-GOAL-01), in the
+/// same currency; it is taken off before dividing by the days left.
 Money? safeToSpend({
   required Money? budget,
   required Money spend,
+  required Money setAside,
   required Cycle cycle,
   required CivilDate today,
 }) {
   if (budget == null || budget.minor == 0) return null;
-  final left = budget - spend;
+  final left = budget - spend - setAside;
   final remaining = left.minor < 0 ? Money.zero(budget.currency) : left;
   return remaining.mulDiv(1, cycle.daysRemaining(today), MoneyRounding.floor);
 }
