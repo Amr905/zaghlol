@@ -37,6 +37,7 @@ Every task file has: ID, description, technical details, dependencies, affected 
 | **M7 — Flagged features, hardening & launch** | Zakah & ROI behind flags, privacy/perf/a11y/security verification, store release pipelines. | 11 |
 | **M8 — Post-audit improvements** | PO requests of 2026-11-19 (hide amounts, charts, app size, dark-mode quip, salary, recurring bills, card types, bank badges, net-worth breakdown) and the open QA / security bugs; self-hosted key custody. | 15 |
 | **M9 — LLM helper** | Ask Zaghlol online helper (ASK-LLM, D-88…D-93) and automatic category for unknown merchants (LLM-CATEGORISE, D-94…D-96) on one backend LLM gateway (ADR-027), behind flags that stay off until the launch checklist (T-365). Plan: `m9-llm-plan.md`. **Awaiting PO approval (Phase 4).** | 44 |
+| **M10 — Plan ahead** | Savings goals, cash-flow forecast, fees radar, Home streak + next-due strip, monthly recap, finish-setup card + goal question (PLAN-AHEAD, D-102…D-109). On the phone only; schema v9; no backend change. | 23 |
 
 ## M0 — Foundations & spikes
 
@@ -494,3 +495,33 @@ Batch order, lanes, PO-blocked items and the critical path: [`m9-llm-plan.md`](m
 | Product owner | amr905 | ☑ v1.1 revision (FU-api-decisions task impacts) — APPROVED | 2026-11-06 |
 
 On approval, Phase 5 (implementation) starts with M0 wave 1.
+
+## M10 — Plan ahead
+
+Plan, lanes and batches: [`m10-plan-ahead-plan.md`](m10-plan-ahead-plan.md). Lanes as M9. **Task ids T-380…T-402 and batches 106…110 were free on `main` at `2f43a5d` (2026-12-03); another Lead lane is active, so re-check both right before the first batch and renumber if taken.**
+
+| ID | Title | Story | Cx | Model | Agent | Depends on | Lane | Wave | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| [T-380](tasks/T-380.md) | PLAN-AHEAD docs: SRS pointer rows, copy deck Part 5, design pointers | D-102…D-109 | Docs | Sonnet | ux-designer | — | Doc | 106 | TODO |
+| [T-381](tasks/T-381.md) | Schema v9: goals, goal entries, fee type, fee notes, streak days, recaps (+ DAOs, migration tests) | D-102, D-104, D-105, D-106 | C4 | Opus | flutter-core-engineer | — | A | 106 | TODO |
+| [T-382](tasks/T-382.md) | Goals domain: progress, needed per month, status, set-aside; `safeToSpend` takes a set-aside amount | D-102 | C3 | Sonnet | flutter-core-engineer | — | Q | 106 | TODO |
+| [T-383](tasks/T-383.md) | Forecast domain: day series and tightest day | D-103 | C3 | Sonnet | flutter-core-engineer | — | Q | 106 | TODO |
+| [T-384](tasks/T-384.md) | Streak and recap domain rules | D-105, D-106 | C3 | Sonnet | flutter-core-engineer | — | Q | 107 | TODO |
+| [T-385](tasks/T-385.md) | Fee type classifier, registry `feeType` / included-fee support, fixtures | D-104 | C3 | Sonnet | parsing-engine-engineer | — | P | 106 | TODO |
+| [T-386](tasks/T-386.md) | Goals repository; set-aside wired into Home, budget, Ask and the widget | D-102 | C4 | Sonnet | flutter-core-engineer | T-381, T-382 | A | 107 | TODO |
+| [T-387](tasks/T-387.md) | Goals UI: S-47, S-48, S-49, Money block, "put towards a goal" on S-12 | D-102 | C2 | Sonnet | flutter-ui-engineer | T-386, T-380, T-402 | U | 108 | TODO |
+| [T-388](tasks/T-388.md) | Forecast read model: start amount, dues, incomes, everyday figure | D-103 | C3 | Sonnet | flutter-core-engineer | T-383 | A | 107 | TODO |
+| [T-389](tasks/T-389.md) | Forecast UI: S-26 and its entry points | D-103 | C2 | Sonnet | flutter-ui-engineer | T-388, T-380, T-402 | U | 108 | TODO |
+| [T-390](tasks/T-390.md) | Ingestion: fee type on fee rows, fee notes, re-parse retyping | D-104 | C4 | Sonnet | flutter-core-engineer | T-381, T-385 | A | 108 | TODO |
+| [T-391](tasks/T-391.md) | Fees UI: S-27, Overview fees card, fee line on S-12 | D-104 | C2 | Sonnet | flutter-ui-engineer | T-390, T-380, T-402 | U | 109 | TODO |
+| [T-392](tasks/T-392.md) | Streak: day close job, recompute, settings | D-105 | C3 | Sonnet | flutter-core-engineer | T-381, T-384, T-386 | A | 108 | TODO |
+| [T-393](tasks/T-393.md) | Home: next-due strip, streak card, hero "after bills and goals" line | D-105, D-102 | C2 | Sonnet | flutter-ui-engineer | T-392, T-388, T-380, T-402 | U | 109 | TODO |
+| [T-394](tasks/T-394.md) | Recap: builder, storage, notification scheduling | D-106 | C3 | Sonnet | flutter-core-engineer | T-381, T-384 | A | 108 | TODO |
+| [T-395](tasks/T-395.md) | Recap UI: S-28 story viewer, share templates, Trends row | D-106 | C2 | Sonnet | flutter-ui-engineer | T-394, T-380, T-402 | U | 109 | TODO |
+| [T-396](tasks/T-396.md) | Setup: goal question suggestion and the finish-setup progress card | D-107 | C2 | Sonnet | flutter-ui-engineer | T-386, T-380 | U | 109 | TODO |
+| [T-397](tasks/T-397.md) | Notifications, preferences and deep links for PLAN-AHEAD | D-102, D-103, D-106 | C2 | Sonnet | flutter-core-engineer | T-386, T-388, T-394 | A | 110 | TODO |
+| [T-398](tasks/T-398.md) | Ask: local intents for goal left, fees paid, tightest day | FR-CHAT-06 | C3 | Sonnet | parsing-engine-engineer | T-386, T-388, T-390 | P | 110 | TODO |
+| [T-399](tasks/T-399.md) | Backup, restore and export cover the PLAN-AHEAD data | FR-GOAL-09, FR-BAK-06 | C4 | Opus | flutter-core-engineer | T-381 | A | 109 | TODO |
+| [T-400](tasks/T-400.md) | ARB strings for PLAN-AHEAD from copy deck Part 5 | D-102…D-107 | C1 | Haiku | boilerplate-engineer | T-380 | U | 107 | TODO |
+| [T-401](tasks/T-401.md) | PLAN-AHEAD verification: integration flows, accessibility, performance budgets | D-102…D-107 | C2 | Sonnet | test-engineer | T-387, T-389, T-391, T-393, T-395, T-396, T-397 | A | 110 | TODO |
+| [T-402](tasks/T-402.md) | Redraw the PLAN-AHEAD mockups against the real Home and Insights v2 | D-102…D-107 | Docs | Sonnet | ux-designer | — | Doc | 107 | TODO |
