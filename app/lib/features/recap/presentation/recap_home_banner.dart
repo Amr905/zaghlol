@@ -23,7 +23,8 @@ const int recapBannerDays = 3;
 /// The period the banner is for on [today], or null.
 RecapPeriod? recapBannerPeriod(List<RecapPeriod> periods, CivilDate today) {
   for (final p in periods) {
-    if (p.seen) continue;
+    // Opened or dismissed once (the primary currency's recap opens first).
+    if (p.entries.first.seen) continue;
     final next = p.entries.first.payload.cycleEnd.plusDays(1);
     final age = today.difference(next);
     if (age >= 0 && age < recapBannerDays) return p;

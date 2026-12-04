@@ -9,6 +9,7 @@ import 'package:zaghlol/core/theme/app_theme.dart';
 import 'package:zaghlol/features/budget/application/budget_providers.dart';
 import 'package:zaghlol/features/mascot/presentation/zaghlol_avatar.dart';
 import 'package:zaghlol/features/recap/application/recap_view_providers.dart';
+import 'package:zaghlol/features/recap/domain/recap_figures.dart';
 import 'package:zaghlol/features/share_cards/application/share_providers.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
@@ -85,11 +86,14 @@ Widget recapHost(
   FakeShare? share,
   CivilDate? today,
   bool asyncError = false,
+  Future<List<RecapPeriod>>? loading,
 }) => ProviderScope(
   overrides: [
     reduceMotionProvider.overrideWith(_Still.new),
     hideAmountsProvider.overrideWithValue(hidden),
-    if (asyncError)
+    if (loading != null)
+      recapPeriodsProvider.overrideWith((ref) => loading)
+    else if (asyncError)
       recapPeriodsProvider.overrideWith((ref) => throw StateError('x'))
     else
       recapPeriodsProvider.overrideWith((ref) async => periods),
@@ -110,15 +114,11 @@ Widget recapHost(
     darkTheme: ZaghlolTheme.dark,
     themeMode: v.dark ? ThemeMode.dark : ThemeMode.light,
     builder: (context, app) => MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(textScaler: TextScaler.linear(v.textScale)),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(v.textScale)),
       child: app!,
     ),
-    home: RepaintBoundary(
-      key: const ValueKey('golden-root'),
-      child: child,
-    ),
+    home: RepaintBoundary(key: const ValueKey('golden-root'), child: child),
   ),
 );
 

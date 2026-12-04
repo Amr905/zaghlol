@@ -9,15 +9,18 @@
 //  AC states: loading, error, empty ....... 'states'
 //  AC 48 dp targets ....................... 'targets are at least 48 dp'
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/features/mascot/presentation/zaghlol_avatar.dart';
 import 'package:zaghlol/features/recap/application/recap_view_providers.dart';
+import 'package:zaghlol/features/recap/presentation/recap_card_text.dart';
 import 'package:zaghlol/features/recap/presentation/recap_viewer.dart';
 
 import '../../../support/golden_matrix.dart';
-import '../../../core/l10n/date_init.dart' show initDates;
 import 'recap_harness.dart';
 
 const _en = GoldenVariant(locale: Locale('en'), dark: false);
@@ -33,8 +36,21 @@ AppLocalizations l10n(WidgetTester t) =>
 ZaghlolAvatar avatar(WidgetTester t) =>
     t.widget<ZaghlolAvatar>(find.byType(ZaghlolAvatar).first);
 
+/// Every text shown while stepping through all the cards.
+Future<List<String>> walkCards(WidgetTester tester) async {
+  final out = <String>[];
+  for (var i = 0; i < 6; i++) {
+    out.addAll(
+      tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? ''),
+    );
+    await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+  return out;
+}
+
 void main() {
-  setUpAll(initDates);
+  setUpAll(initDateFormatting);
 
   for (final v in [_en, _ar]) {
     group(v.name, () {
@@ -47,13 +63,20 @@ void main() {
           recapHost(
             v,
             viewer('2026-11-01'),
-            periods: [period([entryOf(goodFigures(egp))])],
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
             seenLog: seen,
           ),
         );
         final l = l10n(tester);
-        expect(find.textContaining(l.insightsRecapTitle(v.isRtl ? 'نوفمبر' : 'November')), findsOneWidget);
-        expect(find.textContaining('28'), findsWidgets.or(findsNothing));
+        final month = recapMonthName('2026-11-01', v.locale.languageCode);
+        expect(month, isNotEmpty);
+        expect(
+          find.textContaining(l.insightsRecapTitle(month)),
+          findsOneWidget,
+        );
+        expect(find.text(month), findsOneWidget);
         expect(seen, hasLength(1), reason: 'opening marks it seen');
         await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
         await tester.pump(const Duration(milliseconds: 300));
@@ -67,7 +90,9 @@ void main() {
           recapHost(
             v,
             viewer('2026-11-01'),
-            periods: [period([entryOf(goodFigures(egp))])],
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
           ),
         );
         final l = l10n(tester);
@@ -81,7 +106,9 @@ void main() {
           recapHost(
             v,
             viewer('2026-11-01'),
-            periods: [period([entryOf(goodFigures(egp))])],
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
           ),
         );
         final next = tester.getCenter(
@@ -95,12 +122,17 @@ void main() {
         } else {
           expect(next.dx, greaterThan(prev.dx));
         }
-        final size = tester.getSize(find.byKey(const ValueKey('recap-zone-next')));
+        final size = tester.getSize(
+          find.byKey(const ValueKey('recap-zone-next')),
+        );
         expect(size.width, greaterThanOrEqualTo(390 * 0.4 - 1));
         // Previous on the first card stays on the first card.
         await tester.tap(find.byKey(const ValueKey('recap-zone-prev')));
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.textContaining('1'), findsWidgets);
+        expect(
+          find.text(recapMonthName('2026-11-01', v.locale.languageCode)),
+          findsOneWidget,
+        );
       });
 
       testWidgets('progress starts at the start edge', (tester) async {
@@ -109,10 +141,14 @@ void main() {
           recapHost(
             v,
             viewer('2026-11-01'),
-            periods: [period([entryOf(goodFigures(egp))])],
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
           ),
         );
-        final close = tester.getCenter(find.byKey(const ValueKey('recap-close')));
+        final close = tester.getCenter(
+          find.byKey(const ValueKey('recap-close')),
+        );
         // The close button is at the end edge: right in LTR, left in RTL.
         expect(close.dx > 195, !v.isRtl);
       });
@@ -125,7 +161,9 @@ void main() {
           recapHost(
             v,
             viewer('2026-11-01'),
-            periods: [period([entryOf(goodFigures(egp))])],
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
           ),
         );
         final l = l10n(tester);
@@ -144,7 +182,9 @@ void main() {
           recapHost(
             v,
             viewer('2026-11-01'),
-            periods: [period([entryOf(hardFigures(egp))])],
+            periods: [
+              period([entryOf(hardFigures(egp))]),
+            ],
           ),
         );
         final l = l10n(tester);
@@ -158,32 +198,32 @@ void main() {
         expect(find.text(l.mascotRecapGood), findsNothing);
       });
 
-      testWidgets('hidden amounts: goals card masks the amount, percent stays', (
-        tester,
-      ) async {
-        await pumpRecap(
-          tester,
-          recapHost(
-            v,
-            viewer('2026-11-01'),
-            periods: [period([entryOf(goodFigures(egp))])],
-            hidden: true,
-          ),
-        );
-        for (var i = 0; i < 2; i++) {
-          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
-          await tester.pump(const Duration(milliseconds: 300));
-        }
-        expect(find.textContaining('30'), findsWidgets);
-        for (var i = 0; i < 4; i++) {
-          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
-          await tester.pump(const Duration(milliseconds: 300));
-        }
-        expect(find.textContaining('1,500'), findsNothing);
-        expect(find.textContaining('1500'), findsNothing);
-        expect(find.textContaining('١٬٥٠٠'), findsNothing);
-        expect(find.textContaining('****'), findsWidgets);
-      });
+      testWidgets(
+        'hidden amounts: goals card masks the amount, percent stays',
+        (tester) async {
+          await pumpRecap(
+            tester,
+            recapHost(
+              v,
+              viewer('2026-11-01'),
+              periods: [
+                period([entryOf(goodFigures(egp))]),
+              ],
+              hidden: true,
+            ),
+          );
+          final texts = await walkCards(tester);
+          expect(texts.any((t) => t.contains('****')), isTrue);
+          expect(
+            texts.any((t) => t.contains('30') || t.contains('٣٠')),
+            isTrue,
+          );
+          expect(
+            texts.any((t) => RegExp('1[,٬]?500|١[,٬]?٥٠٠').hasMatch(t)),
+            isFalse,
+          );
+        },
+      );
 
       testWidgets('shown amounts: goals card has the amount', (tester) async {
         await pumpRecap(
@@ -191,14 +231,17 @@ void main() {
           recapHost(
             v,
             viewer('2026-11-01'),
-            periods: [period([entryOf(goodFigures(egp))])],
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
           ),
         );
-        for (var i = 0; i < 6; i++) {
-          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
-          await tester.pump(const Duration(milliseconds: 300));
-        }
-        expect(find.textContaining('****'), findsNothing);
+        final texts = await walkCards(tester);
+        expect(texts.any((t) => t.contains('****')), isFalse);
+        expect(
+          texts.any((t) => RegExp('1[,٬]?500|١[,٬]?٥٠٠').hasMatch(t)),
+          isTrue,
+        );
       });
 
       testWidgets('primary currency first, chip switches', (tester) async {
@@ -235,7 +278,9 @@ void main() {
                 child: const Text('open'),
               ),
             ),
-            periods: [period([entryOf(goodFigures(egp))])],
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
           ),
         );
         await tester.tap(find.text('open'));
@@ -250,19 +295,50 @@ void main() {
         expect(find.byKey(const ValueKey('recap-close')), findsNothing);
       });
 
-      testWidgets('states: loading, error, missing period', (tester) async {
+      testWidgets('error state offers try again', (tester) async {
         await pumpRecap(
           tester,
-          recapHost(v, viewer('2026-11-01'), periods: const [], asyncError: true),
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: const [],
+            asyncError: true,
+          ),
         );
         final l = l10n(tester);
         expect(find.text(l.commonErrorLoadFailed), findsOneWidget);
         expect(find.text(l.commonActionTryAgain), findsOneWidget);
+        expect(find.byKey(const ValueKey('recap-close')), findsOneWidget);
+      });
+
+      testWidgets('missing period shows the empty text and a close button', (
+        tester,
+      ) async {
         await pumpRecap(
           tester,
           recapHost(v, viewer('2026-11-01'), periods: const []),
         );
+        final l = l10n(tester);
         expect(find.text(l.insightsRecapsEmpty), findsOneWidget);
+        expect(find.byKey(const ValueKey('recap-close')), findsOneWidget);
+      });
+
+      testWidgets('loading state shows a spinner and a close button', (
+        tester,
+      ) async {
+        final never = Completer<List<RecapPeriod>>();
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: const [],
+            loading: never.future,
+          ),
+        );
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
         expect(find.byKey(const ValueKey('recap-close')), findsOneWidget);
       });
 
@@ -275,7 +351,9 @@ void main() {
           recapHost(
             v,
             viewer('2026-11-01'),
-            periods: [period([entryOf(goodFigures(egp))])],
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
           ),
         );
         final l = l10n(tester);
@@ -303,7 +381,9 @@ void main() {
           recapHost(
             scaled,
             viewer('2026-11-01'),
-            periods: [period([entryOf(goodFigures(egp))])],
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
           ),
           size: const Size(360, 640),
         );

@@ -31,6 +31,8 @@ import 'core/theme/app_theme.dart';
 import 'features/accounts/presentation/edit_card/edit_card_providers.dart'
     show cardCapturePortProvider;
 import 'features/budget/application/cycle_app_wiring.dart';
+import 'features/recap/data/recap_providers.dart'
+    show recapNoticeWiringProvider;
 import 'features/streak/data/streak_providers.dart';
 import 'features/capture/presentation/capture_controls.dart'
     show captureCardPortProvider;
@@ -255,6 +257,7 @@ class _LocalizedAppState extends ConsumerState<_LocalizedApp>
     ref.watch(hapticsSyncProvider);
     ref.watch(cycleAppWiringProvider);
     ref.watch(streakWiringProvider); // T-392
+    ref.watch(recapNoticeWiringProvider); // T-395 (FU-517)
     ref.watch(pendingAlertsWatcherProvider); // FU-267
     // T-118: the home-screen widget follows the cycle overview.
     ref.watch(widgetBridgeWiringProvider);

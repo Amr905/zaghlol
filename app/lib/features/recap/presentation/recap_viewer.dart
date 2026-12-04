@@ -39,6 +39,8 @@ class RecapViewerScreen extends ConsumerWidget {
       backgroundColor: s.ground,
       body: SafeArea(
         child: periods.when(
+          // Marking a recap seen reloads the list; the story must not restart.
+          skipLoadingOnReload: true,
           loading: () => Stack(
             children: [
               Center(

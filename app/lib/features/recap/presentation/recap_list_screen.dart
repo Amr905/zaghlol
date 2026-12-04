@@ -61,6 +61,7 @@ class RecapListScreen extends ConsumerWidget {
       backgroundColor: c.bg,
       appBar: AppBar(title: Text(l.insightsRecapsRow)),
       body: periods.when(
+        skipLoadingOnReload: true,
         loading: () => Center(
           child: Semantics(
             label: l.shareStudioRendering,
