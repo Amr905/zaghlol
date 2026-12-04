@@ -377,6 +377,23 @@ final class FaultyStore implements IngestStorePort {
   Future<ReparseTarget?> txnOfRaw(String rawId) =>
       _step(() => _inner.txnOfRaw(rawId));
   @override
+  Future<String?> parentTxnIdOfRaw(String rawId) =>
+      _step(() => _inner.parentTxnIdOfRaw(rawId));
+  @override
+  Future<void> upsertFeeNote({
+    required String txnId,
+    required Money fee,
+    required String feeType,
+  }) => _step(
+    () => _inner.upsertFeeNote(txnId: txnId, fee: fee, feeType: feeType),
+  );
+  @override
+  Future<int> retypeFeeRows(
+    String rawId,
+    String feeType, {
+    required int atMs,
+  }) => _step(() => _inner.retypeFeeRows(rawId, feeType, atMs: atMs));
+  @override
   Future<List<String>> oldDueOfferTxns(String rawId) =>
       _step(() => _inner.oldDueOfferTxns(rawId));
   @override

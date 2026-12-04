@@ -358,13 +358,31 @@ ExtractedFields extractFields(
     feeType: fee != null || template.event == TemplateEvent.fee
         ? feeTypeOf(
             template.feeType,
-            foldedBody ?? '',
+            _feeText(foldedBody ?? '', [merchantRaw, groups['counterparty']]),
             template.event == TemplateEvent.fee ? null : template.event,
           )
         : null,
     feeIncluded: fee != null && template.feeIncluded,
     problems: problems,
   );
+}
+
+/// FU-486: the text the keyword fallback reads: the folded body without the
+/// extracted merchant / counterparty text, so a merchant named «ATM Cafe» or
+/// «Late Night» does not give the fee a type. Only the first occurrence of
+/// each is cut (the captured group), the rest of the message stays.
+String _feeText(String foldedBody, List<String?> names) {
+  var text = foldedBody;
+  for (final n in names) {
+    if (n == null || n.isEmpty) {
+      continue;
+    }
+    final folded = foldKey(n);
+    if (folded.isNotEmpty) {
+      text = text.replaceFirst(folded, ' ');
+    }
+  }
+  return text;
 }
 
 String? _declaredLast4(List<CompiledPattern> patterns, String foldedBody) {
