@@ -13,6 +13,7 @@ import '../../../core/l10n/date_format.dart';
 import '../../../core/logging/diag_code.dart';
 import '../../../core/logging/diag_error_handlers.dart';
 import '../../../core/logging/diag_logger.dart';
+import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_providers.dart';
 import '../../budget/application/budget_providers.dart';
 import '../../goals/data/goals_providers.dart' show goalsRepositoryProvider;
@@ -58,13 +59,24 @@ final recapResumeProvider = Provider<Future<void> Function()>((ref) {
       final running = await builder.runningCycle();
       final l = notificationL10n(ref);
       final month = ZDateFormat.cycleMonthName(running.start, l.localeName);
+      final notifications = await ref.read(notificationServiceProvider.future);
+      final settings = await ref.read(settingsRepositoryProvider.future);
+      // FU-517: a payday change gives the running cycle a new key; the alarm
+      // scheduled under the old one would still fire, so it goes first.
+      final old = await settings.get(Settings.recapNoticePeriod);
+      if (old.isNotEmpty && old != running.key) {
+        await cancelRecapNotice(notifications: notifications, periodKey: old);
+      }
+      final qualifies = await builder.runningQualifies();
       await scheduleRecapNotice(
-        notifications: await ref.read(notificationServiceProvider.future),
+        notifications: notifications,
         running: running,
-        qualifies: await builder.runningQualifies(),
+        qualifies: qualifies,
         title: l.insightsRecapTitle(month),
         body: l.notificationsAlertRecapReady(month),
       );
+      final now = qualifies ? running.key : '';
+      if (old != now) await settings.set(Settings.recapNoticePeriod, now);
     } on Object catch (error) {
       try {
         final logger = await ref.read(diagLoggerProvider.future);

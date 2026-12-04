@@ -11263,6 +11263,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insightsRecapPrevA11y => 'الكارت اللي قبله';
 
   @override
+  String get insightsRecapsRow => 'حصاد الشهور';
+
+  @override
+  String get insightsRecapsEmpty =>
+      'لسه مفيش حصاد. أول واحد هيظهر بعد ما تسجّل شهر.';
+
+  @override
+  String get insightsRecapsNew => 'جديد';
+
+  @override
+  String insightsRecapOpening(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n يوم متسجّلين',
+      many: '$n يوم متسجّلين',
+      few: '$n أيام متسجّلين',
+      two: 'يومين متسجّلين',
+      one: 'يوم واحد متسجّل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsRecapSpentLabel => 'اتصرف من دخلك';
+
+  @override
+  String insightsRecapQuietWeekday(String weekday) {
+    return 'أهدى يوم: $weekday';
+  }
+
+  @override
+  String get insightsRecapSeeYou => 'أشوفك الشهر الجاي.';
+
+  @override
+  String get insightsRecapBannerAction => 'شوفه';
+
+  @override
+  String get insightsRecapBannerDismissA11y => 'اقفل تنبيه الحصاد';
+
+  @override
+  String get insightsRecapShareNoAmount => 'نِسب بس من غير مبالغ.';
+
+  @override
   String get mascotRecapGood =>
       'شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟';
 
