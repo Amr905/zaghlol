@@ -136,12 +136,14 @@ Future<void> pumpDetail(
   bool dark = false,
   String id = 'a',
   HideAmountsHarness? hideAmounts,
+  List<Override> overrides = const [],
 }) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     _app(
       [
+        ...overrides,
         transactionRepositoryProvider.overrideWith(
           (ref) async => repo ?? h.repo,
         ),
