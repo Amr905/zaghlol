@@ -41,7 +41,8 @@ final homeNextDueProvider = FutureProvider<UpcomingDue?>((ref) async {
   final today = ref.watch(todayProvider);
   final dues = await ref.watch(upcomingDuesProvider(primary.code).future);
   final next = nextDues(dues, today, limit: 1);
-  if (next.isEmpty || next.first.date.difference(today) > homeNextDueHorizonDays) {
+  if (next.isEmpty ||
+      next.first.date.difference(today) > homeNextDueHorizonDays) {
     return null;
   }
   final outcome = await ref.watch(
@@ -89,9 +90,8 @@ final homeStreakProvider = FutureProvider<HomeStreak?>((ref) async {
   final today = ref.watch(todayProvider);
   final yesterday = today.plusDays(-1);
   final db = await ref.watch(appDatabaseProvider.future);
-  final rows = await StreakDaysDao(
-    db,
-  ).range(primary, from: '0001-01-01', to: today.toIso());
+  final rows = await StreakDaysDao(db)
+      .range(primary, from: '0001-01-01', to: today.toIso());
   final days = [
     for (final r in rows)
       if (CivilDate.tryParse(r.day) case final d?) StreakDay(d, r.kept == 1),

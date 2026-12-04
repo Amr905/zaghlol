@@ -42,6 +42,7 @@ class HomeHero extends StatelessWidget {
     required this.model,
     required this.format,
     required this.paydaySet,
+    this.afterGoals = false,
     this.onTap,
     this.onSetBudget,
     this.onSpentTap,
@@ -51,6 +52,9 @@ class HomeHero extends StatelessWidget {
   final HomeModel model;
   final HomeFormat format;
   final bool paydaySet;
+
+  /// Goals set money aside: the support line says so (FR-GOAL-05).
+  final bool afterGoals;
   final VoidCallback? onTap;
   final VoidCallback? onSetBudget;
   final VoidCallback? onSpentTap;
@@ -79,9 +83,14 @@ class HomeHero extends StatelessWidget {
                 )
               : l.homeHeroSpentThisMonth);
     final main = safe ?? figures.spend;
+    final daysText = l.homeHeroDaysToPayday(days, format.count(days));
     final caption = paydaySet
-        ? '${l.homeHeroDaysToPayday(days, format.count(days))} · $rangeText'
-        : l.homeHeroCalendarMonth;
+        ? (afterGoals && hasBudget
+              ? '${l.homeHeroAfterGoals(daysText)} · $rangeText'
+              : '$daysText · $rangeText')
+        : (afterGoals && hasBudget
+              ? l.homeHeroAfterGoals(l.homeHeroCalendarMonth)
+              : l.homeHeroCalendarMonth);
     final progress = _progress(figures);
     return ZHeroCard(
       onTap: onTap,
