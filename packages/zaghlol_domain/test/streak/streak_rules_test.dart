@@ -98,4 +98,54 @@ void main() {
       StreakDot.kept,
     ]);
   });
+
+  group('weekStrip (FU-493)', () {
+    // 2026-03-01 is a Sunday (ISO 7); Saturday-start week = Sat 02-28 .. Fri 03-06.
+    final sun = CivilDate(2026, 3, 1);
+    test('civilIsoWeekday', () {
+      expect(civilIsoWeekday(sun), 7);
+      expect(civilIsoWeekday(CivilDate(1970, 1, 1)), 4);
+      expect(civilIsoWeekday(CivilDate(2026, 2, 28)), 6);
+    });
+    test('past verdicts, open today, future dots', () {
+      final days = [
+        StreakDay(CivilDate(2026, 2, 28), true),
+        StreakDay(CivilDate(2026, 3, 1).plusDays(-0), true), // today: ignored
+      ];
+      expect(weekStrip(days, sun), [
+        StreakDot.kept,
+        StreakDot.today,
+        StreakDot.future,
+        StreakDot.future,
+        StreakDot.future,
+        StreakDot.future,
+        StreakDot.future,
+      ]);
+    });
+    test('today on the first and on the last day of the week', () {
+      final sat = CivilDate(2026, 2, 28);
+      expect(weekStrip(const [], sat).first, StreakDot.today);
+      final fri = CivilDate(2026, 3, 6);
+      expect(weekStrip([StreakDay(CivilDate(2026, 3, 5), false)], fri), [
+        StreakDot.none,
+        StreakDot.none,
+        StreakDot.none,
+        StreakDot.none,
+        StreakDot.none,
+        StreakDot.missed,
+        StreakDot.today,
+      ]);
+    });
+    test('Monday start and a month boundary', () {
+      final strip = weekStrip(const [], CivilDate(2026, 3, 3), weekStartIso: 1);
+      expect(
+        strip.indexOf(StreakDot.today),
+        1,
+      ); // Tue 03-03, week starts Mon 03-02
+      expect(
+        () => weekStrip(const [], sun, weekStartIso: 0),
+        throwsArgumentError,
+      );
+    });
+  });
 }
