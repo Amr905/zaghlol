@@ -21,6 +21,7 @@ import '../../notifications/application/notification_providers.dart';
 import '../../transactions/data/transactions_providers.dart' show clockProvider;
 import '../domain/gate.dart';
 import 'recap_builder.dart';
+import '../application/recap_view_providers.dart' show recapPeriodsProvider;
 import 'recap_notice.dart';
 
 /// ADR-028: the local switch. Tests override it.
@@ -96,6 +97,8 @@ final recapResumeProvider = Provider<Future<void> Function()>((ref) {
     try {
       final builder = await ref.read(recapBuilderProvider.future);
       await builder.run();
+      // The list may have been read (empty) before the recap was stored.
+      if (ref.mounted) ref.invalidate(recapPeriodsProvider);
     } on Object catch (error) {
       try {
         final logger = await ref.read(diagLoggerProvider.future);
