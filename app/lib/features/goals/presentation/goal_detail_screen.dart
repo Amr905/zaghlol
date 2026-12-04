@@ -494,14 +494,25 @@ class _HistoryRow extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                Text(
-                  f.dayMonth(item.date),
-                  style: ZType.bodySmall.copyWith(color: c.textMuted),
-                ),
-                const SizedBox(width: ZSpacing.md),
                 Expanded(
-                  child: Text(label, style: ZType.body.copyWith(color: c.text)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: ZType.body.copyWith(color: c.text),
+                      ),
+                      Text(
+                        f.dayMonth(item.date),
+                        style: ZType.bodySmall.copyWith(color: c.textMuted),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: ZSpacing.sm),
                 AmountText(
                   amount,
                   style: ZType.titleSmall.copyWith(color: c.text),

@@ -28,6 +28,7 @@ Ids and batch numbers were free on `main` at `2f43a5d`. **Re-check right before 
 | 108 (M10-3, merged) | T-387 (U) · T-390 (A, C4) · T-392 (A) · T-404 (A, C4) · T-405 (A) | Goal screens, fee storage, streak job; T-404 / T-405 added on 2026-12-04 from the M10-2 review (25 tasks in the milestone). T-389 and T-394 moved to M10-4 |
 | 109 (M10-4, merged) | T-389 (U) · T-391 (U) · T-393 (U) · T-394 (A) · T-399 (A, C4) | Forecast screen, fees screens, Home strip and streak card, recap builder, backup/export. T-395 and T-396 moved to M10-5 |
 | 110 (M10-5, merged) | T-395 (U) · T-396 (U) · T-397 (A) · T-398 (P) | Recap screen, setup goal question and finish-setup card, notifications / preferences / deep links, Ask intents. T-401 (verification) runs alone as M10-6 |
+| 111 (M10-6, merged) | T-401 (A) | Verification: four flows, accessibility pass, benchmarks; two bugs found and fixed (recap notification route, goal history row at 130 % on 360 dp). **M10 complete: 25 of 25.** |
 | 109 | T-391 (U) · T-393 (U) · T-395 (U) · T-396 (U) · T-399 (A, C4, Opus) | Remaining screens; backup coverage |
 | 110 | T-397 (A) · T-398 (P) · T-401 (A) | Cross-cutting: alerts, Ask, verification |
 
