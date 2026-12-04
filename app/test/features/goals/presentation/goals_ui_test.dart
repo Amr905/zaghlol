@@ -658,6 +658,28 @@ void main() {
       expect(repo.calls, ['assign:g1:t1']);
     });
 
+    testWidgets('m-4: a failing goals read shows the calm message', (
+      tester,
+    ) async {
+      await pumpGoals(
+        tester,
+        section(),
+        overrides: [
+          goalsOverviewProvider.overrideWith(
+            (ref) async => throw StateError('x'),
+          ),
+          txnGoalProvider.overrideWith((r, id) async => null),
+        ],
+      );
+      await tester.tap(find.byKey(const Key('txn-goal-put')));
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text(_l(tester).transactionsDetailGoalFailed),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a refusal says nothing changed', (tester) async {
       final repo = FakeGoalsRepo()..failWith = StateError('already in a goal');
       await pumpGoals(

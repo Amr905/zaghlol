@@ -161,9 +161,16 @@ class TxnGoalSection extends ConsumerWidget {
 
   Future<void> _put(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
-    final goals = (await ref.read(goalsOverviewProvider.future))
-        .where((g) => !g.isGold && g.currency == currency && !g.isLinked)
-        .toList();
+    final List<GoalView> goals;
+    try {
+      // m-4: a failing read is a calm message, not an unhandled error.
+      goals = (await ref.read(goalsOverviewProvider.future))
+          .where((g) => !g.isGold && g.currency == currency && !g.isLinked)
+          .toList();
+    } on Object {
+      if (context.mounted) _snack(context, l.transactionsDetailGoalFailed);
+      return;
+    }
     if (!context.mounted) return;
     final id = await showZSheet<String>(
       context: context,
