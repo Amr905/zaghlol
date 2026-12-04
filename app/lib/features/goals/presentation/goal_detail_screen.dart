@@ -188,6 +188,7 @@ class _BodyState extends ConsumerState<_Body> {
     final f = GoalFmt.of(context, ref);
     final c = ZColors.of(context);
     final history = ref.watch(goalHistoryProvider(g.id));
+    final goldUnlocked = ref.watch(entitlementStateProvider).isGold;
     final hasTarget = g.target != null;
     final status = goalStandingLabel(f, g.standing);
     final date = g.targetDate;
@@ -415,8 +416,11 @@ class _BodyState extends ConsumerState<_Body> {
                         _HistoryRow(
                           item: e,
                           goal: g,
+                          // m-6: a downgraded Free user reads a gold goal only.
                           onDelete:
-                              g.isArchived || e.kind != GoalEntryKind.manual
+                              g.isArchived ||
+                                  e.kind != GoalEntryKind.manual ||
+                                  (g.isGold && !goldUnlocked)
                               ? null
                               : () => _removeEntry(e),
                         ),

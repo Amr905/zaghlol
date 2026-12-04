@@ -13,7 +13,10 @@ enum SetupSuggestionKind {
   budget('budget', 'suggestBudget'),
 
   /// A-65: 7 days after install, free backup.
-  backup('backup', 'suggestBackup');
+  backup('backup', 'suggestBackup'),
+
+  /// T-396 (FR-ONB-14, A-77): "Saving for something?", last in the order.
+  goal('goal', 'suggestGoal');
 
   const SetupSuggestionKind(this.slug, this.messageKey);
 
@@ -50,6 +53,9 @@ final class SetupContext {
     required this.backupExists,
     this.latestSalaryCredit,
     this.firstCycleEnd,
+    this.goalsEnabled = false,
+    this.hasGoals = false,
+    this.transactionCount = 0,
   });
 
   final CivilDate today;
@@ -65,9 +71,21 @@ final class SetupContext {
 
   /// End (inclusive) of the user's first full cycle, if one exists.
   final CivilDate? firstCycleEnd;
+
+  /// The goals gate is on (A-71).
+  final bool goalsEnabled;
+
+  /// Any goal exists, in any status.
+  final bool hasGoals;
+
+  /// Live captured or logged transactions.
+  final int transactionCount;
 }
 
-/// The one suggestion to show now, or null. Order: payday, budget, backup.
+/// A-77: transactions needed before the goal question.
+const int goalSuggestionAfterTransactions = 5;
+
+/// The one suggestion to show now, or null. Order: budget, backup, goal.
 /// Suggestions in [handled] (slugs) are skipped.
 SetupSuggestion? nextSetupSuggestion(
   SetupContext c, {
@@ -88,6 +106,12 @@ SetupSuggestion? nextSetupSuggestion(
       !c.backupExists &&
       c.today.epochDay - c.installedOn.epochDay >= backupSuggestionAfterDays) {
     return const SetupSuggestion(SetupSuggestionKind.backup);
+  }
+  if (open(SetupSuggestionKind.goal) &&
+      c.goalsEnabled &&
+      !c.hasGoals &&
+      c.transactionCount >= goalSuggestionAfterTransactions) {
+    return const SetupSuggestion(SetupSuggestionKind.goal);
   }
   return null;
 }

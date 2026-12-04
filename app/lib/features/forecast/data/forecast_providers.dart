@@ -82,6 +82,12 @@ final forecastRepositoryProvider = FutureProvider<ForecastRepository>((
 
 /// The forecast of one currency, or the typed reason there is none (switched
 /// off, no starting point, nothing coming).
+/// ADR local switch for the forecast; tests override it (m-13).
+final forecastEnabledProvider = Provider<bool>(
+  (ref) => ForecastGate.enabled,
+  name: 'forecastEnabledProvider',
+);
+
 final forecastProvider = FutureProvider.family<ForecastOutcome, ForecastKey>((
   ref,
   key,

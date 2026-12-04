@@ -14837,6 +14837,10 @@
   "@moneyGoalsGoldNote": {
     "description": "S · gold-gram goals"
   },
+  "moneyGoalNotCounted": "مش محسوب: الحساب المربوط مخفي",
+  "@moneyGoalNotCounted": {
+    "description": "S · a goal linked to a hidden account (D-101)"
+  },
   "moneyGoalsFooter": "اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه.",
   "@moneyGoalsFooter": {
     "description": "S · shown while any goal sets money aside (FR-GOAL-05)"

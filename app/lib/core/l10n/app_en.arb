@@ -10818,6 +10818,7 @@
   "moneyGoalsStatusReached": "Reached",
   "moneyGoalsStatusDatePassed": "Date passed",
   "moneyGoalsGoldNote": "This goal is in grams, not pounds",
+  "moneyGoalNotCounted": "Not counted: the linked account is hidden",
   "moneyGoalsFooter": "What you save is taken out of \"safe to spend today\" before you see it.",
   "moneyGoalsEmptyTitle": "What are you saving for?",
   "moneyGoalsEmptyBody": "Create a goal and Zaghlol works out how much to put aside each payday.",

@@ -10902,6 +10902,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moneyGoalsGoldNote => 'الهدف بالجرام، مش بالجنيه';
 
   @override
+  String get moneyGoalNotCounted => 'مش محسوب: الحساب المربوط مخفي';
+
+  @override
   String get moneyGoalsFooter =>
       'اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه.';
 

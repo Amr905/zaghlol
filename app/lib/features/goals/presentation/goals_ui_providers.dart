@@ -13,6 +13,8 @@ import '../../budget/application/budget_providers.dart';
 import '../../transactions/data/transactions_providers.dart' show clockProvider;
 import '../../accounts/data/accounts_providers.dart';
 import '../data/goals_providers.dart';
+import '../data/goals_repository.dart';
+import '../../../core/db/app_database.dart' show GoalRow;
 import 'goal_view.dart';
 
 CivilDate _today(Ref ref) {
@@ -23,21 +25,32 @@ CivilDate _today(Ref ref) {
   );
 }
 
+/// m-1: `saved` comes from the repository's `savedState` (a linked goal saves
+/// the account balance; a hidden linked account is "not counted").
+Future<GoalView> _build(
+  GoalsRepository repo,
+  GoalRow row,
+  PaydaySchedule schedule,
+  CivilDate today,
+) async {
+  final state = await repo.savedState(row.id);
+  return buildGoalView(
+    row: row,
+    entries: await repo.entriesOf(row.id),
+    schedule: schedule,
+    today: today,
+    savedOverride: state.minor,
+    counted: state.counted,
+  );
+}
+
 Future<List<GoalView>> _views(Ref ref, Set<String> statuses) async {
   ref.watch(goalsDataVersionProvider);
   final repo = await ref.watch(goalsRepositoryProvider.future);
   final schedule = await ref.watch(paydayScheduleProvider.future);
   final today = _today(ref);
   final rows = await repo.list(statuses: statuses);
-  return [
-    for (final r in rows)
-      buildGoalView(
-        row: r,
-        entries: await repo.entriesOf(r.id),
-        schedule: schedule,
-        today: today,
-      ),
-  ];
+  return [for (final r in rows) await _build(repo, r, schedule, today)];
 }
 
 /// Active and reached goals, in the user's order.
@@ -60,11 +73,11 @@ final goalViewProvider = FutureProvider.autoDispose.family<GoalView?, String>((
   final repo = await ref.watch(goalsRepositoryProvider.future);
   final row = await repo.byId(id);
   if (row == null) return null;
-  return buildGoalView(
-    row: row,
-    entries: await repo.entriesOf(id),
-    schedule: await ref.watch(paydayScheduleProvider.future),
-    today: _today(ref),
+  return _build(
+    repo,
+    row,
+    await ref.watch(paydayScheduleProvider.future),
+    _today(ref),
   );
 });
 

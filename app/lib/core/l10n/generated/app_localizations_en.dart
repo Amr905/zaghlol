@@ -10695,6 +10695,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyGoalsGoldNote => 'This goal is in grams, not pounds';
 
   @override
+  String get moneyGoalNotCounted => 'Not counted: the linked account is hidden';
+
+  @override
   String get moneyGoalsFooter =>
       'What you save is taken out of \"safe to spend today\" before you see it.';
 
