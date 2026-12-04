@@ -11,6 +11,7 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/daos/capture_controls_dao.dart';
+import '../../../core/db/daos/fee_notes_dao.dart';
 import '../../../core/db/daos/raw_messages_dao.dart';
 import '../../../core/db/daos/review_items_dao.dart';
 import '../../../core/db/daos/transactions_dao.dart';
@@ -744,6 +745,7 @@ final class DriftIngestStore implements IngestStorePort {
         amountEstimated: Value(t.amountEstimated ? 1 : 0),
         fxRateE9: Value(t.fxRateE9),
         fxRateSource: Value(t.fxRateSource?.code),
+        feeType: Value(t.feeType),
         createdAt: t.createdAtMs,
         updatedAt: t.createdAtMs,
       ),
@@ -1116,6 +1118,47 @@ final class DriftIngestStore implements IngestStorePort {
       linked: rows.single.read<int>('linked') != 0,
     );
   });
+
+  @override
+  Future<String?> parentTxnIdOfRaw(String rawId) => guardRead(() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT t.id FROM transactions t WHERE t.raw_message_id = ?1 '
+          "AND t.direction <> 'fee' AND t.deleted_at IS NULL "
+          'ORDER BY t.id LIMIT 1',
+          variables: [Variable.withString(rawId)],
+          readsFrom: {_db.transactions},
+        )
+        .get();
+    return rows.isEmpty ? null : rows.first.read<String>('id');
+  });
+
+  @override
+  Future<void> upsertFeeNote({
+    required String txnId,
+    required Money fee,
+    required String feeType,
+  }) => FeeNotesDao(_db).upsert(txnId: txnId, fee: fee, feeType: feeType);
+
+  @override
+  Future<int> retypeFeeRows(
+    String rawId,
+    String feeType, {
+    required int atMs,
+  }) => guardWrite(
+    () => _db.customUpdate(
+      'UPDATE transactions SET fee_type = ?2, updated_at = ?3 '
+      "WHERE raw_message_id = ?1 AND direction = 'fee' "
+      "AND (fee_type IS NULL OR fee_type = 'other') AND is_user_verified = 0 "
+      'AND deleted_at IS NULL',
+      variables: [
+        Variable.withString(rawId),
+        Variable.withString(feeType),
+        Variable.withInt(atMs),
+      ],
+      updates: {_db.transactions},
+    ),
+  );
 
   @override
   Future<List<String>> oldDueOfferTxns(String rawId) => guardRead(() async {

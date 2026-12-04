@@ -11299,4 +11299,158 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatChipsTight => 'أنهي يوم أضيق قبل القبض؟';
+
+  @override
+  String get moneyGoalsBlockStart => 'بتحوّش لحاجة؟ ابدأ هدف';
+
+  @override
+  String get moneyGoalsSeeAll => 'شوف الكل';
+
+  @override
+  String get moneyGoalsArchived => 'الأهداف اللي اتأرشفت';
+
+  @override
+  String moneyGoalsItemA11y(
+    String goal,
+    String saved,
+    String target,
+    String percent,
+  ) {
+    return '$goal: $saved من $target، $percent';
+  }
+
+  @override
+  String get moneyGoalsKeepSaving => 'كمّل حوّش';
+
+  @override
+  String moneyGoalDetailToGo(String amount) {
+    return 'فاضل $amount';
+  }
+
+  @override
+  String moneyGoalDetailTargetDate(String date) {
+    return 'الميعاد $date';
+  }
+
+  @override
+  String get moneyGoalDetailHistoryTitle => 'السجل';
+
+  @override
+  String get moneyGoalDetailEntryManual => 'حطّيت';
+
+  @override
+  String get moneyGoalDetailEntryWithdraw => 'سحبت';
+
+  @override
+  String get moneyGoalDetailEntryTxn => 'من حركة';
+
+  @override
+  String get moneyGoalDetailAmount => 'المبلغ';
+
+  @override
+  String get moneyGoalDetailGrams => 'الجرامات';
+
+  @override
+  String get moneyGoalDetailDate => 'التاريخ';
+
+  @override
+  String get moneyGoalDetailNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get moneyGoalDetailDateFuture => 'التاريخ مينفعش يبقى في المستقبل.';
+
+  @override
+  String get moneyGoalDetailAmountInvalid => 'اكتب مبلغ أكبر من صفر.';
+
+  @override
+  String get moneyGoalDetailFailed =>
+      'حصلت مشكلة ومفيش حاجة اتغيرت. جرّب تاني.';
+
+  @override
+  String get moneyGoalDetailEntryRemoved => 'الإضافة اتمسحت';
+
+  @override
+  String get moneyGoalDetailRestore => 'رجّع الهدف';
+
+  @override
+  String get moneyGoalDetailArchivedNote => 'الهدف ده في الأرشيف.';
+
+  @override
+  String get moneyGoalDetailNoTxns => 'مفيش حركات بنفس العملة تنفع.';
+
+  @override
+  String get moneyGoalFormEditTitle => 'تعديل الهدف';
+
+  @override
+  String get moneyGoalFormIconA11y => 'اختار أيقونة';
+
+  @override
+  String moneyGoalFormKarat(String karat) {
+    return 'عيار $karat';
+  }
+
+  @override
+  String get moneyGoalFormCurrency => 'العملة';
+
+  @override
+  String get moneyGoalFormNameInvalid =>
+      'الاسم لازم يكون من حرف واحد لحد تلاتين حرف.';
+
+  @override
+  String get moneyGoalFormNameTaken => 'عندك هدف بنفس الاسم.';
+
+  @override
+  String get moneyGoalFormTargetInvalid => 'اكتب هدف أكبر من صفر.';
+
+  @override
+  String get moneyGoalFormDateInvalid => 'اختار شهر جاي.';
+
+  @override
+  String get moneyGoalFormAmountInvalid => 'المبلغ مينفعش يبقى بالسالب.';
+
+  @override
+  String get moneyGoalFormDatePick => 'اختار الشهر';
+
+  @override
+  String get moneyGoalFormDateClear => 'من غير ميعاد';
+
+  @override
+  String get moneyGoalFormArchive => 'أرشف الهدف';
+
+  @override
+  String get moneyGoalFormDelete => 'امسح الهدف';
+
+  @override
+  String get moneyGoalFormDiscardTitle => 'تسيب التعديلات؟';
+
+  @override
+  String get moneyGoalFormDiscardBody => 'التعديلات اللي عملتها مش هتتحفظ.';
+
+  @override
+  String get moneyGoalFormDiscardKeep => 'كمّل تعديل';
+
+  @override
+  String get moneyGoalFormDiscardLeave => 'سيبها';
+
+  @override
+  String get transactionsDetailGoalPut => 'حطها في هدف';
+
+  @override
+  String get transactionsDetailGoalSheetTitle => 'اختار الهدف';
+
+  @override
+  String get transactionsDetailGoalNone =>
+      'مفيش هدف بنفس العملة. اعمل هدف الأول.';
+
+  @override
+  String transactionsDetailGoalChipA11y(String goal) {
+    return 'اتحطت في $goal. افتح الهدف';
+  }
+
+  @override
+  String get transactionsDetailGoalRemove => 'شيلها من الهدف';
+
+  @override
+  String get transactionsDetailGoalFailed =>
+      'مقدرناش نحطها في الهدف ومفيش حاجة اتغيرت.';
 }

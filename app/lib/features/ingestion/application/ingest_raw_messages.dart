@@ -421,7 +421,14 @@ final class IngestRawMessages {
       final changed =
           result.templateId != row.templateId ||
           result.templateVersion != row.templateVersion;
-      if (!changed) return stamp();
+      if (!changed) {
+        final o = await stamp();
+        if (o == ReparseOutcome.skipped) return o;
+        // T-390: the fee note and type do not depend on the template change.
+        return await _reparseFees(row, result, create)
+            ? ReparseOutcome.updated
+            : o;
+      }
       final target = await _store.txnOfRaw(row.id);
       final t = target?.candidate;
       final amount = result.fields.amount;
@@ -457,7 +464,8 @@ final class IngestRawMessages {
         result,
         _occurred(result.fields.occurredAt).$1,
       );
-      return local.txns.isEmpty
+      final feesWritten = await _reparseFees(row, result, create);
+      return local.txns.isEmpty && !feesWritten
           ? ReparseOutcome.unchanged
           : ReparseOutcome.updated;
     }
@@ -1305,6 +1313,7 @@ final class IngestRawMessages {
         amountEstimated: fx.estimated,
         fxRateE9: fx.rateE9,
         fxRateSource: fx.source,
+        feeType: direction == TxnDirection.fee ? _feeTypeCode(r) : null,
       ),
     );
     local.txn(txnId, account.id, occurredMs, offsetMin);
@@ -2108,9 +2117,18 @@ final class IngestRawMessages {
   }) async {
     final fee = r.fields.fee;
     if (fee == null || !fee.isPositive) return;
-    // Included fee: already inside the amount (BR-FEE-02). T-390 writes the
-    // fee_notes row.
-    if (r.fields.feeIncluded) return;
+    // Included fee: already inside the amount (BR-FEE-02, T-390). It is a
+    // note on the parent, never a second transaction: no spend query reads
+    // `fee_notes`, and writing it again replaces it (a replayed or merged
+    // copy leaves one note).
+    if (r.fields.feeIncluded) {
+      await _store.upsertFeeNote(
+        txnId: purchaseId,
+        fee: fee,
+        feeType: _feeTypeCode(r),
+      );
+      return;
+    }
     final key = fxFeeKeyOf(purchaseId);
     final existing = await _store.crossChannelCandidates(
       dedupeKey: key,
@@ -2142,10 +2160,46 @@ final class IngestRawMessages {
         parseConfidencePermille: r.confidencePermille,
         dedupeKey: key,
         createdAtMs: _nowMs(),
+        feeType: _feeTypeCode(r),
       ),
     );
     local.txn(id, accountId, occurredMs, offsetMin);
     await _runHooks(id, accountId, inserted: true);
+  }
+
+  /// The `FeeTypeCode` of a parsed fee (`other` when the parser named none).
+  static String _feeTypeCode(ParseParsed r) =>
+      (r.fields.feeType ?? FeeType.other).wire;
+
+  /// T-390, re-parse of a `parsed` row: a fee stated inside the amount gets
+  /// its note (written again it is replaced, so exactly one), and the fee
+  /// rows of the message still typed `other` take the type the current
+  /// registry names. Never adds a transaction, never touches a verified or
+  /// deleted row. True when something was written.
+  Future<bool> _reparseFees(StoredRaw row, ParseParsed r, CreateTxn d) async {
+    var wrote = false;
+    final fee = r.fields.fee;
+    if (d.direction != TxnDirection.fee &&
+        fee != null &&
+        fee.isPositive &&
+        r.fields.feeIncluded) {
+      final parent = await _store.parentTxnIdOfRaw(row.id);
+      if (parent != null) {
+        await _store.upsertFeeNote(
+          txnId: parent,
+          fee: fee,
+          feeType: _feeTypeCode(r),
+        );
+        wrote = true;
+      }
+    }
+    final type = _feeTypeCode(r);
+    if (type != FeeType.other.wire &&
+        (d.direction == TxnDirection.fee ||
+            (fee != null && !r.fields.feeIncluded))) {
+      wrote |= await _store.retypeFeeRows(row.id, type, atMs: _nowMs()) > 0;
+    }
+    return wrote;
   }
 
   /// T-272 (FR-PAR-12, D-86): one conversion message → two legs in one

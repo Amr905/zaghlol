@@ -68,7 +68,8 @@ void main() {
       expect(feeTypeOf(null, '', TemplateEvent.atmWithdrawal), FeeType.atm);
       expect(feeTypeOf(null, '', TemplateEvent.instapayOut), FeeType.transfer);
       expect(feeTypeOf(null, '', TemplateEvent.transferOut), FeeType.transfer);
-      expect(feeTypeOf(null, '', TemplateEvent.walletTopup), FeeType.wallet);
+      // FU-485: a top-up is not a wallet cash-out; no parent mapping.
+      expect(feeTypeOf(null, '', TemplateEvent.walletTopup), FeeType.other);
     });
 
     final cases = <(String, FeeType)>[
@@ -106,6 +107,40 @@ void main() {
       }
       expect(FeeType.fromWire('nope'), isNull);
       expect(FeeType.fromWire(null), isNull);
+    });
+  });
+
+  group('keyword fallback skips the merchant (FU-486)', () {
+    final nbe = _pipeline().registry.byCode('nbe')!;
+    // nbe.fee_other.en has no feeType; the groups are given by hand so the
+    // merchant text can carry a fee keyword.
+    final t = nbe.templates.firstWhere((x) => x.id == 'nbe.fee_other.en');
+    ExtractedFields feeWith(String body, Map<String, String> extra) =>
+        extractFields(
+          nbe,
+          t,
+          {'cur': 'egp', 'amount': '12.00', ...extra},
+          DateTime.utc(2026, 10, 23, 11, 14),
+          foldedBody: foldBody(body),
+        );
+
+    test('a merchant named like a keyword gives no type', () {
+      final r = feeWith('Service charge EGP 12.00 at ATM Cafe', {
+        'merchant': 'ATM Cafe',
+      });
+      expect(r.feeType, FeeType.other);
+    });
+
+    test('the same words outside the merchant still type the fee', () {
+      final r = feeWith('Service charge EGP 12.00 ATM cash', {});
+      expect(r.feeType, FeeType.atm);
+    });
+
+    test('a counterparty with a keyword is skipped too', () {
+      final r = feeWith('Service charge EGP 12.00 to Late Night', {
+        'counterparty': 'Late Night',
+      });
+      expect(r.feeType, FeeType.other);
     });
   });
 

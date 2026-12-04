@@ -15433,5 +15433,219 @@
   "chatChipsTight": "أنهي يوم أضيق قبل القبض؟",
   "@chatChipsTight": {
     "description": "S · chip; the answer is marked \"≈\""
+  },
+  "moneyGoalsBlockStart": "بتحوّش لحاجة؟ ابدأ هدف",
+  "@moneyGoalsBlockStart": {
+    "description": "S · S-40 block when there are no goals"
+  },
+  "moneyGoalsSeeAll": "شوف الكل",
+  "@moneyGoalsSeeAll": {
+    "description": "B · S-40 block"
+  },
+  "moneyGoalsArchived": "الأهداف اللي اتأرشفت",
+  "@moneyGoalsArchived": {
+    "description": "L · S-47 overflow"
+  },
+  "moneyGoalsItemA11y": "{goal}: {saved} من {target}، {percent}",
+  "@moneyGoalsItemA11y": {
+    "description": "A · goal,saved,target,percent",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalsKeepSaving": "كمّل حوّش",
+  "@moneyGoalsKeepSaving": {
+    "description": "B · reached goal action"
+  },
+  "moneyGoalDetailToGo": "فاضل {amount}",
+  "@moneyGoalDetailToGo": {
+    "description": "L · amount",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalDetailTargetDate": "الميعاد {date}",
+  "@moneyGoalDetailTargetDate": {
+    "description": "L · date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalDetailHistoryTitle": "السجل",
+  "@moneyGoalDetailHistoryTitle": {
+    "description": "T"
+  },
+  "moneyGoalDetailEntryManual": "حطّيت",
+  "@moneyGoalDetailEntryManual": {
+    "description": "L · history row"
+  },
+  "moneyGoalDetailEntryWithdraw": "سحبت",
+  "@moneyGoalDetailEntryWithdraw": {
+    "description": "L · history row"
+  },
+  "moneyGoalDetailEntryTxn": "من حركة",
+  "@moneyGoalDetailEntryTxn": {
+    "description": "L · history row"
+  },
+  "moneyGoalDetailAmount": "المبلغ",
+  "@moneyGoalDetailAmount": {
+    "description": "L · put-aside and take-out sheet"
+  },
+  "moneyGoalDetailGrams": "الجرامات",
+  "@moneyGoalDetailGrams": {
+    "description": "L · gold goal sheet"
+  },
+  "moneyGoalDetailDate": "التاريخ",
+  "@moneyGoalDetailDate": {
+    "description": "L"
+  },
+  "moneyGoalDetailNote": "ملاحظة (اختياري)",
+  "@moneyGoalDetailNote": {
+    "description": "L"
+  },
+  "moneyGoalDetailDateFuture": "التاريخ مينفعش يبقى في المستقبل.",
+  "@moneyGoalDetailDateFuture": {
+    "description": "S · validation"
+  },
+  "moneyGoalDetailAmountInvalid": "اكتب مبلغ أكبر من صفر.",
+  "@moneyGoalDetailAmountInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalDetailFailed": "حصلت مشكلة ومفيش حاجة اتغيرت. جرّب تاني.",
+  "@moneyGoalDetailFailed": {
+    "description": "S · typed repository error, calm"
+  },
+  "moneyGoalDetailEntryRemoved": "الإضافة اتمسحت",
+  "@moneyGoalDetailEntryRemoved": {
+    "description": "N · snackbar plus undo"
+  },
+  "moneyGoalDetailRestore": "رجّع الهدف",
+  "@moneyGoalDetailRestore": {
+    "description": "B · archived goal"
+  },
+  "moneyGoalDetailArchivedNote": "الهدف ده في الأرشيف.",
+  "@moneyGoalDetailArchivedNote": {
+    "description": "S"
+  },
+  "moneyGoalDetailNoTxns": "مفيش حركات بنفس العملة تنفع.",
+  "@moneyGoalDetailNoTxns": {
+    "description": "S · pick a transaction"
+  },
+  "moneyGoalFormEditTitle": "تعديل الهدف",
+  "@moneyGoalFormEditTitle": {
+    "description": "T"
+  },
+  "moneyGoalFormIconA11y": "اختار أيقونة",
+  "@moneyGoalFormIconA11y": {
+    "description": "A"
+  },
+  "moneyGoalFormKarat": "عيار {karat}",
+  "@moneyGoalFormKarat": {
+    "description": "C · karat",
+    "placeholders": {
+      "karat": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalFormCurrency": "العملة",
+  "@moneyGoalFormCurrency": {
+    "description": "L"
+  },
+  "moneyGoalFormNameInvalid": "الاسم لازم يكون من حرف واحد لحد تلاتين حرف.",
+  "@moneyGoalFormNameInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormNameTaken": "عندك هدف بنفس الاسم.",
+  "@moneyGoalFormNameTaken": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormTargetInvalid": "اكتب هدف أكبر من صفر.",
+  "@moneyGoalFormTargetInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormDateInvalid": "اختار شهر جاي.",
+  "@moneyGoalFormDateInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormAmountInvalid": "المبلغ مينفعش يبقى بالسالب.",
+  "@moneyGoalFormAmountInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormDatePick": "اختار الشهر",
+  "@moneyGoalFormDatePick": {
+    "description": "B"
+  },
+  "moneyGoalFormDateClear": "من غير ميعاد",
+  "@moneyGoalFormDateClear": {
+    "description": "B"
+  },
+  "moneyGoalFormArchive": "أرشف الهدف",
+  "@moneyGoalFormArchive": {
+    "description": "B"
+  },
+  "moneyGoalFormDelete": "امسح الهدف",
+  "@moneyGoalFormDelete": {
+    "description": "B · destructive"
+  },
+  "moneyGoalFormDiscardTitle": "تسيب التعديلات؟",
+  "@moneyGoalFormDiscardTitle": {
+    "description": "T · N-03"
+  },
+  "moneyGoalFormDiscardBody": "التعديلات اللي عملتها مش هتتحفظ.",
+  "@moneyGoalFormDiscardBody": {
+    "description": "S"
+  },
+  "moneyGoalFormDiscardKeep": "كمّل تعديل",
+  "@moneyGoalFormDiscardKeep": {
+    "description": "B"
+  },
+  "moneyGoalFormDiscardLeave": "سيبها",
+  "@moneyGoalFormDiscardLeave": {
+    "description": "B"
+  },
+  "transactionsDetailGoalPut": "حطها في هدف",
+  "@transactionsDetailGoalPut": {
+    "description": "B · S-12 action (FR-GOAL-02b)"
+  },
+  "transactionsDetailGoalSheetTitle": "اختار الهدف",
+  "@transactionsDetailGoalSheetTitle": {
+    "description": "T"
+  },
+  "transactionsDetailGoalNone": "مفيش هدف بنفس العملة. اعمل هدف الأول.",
+  "@transactionsDetailGoalNone": {
+    "description": "S"
+  },
+  "transactionsDetailGoalChipA11y": "اتحطت في {goal}. افتح الهدف",
+  "@transactionsDetailGoalChipA11y": {
+    "description": "A · goal",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsDetailGoalRemove": "شيلها من الهدف",
+  "@transactionsDetailGoalRemove": {
+    "description": "B"
+  },
+  "transactionsDetailGoalFailed": "مقدرناش نحطها في الهدف ومفيش حاجة اتغيرت.",
+  "@transactionsDetailGoalFailed": {
+    "description": "S · calm"
   }
 }

@@ -38,6 +38,7 @@ import 'txn_detail_providers.dart';
 import '../../../../core/ui/z_haptics.dart';
 import '../../../../core/settings/settings_providers.dart';
 import '../../../../core/ui/z_hide_amounts_button.dart';
+import '../../../goals/presentation/txn_goal_section.dart';
 
 /// Longest note, in characters (S-12 validation).
 const int detailNoteMaxChars = 200;
@@ -1028,6 +1029,13 @@ class _Body extends StatelessWidget {
             ),
           ),
         ],
+        // T-387: put towards a goal (FR-GOAL-02b).
+        TxnGoalSection(
+          transactionId: t.id,
+          currency: t.amount.currency,
+          direction: t.direction,
+          categoryId: t.categoryId,
+        ),
         const SizedBox(height: ZSpacing.lg),
         _HowRead(detail: detail, fmt: fmt),
       ],

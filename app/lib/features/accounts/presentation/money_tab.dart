@@ -16,6 +16,7 @@ import '../../../core/l10n/money_format.dart';
 import '../../mascot/presentation/zaghlol_avatar.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../../../core/ui/z_components.dart';
+import '../../goals/presentation/goals_block.dart';
 import '../../wealth/presentation/assets_section.dart';
 import '../../wealth/presentation/balance_source_text.dart';
 import '../../wealth/data/approx_view_providers.dart';
@@ -154,6 +155,8 @@ class MoneyTab extends ConsumerWidget {
                   : [
                       _Hero(totals: data.totals, onTap: onOpenNetWorth),
                       const SizedBox(height: ZSpacing.xl),
+                      // T-387: savings goals block (S-40).
+                      const GoalsBlock(),
                       _AccountsSection(
                         data: data,
                         onOpenAccount: onOpenAccount,

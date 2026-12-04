@@ -86,8 +86,9 @@ List<CivilDate> daysToClose({
   return [for (var d = start; d <= yesterday; d = d.plusDays(1)) d];
 }
 
-/// State of one dot on the Home card.
-enum StreakDot { kept, missed, none }
+/// State of one dot on the Home card. [today] is the open day (not judged
+/// yet) and [future] a day still to come (T-392, FU-493; C-39).
+enum StreakDot { kept, missed, none, today, future }
 
 /// The last 7 days ending [yesterday], oldest first.
 List<StreakDot> lastSevenDots(Iterable<StreakDay> days, CivilDate yesterday) {
@@ -98,6 +99,38 @@ List<StreakDot> lastSevenDots(Iterable<StreakDay> days, CivilDate yesterday) {
         true => StreakDot.kept,
         false => StreakDot.missed,
         null => StreakDot.none,
+      },
+  ];
+}
+
+/// ISO weekday (1 = Monday .. 7 = Sunday) of [date].
+int civilIsoWeekday(CivilDate date) => ((date.epochDay + 3) % 7) + 1;
+
+/// The 7-day strip of the Home card: the week that holds [today], starting on
+/// [weekStartIso] (ISO weekday, 6 = Saturday for Egypt), oldest first. Days
+/// before [today] show their written verdict (or [StreakDot.none]), [today]
+/// is [StreakDot.today] and later days [StreakDot.future].
+List<StreakDot> weekStrip(
+  Iterable<StreakDay> days,
+  CivilDate today, {
+  int weekStartIso = 6,
+}) {
+  if (weekStartIso < 1 || weekStartIso > 7) {
+    throw ArgumentError('weekStartIso must be 1..7');
+  }
+  final back = (civilIsoWeekday(today) - weekStartIso + 7) % 7;
+  final first = today.plusDays(-back);
+  final byDay = _index(days);
+  return [
+    for (var i = 0; i < 7; i++)
+      switch (first.plusDays(i)) {
+        final d when d == today => StreakDot.today,
+        final d when d > today => StreakDot.future,
+        final d => switch (byDay[d.epochDay]) {
+          true => StreakDot.kept,
+          false => StreakDot.missed,
+          null => StreakDot.none,
+        },
       },
   ];
 }

@@ -10913,5 +10913,219 @@
   "settingsPrefsShowStreak": "Show my streak on Home",
   "chatChipsGoal": "How much is left for {goal}?",
   "chatChipsFees": "How much did I pay in fees this month?",
-  "chatChipsTight": "Which day is tightest before payday?"
+  "chatChipsTight": "Which day is tightest before payday?",
+  "moneyGoalsBlockStart": "Saving for something? Start a goal",
+  "@moneyGoalsBlockStart": {
+    "description": "S · S-40 block when there are no goals"
+  },
+  "moneyGoalsSeeAll": "See all",
+  "@moneyGoalsSeeAll": {
+    "description": "B · S-40 block"
+  },
+  "moneyGoalsArchived": "Archived goals",
+  "@moneyGoalsArchived": {
+    "description": "L · S-47 overflow"
+  },
+  "moneyGoalsItemA11y": "{goal}: {saved} of {target}, {percent}",
+  "@moneyGoalsItemA11y": {
+    "description": "A · goal,saved,target,percent",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalsKeepSaving": "Keep saving",
+  "@moneyGoalsKeepSaving": {
+    "description": "B · reached goal action"
+  },
+  "moneyGoalDetailToGo": "{amount} to go",
+  "@moneyGoalDetailToGo": {
+    "description": "L · amount",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalDetailTargetDate": "Target {date}",
+  "@moneyGoalDetailTargetDate": {
+    "description": "L · date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalDetailHistoryTitle": "History",
+  "@moneyGoalDetailHistoryTitle": {
+    "description": "T"
+  },
+  "moneyGoalDetailEntryManual": "Put aside",
+  "@moneyGoalDetailEntryManual": {
+    "description": "L · history row"
+  },
+  "moneyGoalDetailEntryWithdraw": "Took out",
+  "@moneyGoalDetailEntryWithdraw": {
+    "description": "L · history row"
+  },
+  "moneyGoalDetailEntryTxn": "From a transaction",
+  "@moneyGoalDetailEntryTxn": {
+    "description": "L · history row"
+  },
+  "moneyGoalDetailAmount": "Amount",
+  "@moneyGoalDetailAmount": {
+    "description": "L · put-aside and take-out sheet"
+  },
+  "moneyGoalDetailGrams": "Grams",
+  "@moneyGoalDetailGrams": {
+    "description": "L · gold goal sheet"
+  },
+  "moneyGoalDetailDate": "Date",
+  "@moneyGoalDetailDate": {
+    "description": "L"
+  },
+  "moneyGoalDetailNote": "Note (optional)",
+  "@moneyGoalDetailNote": {
+    "description": "L"
+  },
+  "moneyGoalDetailDateFuture": "The date cannot be in the future.",
+  "@moneyGoalDetailDateFuture": {
+    "description": "S · validation"
+  },
+  "moneyGoalDetailAmountInvalid": "Enter an amount above zero.",
+  "@moneyGoalDetailAmountInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalDetailFailed": "Something went wrong and nothing changed. Try again.",
+  "@moneyGoalDetailFailed": {
+    "description": "S · typed repository error, calm"
+  },
+  "moneyGoalDetailEntryRemoved": "Entry removed",
+  "@moneyGoalDetailEntryRemoved": {
+    "description": "N · snackbar plus undo"
+  },
+  "moneyGoalDetailRestore": "Restore goal",
+  "@moneyGoalDetailRestore": {
+    "description": "B · archived goal"
+  },
+  "moneyGoalDetailArchivedNote": "This goal is archived.",
+  "@moneyGoalDetailArchivedNote": {
+    "description": "S"
+  },
+  "moneyGoalDetailNoTxns": "No transactions in this currency to pick.",
+  "@moneyGoalDetailNoTxns": {
+    "description": "S · pick a transaction"
+  },
+  "moneyGoalFormEditTitle": "Edit goal",
+  "@moneyGoalFormEditTitle": {
+    "description": "T"
+  },
+  "moneyGoalFormIconA11y": "Choose an icon",
+  "@moneyGoalFormIconA11y": {
+    "description": "A"
+  },
+  "moneyGoalFormKarat": "{karat}K",
+  "@moneyGoalFormKarat": {
+    "description": "C · karat",
+    "placeholders": {
+      "karat": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoalFormCurrency": "Currency",
+  "@moneyGoalFormCurrency": {
+    "description": "L"
+  },
+  "moneyGoalFormNameInvalid": "The name needs 1 to 30 characters.",
+  "@moneyGoalFormNameInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormNameTaken": "You already have a goal with this name.",
+  "@moneyGoalFormNameTaken": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormTargetInvalid": "Enter a target above zero.",
+  "@moneyGoalFormTargetInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormDateInvalid": "Pick a month in the future.",
+  "@moneyGoalFormDateInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormAmountInvalid": "The amount cannot be negative.",
+  "@moneyGoalFormAmountInvalid": {
+    "description": "S · validation"
+  },
+  "moneyGoalFormDatePick": "Pick a month",
+  "@moneyGoalFormDatePick": {
+    "description": "B"
+  },
+  "moneyGoalFormDateClear": "No date",
+  "@moneyGoalFormDateClear": {
+    "description": "B"
+  },
+  "moneyGoalFormArchive": "Archive goal",
+  "@moneyGoalFormArchive": {
+    "description": "B"
+  },
+  "moneyGoalFormDelete": "Delete goal",
+  "@moneyGoalFormDelete": {
+    "description": "B · destructive"
+  },
+  "moneyGoalFormDiscardTitle": "Discard your changes?",
+  "@moneyGoalFormDiscardTitle": {
+    "description": "T · N-03"
+  },
+  "moneyGoalFormDiscardBody": "Your changes will not be saved.",
+  "@moneyGoalFormDiscardBody": {
+    "description": "S"
+  },
+  "moneyGoalFormDiscardKeep": "Keep editing",
+  "@moneyGoalFormDiscardKeep": {
+    "description": "B"
+  },
+  "moneyGoalFormDiscardLeave": "Discard",
+  "@moneyGoalFormDiscardLeave": {
+    "description": "B"
+  },
+  "transactionsDetailGoalPut": "Put towards a goal",
+  "@transactionsDetailGoalPut": {
+    "description": "B · S-12 action (FR-GOAL-02b)"
+  },
+  "transactionsDetailGoalSheetTitle": "Choose a goal",
+  "@transactionsDetailGoalSheetTitle": {
+    "description": "T"
+  },
+  "transactionsDetailGoalNone": "No goal in this currency yet. Create one first.",
+  "@transactionsDetailGoalNone": {
+    "description": "S"
+  },
+  "transactionsDetailGoalChipA11y": "Put towards {goal}. Open the goal",
+  "@transactionsDetailGoalChipA11y": {
+    "description": "A · goal",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsDetailGoalRemove": "Remove from goal",
+  "@transactionsDetailGoalRemove": {
+    "description": "B"
+  },
+  "transactionsDetailGoalFailed": "We could not put it in the goal and nothing changed.",
+  "@transactionsDetailGoalFailed": {
+    "description": "S · calm"
+  }
 }
