@@ -21,6 +21,7 @@ import '../charts/charts_providers.dart';
 import '../charts/locked_chart_card.dart';
 import 'all_charts_button.dart';
 import 'category_rows.dart';
+import '../../../fees/presentation/fees_overview_card.dart';
 import 'coming_up_card.dart';
 import 'hero_pace_card.dart';
 import 'overview_providers.dart';
@@ -83,6 +84,7 @@ class OverviewTab extends ConsumerWidget {
             else
               LockedChartCard(title: l.insightsV2SavedTitle),
             ComingUpCard(code: cur),
+            FeesOverviewCard(code: cur),
             const AllChartsButton(),
           ],
         );

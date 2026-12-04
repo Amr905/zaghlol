@@ -90,12 +90,63 @@ class TransactionsDao {
   /// T-381 (D-104): sets the fee type of transaction [id] (one of
   /// `FeeTypeCode.values`, fee_notes_dao.dart; null clears it). Only a `fee`
   /// row takes a type (plan-ahead.md §2): any other row is left unchanged
-  /// and 0 is returned.
-  Future<int> setFeeType(String id, String? feeType) => guardWrite(
+  /// and 0 is returned. T-391 (FU-506): the user's choice, so the row is
+  /// marked `is_user_verified = 1` and a later re-parse never retypes it.
+  Future<int> setFeeType(String id, String? feeType, {int? at}) => guardWrite(
     () =>
-        (_db.update(_db.transactions)
-              ..where((t) => t.id.equals(id) & t.direction.equals('fee')))
-            .write(TransactionsCompanion(feeType: Value(feeType))),
+        (_db.update(
+          _db.transactions,
+        )..where((t) => t.id.equals(id) & t.direction.equals('fee'))).write(
+          TransactionsCompanion(
+            feeType: Value(feeType),
+            isUserVerified: const Value(1),
+            updatedAt: at == null ? const Value.absent() : Value(at),
+          ),
+        ),
+  );
+
+  /// T-391 (FR-FEE-04): the user marks a live `expense` row as a fee of
+  /// [feeType]. It stays one row with the same amount, so no spend total
+  /// changes (fees and expenses both count as spending). Verified by the user.
+  /// Returns the rows changed (0 or 1).
+  Future<int> markAsFee(String id, String feeType, {required int at}) =>
+      guardWrite(
+        () =>
+            (_db.update(_db.transactions)..where(
+                  (t) =>
+                      t.id.equals(id) &
+                      t.direction.equals('expense') &
+                      t.deletedAt.isNull(),
+                ))
+                .write(
+                  TransactionsCompanion(
+                    direction: const Value('fee'),
+                    feeType: Value(feeType),
+                    isUserVerified: const Value(1),
+                    updatedAt: Value(at),
+                  ),
+                ),
+      );
+
+  /// T-391 (FR-FEE-04): "Not a fee": a live `fee` row becomes a plain
+  /// `expense` again (same amount, same spend), type cleared, verified by
+  /// the user so a re-parse leaves it alone. Returns the rows changed.
+  Future<int> unmarkFee(String id, {required int at}) => guardWrite(
+    () =>
+        (_db.update(_db.transactions)..where(
+              (t) =>
+                  t.id.equals(id) &
+                  t.direction.equals('fee') &
+                  t.deletedAt.isNull(),
+            ))
+            .write(
+              TransactionsCompanion(
+                direction: const Value('expense'),
+                feeType: const Value(null),
+                isUserVerified: const Value(1),
+                updatedAt: Value(at),
+              ),
+            ),
   );
 
   /// Soft delete for Undo (FR-TXN-06). Only a live row changes: an already

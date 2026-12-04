@@ -3520,6 +3520,12 @@ Only fees stated in a message or marked by the user are counted (FR-FEE-05). The
 | `transactions_detail_feeSeparate` | اتخصمت لوحدها | Charged separately | L · BR-FEE-02 |
 | `transactions_detail_feeMark` | دي رسوم | Mark as a fee | L · text button (FR-FEE-04) |
 | `transactions_detail_feeUnmark` | مش رسوم | Not a fee | L · text button |
+| `transactions_detail_feeTypePick` | اختار نوع الرسوم | Choose the fee type | L · sheet title (FR-FEE-04) |
+| `transactions_detail_feeChangeType` | غيّر نوع الرسوم | Change fee type | L · text button (FR-FEE-04) |
+| `transactions_detail_feeMarked` | علّمناها رسوم. | Marked as a fee. | S · snackbar after Mark as a fee |
+| `transactions_detail_feeUnmarked` | مبقتش بتتحسب رسوم. | No longer counted as a fee. | S · snackbar after Not a fee |
+| `insights_fees_rowA11y` | {type}، {count}، {amount} | {type}, {count}, {amount} | A · screen reader, one fee type row |
+| `insights_fees_cardA11y` | رادار الرسوم، {amount} | Fees radar, {amount} | A · screen reader, the Overview card |
 | `mascot_fees_atm` | `{count, plural, =1{سحبة واحدة من ماكينة بنك تاني كلّفتك {amount}. اسحب من ماكينة بنكك وتوفّرها.} =2{سحبتين من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} few{{n} سحبات من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} many{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} other{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.}}` | `{count, plural, =1{1 withdrawal from another bank's machine cost you {amount}. Use your own bank's machine and keep it.} other{{n} withdrawals from another bank's machine cost you {amount}. Use your own bank's machine and keep it.}}` | M · count:int, n, amount · Rive `detective` · FR-FEE-03; no emoji |
 | `mascot_fees_fx` | مشترياتك بره كلّفتك {amount} فرق عملة الشهر ده. | Your purchases abroad cost you {amount} in currency fees this month. | M · amount · Rive `detective` · FR-FEE-03 |
 

@@ -11154,6 +11154,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionsDetailFeeUnmark => 'مش رسوم';
 
   @override
+  String get transactionsDetailFeeTypePick => 'اختار نوع الرسوم';
+
+  @override
+  String get transactionsDetailFeeChangeType => 'غيّر نوع الرسوم';
+
+  @override
+  String get transactionsDetailFeeMarked => 'علّمناها رسوم.';
+
+  @override
+  String get transactionsDetailFeeUnmarked => 'مبقتش بتتحسب رسوم.';
+
+  @override
+  String insightsFeesRowA11y(String type, String count, String amount) {
+    return '$type، $count، $amount';
+  }
+
+  @override
+  String insightsFeesCardA11y(String amount) {
+    return 'رادار الرسوم، $amount';
+  }
+
+  @override
   String mascotFeesAtm(int count, String amount, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

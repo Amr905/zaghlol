@@ -27,6 +27,17 @@ abstract final class ZChartColors {
   static Color incomeOf(ZColors c) =>
       c.brightness == Brightness.dark ? c.brandMint : income;
 
+  /// T-391 (D-104): the four fee-type fills of the fees radar, differing in
+  /// lightness; a text label always sits next to them (never colour alone).
+  /// The darkest follows [incomeOf] in True Black, where it would vanish.
+  static Color feeFill(ZColors c, String type) => switch (type) {
+    'fx' || 'card' =>
+      c.brightness == Brightness.dark ? c.brandMint : const Color(0xFF0B5E43),
+    'atm' || 'late' => const Color(0xFF34B27D),
+    'transfer' => const Color(0xFFFFA94D),
+    _ => const Color(0xFFB8EED3),
+  };
+
   /// Donut ramp for the theme: the lead slice follows [incomeOf].
   static List<Color> rampOf(ZColors c) => [incomeOf(c), ...ramp.skip(1)];
 

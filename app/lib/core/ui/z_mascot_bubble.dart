@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../features/mascot/presentation/zaghlol_avatar.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../theme/z_tokens.dart';
+import 'amount_semantics.dart';
 
 /// Captain Zaghlol's speech card (mockups 03 / 25): apricot cream card, the bird at
 /// the start, text after it. The bird ignores pointers.
@@ -114,12 +116,17 @@ class _ZMascotBubbleState extends State<ZMascotBubble> {
                   ),
                   const SizedBox(width: ZSpacing.md),
                   Expanded(
-                    child: Text(
-                      message,
-                      style: ZType.bodySmall.copyWith(
-                        color: c.zaghlolText,
-                        fontSize: 15,
-                        height: 1.55,
+                    // D-67: a screen reader says "amount hidden", never `****`.
+                    child: Semantics(
+                      label: a11yAmounts(AppLocalizations.of(context), message),
+                      excludeSemantics: true,
+                      child: Text(
+                        message,
+                        style: ZType.bodySmall.copyWith(
+                          color: c.zaghlolText,
+                          fontSize: 15,
+                          height: 1.55,
+                        ),
                       ),
                     ),
                   ),

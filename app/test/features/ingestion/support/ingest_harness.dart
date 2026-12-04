@@ -388,6 +388,18 @@ final class FaultyStore implements IngestStorePort {
     () => _inner.upsertFeeNote(txnId: txnId, fee: fee, feeType: feeType),
   );
   @override
+  Future<bool> upsertFeeNoteUnlessUserOwned({
+    required String txnId,
+    required Money fee,
+    required String feeType,
+  }) => _step(
+    () => _inner.upsertFeeNoteUnlessUserOwned(
+      txnId: txnId,
+      fee: fee,
+      feeType: feeType,
+    ),
+  );
+  @override
   Future<int> retypeFeeRows(
     String rawId,
     String feeType, {

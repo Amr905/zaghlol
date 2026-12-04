@@ -2185,12 +2185,12 @@ final class IngestRawMessages {
         r.fields.feeIncluded) {
       final parent = await _store.parentTxnIdOfRaw(row.id);
       if (parent != null) {
-        await _store.upsertFeeNote(
+        // T-391 (FU-506): never over a note the user changed or removed.
+        wrote = await _store.upsertFeeNoteUnlessUserOwned(
           txnId: parent,
           fee: fee,
           feeType: _feeTypeCode(r),
         );
-        wrote = true;
       }
     }
     final type = _feeTypeCode(r);

@@ -1141,6 +1141,20 @@ final class DriftIngestStore implements IngestStorePort {
   }) => FeeNotesDao(_db).upsert(txnId: txnId, fee: fee, feeType: feeType);
 
   @override
+  Future<bool> upsertFeeNoteUnlessUserOwned({
+    required String txnId,
+    required Money fee,
+    required String feeType,
+  }) async {
+    final dao = FeeNotesDao(_db);
+    if (await dao.byTxn(txnId) != null) return false;
+    final parent = await TransactionsDao(_db).byId(txnId);
+    if (parent == null || parent.isUserVerified == 1) return false;
+    await dao.upsert(txnId: txnId, fee: fee, feeType: feeType);
+    return true;
+  }
+
+  @override
   Future<int> retypeFeeRows(
     String rawId,
     String feeType, {
