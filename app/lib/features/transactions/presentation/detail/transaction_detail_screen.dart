@@ -1033,9 +1033,8 @@ class _Body extends StatelessWidget {
         TxnGoalSection(
           transactionId: t.id,
           currency: t.amount.currency,
-          eligible:
-              t.direction == TxnDirection.expense ||
-              t.direction == TxnDirection.transferOut,
+          direction: t.direction,
+          categoryId: t.categoryId,
         ),
         const SizedBox(height: ZSpacing.lg),
         _HowRead(detail: detail, fmt: fmt),

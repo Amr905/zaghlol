@@ -85,8 +85,6 @@ void main() {
       detail: ok(txnRec('a'), raw: 'SYNTHETIC BANK: purchase'),
     );
     expect(find.text('SYNTHETIC BANK: purchase'), findsNothing);
-    await tester.ensureVisible(find.text('How Zaghlol read this'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('How Zaghlol read this'));
     await tester.pumpAndSettle();
     expect(find.text('SYNTHETIC BANK: purchase'), findsOneWidget);
@@ -96,8 +94,6 @@ void main() {
 
   testWidgets('manual row says there is no message', (tester) async {
     await pumpDetail(tester, h(), detail: ok(txnRec('a')));
-    await tester.ensureVisible(find.text('How Zaghlol read this'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('How Zaghlol read this'));
     await tester.pumpAndSettle();
     expect(find.text("There's no message for this one."), findsOneWidget);

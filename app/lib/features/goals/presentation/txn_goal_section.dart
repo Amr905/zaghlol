@@ -9,6 +9,7 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../../../core/ui/z_components.dart';
+import '../../transactions/domain/transaction.dart' show TxnDirection;
 import '../data/goals_providers.dart';
 import 'goal_view.dart';
 import 'goals_navigation.dart';
@@ -19,21 +20,28 @@ class TxnGoalSection extends ConsumerWidget {
     super.key,
     required this.transactionId,
     required this.currency,
-    required this.eligible,
+    required this.direction,
+    required this.categoryId,
   });
 
   final String transactionId;
   final Currency currency;
 
-  /// An expense or a transfer out; other kinds show nothing.
-  final bool eligible;
+  /// Only a transfer out, or an expense in Savings, can be put towards a goal
+  /// ([goalPuttable]); a transaction already in a goal always shows its chip.
+  final TxnDirection direction;
+  final String? categoryId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!eligible || !ref.watch(goalsEnabledProvider)) {
-      return const SizedBox.shrink();
-    }
+    if (!ref.watch(goalsEnabledProvider)) return const SizedBox.shrink();
     final link = ref.watch(txnGoalProvider(transactionId)).value;
+    final eligible = goalPuttable(
+      transferOut: direction == TxnDirection.transferOut,
+      expense: direction == TxnDirection.expense,
+      categoryId: categoryId,
+    );
+    if (link == null && !eligible) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final c = ZColors.of(context);
     final goal = link == null

@@ -397,6 +397,40 @@ void main() {
     );
   });
 
+  group('history follows the live join (batch M10-3 M-2)', () {
+    test('an edited transaction amount shows the new amount', () async {
+      final id = await goal();
+      await addTxn('t1', amount: 5000);
+      await repo.assignTransaction(id, 't1');
+      await (db.update(db.transactions)..where((t) => t.id.equals('t1'))).write(
+        const TransactionsCompanion(amountMinor: Value(8000)),
+      );
+      final h = await repo.historyOf(id);
+      expect(h.single.minor, 8000);
+      expect(h.single.kind, GoalEntryKind.transaction);
+      expect(h.fold<int>(0, (a, e) => a + e.minor), await repo.saved(id));
+    });
+
+    test('moved out of Savings or deleted: not listed, ring agrees', () async {
+      final id = await goal();
+      await addTxn('t1', amount: 5000);
+      await addTxn('t2', amount: 3000);
+      await repo.assignTransaction(id, 't1');
+      await repo.assignTransaction(id, 't2');
+      await repo.addManual(id, Money(egp, 1000), date: CivilDate(2026, 11, 4));
+      await (db.update(db.transactions)..where((t) => t.id.equals('t1'))).write(
+        const TransactionsCompanion(categoryId: Value(null)),
+      );
+      await (db.update(db.transactions)..where((t) => t.id.equals('t2'))).write(
+        const TransactionsCompanion(deletedAt: Value(1)),
+      );
+      final h = await repo.historyOf(id);
+      expect(h.map((e) => e.kind), [GoalEntryKind.manual]);
+      expect(h.fold<int>(0, (a, e) => a + e.minor), 1000);
+      expect(await repo.saved(id), 1000);
+    });
+  });
+
   group('forecast set-aside freshness (batch 107 M-1)', () {
     test(
       'forecastSetAsideProvider follows a transaction soft-delete',
