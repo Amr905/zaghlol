@@ -112,6 +112,8 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
     final lookups = ref.watch(txnLookupsProvider);
     final fmt = _fmt(context);
     final d = detail.value;
+    final markable =
+        d != null && ref.watch(feeMarkableProvider(d.record.id)).value == true;
     final c = ZColors.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -173,7 +175,7 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
               itemBuilder: (_) => [
                 // T-391 (FR-FEE-04): an expense with no fee yet.
                 if (d.exchange == null &&
-                    d.record.direction == TxnDirection.expense &&
+                    markable &&
                     ref.read(txnFeeInfoProvider(d.record.id)).value == null)
                   PopupMenuItem<_Menu>(
                     value: _Menu.markFee,
