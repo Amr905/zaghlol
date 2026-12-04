@@ -551,7 +551,7 @@ void main() {
         final n = gw.scheduled.single;
         expect(n.at, DateTime(2026, 12, 1, 9).toUtc());
         expect(n.type, NotificationType.monthlyRecap);
-        expect(n.payload, '/insights');
+        expect(n.payload, '/recap/${running.key}');
         expect(
           n.id,
           NotificationService.idFor(

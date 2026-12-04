@@ -538,18 +538,12 @@ void main() {
       });
     }
 
-    test(
-      'flow c: the notification tap lands on the recap viewer (S-28)',
-      () {
-        // The route the recap notification carries must resolve to the recap.
-        expect(notificationTargetFor(recapNoticeRoute), isA<RecapTarget>());
-      },
-      skip:
-          'PRODUCT BUG B-1: the recap notification payload is '
-          '"/insights" (recap_notice.dart recapNoticeRoute), so a tap opens '
-          'Insights, never S-28; notificationTargetFor("/recap/<period>") '
-          'works but nothing emits it',
-    );
+    test('flow c: the notification tap lands on the recap viewer (S-28)', () {
+      // The route the recap notification carries must resolve to the recap.
+      final t = notificationTargetFor(recapNoticeRoute('2026-11-01'));
+      expect(t, isA<RecapTarget>());
+      expect((t! as RecapTarget).period, '2026-11-01');
+    });
 
     test('flow c: a "/recap/<period>" route does resolve to that period', () {
       final t = notificationTargetFor('/recap/2026-11-01');

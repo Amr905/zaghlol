@@ -194,25 +194,19 @@ void main() {
         _expect48(tester, const [Key('goal-detail-restore')]);
       });
 
-      // SKIPPED, PRODUCT BUG B-2: the S-48 history row overflows at 130%
-      // text on a 360 dp phone (goal_detail_screen.dart:495: Row of date +
-      // label + AmountText + chevron; 38 px en, 88 px ar). Re-enable when it
-      // is fixed.
-      testWidgets(
-        'BUG B-2: S-48 history row at 130% on a 360 dp phone ($lang)',
-        (tester) async {
-          await g.pumpGoals(
-            tester,
-            GoalDetailScreen(goalId: goal.id),
-            locale: locale,
-            scale: 1.3,
-            overrides: _detail(goal, history: true),
-            size: const Size(360, 900),
-          );
-          expect(tester.takeException(), isNull);
-        },
-        skip: true,
-      );
+      testWidgets('B-2: S-48 history row at 130% on a 360 dp phone ($lang)', (
+        tester,
+      ) async {
+        await g.pumpGoals(
+          tester,
+          GoalDetailScreen(goalId: goal.id),
+          locale: locale,
+          scale: 1.3,
+          overrides: _detail(goal, history: true),
+          size: const Size(360, 900),
+        );
+        expect(tester.takeException(), isNull);
+      });
 
       testWidgets('S-49 form: 130% text, 48 dp fields and switch ($lang)', (
         tester,
