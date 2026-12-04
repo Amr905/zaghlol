@@ -136,3 +136,7 @@ final recapMarkSeenProvider = Provider<Future<void> Function(RecapEntry)>((
 
 Future<void> markRecapSeen(WidgetRef ref, RecapEntry entry) =>
     ref.read(recapMarkSeenProvider)(entry);
+
+/// For code with a `ProviderContainer` rather than a `WidgetRef` (tests).
+Future<void> markRecapSeenFor(ProviderContainer container, RecapEntry entry) =>
+    container.read(recapMarkSeenProvider)(entry);
