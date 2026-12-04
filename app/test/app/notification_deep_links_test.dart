@@ -30,6 +30,34 @@ void main() {
     expect(calls, [null, '2026-11-01']);
   });
 
+  testWidgets('T-397: goal and forecast routes push their screens', (
+    tester,
+  ) async {
+    final pushed = <Route<dynamic>>[];
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorObservers: [_Obs(pushed)],
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final before = pushed.length;
+    for (final r in ['/goals/g1', '/forecast']) {
+      openNotificationTarget(
+        notificationTargetFor(r)!,
+        router: (_) => fail('must push, not route'),
+        context: ctx,
+        openRecap: (c, p) => fail('not a recap'),
+      );
+    }
+    expect(pushed.length - before, 2);
+  });
+
   test('T-397: with no context nothing opens', () {
     var opened = false;
     openNotificationTarget(
@@ -40,4 +68,12 @@ void main() {
     );
     expect(opened, isFalse);
   });
+}
+
+class _Obs extends NavigatorObserver {
+  _Obs(this.pushed);
+  final List<Route<dynamic>> pushed;
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      pushed.add(route);
 }
