@@ -32,3 +32,6 @@ Traced: timers (start 8 s, pause 4 s, cap 90 s, hint 2 s, restart 200 ms), sessi
 
 ### Follow-ups
 FU-477 ignore empty text over a non-empty segment; FU-478 reset pause timer only on changed text; FU-479 cancel timers before `stop()` in `_endVisit`; FU-480 import order.
+
+## Lead delta check (T-406 major + FU-477…FU-480)
+Fix `16f9ad1d6` (+25/−8 production): the start window and the 90 s cap are armed in `_startEngine(first: true)` only after `port.start()` returns with no error, for the current session while still listening (start window skipped if words were already heard); restarts never re-arm them. `_onHeard` ignores an empty result over a non-empty segment (FU-477) and resets timers only when the text changed (FU-478); `_endVisit` cancels timers before `stop()` (FU-479); import order (FU-480). New test "the 8 s window starts after start() returns" (start held 10 s) fails without the fix (verified by the fix agent) and passes; FU-477/FU-478 tests added. `flutter test -x golden test/features/voice`: 56 passed. **T-406: APPROVED.** FU-477…FU-480 closed in this batch.
