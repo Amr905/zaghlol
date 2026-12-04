@@ -16113,6 +16113,281 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أنهي يوم أضيق قبل القبض؟'**
   String get chatChipsTight;
+
+  /// S · S-40 block when there are no goals
+  ///
+  /// In ar, this message translates to:
+  /// **'بتحوّش لحاجة؟ ابدأ هدف'**
+  String get moneyGoalsBlockStart;
+
+  /// B · S-40 block
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الكل'**
+  String get moneyGoalsSeeAll;
+
+  /// L · S-47 overflow
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهداف اللي اتأرشفت'**
+  String get moneyGoalsArchived;
+
+  /// A · goal,saved,target,percent
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal}: {saved} من {target}، {percent}'**
+  String moneyGoalsItemA11y(
+    String goal,
+    String saved,
+    String target,
+    String percent,
+  );
+
+  /// B · reached goal action
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل حوّش'**
+  String get moneyGoalsKeepSaving;
+
+  /// L · amount
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {amount}'**
+  String moneyGoalDetailToGo(String amount);
+
+  /// L · date
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد {date}'**
+  String moneyGoalDetailTargetDate(String date);
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل'**
+  String get moneyGoalDetailHistoryTitle;
+
+  /// L · history row
+  ///
+  /// In ar, this message translates to:
+  /// **'حطّيت'**
+  String get moneyGoalDetailEntryManual;
+
+  /// L · history row
+  ///
+  /// In ar, this message translates to:
+  /// **'سحبت'**
+  String get moneyGoalDetailEntryWithdraw;
+
+  /// L · history row
+  ///
+  /// In ar, this message translates to:
+  /// **'من حركة'**
+  String get moneyGoalDetailEntryTxn;
+
+  /// L · put-aside and take-out sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get moneyGoalDetailAmount;
+
+  /// L · gold goal sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرامات'**
+  String get moneyGoalDetailGrams;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get moneyGoalDetailDate;
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get moneyGoalDetailNote;
+
+  /// S · validation
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ مينفعش يبقى في المستقبل.'**
+  String get moneyGoalDetailDateFuture;
+
+  /// S · validation
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغ أكبر من صفر.'**
+  String get moneyGoalDetailAmountInvalid;
+
+  /// S · typed repository error, calm
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة ومفيش حاجة اتغيرت. جرّب تاني.'**
+  String get moneyGoalDetailFailed;
+
+  /// N · snackbar plus undo
+  ///
+  /// In ar, this message translates to:
+  /// **'الإضافة اتمسحت'**
+  String get moneyGoalDetailEntryRemoved;
+
+  /// B · archived goal
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّع الهدف'**
+  String get moneyGoalDetailRestore;
+
+  /// S
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف ده في الأرشيف.'**
+  String get moneyGoalDetailArchivedNote;
+
+  /// S · pick a transaction
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حركات بنفس العملة تنفع.'**
+  String get moneyGoalDetailNoTxns;
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الهدف'**
+  String get moneyGoalFormEditTitle;
+
+  /// A
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار أيقونة'**
+  String get moneyGoalFormIconA11y;
+
+  /// C · karat
+  ///
+  /// In ar, this message translates to:
+  /// **'عيار {karat}'**
+  String moneyGoalFormKarat(String karat);
+
+  /// L
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get moneyGoalFormCurrency;
+
+  /// S · validation
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم لازم يكون من حرف واحد لحد تلاتين حرف.'**
+  String get moneyGoalFormNameInvalid;
+
+  /// S · validation
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك هدف بنفس الاسم.'**
+  String get moneyGoalFormNameTaken;
+
+  /// S · validation
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب هدف أكبر من صفر.'**
+  String get moneyGoalFormTargetInvalid;
+
+  /// S · validation
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار شهر جاي.'**
+  String get moneyGoalFormDateInvalid;
+
+  /// S · validation
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ مينفعش يبقى بالسالب.'**
+  String get moneyGoalFormAmountInvalid;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الشهر'**
+  String get moneyGoalFormDatePick;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير ميعاد'**
+  String get moneyGoalFormDateClear;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشف الهدف'**
+  String get moneyGoalFormArchive;
+
+  /// B · destructive
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الهدف'**
+  String get moneyGoalFormDelete;
+
+  /// T · N-03
+  ///
+  /// In ar, this message translates to:
+  /// **'تسيب التعديلات؟'**
+  String get moneyGoalFormDiscardTitle;
+
+  /// S
+  ///
+  /// In ar, this message translates to:
+  /// **'التعديلات اللي عملتها مش هتتحفظ.'**
+  String get moneyGoalFormDiscardBody;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل تعديل'**
+  String get moneyGoalFormDiscardKeep;
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'سيبها'**
+  String get moneyGoalFormDiscardLeave;
+
+  /// B · S-12 action (FR-GOAL-02b)
+  ///
+  /// In ar, this message translates to:
+  /// **'حطها في هدف'**
+  String get transactionsDetailGoalPut;
+
+  /// T
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الهدف'**
+  String get transactionsDetailGoalSheetTitle;
+
+  /// S
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش هدف بنفس العملة. اعمل هدف الأول.'**
+  String get transactionsDetailGoalNone;
+
+  /// A · goal
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحطت في {goal}. افتح الهدف'**
+  String transactionsDetailGoalChipA11y(String goal);
+
+  /// B
+  ///
+  /// In ar, this message translates to:
+  /// **'شيلها من الهدف'**
+  String get transactionsDetailGoalRemove;
+
+  /// S · calm
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نحطها في الهدف ومفيش حاجة اتغيرت.'**
+  String get transactionsDetailGoalFailed;
 }
 
 class _AppLocalizationsDelegate

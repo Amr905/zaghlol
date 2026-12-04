@@ -11081,4 +11081,159 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatChipsTight => 'Which day is tightest before payday?';
+
+  @override
+  String get moneyGoalsBlockStart => 'Saving for something? Start a goal';
+
+  @override
+  String get moneyGoalsSeeAll => 'See all';
+
+  @override
+  String get moneyGoalsArchived => 'Archived goals';
+
+  @override
+  String moneyGoalsItemA11y(
+    String goal,
+    String saved,
+    String target,
+    String percent,
+  ) {
+    return '$goal: $saved of $target, $percent';
+  }
+
+  @override
+  String get moneyGoalsKeepSaving => 'Keep saving';
+
+  @override
+  String moneyGoalDetailToGo(String amount) {
+    return '$amount to go';
+  }
+
+  @override
+  String moneyGoalDetailTargetDate(String date) {
+    return 'Target $date';
+  }
+
+  @override
+  String get moneyGoalDetailHistoryTitle => 'History';
+
+  @override
+  String get moneyGoalDetailEntryManual => 'Put aside';
+
+  @override
+  String get moneyGoalDetailEntryWithdraw => 'Took out';
+
+  @override
+  String get moneyGoalDetailEntryTxn => 'From a transaction';
+
+  @override
+  String get moneyGoalDetailAmount => 'Amount';
+
+  @override
+  String get moneyGoalDetailGrams => 'Grams';
+
+  @override
+  String get moneyGoalDetailDate => 'Date';
+
+  @override
+  String get moneyGoalDetailNote => 'Note (optional)';
+
+  @override
+  String get moneyGoalDetailDateFuture => 'The date cannot be in the future.';
+
+  @override
+  String get moneyGoalDetailAmountInvalid => 'Enter an amount above zero.';
+
+  @override
+  String get moneyGoalDetailFailed =>
+      'Something went wrong and nothing changed. Try again.';
+
+  @override
+  String get moneyGoalDetailEntryRemoved => 'Entry removed';
+
+  @override
+  String get moneyGoalDetailRestore => 'Restore goal';
+
+  @override
+  String get moneyGoalDetailArchivedNote => 'This goal is archived.';
+
+  @override
+  String get moneyGoalDetailNoTxns =>
+      'No transactions in this currency to pick.';
+
+  @override
+  String get moneyGoalFormEditTitle => 'Edit goal';
+
+  @override
+  String get moneyGoalFormIconA11y => 'Choose an icon';
+
+  @override
+  String moneyGoalFormKarat(String karat) {
+    return '${karat}K';
+  }
+
+  @override
+  String get moneyGoalFormCurrency => 'Currency';
+
+  @override
+  String get moneyGoalFormNameInvalid => 'The name needs 1 to 30 characters.';
+
+  @override
+  String get moneyGoalFormNameTaken =>
+      'You already have a goal with this name.';
+
+  @override
+  String get moneyGoalFormTargetInvalid => 'Enter a target above zero.';
+
+  @override
+  String get moneyGoalFormDateInvalid => 'Pick a month in the future.';
+
+  @override
+  String get moneyGoalFormAmountInvalid => 'The amount cannot be negative.';
+
+  @override
+  String get moneyGoalFormDatePick => 'Pick a month';
+
+  @override
+  String get moneyGoalFormDateClear => 'No date';
+
+  @override
+  String get moneyGoalFormArchive => 'Archive goal';
+
+  @override
+  String get moneyGoalFormDelete => 'Delete goal';
+
+  @override
+  String get moneyGoalFormDiscardTitle => 'Discard your changes?';
+
+  @override
+  String get moneyGoalFormDiscardBody => 'Your changes will not be saved.';
+
+  @override
+  String get moneyGoalFormDiscardKeep => 'Keep editing';
+
+  @override
+  String get moneyGoalFormDiscardLeave => 'Discard';
+
+  @override
+  String get transactionsDetailGoalPut => 'Put towards a goal';
+
+  @override
+  String get transactionsDetailGoalSheetTitle => 'Choose a goal';
+
+  @override
+  String get transactionsDetailGoalNone =>
+      'No goal in this currency yet. Create one first.';
+
+  @override
+  String transactionsDetailGoalChipA11y(String goal) {
+    return 'Put towards $goal. Open the goal';
+  }
+
+  @override
+  String get transactionsDetailGoalRemove => 'Remove from goal';
+
+  @override
+  String get transactionsDetailGoalFailed =>
+      'We could not put it in the goal and nothing changed.';
 }
