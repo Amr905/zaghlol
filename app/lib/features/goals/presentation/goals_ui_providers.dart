@@ -5,7 +5,6 @@ import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
-import '../../../core/db/app_database.dart';
 import '../../../core/db/app_database_providers.dart';
 import '../../../core/db/daos/categories_dao.dart' show systemCategoryId;
 import '../../../core/db/daos/goal_entries_dao.dart';
@@ -88,43 +87,22 @@ final class GoalHistoryItem {
   final String? note;
 }
 
-GoalEntryKind? _kind(String code) => switch (code) {
-  GoalEntryKindCode.manual => GoalEntryKind.manual,
-  GoalEntryKindCode.txn => GoalEntryKind.transaction,
-  GoalEntryKindCode.withdraw => GoalEntryKind.withdraw,
-  _ => null,
-};
-
-List<GoalHistoryItem> _history(List<GoalEntryRow> rows) {
-  final out = <GoalHistoryItem>[];
-  for (final r in rows) {
-    final kind = _kind(r.kind);
-    final date = CivilDate.tryParse(r.entryDate);
-    if (kind == null || date == null) continue;
-    out.add(
-      GoalHistoryItem(
-        id: r.id,
-        kind: kind,
-        minor: r.amountMinor,
-        date: date,
-        txnId: r.txnId,
-        note: r.note,
-      ),
-    );
-  }
-  out.sort((a, b) {
-    final c = b.date.compareTo(a.date);
-    return c != 0 ? c : b.id.compareTo(a.id);
-  });
-  return out;
-}
-
 /// Newest first.
 final goalHistoryProvider = FutureProvider.autoDispose
     .family<List<GoalHistoryItem>, String>((ref, goalId) async {
       ref.watch(goalsDataVersionProvider);
-      final db = await ref.watch(appDatabaseProvider.future);
-      return _history(await GoalEntriesDao(db).of(goalId));
+      final repo = await ref.watch(goalsRepositoryProvider.future);
+      return [
+        for (final e in await repo.historyOf(goalId))
+          GoalHistoryItem(
+            id: e.id,
+            kind: e.kind,
+            minor: e.minor,
+            date: e.date,
+            txnId: e.txnId,
+            note: e.note,
+          ),
+      ];
     });
 
 /// The goal a transaction was put towards, if any (S-12 chip).
@@ -143,6 +121,20 @@ final txnGoalProvider = FutureProvider.autoDispose.family<TxnGoalLink?, String>(
     return TxnGoalLink(entryId: rows.first.id, goalId: rows.first.goalId);
   },
 );
+
+/// SQL twin of [goalPuttable] (the S-48 picker query).
+const goalPuttableSql =
+    "(direction = 'transfer_out' OR "
+    "(direction = 'expense' AND category_id = ?2))";
+
+/// Which transactions may be put towards a goal: a transfer out, or an
+/// expense already in the Savings category (FR-GOAL-02b). One rule for the
+/// S-12 section and the S-48 picker.
+bool goalPuttable({
+  required bool transferOut,
+  required bool expense,
+  required String? categoryId,
+}) => transferOut || (expense && categoryId == systemCategoryId('savings'));
 
 /// A transaction that can be put towards a goal (S-48 "Pick a transaction").
 final class GoalTxnCandidate {
@@ -171,8 +163,7 @@ final goalTxnCandidatesProvider = FutureProvider.autoDispose
             'amount_minor AS a, occurred_at AS at, '
             'occurred_tz_offset_min AS off FROM transactions '
             'WHERE deleted_at IS NULL AND currency = ?1 '
-            "AND direction IN ('expense', 'transfer_out') "
-            "AND (direction = 'transfer_out' OR category_id = ?2) "
+            'AND $goalPuttableSql '
             'AND id NOT IN (SELECT txn_id FROM goal_entries '
             'WHERE txn_id IS NOT NULL) '
             'ORDER BY occurred_at DESC LIMIT 30',

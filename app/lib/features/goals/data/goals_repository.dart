@@ -23,6 +23,27 @@ import 'goal_entry_kinds.dart';
 /// path (the bulk-edit use case in the app).
 typedef Recategorize = Future<void> Function(String txnId, String categoryId);
 
+/// One counted entry with its live amount and date (S-48 history).
+final class GoalHistoryEntry {
+  const GoalHistoryEntry({
+    required this.id,
+    required this.goalId,
+    required this.kind,
+    required this.minor,
+    required this.date,
+    this.txnId,
+    this.note,
+  });
+
+  final String id;
+  final String goalId;
+  final GoalEntryKind kind;
+  final int minor;
+  final CivilDate date;
+  final String? txnId;
+  final String? note;
+}
+
 class GoalsRepository {
   GoalsRepository(
     this._db, {
@@ -251,10 +272,33 @@ class GoalsRepository {
   /// transaction is live, in the goal's currency and still in the Savings
   /// category (EC-75; moving it back, or an Undo, brings it back).
   Future<Map<String, List<GoalEntry>>> _liveEntries({String? goalId}) async {
+    final out = <String, List<GoalEntry>>{};
+    for (final e in await _liveRows(goalId: goalId)) {
+      (out[e.goalId] ??= []).add(
+        GoalEntry(date: e.date, kind: e.kind, minor: e.minor),
+      );
+    }
+    return out;
+  }
+
+  /// The history of [goalId] (S-48): the same live join as [saved], so the
+  /// listed amounts add up to the saved figure. Entries that no longer count
+  /// are left out. Newest first.
+  Future<List<GoalHistoryEntry>> historyOf(String goalId) async {
+    final rows = await _liveRows(goalId: goalId);
+    rows.sort((a, b) {
+      final c = b.date.compareTo(a.date);
+      return c != 0 ? c : b.id.compareTo(a.id);
+    });
+    return rows;
+  }
+
+  Future<List<GoalHistoryEntry>> _liveRows({String? goalId}) async {
     final rows = await _db
         .customSelect(
-          'SELECT e.goal_id AS g, e.kind AS k, e.amount_minor AS a, '
-          'e.entry_date AS d, t.amount_minor AS ta, t.occurred_at AS tat, '
+          'SELECT e.id AS id, e.goal_id AS g, e.kind AS k, '
+          'e.amount_minor AS a, e.entry_date AS d, e.txn_id AS x, '
+          'e.note AS n, t.amount_minor AS ta, t.occurred_at AS tat, '
           't.occurred_tz_offset_min AS toff FROM goal_entries e '
           'JOIN goals g ON g.id = e.goal_id '
           'LEFT JOIN transactions t ON t.id = e.txn_id '
@@ -267,7 +311,7 @@ class GoalsRepository {
           ],
         )
         .get();
-    final out = <String, List<GoalEntry>>{};
+    final out = <GoalHistoryEntry>[];
     for (final r in rows) {
       final kind = goalEntryKindOf(r.read<String>('k'));
       if (kind == null) continue;
@@ -276,11 +320,15 @@ class GoalsRepository {
           ? CivilDate.fromLocalMs(r.read<int>('tat'), r.read<int>('toff'))
           : CivilDate.tryParse(r.read<String>('d'));
       if (date == null) continue;
-      (out[r.read<String>('g')] ??= []).add(
-        GoalEntry(
-          date: date,
+      out.add(
+        GoalHistoryEntry(
+          id: r.read<String>('id'),
+          goalId: r.read<String>('g'),
           kind: kind,
           minor: live ? r.read<int>('ta') : r.read<int>('a'),
+          date: date,
+          txnId: r.readNullable<String>('x'),
+          note: r.readNullable<String>('n'),
         ),
       );
     }

@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/db/daos/goals_dao.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/core/ui/z_components.dart';
+import 'package:zaghlol/features/transactions/domain/transaction.dart'
+    show TxnDirection;
 import 'package:zaghlol/features/goals/presentation/goal_detail_screen.dart';
 import 'package:zaghlol/features/goals/presentation/goal_entry_sheet.dart';
 import 'package:zaghlol/features/goals/presentation/goal_form_sheet.dart';
@@ -576,13 +578,15 @@ void main() {
   });
 
   group('S-12 goal action', () {
-    Widget section({bool eligible = true}) => Scaffold(
-      body: TxnGoalSection(
-        transactionId: 't1',
-        currency: egp,
-        eligible: eligible,
-      ),
-    );
+    Widget section({TxnDirection d = TxnDirection.transferOut, String? cat}) =>
+        Scaffold(
+          body: TxnGoalSection(
+            transactionId: 't1',
+            currency: egp,
+            direction: d,
+            categoryId: cat,
+          ),
+        );
 
     testWidgets('put towards a goal lists same-currency goals and assigns', (
       tester,
@@ -646,6 +650,32 @@ void main() {
       expect(find.text(_l(tester).transactionsDetailGoalNone), findsOneWidget);
     });
 
+    testWidgets('a plain expense shows no goal section (M-1)', (tester) async {
+      await pumpGoals(
+        tester,
+        section(d: TxnDirection.expense, cat: 'food'),
+        overrides: [
+          ..._lists(sampleGoals()),
+          txnGoalProvider.overrideWith((r, id) async => null),
+        ],
+      );
+      expect(find.byKey(const Key('txn-goal-section')), findsNothing);
+    });
+
+    testWidgets('a Savings expense and a transfer out show the action', (
+      tester,
+    ) async {
+      await pumpGoals(
+        tester,
+        section(d: TxnDirection.expense, cat: 'sys:savings'),
+        overrides: [
+          ..._lists(sampleGoals()),
+          txnGoalProvider.overrideWith((r, id) async => null),
+        ],
+      );
+      expect(find.byKey(const Key('txn-goal-put')), findsOneWidget);
+    });
+
     testWidgets('an assigned transaction shows the chip and can be removed', (
       tester,
     ) async {
@@ -672,7 +702,7 @@ void main() {
     testWidgets('an income transaction shows nothing', (tester) async {
       await pumpGoals(
         tester,
-        section(eligible: false),
+        section(d: TxnDirection.income),
         overrides: _lists(sampleGoals()),
       );
       expect(find.byKey(const Key('txn-goal-section')), findsNothing);
