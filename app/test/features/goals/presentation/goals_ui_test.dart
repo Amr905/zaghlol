@@ -580,6 +580,34 @@ void main() {
       expect(find.text(_l(tester).moneyGoalsSeeAll), findsOneWidget);
     });
 
+    testWidgets('m-3: one gold line per karat, never summed', (tester) async {
+      GoalView gold(String id, int karat, int mg) => view(
+        row(
+          id,
+          'G$id',
+          unit: GoalUnit.gold,
+          currency: null,
+          karat: karat,
+          target: 8000,
+        ),
+        [deposit(mg)],
+      );
+      await pumpGoals(
+        tester,
+        const Scaffold(body: GoalsBlock()),
+        overrides: _lists([gold('1', 21, 5000), gold('2', 24, 2000)]),
+      );
+      final l = _l(tester);
+      expect(
+        find.textContaining(l.moneyGoalFormKarat('21'), findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(l.moneyGoalFormKarat('24'), findRichText: true),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('shows nothing while loading', (tester) async {
       final never = Completer<List<GoalView>>();
       await pumpGoals(

@@ -15,6 +15,7 @@ import 'goal_card.dart';
 import 'goal_fmt.dart';
 import 'goal_form_sheet.dart';
 import 'goals_navigation.dart';
+import 'goals_screen.dart' show goldKaratText;
 import 'goals_ui_providers.dart';
 
 class GoalsBlock extends ConsumerWidget {
@@ -57,10 +58,10 @@ class GoalsBlock extends ConsumerWidget {
       );
     }
     final money = <Currency, int>{};
-    var goldMg = 0;
+    final gold = <int, int>{};
     for (final g in goals) {
       if (g.isGold) {
-        goldMg += g.saved;
+        gold[g.row.karat ?? 21] = (gold[g.row.karat ?? 21] ?? 0) + g.saved;
       } else {
         money[g.currency!] = (money[g.currency!] ?? 0) + g.saved;
       }
@@ -104,9 +105,9 @@ class GoalsBlock extends ConsumerWidget {
                       text: f.money(Money(e.key, e.value)),
                       size: ZMoneySize.title,
                     ),
-                  if (goldMg > 0)
+                  for (final e in gold.entries)
                     AmountText(
-                      f.grams(goldMg),
+                      goldKaratText(f, e),
                       style: ZType.body.copyWith(color: c.textMuted),
                     ),
                 ],
