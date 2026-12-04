@@ -8,6 +8,8 @@
 //  AC marking seen does not restart the story  'the story keeps its place ...'
 //  AC primary currency recap first (m-10) .... 'groupRecapPeriods'
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
@@ -249,7 +251,7 @@ void main() {
               periods: periods,
             ),
           );
-          openRecap(ctx, period: p);
+          unawaited(openRecap(ctx, period: p));
           await tester.pumpAndSettle();
           final out = tester
               .widget<RecapViewerScreen>(find.byType(RecapViewerScreen))
@@ -283,7 +285,7 @@ void main() {
             periods: const [],
           ),
         );
-        openRecap(ctx);
+        unawaited(openRecap(ctx));
         await tester.pumpAndSettle();
         expect(find.byType(RecapListScreen), findsOneWidget);
         expect(find.text(l10n(tester).insightsRecapsEmpty), findsOneWidget);

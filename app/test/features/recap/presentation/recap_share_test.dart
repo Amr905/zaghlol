@@ -5,7 +5,6 @@
 //  AC 130 % text, nothing cut off ........ 'text 1.3x keeps every card inside'
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
@@ -157,8 +156,9 @@ void main() {
         for (var i = 0; i < 6; i++) {
           for (final t in tester.widgetList<Text>(find.byType(Text))) {
             final r = tester.getRect(find.byWidget(t));
-            if (r.top.isNaN || r.top >= area.bottom)
+            if (r.top.isNaN || r.top >= area.bottom) {
               continue; // the share block below
+            }
             expect(r.bottom, lessThanOrEqualTo(area.bottom), reason: '$i');
           }
           await next(tester);

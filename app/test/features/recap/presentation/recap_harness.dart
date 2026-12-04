@@ -65,6 +65,11 @@ class _Still extends ReduceMotionNotifier {
   bool build() => true;
 }
 
+class _Moving extends ReduceMotionNotifier {
+  @override
+  bool build() => false;
+}
+
 class _Today extends TodayNotifier {
   _Today(this.day);
   final CivilDate day;
@@ -91,10 +96,11 @@ Widget recapHost(
   Future<List<RecapPeriod>>? loading,
   List<Override> extra = const [],
   bool reloadOnSeen = false,
+  bool reduceMotion = true,
 }) => ProviderScope(
   key: UniqueKey(), // a fresh scope on every pump
   overrides: [
-    reduceMotionProvider.overrideWith(_Still.new),
+    reduceMotionProvider.overrideWith(reduceMotion ? _Still.new : _Moving.new),
     hideAmountsProvider.overrideWithValue(hidden),
     if (loading != null)
       recapPeriodsProvider.overrideWith((ref) => loading)

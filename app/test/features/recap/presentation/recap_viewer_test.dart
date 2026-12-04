@@ -13,6 +13,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/theme/z_tokens.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/features/mascot/presentation/zaghlol_avatar.dart';
@@ -392,6 +393,33 @@ void main() {
           await tester.pump(const Duration(milliseconds: 300));
         }
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('Reduce Motion: the card changes with no transition', (
+        tester,
+      ) async {
+        for (final (reduce, expected) in [
+          (true, Duration.zero),
+          (false, ZMotion.standard),
+        ]) {
+          await pumpRecap(
+            tester,
+            recapHost(
+              v,
+              viewer('2026-11-01'),
+              periods: [
+                period([entryOf(goodFigures(egp))]),
+              ],
+              reduceMotion: reduce,
+            ),
+          );
+          expect(
+            tester
+                .widget<AnimatedSwitcher>(find.byType(AnimatedSwitcher))
+                .duration,
+            expected,
+          );
+        }
       });
     });
   }
