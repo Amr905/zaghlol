@@ -25,7 +25,8 @@
 | `flutter analyze` (app) | clean |
 | `dart format --set-exit-if-changed lib test` | 0 changed |
 | `packages/zaghlol_domain` `dart test` | 698 passed |
-| `app` focused suites (Lead's list) `--exclude-tags golden,benchmark` | see "Test run" at the end |
+| `app` focused suites (Lead's list) `--exclude-tags golden,benchmark` | 4027 passed, 1 skipped, 0 failed (includes the notifications/settings/diag registry tests T-394 touched) |
+| `app` `test/features/mascot test/features/goals` | 213 passed |
 
 Goldens not run here (they fail in this workspace even on `main`; GitHub is the judge). The Home first-frame benchmark (T-393 AC) was not run here (tag `benchmark`); it needs the GitHub/runner result.
 
@@ -217,4 +218,4 @@ Follow-ups (not blocking): m-1 (PO: marked fee category), m-2/m-3 (note tombston
 
 ## Test run
 
-(pending — updated below when the run finishes)
+Focused suites: 4027 passed, 1 skipped, 0 failed (17:53 wall time; no timing flakes this run). Mascot + goals: 213 passed. Domain: 698 passed.
