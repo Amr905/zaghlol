@@ -11453,4 +11453,72 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transactionsDetailGoalFailed =>
       'مقدرناش نحطها في الهدف ومفيش حاجة اتغيرت.';
+
+  @override
+  String get insightsForecastWhatCounted => 'إيه اللي بيتحسب؟';
+
+  @override
+  String get insightsForecastCountedStart =>
+      'نقطة البداية: رصيدك المعروف، أو اللي فاضل في ميزانية الشهر.';
+
+  @override
+  String get insightsForecastCountedDues =>
+      'الفواتير والاشتراكات والأقساط اللي معاد دفعها قبل آخر الشهر، وأقساط الكروت.';
+
+  @override
+  String get insightsForecastCountedIncome => 'مرتبك المتوقع وعوائد الشهادات.';
+
+  @override
+  String get insightsForecastCountedEveryday =>
+      'مصروفك اليومي: متوسط آخر ٣ شهور، أو سرعة الشهر ده لحد ما الحسبة تتجمع.';
+
+  @override
+  String get insightsForecastCountedSetAside =>
+      'اللي بتحطه على جنب للأهداف بيتخصم من أول يوم.';
+
+  @override
+  String get insightsForecastCountedHero =>
+      'توقع الصرف في نظرة عامة هو إجمالي الصرف. هنا فلوسك اللي فاضلة كل يوم، فالرقمين ممكن يختلفوا شوية.';
+
+  @override
+  String get insightsForecastWarnBelow => 'نبهني لو نزلت عن';
+
+  @override
+  String insightsForecastWarnBelowField(String currency) {
+    return 'المبلغ ($currency)';
+  }
+
+  @override
+  String get insightsForecastWarnBelowInvalid => 'اكتب صفر أو رقم أكبر.';
+
+  @override
+  String insightsForecastOverdue(String date) {
+    return 'متأخر من $date';
+  }
+
+  @override
+  String get insightsForecastOverdueHint =>
+      'لسه عليك؟ افتحه وعلّمه مدفوع أو وقّفه.';
+
+  @override
+  String get insightsForecastSalary => 'المرتب';
+
+  @override
+  String get insightsForecastPayout => 'عائد شهادة';
+
+  @override
+  String get insightsForecastEveryday => 'المصروف اليومي';
+
+  @override
+  String get insightsForecastEverydayPace => 'سرعة الشهر ده';
+
+  @override
+  String get insightsForecastEmptyNoStart =>
+      'محتاج رصيد كارت أو ميزانية الأول عشان أحسب الأيام الجاية.';
+
+  @override
+  String get insightsForecastEmptyNothing => 'مفيش حاجة جاية لآخر الشهر.';
+
+  @override
+  String get insightsForecastLinkRow => 'شوف فلوسك يوم بيوم';
 }

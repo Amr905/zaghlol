@@ -15647,5 +15647,91 @@
   "transactionsDetailGoalFailed": "مقدرناش نحطها في الهدف ومفيش حاجة اتغيرت.",
   "@transactionsDetailGoalFailed": {
     "description": "S · calm"
+  },
+  "insightsForecastWhatCounted": "إيه اللي بيتحسب؟",
+  "@insightsForecastWhatCounted": {
+    "description": "B · opens the sheet"
+  },
+  "insightsForecastCountedStart": "نقطة البداية: رصيدك المعروف، أو اللي فاضل في ميزانية الشهر.",
+  "@insightsForecastCountedStart": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedDues": "الفواتير والاشتراكات والأقساط اللي معاد دفعها قبل آخر الشهر، وأقساط الكروت.",
+  "@insightsForecastCountedDues": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedIncome": "مرتبك المتوقع وعوائد الشهادات.",
+  "@insightsForecastCountedIncome": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedEveryday": "مصروفك اليومي: متوسط آخر ٣ شهور، أو سرعة الشهر ده لحد ما الحسبة تتجمع.",
+  "@insightsForecastCountedEveryday": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedSetAside": "اللي بتحطه على جنب للأهداف بيتخصم من أول يوم.",
+  "@insightsForecastCountedSetAside": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedHero": "توقع الصرف في نظرة عامة هو إجمالي الصرف. هنا فلوسك اللي فاضلة كل يوم، فالرقمين ممكن يختلفوا شوية.",
+  "@insightsForecastCountedHero": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastWarnBelow": "نبهني لو نزلت عن",
+  "@insightsForecastWarnBelow": {
+    "description": "B · overflow action"
+  },
+  "insightsForecastWarnBelowField": "المبلغ ({currency})",
+  "@insightsForecastWarnBelowField": {
+    "description": "L · dialog field",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsForecastWarnBelowInvalid": "اكتب صفر أو رقم أكبر.",
+  "@insightsForecastWarnBelowInvalid": {
+    "description": "S · validation"
+  },
+  "insightsForecastOverdue": "متأخر من {date}",
+  "@insightsForecastOverdue": {
+    "description": "S · date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsForecastOverdueHint": "لسه عليك؟ افتحه وعلّمه مدفوع أو وقّفه.",
+  "@insightsForecastOverdueHint": {
+    "description": "S · calm, not red"
+  },
+  "insightsForecastSalary": "المرتب",
+  "@insightsForecastSalary": {
+    "description": "L · income row"
+  },
+  "insightsForecastPayout": "عائد شهادة",
+  "@insightsForecastPayout": {
+    "description": "L · income row"
+  },
+  "insightsForecastEveryday": "المصروف اليومي",
+  "@insightsForecastEveryday": {
+    "description": "L · row"
+  },
+  "insightsForecastEverydayPace": "سرعة الشهر ده",
+  "@insightsForecastEverydayPace": {
+    "description": "L · row detail"
+  },
+  "insightsForecastEmptyNoStart": "محتاج رصيد كارت أو ميزانية الأول عشان أحسب الأيام الجاية.",
+  "@insightsForecastEmptyNoStart": {
+    "description": "S · empty"
+  },
+  "insightsForecastEmptyNothing": "مفيش حاجة جاية لآخر الشهر.",
+  "@insightsForecastEmptyNothing": {
+    "description": "S · empty"
+  },
+  "insightsForecastLinkRow": "شوف فلوسك يوم بيوم",
+  "@insightsForecastLinkRow": {
+    "description": "L · link row, Coming up card"
   }
 }

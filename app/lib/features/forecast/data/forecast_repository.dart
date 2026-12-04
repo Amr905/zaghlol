@@ -235,6 +235,8 @@ class ForecastRepository {
             // An overdue unpaid due is still owed: it lands on day 0.
             date: d.date < today ? today : d.date,
             amount: d.amount,
+            label: d.name,
+            originalDate: d.date < today ? d.date : null,
           ),
     ];
   }

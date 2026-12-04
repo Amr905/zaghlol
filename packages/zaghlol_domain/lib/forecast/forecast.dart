@@ -15,6 +15,8 @@ final class ForecastItem {
     required this.date,
     required this.amount,
     this.estimated = false,
+    this.label,
+    this.originalDate,
   });
 
   final String id;
@@ -25,6 +27,17 @@ final class ForecastItem {
 
   /// True when the amount is an estimate (shown with "≈").
   final bool estimated;
+
+  /// The user's name for the item (a bill, a subscription); null for the
+  /// salary and payouts, which the screen names itself.
+  final String? label;
+
+  /// The real due date when it was in the past and [date] was moved to day 0
+  /// (FU-510): the item is overdue. Null otherwise.
+  final CivilDate? originalDate;
+
+  /// True when the item is still owed from before today.
+  bool get overdue => originalDate != null && originalDate! < date;
 }
 
 /// One day of the series: the estimated money left at the end of [date].

@@ -3474,6 +3474,25 @@ Every figure is an estimate and carries `≈` (FR-FCST-06). The line "N days to 
 | `insights_forecast_barA11y` | {date}: ≈ {amount} | {date}: ≈ {amount} | A · one per bar; hidden amounts read `common_*` hidden text |
 | `insights_forecast_barLowA11y` | {date}: ≈ {amount}، أضيق يوم | {date}: ≈ {amount}, the tightest day | A · the low bar |
 | `mascot_forecast_low` | يوم {date} عليه {item} و{item2} مع بعض. خليك خفيف يومين قبلها. | {date} has {item} and {item2} together. Go easy for two days before. | M · Rive `shocked` with calm copy · FR-FCST-03; one warning per month per low day; no emoji |
+| `insights_forecast_whatCounted` | إيه اللي بيتحسب؟ | What is counted? | B · overflow, opens the sheet |
+| `insights_forecast_countedStart` | نقطة البداية: رصيدك المعروف، أو اللي فاضل في ميزانية الشهر. | Where it starts: your known balances, or what is left in this month's budget. | S · sheet |
+| `insights_forecast_countedDues` | الفواتير والاشتراكات والأقساط اللي معاد دفعها قبل آخر الشهر، وأقساط الكروت. | Bills, subscriptions and instalments due before the month ends, and card payments. | S · sheet |
+| `insights_forecast_countedIncome` | مرتبك المتوقع وعوائد الشهادات. | Your expected salary and certificate payouts. | S · sheet |
+| `insights_forecast_countedEveryday` | مصروفك اليومي: متوسط آخر ٣ شهور، أو سرعة الشهر ده لحد ما الحسبة تتجمع. | Everyday spending: your average of the last 3 months, or this month's pace until there is enough history. | S · sheet |
+| `insights_forecast_countedSetAside` | اللي بتحطه على جنب للأهداف بيتخصم من أول يوم. | Money you set aside for goals comes off on the first day. | S · sheet |
+| `insights_forecast_countedHero` | توقع الصرف في نظرة عامة هو إجمالي الصرف. هنا فلوسك اللي فاضلة كل يوم، فالرقمين ممكن يختلفوا شوية. | The month projection on Overview is the total spend. Here you see the money left each day, so the two can differ a little. | S · sheet · UX §11.2 'two estimates' |
+| `insights_forecast_warnBelow` | نبهني لو نزلت عن | Warn me below | B · overflow, dialog title |
+| `insights_forecast_warnBelowField` | المبلغ ({currency}) | Amount ({currency}) | L · dialog field |
+| `insights_forecast_warnBelowInvalid` | اكتب صفر أو رقم أكبر. | Enter 0 or a larger amount. | S · validation |
+| `insights_forecast_overdue` | متأخر من {date} | Overdue since {date} | S · FU-510, warning colour plus words |
+| `insights_forecast_overdueHint` | لسه عليك؟ افتحه وعلّمه مدفوع أو وقّفه. | Still owed? Open it to mark it paid or stop it. | S · FU-510 |
+| `insights_forecast_salary` | المرتب | Salary | L · income row |
+| `insights_forecast_payout` | عائد شهادة | Certificate payout | L · income row |
+| `insights_forecast_everyday` | المصروف اليومي | Everyday spending | L · row |
+| `insights_forecast_everydayPace` | سرعة الشهر ده | This month's pace | L · row detail |
+| `insights_forecast_emptyNoStart` | محتاج رصيد كارت أو ميزانية الأول عشان أحسب الأيام الجاية. | I need a card balance or a budget to start from before I can show the days ahead. | S · empty (no start) |
+| `insights_forecast_emptyNothing` | مفيش حاجة جاية لآخر الشهر. | Nothing is coming up before the month ends. | S · empty (nothing coming) |
+| `insights_forecast_linkRow` | شوف فلوسك يوم بيوم | See your money day by day | L · Overview Coming up card, semantics |
 
 ## 5.4 S-27 Fees radar — `insights_fees_*`, S-12 `transactions_detail_fee*`, `mascot_fees_*`
 Only fees stated in a message or marked by the user are counted (FR-FEE-05). The tip never names a bank or provider (FR-FEE-03). States: populated · empty · amounts hidden · offline (works). Fee types are Copy placeholders (`feeType`).
