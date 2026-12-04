@@ -501,6 +501,32 @@ class GoalsRepository {
     _changed(DiagCodes.goalEntryAdded);
   }
 
+  // --- recap -------------------------------------------------------------
+
+  /// T-394: what active and finished money goals took in during [cycle], per
+  /// goal currency: deposits and assigned transactions minus withdrawals
+  /// dated inside it, from the same live join as [saved]. Currencies with a
+  /// net of zero or less are left out. Gold goals are not money and are
+  /// skipped. Empty while the local switch is off.
+  Future<Map<Currency, Money>> entriesNetInCycle(Cycle cycle) async {
+    if (!_enabled) return const {};
+    final goals = {for (final g in await _goals.list()) g.id: g};
+    final sums = <Currency, int>{};
+    for (final e in await _liveRows()) {
+      final g = goals[e.goalId];
+      if (g == null || g.unit != GoalUnit.money || g.currency == null) continue;
+      if (!cycle.contains(e.date)) continue;
+      final c = Currency.of(g.currency!);
+      sums[c] =
+          (sums[c] ?? 0) +
+          (e.kind == GoalEntryKind.withdraw ? -e.minor : e.minor);
+    }
+    return {
+      for (final e in sums.entries)
+        if (e.value > 0) e.key: Money(e.key, e.value),
+    };
+  }
+
   // --- set aside ---------------------------------------------------------
 
   /// What active goals still set aside in [cycle], per currency (BR-GOAL-01).

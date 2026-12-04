@@ -10,7 +10,8 @@ enum NotificationType {
   duplicateCharge,
   subscriptionRenewal,
   backupFailure,
-  weeklySummary;
+  weeklySummary,
+  monthlyRecap;
 
   /// The setting that switches this type off.
   SettingKey<bool> get toggle => switch (this) {
@@ -21,6 +22,7 @@ enum NotificationType {
     subscriptionRenewal => Settings.notifSubscriptionRenewal,
     backupFailure => Settings.notifBackupFailure,
     weeklySummary => Settings.notifWeeklySummary,
+    monthlyRecap => Settings.notifMonthlyRecap,
   };
 
   /// The `fired_alerts.kind` slug.
@@ -32,6 +34,7 @@ enum NotificationType {
     subscriptionRenewal => 'renewal',
     backupFailure => 'backup_failure',
     weeklySummary => 'weekly',
+    monthlyRecap => 'recap_ready',
   };
 }
 
