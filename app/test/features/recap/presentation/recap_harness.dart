@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/core/settings/settings_providers.dart';
@@ -15,6 +16,7 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../support/golden_matrix.dart';
 
+const _slow = Duration(milliseconds: 100);
 final egp = Currency.of('EGP');
 final usd = Currency.of('USD');
 
@@ -87,7 +89,10 @@ Widget recapHost(
   CivilDate? today,
   bool asyncError = false,
   Future<List<RecapPeriod>>? loading,
+  List<Override> extra = const [],
+  bool reloadOnSeen = false,
 }) => ProviderScope(
+  key: UniqueKey(), // a fresh scope on every pump
   overrides: [
     reduceMotionProvider.overrideWith(_Still.new),
     hideAmountsProvider.overrideWithValue(hidden),
@@ -96,13 +101,21 @@ Widget recapHost(
     else if (asyncError)
       recapPeriodsProvider.overrideWith((ref) => throw StateError('x'))
     else
-      recapPeriodsProvider.overrideWith((ref) async => periods),
+      recapPeriodsProvider.overrideWith((ref) async {
+        // A real read takes time; the reload shows a loading state.
+        if (reloadOnSeen) await Future<void>.delayed(_slow);
+        return periods;
+      }),
     recapMerchantNameProvider.overrideWith((ref, q) async => null),
     recapMarkSeenProvider.overrideWith(
-      (ref) =>
-          (e) async => seenLog?.add(e),
+      (ref) => (e) async {
+        seenLog?.add(e);
+        // The real one reloads the list; the story must survive that.
+        if (reloadOnSeen) ref.invalidate(recapPeriodsProvider);
+      },
     ),
     if (share != null) shareSheetProvider.overrideWithValue(share),
+    ...extra,
     if (today != null) todayProvider.overrideWith(() => _Today(today)),
   ],
   child: MaterialApp(
