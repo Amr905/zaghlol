@@ -103,6 +103,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
   String _initialAmount(GoalView? g, int? minor) {
     if (g == null || minor == null) return '';
     if (g.isGold) return gramsText(minor);
+    // ignore: no_unmasked_amount - edit field prefill, the user is editing the number
     return Money(g.currency!, minor).toCanonicalString();
   }
 
@@ -532,6 +533,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
                   onTap: () => setState(() {
                     _planned.text = _gold
                         ? gramsText(suggestion)
+                        // ignore: no_unmasked_amount - edit field prefill, the user is editing the number
                         : Money(_cur, suggestion).toCanonicalString();
                   }),
                 ),

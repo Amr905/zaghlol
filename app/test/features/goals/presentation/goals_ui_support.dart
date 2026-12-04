@@ -15,7 +15,6 @@ import 'package:zaghlol/features/gold/application/gating.dart';
 import 'package:zaghlol/features/goals/data/goals_providers.dart';
 import 'package:zaghlol/features/goals/data/goals_repository.dart';
 import 'package:zaghlol/features/goals/presentation/goal_view.dart';
-import 'package:zaghlol/features/goals/presentation/goals_ui_providers.dart';
 import 'package:zaghlol/features/transactions/data/transactions_providers.dart'
     show clockProvider;
 import 'package:zaghlol_domain/zaghlol_domain.dart';
