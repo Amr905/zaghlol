@@ -172,6 +172,19 @@ void main() {
     await edb.close();
   });
 
+  test(
+    'the list follows the builder: empty first, then the new recap',
+    () async {
+      await days(11, 14);
+      expect(await container.read(recapPeriodsProvider.future), isEmpty);
+
+      await container.read(recapResumeProvider)();
+
+      final list = await container.read(recapPeriodsProvider.future);
+      expect(list.single.periodStart, '2026-11-01');
+    },
+  );
+
   test('opening a recap cancels its alarm, once', () async {
     await days(11, 14);
     await builder().run();
