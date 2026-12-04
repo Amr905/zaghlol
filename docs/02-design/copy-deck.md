@@ -3360,6 +3360,7 @@ Money sheets are calm: no jokes, no emoji (§0.8 gate 1). Zaghlol only records p
 | `money_goals_statusReached` | اتقفل | Reached | C |
 | `money_goals_statusDatePassed` | الميعاد عدّى | Date passed | C · neutral chip (EC-76) |
 | `money_goals_goldNote` | الهدف بالجرام، مش بالجنيه | This goal is in grams, not pounds | S · gold-gram goals |
+| `money_goal_notCounted` | مش محسوب: الحساب المربوط مخفي | Not counted: the linked account is hidden | S · a goal linked to a hidden account (D-101) |
 | `money_goals_footer` | اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه. | What you save is taken out of "safe to spend today" before you see it. | S · shown while any goal sets money aside (FR-GOAL-05) |
 | `money_goals_emptyTitle` | بتحوّش لإيه؟ | What are you saving for? | T · C-28 empty state |
 | `money_goals_emptyBody` | اعمل هدف وزغلول يحسبلك تحط كام كل قبض. | Create a goal and Zaghlol works out how much to put aside each payday. | S |
@@ -3548,6 +3549,16 @@ Story viewer (C-40): never auto-advances (UX-D-13); Reduce Motion shows the same
 | `insights_recap_closeA11y` | اقفل الحصاد | Close the recap | A · 48 dp |
 | `insights_recap_nextA11y` | الكارت اللي بعده | Next card | A · right tap zone in LTR, left in RTL (follows the reading direction) |
 | `insights_recap_prevA11y` | الكارت اللي قبله | Previous card | A |
+| `insights_recaps_row` | حصاد الشهور | Monthly recaps | L · Trends row and list title, S-20 / S-28 list |
+| `insights_recaps_empty` | لسه مفيش حصاد. أول واحد هيظهر بعد ما تسجّل شهر. | No recaps yet. Your first one shows up after a month of tracking. | S · empty list |
+| `insights_recaps_new` | جديد | New | C · chip on a recap not opened yet |
+| `insights_recap_opening` | {count, plural, =1{يوم واحد متسجّل} =2{يومين متسجّلين} few{{n} أيام متسجّلين} many{{n} يوم متسجّلين} other{{n} يوم متسجّلين}} | {count, plural, =1{1 day tracked} other{{n} days tracked}} | L · count:int, n · card 1 |
+| `insights_recap_spentLabel` | اتصرف من دخلك | spent of your income | L · under the big percent in a hard month (neutral) |
+| `insights_recap_quietWeekday` | أهدى يوم: {weekday} | Quietest day: {weekday} | L · weekday name |
+| `insights_recap_seeYou` | أشوفك الشهر الجاي. | See you next month. | S · last card |
+| `insights_recap_bannerAction` | شوفه | See it | B · Home banner |
+| `insights_recap_bannerDismissA11y` | اقفل تنبيه الحصاد | Dismiss the recap reminder | A · 48 dp |
+| `insights_recap_shareNoAmount` | نِسب بس من غير مبالغ. | Percentages only, no amounts. | S · line under the share preview |
 | `mascot_recap_good` | شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟ | A clean month. Shall we beat it next month? | M · Rive `proud` · FR-RCP-05, good month; no emoji |
 | `mascot_recap_hard` | شهر تقيل وعدّى. نبدأ الجديد على نضافة؟ | A heavy month, and it's behind you. Fresh start? | M · Rive `tourGuide` · FR-RCP-05, hard month; encouraging, never shaming |
 
@@ -3570,6 +3581,15 @@ Notification titles reuse the feature name (`insights_forecast_title`, `insights
 | `chat_chips_goal` | فاضلي كام على {goal}؟ | How much is left for {goal}? | L · goal · S-50 suggestion chip (FR-CHAT-06); shown only when a goal exists |
 | `chat_chips_fees` | دفعت رسوم كام الشهر ده؟ | How much did I pay in fees this month? | S · chip |
 | `chat_chips_tight` | أنهي يوم أضيق قبل القبض؟ | Which day is tightest before payday? | S · chip; the answer is marked "≈" |
+| `chat_answer_goalLeft` | {goal}: فاضلك {left} عشان توصل لـ{target} (حوّشت {percent}). | {goal}: {left} to go to reach {target} ({percent} saved). | E · goal,left,target,percent · FR-CHAT-06; amounts per the goal's own unit (money or grams) (T-398) |
+| `chat_answer_goalReached` | {goal}: وصلت للهدف! معاك {saved}. | {goal}: you reached it. You have {saved} saved. | E · goal,saved · reached goal (T-398) |
+| `chat_answer_goalSaved` | {goal}: حوّشت {saved} لحد دلوقتي. لسه ملهوش مبلغ مطلوب. | {goal}: {saved} saved so far. It has no target yet. | E · goal,saved · goal without a target (T-398) |
+| `chat_answer_fees` | {count, plural, =1{دفعت رسم واحد {span}، {total}.} =2{دفعت رسمين {span}، المجموع {total}.} few{دفعت {n} رسوم {span}، المجموع {total}.} many{دفعت {n} رسم {span}، المجموع {total}.} other{دفعت {n} رسم {span}، المجموع {total}.}} | {count, plural, =1{You paid 1 fee {span}, {total}.} other{You paid {n} fees {span}, {total} in all.}} | E · count:int,n,span,total · fees paid, one line per currency; fees stated inside a purchase count (T-398) |
+| `chat_answer_tightest` | أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount} تقريبًا. | Your tightest day looks like {date}, with ≈ {amount} left. | E · date,amount · forecast answer, always an estimate (≈) (T-398) |
+| `chat_answer_tightestShort` | أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount} تقريبًا. | Your tightest day looks like {date}, when you could be ≈ {amount} short. | E · date,amount · tightest day below zero (≈) (T-398) |
+| `chat_answer_noGoals` | لسه معندكش هدف في الحصّالة. ابدأ واحد من «الحصّالة». | You don't have a savings goal yet. Start one from Savings goals. | E · no goals (T-398) |
+| `chat_answer_noFees` | ملقتش رسوم في الفترة دي. | I found no fees for that period. | E · no fees in the period (T-398) |
+| `chat_answer_goalNotFound` | مش لاقي هدف بالاسم ده. | I can't find a goal with that name. | E · the named goal does not exist (T-398) |
 
 ### Android notification channels (not ARB; native strings, T-029 skips them)
 | Key | AR | EN | Notes |
@@ -3588,3 +3608,4 @@ Notification titles reuse the feature name (`insights_forecast_title`, `insights
 
 ## 5.K Key count and changelog (Part 5)
 - 2026-12-03 — T-380 (PLAN-AHEAD, D-102…D-107): **135 ARB keys + 3 native channel names**. Home 28 (hero 1, streak 7, next due 1, setup 11, goal question 7, mascot 1), goals 40 (overview 15, detail 11, form 10, mascot 4), days ahead 14, fees radar 23, recap 16, notifications, Settings and Ask 14. Plurals: 7 (`=0` on `home_nextDue_label`; no-zero: `home_streak_title`, `home_mascot_proudStreak`, `money_goals_itemLeft`, `mascot_goal_onTrack`, `insights_fees_count`, `mascot_fees_atm`). Registry: added `goal`, `item2`, `feeType`; widened `done` and `target`. Parts 1–4 unchanged apart from the three registry notes and the no-zero table. `home_prompt_finishSetupSteps` stays until the Home setup card task retires it. Reuses: `home_prompt_finishSetup`, `commonAmountsHide` / `commonAmountsShow`. Native-speaker review pending.
+- 2026-12-04 — T-398 (FR-CHAT-06): **+9 ARB keys** in §5.6 for the three Ask answers (`chat_answer_goalLeft`, `goalReached`, `goalSaved`, `fees` (plural), `tightest`, `tightestShort`, `noGoals`, `noFees`, `goalNotFound`). Forecast empty states reuse `insights_forecast_emptyNoStart` / `emptyNothing`; the gated-off reply reuses `chat_fallbackText`. Native-speaker review pending.

@@ -195,6 +195,21 @@ class GoalsRepository {
     _changed(null);
   }
 
+  /// Gold goal: target (null: open-ended) and per-payday plan, milligrams.
+  Future<void> setGoldAmounts(
+    String id, {
+    int? targetMilligrams,
+    required int plannedMilligrams,
+  }) async {
+    await _goals.setGoldAmounts(
+      id,
+      targetMilligrams: targetMilligrams,
+      plannedMilligrams: plannedMilligrams,
+      at: _nowMs(),
+    );
+    _changed(null);
+  }
+
   /// A linked account must exist, be visible (D-101), be in the goal's
   /// currency (D-98) and not be linked to another goal (FR-GOAL-03). Code-only
   /// errors; [CurrencyMismatch] for the currency.

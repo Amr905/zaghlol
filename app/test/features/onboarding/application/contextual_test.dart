@@ -14,6 +14,9 @@ SetupContext ctx({
   bool backup = false,
   CivilDate? salary,
   CivilDate? cycleEnd,
+  bool goals = false,
+  bool hasGoals = false,
+  int txns = 0,
 }) => SetupContext(
   today: today ?? CivilDate(2026, 11, 3),
   installedOn: installed ?? CivilDate(2026, 11, 1),
@@ -22,9 +25,41 @@ SetupContext ctx({
   backupExists: backup,
   latestSalaryCredit: salary,
   firstCycleEnd: cycleEnd,
+  goalsEnabled: goals,
+  hasGoals: hasGoals,
+  transactionCount: txns,
 );
 
 void main() {
+  group('T-396 goal suggestion (A-77)', () {
+    SetupSuggestionKind? kind(SetupContext c, [Set<String> h = const {}]) =>
+        nextSetupSuggestion(c, handled: h)?.kind;
+
+    test('needs 5 transactions, no goal, gate on', () {
+      expect(kind(ctx(goals: true, txns: 5)), SetupSuggestionKind.goal);
+      expect(kind(ctx(goals: true, txns: 4)), isNull);
+      expect(kind(ctx(goals: true, txns: 5, hasGoals: true)), isNull);
+      expect(kind(ctx(goals: false, txns: 5)), isNull);
+    });
+
+    test('order budget -> backup -> goal, one at a time', () {
+      final end = CivilDate(2026, 11, 24);
+      final late = ctx(
+        today: CivilDate(2026, 11, 25),
+        cycleEnd: end,
+        goals: true,
+        txns: 5,
+      );
+      expect(kind(late), SetupSuggestionKind.budget);
+      expect(kind(late, {'budget'}), SetupSuggestionKind.backup);
+      expect(kind(late, {'budget', 'backup'}), SetupSuggestionKind.goal);
+    });
+
+    test('handled for good after a choice or dismissal', () {
+      expect(kind(ctx(goals: true, txns: 5), {'goal'}), isNull);
+    });
+  });
+
   test('T-246: a salary never raises a payday suggestion any more', () {
     expect(nextSetupSuggestion(ctx(salary: CivilDate(2026, 10, 25))), isNull);
     expect(nextSetupSuggestion(ctx(salary: CivilDate(2026, 10, 31))), isNull);

@@ -11,6 +11,7 @@ import 'goal_view.dart';
 
 /// The one support line under a goal's bar, or null when there is none.
 String? goalSupportLine(GoalFmt f, GoalView g) {
+  if (!g.counted) return f.l.moneyGoalNotCounted;
   if (g.isGold) return f.l.moneyGoalsGoldNote;
   final months = g.monthsLeft;
   final needed = g.needed;

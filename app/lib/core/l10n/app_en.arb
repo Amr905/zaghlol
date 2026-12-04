@@ -10818,6 +10818,7 @@
   "moneyGoalsStatusReached": "Reached",
   "moneyGoalsStatusDatePassed": "Date passed",
   "moneyGoalsGoldNote": "This goal is in grams, not pounds",
+  "moneyGoalNotCounted": "Not counted: the linked account is hidden",
   "moneyGoalsFooter": "What you save is taken out of \"safe to spend today\" before you see it.",
   "moneyGoalsEmptyTitle": "What are you saving for?",
   "moneyGoalsEmptyBody": "Create a goal and Zaghlol works out how much to put aside each payday.",
@@ -10904,6 +10905,59 @@
   "insightsRecapCloseA11y": "Close the recap",
   "insightsRecapNextA11y": "Next card",
   "insightsRecapPrevA11y": "Previous card",
+  "insightsRecapsRow": "Monthly recaps",
+  "@insightsRecapsRow": {
+    "description": "L · Trends row and list title, S-20 / S-28 list"
+  },
+  "insightsRecapsEmpty": "No recaps yet. Your first one shows up after a month of tracking.",
+  "@insightsRecapsEmpty": {
+    "description": "S · empty list"
+  },
+  "insightsRecapsNew": "New",
+  "@insightsRecapsNew": {
+    "description": "C · chip on a recap not opened yet"
+  },
+  "insightsRecapOpening": "{count, plural, =1{1 day tracked} other{{n} days tracked}}",
+  "@insightsRecapOpening": {
+    "description": "L · count:int, n · card 1",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapSpentLabel": "spent of your income",
+  "@insightsRecapSpentLabel": {
+    "description": "L · under the big percent in a hard month (neutral)"
+  },
+  "insightsRecapQuietWeekday": "Quietest day: {weekday}",
+  "@insightsRecapQuietWeekday": {
+    "description": "L · weekday name",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapSeeYou": "See you next month.",
+  "@insightsRecapSeeYou": {
+    "description": "S · last card"
+  },
+  "insightsRecapBannerAction": "See it",
+  "@insightsRecapBannerAction": {
+    "description": "B · Home banner"
+  },
+  "insightsRecapBannerDismissA11y": "Dismiss the recap reminder",
+  "@insightsRecapBannerDismissA11y": {
+    "description": "A · 48 dp"
+  },
+  "insightsRecapShareNoAmount": "Percentages only, no amounts.",
+  "@insightsRecapShareNoAmount": {
+    "description": "S · line under the share preview"
+  },
   "mascotRecapGood": "A clean month. Shall we beat it next month?",
   "mascotRecapHard": "A heavy month, and it's behind you. Fresh start?",
   "notificationsSettingsGoals": "Savings goals",
@@ -11152,5 +11206,101 @@
   "insightsForecastEverydayPace": "This month's pace",
   "insightsForecastEmptyNoStart": "I need a card balance or a budget to start from before I can show the days ahead.",
   "insightsForecastEmptyNothing": "Nothing is coming up before the month ends.",
-  "insightsForecastLinkRow": "See your money day by day"
+  "insightsForecastLinkRow": "See your money day by day",
+  "chatAnswerGoalLeft": "{goal}: {left} to go to reach {target} ({percent} saved).",
+  "@chatAnswerGoalLeft": {
+    "description": "E · goal,left,target,percent · FR-CHAT-06; amounts per the goal's own unit (money or grams)",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerGoalReached": "{goal}: you reached it. You have {saved} saved.",
+  "@chatAnswerGoalReached": {
+    "description": "E · goal,saved · reached goal",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerGoalSaved": "{goal}: {saved} saved so far. It has no target yet.",
+  "@chatAnswerGoalSaved": {
+    "description": "E · goal,saved · goal without a target",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerFees": "{count, plural, =1{You paid 1 fee {span}, {total}.} other{You paid {n} fees {span}, {total} in all.}}",
+  "@chatAnswerFees": {
+    "description": "E · count:int,n,span,total · fees paid, one line per currency; fees stated inside a purchase count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      },
+      "span": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerTightest": "Your tightest day looks like {date}, with ≈ {amount} left.",
+  "@chatAnswerTightest": {
+    "description": "E · date,amount · forecast answer, always an estimate (≈)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerTightestShort": "Your tightest day looks like {date}, when you could be ≈ {amount} short.",
+  "@chatAnswerTightestShort": {
+    "description": "E · date,amount · tightest day below zero (≈)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerNoGoals": "You don't have a savings goal yet. Start one from Savings goals.",
+  "@chatAnswerNoGoals": {
+    "description": "E · no goals"
+  },
+  "chatAnswerNoFees": "I found no fees for that period.",
+  "@chatAnswerNoFees": {
+    "description": "E · no fees in the period"
+  },
+  "chatAnswerGoalNotFound": "I can't find a goal with that name.",
+  "@chatAnswerGoalNotFound": {
+    "description": "E · the named goal does not exist"
+  }
 }

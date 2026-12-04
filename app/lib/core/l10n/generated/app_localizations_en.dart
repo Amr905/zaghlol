@@ -10695,6 +10695,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyGoalsGoldNote => 'This goal is in grams, not pounds';
 
   @override
+  String get moneyGoalNotCounted => 'Not counted: the linked account is hidden';
+
+  @override
   String get moneyGoalsFooter =>
       'What you save is taken out of \"safe to spend today\" before you see it.';
 
@@ -11048,6 +11051,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsRecapPrevA11y => 'Previous card';
 
   @override
+  String get insightsRecapsRow => 'Monthly recaps';
+
+  @override
+  String get insightsRecapsEmpty =>
+      'No recaps yet. Your first one shows up after a month of tracking.';
+
+  @override
+  String get insightsRecapsNew => 'New';
+
+  @override
+  String insightsRecapOpening(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n days tracked',
+      one: '1 day tracked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsRecapSpentLabel => 'spent of your income';
+
+  @override
+  String insightsRecapQuietWeekday(String weekday) {
+    return 'Quietest day: $weekday';
+  }
+
+  @override
+  String get insightsRecapSeeYou => 'See you next month.';
+
+  @override
+  String get insightsRecapBannerAction => 'See it';
+
+  @override
+  String get insightsRecapBannerDismissA11y => 'Dismiss the recap reminder';
+
+  @override
+  String get insightsRecapShareNoAmount => 'Percentages only, no amounts.';
+
+  @override
   String get mascotRecapGood => 'A clean month. Shall we beat it next month?';
 
   @override
@@ -11331,4 +11375,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsForecastLinkRow => 'See your money day by day';
+
+  @override
+  String chatAnswerGoalLeft(
+    String goal,
+    String left,
+    String target,
+    String percent,
+  ) {
+    return '$goal: $left to go to reach $target ($percent saved).';
+  }
+
+  @override
+  String chatAnswerGoalReached(String goal, String saved) {
+    return '$goal: you reached it. You have $saved saved.';
+  }
+
+  @override
+  String chatAnswerGoalSaved(String goal, String saved) {
+    return '$goal: $saved saved so far. It has no target yet.';
+  }
+
+  @override
+  String chatAnswerFees(int count, String n, String span, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You paid $n fees $span, $total in all.',
+      one: 'You paid 1 fee $span, $total.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatAnswerTightest(String date, String amount) {
+    return 'Your tightest day looks like $date, with ≈ $amount left.';
+  }
+
+  @override
+  String chatAnswerTightestShort(String date, String amount) {
+    return 'Your tightest day looks like $date, when you could be ≈ $amount short.';
+  }
+
+  @override
+  String get chatAnswerNoGoals =>
+      'You don\'t have a savings goal yet. Start one from Savings goals.';
+
+  @override
+  String get chatAnswerNoFees => 'I found no fees for that period.';
+
+  @override
+  String get chatAnswerGoalNotFound => 'I can\'t find a goal with that name.';
 }

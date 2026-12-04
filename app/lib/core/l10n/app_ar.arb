@@ -14837,6 +14837,10 @@
   "@moneyGoalsGoldNote": {
     "description": "S · gold-gram goals"
   },
+  "moneyGoalNotCounted": "مش محسوب: الحساب المربوط مخفي",
+  "@moneyGoalNotCounted": {
+    "description": "S · a goal linked to a hidden account (D-101)"
+  },
   "moneyGoalsFooter": "اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه.",
   "@moneyGoalsFooter": {
     "description": "S · shown while any goal sets money aside (FR-GOAL-05)"
@@ -15387,6 +15391,59 @@
   "@insightsRecapPrevA11y": {
     "description": "A"
   },
+  "insightsRecapsRow": "حصاد الشهور",
+  "@insightsRecapsRow": {
+    "description": "L · Trends row and list title, S-20 / S-28 list"
+  },
+  "insightsRecapsEmpty": "لسه مفيش حصاد. أول واحد هيظهر بعد ما تسجّل شهر.",
+  "@insightsRecapsEmpty": {
+    "description": "S · empty list"
+  },
+  "insightsRecapsNew": "جديد",
+  "@insightsRecapsNew": {
+    "description": "C · chip on a recap not opened yet"
+  },
+  "insightsRecapOpening": "{count, plural, =1{يوم واحد متسجّل} =2{يومين متسجّلين} few{{n} أيام متسجّلين} many{{n} يوم متسجّلين} other{{n} يوم متسجّلين}}",
+  "@insightsRecapOpening": {
+    "description": "L · count:int, n · card 1",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapSpentLabel": "اتصرف من دخلك",
+  "@insightsRecapSpentLabel": {
+    "description": "L · under the big percent in a hard month (neutral)"
+  },
+  "insightsRecapQuietWeekday": "أهدى يوم: {weekday}",
+  "@insightsRecapQuietWeekday": {
+    "description": "L · weekday name",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapSeeYou": "أشوفك الشهر الجاي.",
+  "@insightsRecapSeeYou": {
+    "description": "S · last card"
+  },
+  "insightsRecapBannerAction": "شوفه",
+  "@insightsRecapBannerAction": {
+    "description": "B · Home banner"
+  },
+  "insightsRecapBannerDismissA11y": "اقفل تنبيه الحصاد",
+  "@insightsRecapBannerDismissA11y": {
+    "description": "A · 48 dp"
+  },
+  "insightsRecapShareNoAmount": "نِسب بس من غير مبالغ.",
+  "@insightsRecapShareNoAmount": {
+    "description": "S · line under the share preview"
+  },
   "mascotRecapGood": "شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟",
   "@mascotRecapGood": {
     "description": "M · Rive proud · FR-RCP-05, good month; no emoji"
@@ -15773,5 +15830,101 @@
   "insightsForecastLinkRow": "شوف فلوسك يوم بيوم",
   "@insightsForecastLinkRow": {
     "description": "L · link row, Coming up card"
+  },
+  "chatAnswerGoalLeft": "{goal}: فاضلك {left} عشان توصل لـ{target} (حوّشت {percent}).",
+  "@chatAnswerGoalLeft": {
+    "description": "E · goal,left,target,percent · FR-CHAT-06; amounts per the goal's own unit (money or grams)",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerGoalReached": "{goal}: وصلت للهدف! معاك {saved}.",
+  "@chatAnswerGoalReached": {
+    "description": "E · goal,saved · reached goal",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerGoalSaved": "{goal}: حوّشت {saved} لحد دلوقتي. لسه ملهوش مبلغ مطلوب.",
+  "@chatAnswerGoalSaved": {
+    "description": "E · goal,saved · goal without a target",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerFees": "{count, plural, =1{دفعت رسم واحد {span}، {total}.} =2{دفعت رسمين {span}، المجموع {total}.} few{دفعت {n} رسوم {span}، المجموع {total}.} many{دفعت {n} رسم {span}، المجموع {total}.} other{دفعت {n} رسم {span}، المجموع {total}.}}",
+  "@chatAnswerFees": {
+    "description": "E · count:int,n,span,total · fees paid, one line per currency; fees stated inside a purchase count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      },
+      "span": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerTightest": "أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount} تقريبًا.",
+  "@chatAnswerTightest": {
+    "description": "E · date,amount · forecast answer, always an estimate (≈)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerTightestShort": "أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount} تقريبًا.",
+  "@chatAnswerTightestShort": {
+    "description": "E · date,amount · tightest day below zero (≈)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerNoGoals": "لسه معندكش هدف في الحصّالة. ابدأ واحد من «الحصّالة».",
+  "@chatAnswerNoGoals": {
+    "description": "E · no goals"
+  },
+  "chatAnswerNoFees": "ملقتش رسوم في الفترة دي.",
+  "@chatAnswerNoFees": {
+    "description": "E · no fees in the period"
+  },
+  "chatAnswerGoalNotFound": "مش لاقي هدف بالاسم ده.",
+  "@chatAnswerGoalNotFound": {
+    "description": "E · the named goal does not exist"
   }
 }

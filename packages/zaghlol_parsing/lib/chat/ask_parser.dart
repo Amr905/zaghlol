@@ -130,6 +130,15 @@ AskParse _parse(String input, AskEntities entities) {
 
   final entityTok = <int>{...?cat?.tokens, ...?mer?.tokens};
 
+  // T-398: the user's goal names (matched here, on the phone, and nowhere
+  // else). A goal name alone never makes a goal question.
+  final goal = _best(entities.goals, vars, usable, minScore: 500);
+  if (goal != null) matchedTok.addAll(goal.tokens);
+  var goalLeftWord = false;
+  for (var k = 0; k < n; k++) {
+    if (vars[k].any(goalLeftWords.contains)) goalLeftWord = true;
+  }
+
   // ----------------------------------------------------------- cues
   final scores = <AskIntent, int>{};
   final thanCue = <int>[];
@@ -163,6 +172,16 @@ AskParse _parse(String input, AskEntities entities) {
     }
     if (s > 0) scores[intent] = s;
     if (intent == AskIntent.spend && s >= 55) spendVerb = true;
+  }
+
+  // A goal word or a goal's own name, with a "left" word, is a goal-left
+  // question; it must beat the budget's "left" cues.
+  if (goalLeftWord) {
+    if (goal != null) {
+      scores[AskIntent.goalLeft] = (scores[AskIntent.goalLeft] ?? 0) + 150;
+    } else if ((scores[AskIntent.goalLeft] ?? 0) > 0) {
+      scores[AskIntent.goalLeft] = scores[AskIntent.goalLeft]! + 60;
+    }
   }
 
   // ------------------------------------------------------ intent pick
@@ -261,6 +280,8 @@ AskParse _parse(String input, AskEntities entities) {
   switch (intent) {
     case AskIntent.accountBalance:
     case AskIntent.upcomingDues:
+    case AskIntent.goalLeft:
+    case AskIntent.tightestDay:
       period = null;
     case AskIntent.budgetRemaining:
       period = const AskPeriod(AskPeriodKind.cycle);
@@ -291,6 +312,30 @@ AskParse _parse(String input, AskEntities entities) {
       }
   }
 
+  // "left for X" where X is no goal of theirs: say so on the phone (the
+  // engine answers it; the question never goes online).
+  var goalUnmatched = false;
+  if (intent == AskIntent.goalLeft && goal == null) {
+    for (var k = 0; k < n && !goalUnmatched; k++) {
+      if (!vars[k].any(targetPrepositions.contains)) continue;
+      var j = k + 1;
+      // The goal word itself ("goal", "هدف") is a consumed cue: skip it.
+      while (j < n &&
+          (stop[j] ||
+              consumed[j] ||
+              vars[j].any(targetPrepositions.contains)) &&
+          !matchedTok.contains(j)) {
+        j++;
+      }
+      if (j < n &&
+          !numberAt.containsKey(j) &&
+          !stop[j] &&
+          !vars[j].any(goalLeftWords.contains)) {
+        goalUnmatched = true;
+      }
+    }
+  }
+
   final usesTarget =
       intent == AskIntent.spend ||
       intent == AskIntent.comparePeriods ||
@@ -312,6 +357,8 @@ AskParse _parse(String input, AskEntities entities) {
       accountIds: usesAccount ? accountIds : const {},
       currencyCode: currency,
       limit: limit,
+      goalIds: intent == AskIntent.goalLeft ? {...?goal?.ids} : const {},
+      goalNameUnmatched: goalUnmatched,
     ),
     permille,
   );

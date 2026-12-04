@@ -10,6 +10,7 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 import 'package:zaghlol_parsing/zaghlol_parsing.dart';
 
 import '../../accounts/domain/account.dart';
+import '../../forecast/domain/forecast_view.dart';
 import '../../insights/data/chart_repository.dart';
 import '../../insights/domain/chart_models.dart';
 import '../../insights/domain/chart_rules.dart';
@@ -22,6 +23,18 @@ typedef AccountsSource = Future<List<AccountWithBalances>> Function();
 typedef BudgetsSource = Future<Map<Currency, Money>> Function();
 typedef ScheduleSource = Future<PaydaySchedule> Function();
 typedef EntitiesSource = Future<AskEntities> Function();
+
+/// T-398: the plan-ahead read models, built from the goals, fees and forecast
+/// repositories. All three run on the phone; nothing in them is sent.
+typedef GoalsSource = Future<List<AskGoalFigure>> Function();
+typedef FeesSource = Future<List<AskFeesFigure>> Function(
+  ChartPeriod period,
+  Currency? asked,
+);
+typedef ForecastSource = Future<ForecastOutcome> Function(Currency currency);
+
+/// Longest list of goals one answer shows.
+const int askMaxGoalLines = 8;
 
 /// Dues within this many days are "upcoming".
 const int askDuesWindowDays = 30;
@@ -37,7 +50,24 @@ class AskEngine {
     required this.schedule,
     required this.entities,
     required this.today,
+    this.goals,
+    this.fees,
+    this.forecast,
+    this.goalsEnabled = _on,
+    this.forecastEnabled = _on,
   });
+
+  static bool _on() => true;
+
+  /// T-398. A null source reads as "not available" (the normal "can't
+  /// answer that yet" reply, never the online helper).
+  final GoalsSource? goals;
+  final FeesSource? fees;
+  final ForecastSource? forecast;
+
+  /// The local gates (`GoalsGate`, `ForecastGate`).
+  final bool Function() goalsEnabled;
+  final bool Function() forecastEnabled;
 
   final ChartRepository charts;
   final AccountsSource accounts;
@@ -78,6 +108,7 @@ class AskEngine {
   /// Answers a tapped chip without parsing text (FR-CHAT-05).
   Future<AskAnswer> askChip(
     AskChip chip, {
+    String? goalId,
     int roastSeed = 0,
     Set<RoastKind> recentRoasts = const {},
   }) async {
@@ -109,6 +140,9 @@ class AskEngine {
         const AskSlots(period: month, compareWith: last),
       ),
       AskChip.roast => (AskIntent.roast, const AskSlots(period: month)),
+      AskChip.goalLeft => (AskIntent.goalLeft, AskSlots(goalIds: {?goalId})),
+      AskChip.feesPaid => (AskIntent.feesPaid, const AskSlots(period: month)),
+      AskChip.tightestDay => (AskIntent.tightestDay, const AskSlots()),
     };
     try {
       return await _answer(
@@ -155,6 +189,9 @@ class AskEngine {
       AskIntent.savings => _savings(s, period),
       AskIntent.exchange => _exchange(s, period),
       AskIntent.roast => _roast(s, period, seed, recent),
+      AskIntent.goalLeft => _goalLeft(s),
+      AskIntent.feesPaid => _fees(s, period),
+      AskIntent.tightestDay => _tightest(s, now),
     };
   }
 
@@ -526,6 +563,106 @@ class AskEngine {
         for (final k in keys)
           AskExchangeFigure(given: given[k]!, received: received[k]!),
       ],
+    );
+  }
+
+  // ------------------------------------------- plan ahead (T-398)
+
+  AskNoDataAnswer _off(AskIntent i) =>
+      AskNoDataAnswer(i, AskNoDataReason.unavailable);
+
+  Future<AskAnswer> _goalLeft(AskSlots s) async {
+    final src = goals;
+    if (src == null || !goalsEnabled()) return _off(AskIntent.goalLeft);
+    final all = await src();
+    if (all.isEmpty) {
+      return const AskNoDataAnswer(AskIntent.goalLeft, AskNoDataReason.noGoals);
+    }
+    if (s.goalIds.isEmpty && s.goalNameUnmatched) {
+      return const AskNoDataAnswer(
+        AskIntent.goalLeft,
+        AskNoDataReason.goalNotFound,
+      );
+    }
+    final chosen = s.goalIds.isEmpty
+        ? all
+        : [
+            for (final g in all)
+              if (s.goalIds.contains(g.id)) g,
+          ];
+    if (chosen.isEmpty) {
+      return const AskNoDataAnswer(
+        AskIntent.goalLeft,
+        AskNoDataReason.goalNotFound,
+      );
+    }
+    return AskGoalLeftAnswer(chosen.take(askMaxGoalLines).toList());
+  }
+
+  Future<AskAnswer> _fees(AskSlots s, ChartPeriod p) async {
+    final src = fees;
+    if (src == null) return _off(AskIntent.feesPaid);
+    final figures = [
+      for (final f in await src(p, _slotCurrency(s)))
+        if (f.count > 0 && f.total.isPositive) f,
+    ]..sort((a, b) => a.total.currency.code.compareTo(b.total.currency.code));
+    if (figures.isEmpty) {
+      return const AskNoDataAnswer(AskIntent.feesPaid, AskNoDataReason.noFees);
+    }
+    return AskFeesAnswer(
+      period: p,
+      periodDefaulted: s.periodDefaulted,
+      figures: figures,
+    );
+  }
+
+  /// One tightest day per currency. A currency with no forecast is left out;
+  /// when none has one, the calmest matching reason is the answer.
+  Future<AskAnswer> _tightest(AskSlots s, CivilDate now) async {
+    final src = forecast;
+    if (src == null || !forecastEnabled()) return _off(AskIntent.tightestDay);
+    final asked = _slotCurrency(s);
+    final currencies =
+        asked != null
+              ? [asked]
+              : {
+                  ...await charts.currenciesWithActivity(
+                    ChartPeriod(now.plusDays(-365), now),
+                  ),
+                  Currency.of('EGP'),
+                }.toList()
+          ..sort((x, y) => x.code.compareTo(y.code));
+    final figures = <AskTightestFigure>[];
+    var nothingComing = false;
+    var disabled = false;
+    for (final c in currencies) {
+      final o = await src(c);
+      switch (o) {
+        case ForecastReady(:final view):
+          figures.add(
+            AskTightestFigure(
+              date: view.result.tightest.date,
+              left: view.result.tightest.left,
+            ),
+          );
+        case ForecastEmpty(:final reason):
+          switch (reason) {
+            case ForecastEmptyReason.nothingComing:
+              nothingComing = true;
+            case ForecastEmptyReason.disabled:
+              disabled = true;
+            case ForecastEmptyReason.noStart:
+              break;
+          }
+      }
+    }
+    if (figures.isNotEmpty) return AskTightestDayAnswer(figures);
+    if (disabled && !nothingComing) return _off(AskIntent.tightestDay);
+    return AskNoDataAnswer(
+      AskIntent.tightestDay,
+      nothingComing
+          ? AskNoDataReason.forecastNothingComing
+          : AskNoDataReason.forecastNoStart,
     );
   }
 

@@ -80,6 +80,8 @@ void main() {
         NotificationType.backupFailure: 'zaghlol_alert_backup_failure',
         NotificationType.weeklySummary: 'zaghlol_alert_weekly',
         NotificationType.monthlyRecap: 'zaghlol_alert_recap',
+        NotificationType.goals: 'zaghlol_alert_goals',
+        NotificationType.tightDay: 'zaghlol_alert_tight_day',
       },
     );
   });

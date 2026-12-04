@@ -268,7 +268,14 @@ class _GoalFormState extends ConsumerState<GoalForm> {
           targetDate: Value(dateIso),
           reserve: g.isGold ? null : _reserve,
         );
-        if (!g.isGold) {
+        if (g.isGold) {
+          // m-2: a changed "each payday" grams plan must be saved too.
+          await repo.setGoldAmounts(
+            id,
+            targetMilligrams: target,
+            plannedMilligrams: planned,
+          );
+        } else {
           await repo.setMoneyAmounts(
             id,
             target: Money(g.currency!, target),

@@ -10902,6 +10902,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moneyGoalsGoldNote => 'الهدف بالجرام، مش بالجنيه';
 
   @override
+  String get moneyGoalNotCounted => 'مش محسوب: الحساب المربوط مخفي';
+
+  @override
   String get moneyGoalsFooter =>
       'اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه.';
 
@@ -11263,6 +11266,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insightsRecapPrevA11y => 'الكارت اللي قبله';
 
   @override
+  String get insightsRecapsRow => 'حصاد الشهور';
+
+  @override
+  String get insightsRecapsEmpty =>
+      'لسه مفيش حصاد. أول واحد هيظهر بعد ما تسجّل شهر.';
+
+  @override
+  String get insightsRecapsNew => 'جديد';
+
+  @override
+  String insightsRecapOpening(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n يوم متسجّلين',
+      many: '$n يوم متسجّلين',
+      few: '$n أيام متسجّلين',
+      two: 'يومين متسجّلين',
+      one: 'يوم واحد متسجّل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsRecapSpentLabel => 'اتصرف من دخلك';
+
+  @override
+  String insightsRecapQuietWeekday(String weekday) {
+    return 'أهدى يوم: $weekday';
+  }
+
+  @override
+  String get insightsRecapSeeYou => 'أشوفك الشهر الجاي.';
+
+  @override
+  String get insightsRecapBannerAction => 'شوفه';
+
+  @override
+  String get insightsRecapBannerDismissA11y => 'اقفل تنبيه الحصاد';
+
+  @override
+  String get insightsRecapShareNoAmount => 'نِسب بس من غير مبالغ.';
+
+  @override
   String get mascotRecapGood =>
       'شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟';
 
@@ -11543,4 +11590,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insightsForecastLinkRow => 'شوف فلوسك يوم بيوم';
+
+  @override
+  String chatAnswerGoalLeft(
+    String goal,
+    String left,
+    String target,
+    String percent,
+  ) {
+    return '$goal: فاضلك $left عشان توصل لـ$target (حوّشت $percent).';
+  }
+
+  @override
+  String chatAnswerGoalReached(String goal, String saved) {
+    return '$goal: وصلت للهدف! معاك $saved.';
+  }
+
+  @override
+  String chatAnswerGoalSaved(String goal, String saved) {
+    return '$goal: حوّشت $saved لحد دلوقتي. لسه ملهوش مبلغ مطلوب.';
+  }
+
+  @override
+  String chatAnswerFees(int count, String n, String span, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دفعت $n رسم $span، المجموع $total.',
+      many: 'دفعت $n رسم $span، المجموع $total.',
+      few: 'دفعت $n رسوم $span، المجموع $total.',
+      two: 'دفعت رسمين $span، المجموع $total.',
+      one: 'دفعت رسم واحد $span، $total.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatAnswerTightest(String date, String amount) {
+    return 'أضيق يوم متوقع $date، فاضلك فيه ≈ $amount تقريبًا.';
+  }
+
+  @override
+  String chatAnswerTightestShort(String date, String amount) {
+    return 'أضيق يوم متوقع $date، ممكن يبقى ناقصك ≈ $amount تقريبًا.';
+  }
+
+  @override
+  String get chatAnswerNoGoals =>
+      'لسه معندكش هدف في الحصّالة. ابدأ واحد من «الحصّالة».';
+
+  @override
+  String get chatAnswerNoFees => 'ملقتش رسوم في الفترة دي.';
+
+  @override
+  String get chatAnswerGoalNotFound => 'مش لاقي هدف بالاسم ده.';
 }

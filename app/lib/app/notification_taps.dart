@@ -16,7 +16,12 @@ import '../core/routing/app_routes.dart';
 
 import 'package:zaghlol_domain/zaghlol_domain.dart' show CivilDate;
 
+import '../features/forecast/presentation/forecast_screen.dart'
+    show openForecast;
+import '../features/goals/presentation/goals_navigation.dart'
+    show openGoalDetail;
 import '../features/notifications/application/notification_providers.dart';
+import '../features/recap/presentation/recap_open.dart' as recap;
 import '../features/recurring/presentation/bills_providers.dart';
 import '../features/security/domain/app_lock_controller.dart';
 import '../features/notifications/domain/notification_routes.dart';
@@ -147,6 +152,7 @@ void openNotificationTarget(
   required void Function(String location) router,
   required BuildContext? context,
   Future<void> Function(String id, String dueDate)? markPaid,
+  void Function(BuildContext context, String? period)? openRecap,
 }) {
   switch (target) {
     case HomeTarget():
@@ -161,7 +167,20 @@ void openNotificationTarget(
       if (markPaid != null) unawaited(markPaid(id, dueDate));
     case BackupTarget():
       if (context != null) unawaited(openBackup(context));
+    case GoalTarget(:final id):
+      if (context != null) unawaited(openGoalDetail(context, id));
+    case ForecastTarget():
+      if (context != null) openForecast(context);
+    case RecapTarget(:final period):
+      if (context != null) {
+        (openRecap ?? openRecapFromNotification)(context, period);
+      }
   }
+}
+
+/// The single call site of S-28 (T-395's `openRecap`).
+void openRecapFromNotification(BuildContext context, String? period) {
+  unawaited(recap.openRecap(context, period: period));
 }
 
 /// L-1 (defence in depth): a notification route is an intent from outside

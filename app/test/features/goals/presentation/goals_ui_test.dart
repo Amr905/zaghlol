@@ -51,6 +51,19 @@ List<Override> _detail(
 
 void main() {
   group('goal view rules', () {
+    test('m-1: saved comes from the repository state when given', () {
+      final v = buildGoalView(
+        row: row('a', 'A', target: 1000000, linked: 'acc'),
+        entries: [deposit(100)],
+        schedule: schedule,
+        today: today,
+        savedOverride: 250000,
+      );
+      expect(v.saved, 250000);
+      expect(v.percent, 25);
+      expect(v.counted, isTrue);
+    });
+
     test('status: on track, behind, reached, date passed', () {
       final onTrack = view(
         row('a', 'A', target: 1000000, date: '2027-06-25', planned: 100000),
@@ -88,6 +101,26 @@ void main() {
     final tag = locale.languageCode;
 
     group('S-47 list ($tag)', () {
+      testWidgets('m-1: a goal on a hidden account says not counted', (
+        tester,
+      ) async {
+        final g = buildGoalView(
+          row: row('a', 'Linked', target: 1000000, linked: 'acc'),
+          entries: const [],
+          schedule: schedule,
+          today: today,
+          savedOverride: 0,
+          counted: false,
+        );
+        await pumpGoals(
+          tester,
+          const GoalsScreen(),
+          locale: locale,
+          overrides: _lists([g]),
+        );
+        expect(find.text(_l(tester).moneyGoalNotCounted), findsOneWidget);
+      });
+
       testWidgets('shows every goal with status chips and the footer', (
         tester,
       ) async {
@@ -302,6 +335,48 @@ void main() {
         expect(find.byKey(const Key('goal-entry-amount')), findsNothing);
       });
 
+      testWidgets('m-6: Free user cannot delete a gold goal entry', (
+        tester,
+      ) async {
+        final gold = sampleGoals()[2];
+        final items = [
+          GoalHistoryItem(
+            id: 'e1',
+            kind: GoalEntryKind.manual,
+            minor: 5000,
+            date: CivilDate(2026, 11, 25),
+          ),
+        ];
+        await pumpGoals(
+          tester,
+          GoalDetailScreen(goalId: gold.id),
+          locale: locale,
+          overrides: _detail(gold, history: items),
+        );
+        expect(find.byType(Dismissible), findsNothing);
+      });
+
+      testWidgets('m-6: Gold user can still delete it', (tester) async {
+        final gold = sampleGoals()[2];
+        final items = [
+          GoalHistoryItem(
+            id: 'e1',
+            kind: GoalEntryKind.manual,
+            minor: 5000,
+            date: CivilDate(2026, 11, 25),
+          ),
+        ];
+        await pumpGoals(
+          tester,
+          GoalDetailScreen(goalId: gold.id),
+          locale: locale,
+          gold: true,
+          overrides: _detail(gold, history: items),
+        );
+        await tester.pump();
+        expect(find.byType(Dismissible), findsOneWidget);
+      });
+
       testWidgets('hidden amounts mask the figures', (tester) async {
         await pumpGoals(
           tester,
@@ -513,6 +588,21 @@ void main() {
         expect(repo.calls, ['createGold:Pound:21:8000']);
       });
 
+      testWidgets('m-2: editing a gold goal saves a changed grams plan', (
+        tester,
+      ) async {
+        final repo = await open(tester, goal: sampleGoals()[2], gold: true);
+        await tester.enterText(
+          find.byKey(const Key('goal-form-planned')),
+          '0.5',
+        );
+        await tester.pump();
+        await tester.ensureVisible(save(tester));
+        await tester.tap(save(tester));
+        await _settle(tester);
+        expect(repo.calls, contains('goldAmounts:g3:8000:500'));
+      });
+
       testWidgets('edit mode offers archive and delete; delete confirms', (
         tester,
       ) async {
@@ -565,6 +655,34 @@ void main() {
       expect(find.text(_l(tester).moneyGoalsSeeAll), findsOneWidget);
     });
 
+    testWidgets('m-3: one gold line per karat, never summed', (tester) async {
+      GoalView gold(String id, int karat, int mg) => view(
+        row(
+          id,
+          'G$id',
+          unit: GoalUnit.gold,
+          currency: null,
+          karat: karat,
+          target: 8000,
+        ),
+        [deposit(mg)],
+      );
+      await pumpGoals(
+        tester,
+        const Scaffold(body: GoalsBlock()),
+        overrides: _lists([gold('1', 21, 5000), gold('2', 24, 2000)]),
+      );
+      final l = _l(tester);
+      expect(
+        find.textContaining(l.moneyGoalFormKarat('21'), findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(l.moneyGoalFormKarat('24'), findRichText: true),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('shows nothing while loading', (tester) async {
       final never = Completer<List<GoalView>>();
       await pumpGoals(
@@ -613,6 +731,28 @@ void main() {
       await tester.tap(find.text('Umrah'));
       await _settle(tester);
       expect(repo.calls, ['assign:g1:t1']);
+    });
+
+    testWidgets('m-4: a failing goals read shows the calm message', (
+      tester,
+    ) async {
+      await pumpGoals(
+        tester,
+        section(),
+        overrides: [
+          goalsOverviewProvider.overrideWith(
+            (ref) async => throw StateError('x'),
+          ),
+          txnGoalProvider.overrideWith((r, id) async => null),
+        ],
+      );
+      await tester.tap(find.byKey(const Key('txn-goal-put')));
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text(_l(tester).transactionsDetailGoalFailed),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a refusal says nothing changed', (tester) async {

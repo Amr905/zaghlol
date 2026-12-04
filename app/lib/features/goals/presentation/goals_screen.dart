@@ -339,8 +339,8 @@ class _Totals extends ConsumerWidget {
               for (final e in gold.entries)
                 maskedSemantics(
                   f.l,
-                  _goldChipText(f, e),
-                  ZChip(label: _goldChipText(f, e)),
+                  goldKaratText(f, e),
+                  ZChip(label: goldKaratText(f, e)),
                 ),
               for (final e in planned.entries)
                 maskedSemantics(
@@ -385,5 +385,6 @@ class _Skeleton extends StatelessWidget {
   }
 }
 
-String _goldChipText(GoalFmt f, MapEntry<int, int> e) =>
+/// One gold line: badge, karat and grams (shared with the S-40 block).
+String goldKaratText(GoalFmt f, MapEntry<int, int> e) =>
     '${f.l.commonGoldBadge} ${f.l.moneyGoalFormKarat(f.digits.render('${e.key}'))} · ${f.grams(e.value)}';

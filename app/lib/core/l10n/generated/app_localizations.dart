@@ -15540,6 +15540,12 @@ abstract class AppLocalizations {
   /// **'الهدف بالجرام، مش بالجنيه'**
   String get moneyGoalsGoldNote;
 
+  /// S · a goal linked to a hidden account (D-101)
+  ///
+  /// In ar, this message translates to:
+  /// **'مش محسوب: الحساب المربوط مخفي'**
+  String get moneyGoalNotCounted;
+
   /// S · shown while any goal sets money aside (FR-GOAL-05)
   ///
   /// In ar, this message translates to:
@@ -16060,6 +16066,66 @@ abstract class AppLocalizations {
   /// **'الكارت اللي قبله'**
   String get insightsRecapPrevA11y;
 
+  /// L · Trends row and list title, S-20 / S-28 list
+  ///
+  /// In ar, this message translates to:
+  /// **'حصاد الشهور'**
+  String get insightsRecapsRow;
+
+  /// S · empty list
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حصاد. أول واحد هيظهر بعد ما تسجّل شهر.'**
+  String get insightsRecapsEmpty;
+
+  /// C · chip on a recap not opened yet
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get insightsRecapsNew;
+
+  /// L · count:int, n · card 1
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد متسجّل} =2{يومين متسجّلين} few{{n} أيام متسجّلين} many{{n} يوم متسجّلين} other{{n} يوم متسجّلين}}'**
+  String insightsRecapOpening(int count, String n);
+
+  /// L · under the big percent in a hard month (neutral)
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف من دخلك'**
+  String get insightsRecapSpentLabel;
+
+  /// L · weekday name
+  ///
+  /// In ar, this message translates to:
+  /// **'أهدى يوم: {weekday}'**
+  String insightsRecapQuietWeekday(String weekday);
+
+  /// S · last card
+  ///
+  /// In ar, this message translates to:
+  /// **'أشوفك الشهر الجاي.'**
+  String get insightsRecapSeeYou;
+
+  /// B · Home banner
+  ///
+  /// In ar, this message translates to:
+  /// **'شوفه'**
+  String get insightsRecapBannerAction;
+
+  /// A · 48 dp
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل تنبيه الحصاد'**
+  String get insightsRecapBannerDismissA11y;
+
+  /// S · line under the share preview
+  ///
+  /// In ar, this message translates to:
+  /// **'نِسب بس من غير مبالغ.'**
+  String get insightsRecapShareNoAmount;
+
   /// M · Rive proud · FR-RCP-05, good month; no emoji
   ///
   /// In ar, this message translates to:
@@ -16544,6 +16610,65 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شوف فلوسك يوم بيوم'**
   String get insightsForecastLinkRow;
+
+  /// E · goal,left,target,percent · FR-CHAT-06; amounts per the goal's own unit (money or grams)
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal}: فاضلك {left} عشان توصل لـ{target} (حوّشت {percent}).'**
+  String chatAnswerGoalLeft(
+    String goal,
+    String left,
+    String target,
+    String percent,
+  );
+
+  /// E · goal,saved · reached goal
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal}: وصلت للهدف! معاك {saved}.'**
+  String chatAnswerGoalReached(String goal, String saved);
+
+  /// E · goal,saved · goal without a target
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal}: حوّشت {saved} لحد دلوقتي. لسه ملهوش مبلغ مطلوب.'**
+  String chatAnswerGoalSaved(String goal, String saved);
+
+  /// E · count:int,n,span,total · fees paid, one line per currency; fees stated inside a purchase count
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دفعت رسم واحد {span}، {total}.} =2{دفعت رسمين {span}، المجموع {total}.} few{دفعت {n} رسوم {span}، المجموع {total}.} many{دفعت {n} رسم {span}، المجموع {total}.} other{دفعت {n} رسم {span}، المجموع {total}.}}'**
+  String chatAnswerFees(int count, String n, String span, String total);
+
+  /// E · date,amount · forecast answer, always an estimate (≈)
+  ///
+  /// In ar, this message translates to:
+  /// **'أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount} تقريبًا.'**
+  String chatAnswerTightest(String date, String amount);
+
+  /// E · date,amount · tightest day below zero (≈)
+  ///
+  /// In ar, this message translates to:
+  /// **'أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount} تقريبًا.'**
+  String chatAnswerTightestShort(String date, String amount);
+
+  /// E · no goals
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه معندكش هدف في الحصّالة. ابدأ واحد من «الحصّالة».'**
+  String get chatAnswerNoGoals;
+
+  /// E · no fees in the period
+  ///
+  /// In ar, this message translates to:
+  /// **'ملقتش رسوم في الفترة دي.'**
+  String get chatAnswerNoFees;
+
+  /// E · the named goal does not exist
+  ///
+  /// In ar, this message translates to:
+  /// **'مش لاقي هدف بالاسم ده.'**
+  String get chatAnswerGoalNotFound;
 }
 
 class _AppLocalizationsDelegate
