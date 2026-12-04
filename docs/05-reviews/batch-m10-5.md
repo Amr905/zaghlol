@@ -129,3 +129,13 @@ Grammar and parser: `ask_parser_test` (+141 lines) and `ask_plan_ahead.tsv` (57 
 | Follow-ups (FU, not blocking) | T-395 m-1 debounce, m-3 mark-seen while locked; T-396 m-1 "Setup complete", m-3 gate gold edit; T-397 m-1 hide goals toggle, m-2 diag code, m-3 gate provider, m-5 cancel on toggle off; T-398 P-1 mask goal names, m-1 chip width cap, m-2 grammar cue | each under 40 lines |
 
 Blocker count 0; major 2 (T-395 M-1, T-398 M-1); privacy Medium or higher: 0.
+
+## Lead delta check (2026-12-04)
+
+- T-395 M-1 (`fix/m10-5-recap` 12ac9322, 3 lib lines + 1 test): `recapResumeProvider` invalidates `recapPeriodsProvider` after `builder.run()`. Lead read the delta; the builder showed the new test red with the lib change stashed. **CLOSED.** m-3 (seen while locked) left as FU-525.
+- T-398 M-1 (`fix/m10-5-ask` d79a6882, ~14 lib lines + 2 tests): Ask goal figures go through `buildGoalViewFor` (the function the goal screens use, `savedState` inside); a hidden linked account answers with the not-counted line. Lead read the delta; both tests were red against the old call (`Expected 123400, actual 0`). **CLOSED.**
+- Lead glue `openRecapFromNotification` → `openRecap`: reviewed above; works with the M-1 fix.
+- Merged tree before the fixes: analyze and lints clean, focused suites 1294 passed; reviewer 3516 app + 2332 parsing passed; fix suites 362 and 417 passed. Goldens regenerated on GitHub from the merged tree (modified: `home_cards`, `notifications_settings`, `settings_preferences`).
+- Minors and nits: FU-525…FU-534 in `docs/implementation-status.md`.
+
+**Batch verdict: APPROVED** (T-395, T-396, T-397, T-398).
