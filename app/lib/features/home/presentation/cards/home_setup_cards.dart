@@ -197,6 +197,28 @@ class _StepRow extends StatelessWidget {
   }
 }
 
+/// The ready choices; "other" opens S-49 with no name.
+enum _GoalChoice {
+  umrah('flight'),
+  phone('phone'),
+  wedding('wedding'),
+  emergency('emergency'),
+  other('savings');
+
+  const _GoalChoice(this.icon);
+  final String icon;
+
+  String label(AppLocalizations l) => switch (this) {
+    umrah => l.homeGoalQUmrah,
+    phone => l.homeGoalQPhone,
+    wedding => l.homeGoalQWedding,
+    emergency => l.homeGoalQEmergency,
+    other => l.homeGoalQOther,
+  };
+
+  String? name(AppLocalizations l) => this == other ? null : label(l);
+}
+
 /// The goal question: asked once. A choice or the dismiss marks it handled.
 class GoalQuestionCard extends ConsumerWidget {
   const GoalQuestionCard({super.key});
@@ -207,13 +229,6 @@ class GoalQuestionCard extends ConsumerWidget {
     final c = ZColors.of(context);
     final t = Theme.of(context).textTheme;
     final actions = ref.read(homeCardActionsProvider);
-    final choices = <(String key, String label, String? name, String icon)>[
-      ('umrah', l.homeGoalQUmrah, l.homeGoalQUmrah, 'flight'),
-      ('phone', l.homeGoalQPhone, l.homeGoalQPhone, 'phone'),
-      ('wedding', l.homeGoalQWedding, l.homeGoalQWedding, 'wedding'),
-      ('emergency', l.homeGoalQEmergency, l.homeGoalQEmergency, 'emergency'),
-      ('other', l.homeGoalQOther, null, 'savings'),
-    ];
     return ZCard(
       key: const ValueKey('goal-question-card'),
       color: c.zaghlolBg,
@@ -252,18 +267,18 @@ class GoalQuestionCard extends ConsumerWidget {
             spacing: ZSpacing.sm,
             runSpacing: ZSpacing.sm,
             children: [
-              for (final ch in choices)
+              for (final ch in _GoalChoice.values)
                 ActionChip(
-                  key: ValueKey('goal-question-${ch.$1}'),
-                  label: Text(ch.$2),
+                  key: ValueKey(ch),
+                  label: Text(ch.label(l)),
                   onPressed: () async {
                     await actions.handle(SetupSuggestionKind.goal);
                     if (!context.mounted) return;
                     unawaited(
                       showGoalFormSheet(
                         context,
-                        prefillName: ch.$3,
-                        prefillIcon: ch.$4,
+                        prefillName: ch.name(l),
+                        prefillIcon: ch.icon,
                       ),
                     );
                   },

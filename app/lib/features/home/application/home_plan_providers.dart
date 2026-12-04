@@ -13,7 +13,6 @@ import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_providers.dart';
 import '../../budget/application/budget_providers.dart';
 import '../../forecast/data/forecast_providers.dart';
-import '../../forecast/domain/forecast_view.dart';
 import '../../goals/data/goals_providers.dart';
 import '../../insights/domain/overview_models.dart';
 import '../../insights/presentation/v2/overview_providers.dart'
@@ -37,6 +36,8 @@ final homeAfterGoalsProvider = FutureProvider<bool>((ref) async {
 /// currency, or null: none, or the forecast is switched off. The same dues as
 /// the Insights "Coming up" card.
 final homeNextDueProvider = FutureProvider<UpcomingDue?>((ref) async {
+  // m-13: the gate is read directly, the whole forecast is not computed.
+  if (!ref.watch(forecastEnabledProvider)) return null;
   final primary = await ref.watch(primaryCurrencyProvider.future);
   final today = ref.watch(todayProvider);
   final dues = await ref.watch(upcomingDuesProvider(primary.code).future);
@@ -45,14 +46,7 @@ final homeNextDueProvider = FutureProvider<UpcomingDue?>((ref) async {
       next.first.date.difference(today) > homeNextDueHorizonDays) {
     return null;
   }
-  final outcome = await ref.watch(
-    forecastProvider(ForecastKey(primary.code)).future,
-  );
-  return switch (outcome) {
-    ForecastEmpty(reason: ForecastEmptyReason.disabled) => null,
-    ForecastEmpty() => next.first,
-    ForecastReady() => next.first,
-  };
+  return next.first;
 }, name: 'homeNextDueProvider');
 
 /// What the streak card draws.

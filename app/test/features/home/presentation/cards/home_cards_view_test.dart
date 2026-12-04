@@ -191,6 +191,26 @@ void main() {
           findsOneWidget,
         );
         expect(find.byType(ActionChip), findsNWidgets(5));
+        await tester.tap(find.byType(ActionChip).first);
+        await tester.pump();
+        expect(a.calls, [
+          'handle:goal',
+        ], reason: 'a choice spends the question');
+      },
+    );
+
+    testWidgets(
+      'goal question: dismiss is remembered (${locale.languageCode})',
+      (tester) async {
+        final a = FakeCardActions();
+        await pumpCards(
+          tester,
+          locale: locale,
+          cards: const HomeCards(
+            suggestion: SetupSuggestion(SetupSuggestionKind.goal),
+          ),
+          actions: a,
+        );
         await tester.tap(find.byKey(const ValueKey('goal-question-dismiss')));
         await tester.pump();
         expect(a.calls, ['handle:goal']);

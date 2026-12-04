@@ -66,9 +66,17 @@ void main() {
   });
 
   test('forecast switched off hides the strip', () async {
-    final c = _make([
-      _due('a', 12),
-    ], const ForecastEmpty(ForecastEmptyReason.disabled));
+    final c = ProviderContainer(
+      overrides: [
+        todayProvider.overrideWith(_Today.new),
+        primaryCurrencyProvider.overrideWith((ref) => Stream.value(_egp)),
+        upcomingDuesProvider.overrideWith((ref, code) async => [_due('a', 12)]),
+        forecastEnabledProvider.overrideWithValue(false),
+        // Would throw if the strip computed the forecast anyway.
+        forecastProvider.overrideWith((ref, key) => throw StateError('no')),
+      ],
+    );
+    addTearDown(c.dispose);
     expect(await c.read(homeNextDueProvider.future), isNull);
   });
 }
