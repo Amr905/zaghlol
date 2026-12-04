@@ -513,17 +513,17 @@ Plan, lanes and batches: [`m10-plan-ahead-plan.md`](m10-plan-ahead-plan.md). Lan
 | [T-386](tasks/T-386.md) | Goals repository; set-aside wired into Home, budget, Ask and the widget | D-102 | C4 | Sonnet | flutter-core-engineer | T-381, T-382 | A | 107 | DONE (batch M10-2) |
 | [T-387](tasks/T-387.md) | Goals UI: S-47, S-48, S-49, Money block, "put towards a goal" on S-12 | D-102 | C2 | Sonnet | flutter-ui-engineer | T-386, T-380, T-402 | U | 108 | DONE (batch M10-3) |
 | [T-388](tasks/T-388.md) | Forecast read model: start amount, dues, incomes, everyday figure | D-103 | C3 | Sonnet | flutter-core-engineer | T-383 | A | 107 | DONE (batch M10-2) |
-| [T-389](tasks/T-389.md) | Forecast UI: S-26 and its entry points | D-103 | C2 | Sonnet | flutter-ui-engineer | T-388, T-380, T-402 | U | 109 | TODO |
+| [T-389](tasks/T-389.md) | Forecast UI: S-26 and its entry points | D-103 | C2 | Sonnet | flutter-ui-engineer | T-388, T-380, T-402 | U | 109 | DONE (batch M10-4) |
 | [T-390](tasks/T-390.md) | Ingestion: fee type on fee rows, fee notes, re-parse retyping | D-104 | C4 | Sonnet | flutter-core-engineer | T-381, T-385 | A | 108 | DONE (batch M10-3) |
-| [T-391](tasks/T-391.md) | Fees UI: S-27, Overview fees card, fee line on S-12 | D-104 | C2 | Sonnet | flutter-ui-engineer | T-390, T-380, T-402 | U | 109 | TODO |
+| [T-391](tasks/T-391.md) | Fees UI: S-27, Overview fees card, fee line on S-12 | D-104 | C2 | Sonnet | flutter-ui-engineer | T-390, T-380, T-402 | U | 109 | DONE (batch M10-4) |
 | [T-392](tasks/T-392.md) | Streak: day close job, recompute, settings | D-105 | C3 | Sonnet | flutter-core-engineer | T-381, T-384, T-386 | A | 108 | DONE (batch M10-3) |
-| [T-393](tasks/T-393.md) | Home: next-due strip, streak card, hero "after bills and goals" line | D-105, D-102 | C2 | Sonnet | flutter-ui-engineer | T-392, T-388, T-380, T-402 | U | 109 | TODO |
-| [T-394](tasks/T-394.md) | Recap: builder, storage, notification scheduling | D-106 | C3 | Sonnet | flutter-core-engineer | T-381, T-384 | A | 109 | TODO |
-| [T-395](tasks/T-395.md) | Recap UI: S-28 story viewer, share templates, Trends row | D-106 | C2 | Sonnet | flutter-ui-engineer | T-394, T-380, T-402 | U | 109 | TODO |
-| [T-396](tasks/T-396.md) | Setup: goal question suggestion and the finish-setup progress card | D-107 | C2 | Sonnet | flutter-ui-engineer | T-386, T-380 | U | 109 | TODO |
+| [T-393](tasks/T-393.md) | Home: next-due strip, streak card, hero "after bills and goals" line | D-105, D-102 | C2 | Sonnet | flutter-ui-engineer | T-392, T-388, T-380, T-402 | U | 109 | DONE (batch M10-4) |
+| [T-394](tasks/T-394.md) | Recap: builder, storage, notification scheduling | D-106 | C3 | Sonnet | flutter-core-engineer | T-381, T-384 | A | 109 | DONE (batch M10-4) |
+| [T-395](tasks/T-395.md) | Recap UI: S-28 story viewer, share templates, Trends row | D-106 | C2 | Sonnet | flutter-ui-engineer | T-394, T-380, T-402 | U | 110 | TODO |
+| [T-396](tasks/T-396.md) | Setup: goal question suggestion and the finish-setup progress card | D-107 | C2 | Sonnet | flutter-ui-engineer | T-386, T-380 | U | 110 | TODO |
 | [T-397](tasks/T-397.md) | Notifications, preferences and deep links for PLAN-AHEAD | D-102, D-103, D-106 | C2 | Sonnet | flutter-core-engineer | T-386, T-388, T-394 | A | 110 | TODO |
 | [T-398](tasks/T-398.md) | Ask: local intents for goal left, fees paid, tightest day | FR-CHAT-06 | C3 | Sonnet | parsing-engine-engineer | T-386, T-388, T-390 | P | 110 | TODO |
-| [T-399](tasks/T-399.md) | Backup, restore and export cover the PLAN-AHEAD data | FR-GOAL-09, FR-BAK-06 | C4 | Opus | flutter-core-engineer | T-381 | A | 109 | TODO |
+| [T-399](tasks/T-399.md) | Backup, restore and export cover the PLAN-AHEAD data | FR-GOAL-09, FR-BAK-06 | C4 | Opus | flutter-core-engineer | T-381 | A | 109 | DONE (batch M10-4) |
 | [T-400](tasks/T-400.md) | ARB strings for PLAN-AHEAD from copy deck Part 5 | D-102…D-107 | C1 | Haiku | boilerplate-engineer | T-380 | U | 107 | DONE (batch M10-2) |
 | [T-401](tasks/T-401.md) | PLAN-AHEAD verification: integration flows, accessibility, performance budgets | D-102…D-107 | C2 | Sonnet | test-engineer | T-387, T-389, T-391, T-393, T-395, T-396, T-397 | A | 110 | TODO |
 | [T-402](tasks/T-402.md) | Redraw the PLAN-AHEAD mockups against the real Home and Insights v2 | D-102…D-107 | Docs | Sonnet | ux-designer | — | Doc | 107 | DONE (batch M10-2) |

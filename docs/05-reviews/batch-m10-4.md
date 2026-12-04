@@ -239,3 +239,12 @@ New findings:
 - **nit** A refused mark shows the generic "save failed" text. That is acceptable, because the menu normally hides the item.
 
 No blocker or major remains.
+
+## Lead delta check (2026-12-04)
+
+- M-1 (T-391, `fix/m10-4-fees` 2f0f19b6, +274/-44 with tests): closed by the delta re-review above; the builder showed five new tests red against the old predicate and event code. Lead read `fee_mark_sql.dart`.
+- Merge conflict resolved by the Lead in `goals_repository.dart` (T-399 `countedEntriesOfAll` and T-393 `countedTxnIds` both kept); the reviewer confirmed both go through `_liveRows`.
+- Merged tree: format, analyze and lints clean; focused suites 1371 passed (before the fix), reviewer 4027 passed; fix suites 1454 passed.
+- Minors and nits: FU-513…FU-524 in `docs/implementation-status.md`. Two PO asks open (three CSV files; move a marked fee to `sys:fees`).
+
+**Batch verdict: APPROVED** (T-389, T-391, T-393, T-394, T-399).
