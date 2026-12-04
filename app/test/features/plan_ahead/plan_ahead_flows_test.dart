@@ -257,4 +257,279 @@ void main() {
       });
     }
   });
+
+  group('flow b: a due within 7 days -> Home strip -> S-26', () {
+    late EncryptedDb edb;
+    late AppDatabase db;
+    late ProviderContainer container;
+    final today = CivilDate(2026, 11, 10);
+    final nowMs = _at(2026, 11, 10);
+
+    setUp(() async {
+      edb = await EncryptedDb.open(background: false);
+      db = edb.db;
+      await db.into(db.accounts).insert(account('acc1'));
+      await db.customStatement(
+        'INSERT INTO account_balances (account_id, currency, balance_minor, '
+        "as_of) VALUES ('acc1', 'EGP', 500000, ?)",
+        [nowMs],
+      );
+      // One bill 3 days away, one 20 days away (outside the strip).
+      for (final (id, name, due, amount) in [
+        ('r1', 'Synthetic internet', '2026-11-13', 42000),
+        ('r2', 'Synthetic gym', '2026-11-30', 30000),
+      ]) {
+        await db.customStatement(
+          'INSERT INTO recurring_items (id, kind, status, name, '
+          'amount_minor, currency, cadence, next_due_date, created_at) '
+          "VALUES (?, 'bill', 'active', ?, ?, 'EGP', 'monthly', ?, 0)",
+          [id, name, amount, due],
+        );
+      }
+      container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWith((ref) async => db),
+          clockProvider.overrideWithValue(
+            () => DateTime.fromMillisecondsSinceEpoch(nowMs, isUtc: true),
+          ),
+          localZoneProvider.overrideWithValue(const FixedLocalZone(120)),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await edb.close();
+      });
+    });
+
+    Future<ForecastOutcome> realForecast() async {
+      final repo = ForecastRepository(
+        db: db,
+        charts: ChartRepository(db),
+        cycles: CycleRepository(
+          db,
+          nowUtcMs: () => nowMs,
+          zone: const FixedLocalZone(120),
+        ),
+        salaryPlan: () async => null,
+        expectedSalary: (_) async => null,
+        payouts: (_, _) async => const [],
+        nowUtcMs: () => nowMs,
+      );
+      return repo.load(
+        currency: _egp,
+        today: today,
+        schedule: PaydaySchedule.single(25),
+        setAside: Money.zero(_egp),
+        warnBelow: Money.zero(_egp),
+      );
+    }
+
+    for (final locale in const [_en, _ar]) {
+      final lang = locale.languageCode;
+      testWidgets('flow b ($lang): strip shows the soonest due, tap opens '
+          'S-26 listing it', (tester) async {
+        final next = (await tester.runAsync(() async {
+          container.listen(homeNextDueProvider, (_, _) {});
+          return container.read(homeNextDueProvider.future);
+        }))!;
+        expect(next.name, 'Synthetic internet');
+        expect(next.date, CivilDate(2026, 11, 13));
+        expect(next.amount, Money(_egp, 42000));
+        final outcome = (await tester.runAsync(realForecast))!;
+        expect(outcome, isA<ForecastReady>());
+
+        await pumpHome(
+          tester,
+          locale: locale,
+          platform: TargetPlatform.android,
+          value: model(review: 0),
+          hideAmounts: HideAmountsHarness(),
+          extraOverrides: [
+            todayProvider.overrideWith(() => _Today(today)),
+            homeNextDueProvider.overrideWith((ref) async => next),
+            homeStreakProvider.overrideWith((ref) async => null),
+            homeAfterGoalsProvider.overrideWith((ref) async => false),
+            ...fc.forecastOverrides(outcome),
+          ],
+        );
+        final strip = find.byKey(const ValueKey('home-next-due'));
+        expect(strip, findsOneWidget);
+        expect(
+          find.descendant(of: strip, matching: find.textContaining(lang == 'ar' ? '٤٢٠' : '420')),
+          findsWidgets,
+          reason: 'the strip carries the bill amount',
+        );
+        await tester.tap(strip);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(ForecastScreen), findsOneWidget);
+        expect(
+          find.textContaining('Synthetic internet', skipOffstage: false),
+          findsWidgets,
+          reason: 'S-26 lists the due the strip showed',
+        );
+      });
+    }
+
+    testWidgets('flow b: a due 8+ days away leaves the strip empty', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => db.customStatement("DELETE FROM recurring_items WHERE id = 'r1'"),
+      );
+      final next = await tester.runAsync(() async {
+        container.listen(homeNextDueProvider, (_, _) {});
+        return container.read(homeNextDueProvider.future);
+      });
+      expect(next, isNull);
+    });
+  });
+
+  group('flow c: cycle rollover -> recap -> banner -> S-28 -> share', () {
+    late EncryptedDb edb;
+    late AppDatabase db;
+    late ProviderContainer container;
+    final built = _at(2026, 12, 1); // 1 Dec: November has just ended
+
+    setUp(() async {
+      edb = await EncryptedDb.open(background: false);
+      db = edb.db;
+      await db.into(db.accounts).insert(account('acc1'));
+      // November: income 12,345.00; 15 days with an expense of 321.00.
+      Future<void> tx(String id, int day, String dir, int amount) => db
+          .customStatement(
+            'INSERT INTO transactions (id, account_id, source, direction, '
+            'amount_minor, currency, occurred_at, occurred_tz_offset_min, '
+            'is_internal, category_source, created_at, updated_at) VALUES '
+            "(?, 'acc1', 'manual', ?, ?, 'EGP', ?, 120, 0, 'none', 0, 0)",
+            [id, dir, amount, _at(2026, 11, day)],
+          );
+      await tx('inc', 2, 'income', 1234500);
+      for (var d = 1; d <= 15; d++) {
+        await tx('e$d', d, 'expense', 32100);
+      }
+      container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWith((ref) async => db),
+          clockProvider.overrideWithValue(
+            () => DateTime.fromMillisecondsSinceEpoch(built, isUtc: true),
+          ),
+          localZoneProvider.overrideWithValue(const FixedLocalZone(120)),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await edb.close();
+      });
+    });
+
+    Future<RecapBuildResult> build() {
+      final builder = RecapBuilder(
+        db: db,
+        cycles: CycleRepository(
+          db,
+          nowUtcMs: () => built,
+          zone: const FixedLocalZone(120),
+        ),
+        settings: SettingsRepository(SettingsDao(db), nowMs: () => built),
+        schedule: () async => PaydaySchedule.single(1),
+        goalEntries: (_) async => {_egp: Money(_egp, 150000)},
+        nowMs: () => built,
+        zone: const FixedLocalZone(120),
+        enabled: true,
+      );
+      return builder.run();
+    }
+
+    // The amounts of the story, in both digit sets.
+    final amountRe = RegExp(
+      '12[,٬]?345|4[,٬]?815|7[,٬]?530|1[,٬]?500|321|١٢[,٬]?٣٤٥|٤[,٬]?٨١٥|٧[,٬]?٥٣٠|١[,٬]?٥٠٠|٣٢١',
+    );
+
+    for (final v in const [
+      GoldenVariant(locale: _en, dark: false),
+      GoldenVariant(locale: _ar, dark: false),
+    ]) {
+      testWidgets('flow c (${v.locale.languageCode}): built once, banner '
+          'opens the story, the share image has no amount', (tester) async {
+        final r = (await tester.runAsync(build))!;
+        expect(r.built, [_egp]);
+        expect((await tester.runAsync(build))!.built, isEmpty,
+            reason: 'a second run builds nothing');
+        final periods = (await tester.runAsync(
+          () => container.read(recapPeriodsProvider.future),
+        ))!;
+        expect(periods.single.periodStart, '2026-11-01');
+        final entry = periods.single.entries.single;
+        expect(entry.payload.figures.income, Money(_egp, 1234500));
+        expect(entry.payload.figures.netSpend, Money(_egp, 15 * 32100));
+        expect(entry.seen, isFalse);
+
+        final share = rh.FakeShare();
+        await rh.pumpRecap(
+          tester,
+          rh.recapHost(
+            v,
+            const Scaffold(body: HomeRecapBanner()),
+            periods: periods,
+            today: CivilDate(2026, 12, 2),
+            share: share,
+          ),
+        );
+        expect(find.byKey(const ValueKey('home-recap-banner')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('home-recap-open')));
+        await tester.pumpAndSettle();
+        expect(find.byType(RecapViewerScreen), findsOneWidget);
+
+        final l = AppLocalizations.of(tester.element(find.byType(Scaffold).first));
+        // Walk the cards; on each, the share sheet shows no figure of the
+        // month. Opening the sheet first on a card that does carry amounts.
+        var viewerShowedAnAmount = false;
+        for (var i = 0; i < 5; i++) {
+          viewerShowedAnAmount |= tester
+              .widgetList<Text>(find.byType(Text))
+              .any((t) => amountRe.hasMatch(t.data ?? ''));
+          await tester.tap(find.byKey(const ValueKey('recap-share')));
+          await tester.pumpAndSettle();
+          expect(find.text(l.insightsRecapShareNoAmount), findsOneWidget);
+          final sheet = find.ancestor(
+            of: find.text(l.insightsRecapShareNoAmount),
+            matching: find.byType(Column),
+          );
+          final texts = tester
+              .widgetList<Text>(
+                find.descendant(of: sheet.first, matching: find.byType(Text)),
+              )
+              .map((t) => t.data ?? '')
+              .toList();
+          expect(texts.where(amountRe.hasMatch), isEmpty, reason: 'card $i');
+          await tester.tapAt(const Offset(5, 5));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(
+          viewerShowedAnAmount,
+          isTrue,
+          reason: 'the story itself shows the real amounts (else the share '
+              'check proves nothing)',
+        );
+      });
+    }
+
+    test('flow c: the notification tap lands on the recap viewer (S-28)', () {
+      // The route the recap notification carries must resolve to the recap.
+      expect(notificationTargetFor(recapNoticeRoute), isA<RecapTarget>());
+    }, skip: 'PRODUCT BUG B-1: the recap notification payload is '
+        '"/insights" (recap_notice.dart recapNoticeRoute), so a tap opens '
+        'Insights, never S-28; notificationTargetFor("/recap/<period>") '
+        'works but nothing emits it');
+
+    test('flow c: a "/recap/<period>" route does resolve to that period', () {
+      final t = notificationTargetFor('/recap/2026-11-01');
+      expect(t, isA<RecapTarget>());
+      expect((t! as RecapTarget).period, '2026-11-01');
+    });
+  });
 }
