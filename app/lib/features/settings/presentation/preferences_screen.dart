@@ -221,7 +221,7 @@ class PreferencesScreen extends ConsumerWidget {
                 key: const ValueKey('prefs-show-streak'),
                 title: t.settingsPrefsShowStreak,
                 value:
-                    ref.watch(settingProvider(Settings.streakShow)).value ??
+                    ref.watch(streakShowProvider).value ??
                     Settings.streakShow.defaultValue,
                 onChanged: (v) => _write(ref, Settings.streakShow, v),
               ),

@@ -24,6 +24,8 @@ StreamProvider<T> settingProvider<T>(SettingKey<T> key) =>
       yield* repo.watch(key);
     }, name: 'setting.${key.name}');
 
+/// FR-HOME-07: "Show my streak on Home" (FU-519).
+final streakShowProvider = settingProvider(Settings.streakShow);
 final languageProvider = settingProvider(Settings.language);
 final digitsProvider = settingProvider(Settings.digits);
 final themeProvider = settingProvider(Settings.theme);
