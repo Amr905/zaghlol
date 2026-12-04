@@ -16544,6 +16544,65 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شوف فلوسك يوم بيوم'**
   String get insightsForecastLinkRow;
+
+  /// E · goal,left,target,percent · FR-CHAT-06; amounts per the goal's own unit (money or grams)
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal}: فاضلك {left} عشان توصل لـ{target} (حوّشت {percent}).'**
+  String chatAnswerGoalLeft(
+    String goal,
+    String left,
+    String target,
+    String percent,
+  );
+
+  /// E · goal,saved · reached goal
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal}: وصلت للهدف! معاك {saved}.'**
+  String chatAnswerGoalReached(String goal, String saved);
+
+  /// E · goal,saved · goal without a target
+  ///
+  /// In ar, this message translates to:
+  /// **'{goal}: حوّشت {saved} لحد دلوقتي. لسه ملهوش مبلغ مطلوب.'**
+  String chatAnswerGoalSaved(String goal, String saved);
+
+  /// E · count:int,n,span,total · fees paid, one line per currency; fees stated inside a purchase count
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دفعت رسم واحد {span}، {total}.} =2{دفعت رسمين {span}، المجموع {total}.} few{دفعت {n} رسوم {span}، المجموع {total}.} many{دفعت {n} رسم {span}، المجموع {total}.} other{دفعت {n} رسم {span}، المجموع {total}.}}'**
+  String chatAnswerFees(int count, String n, String span, String total);
+
+  /// E · date,amount · forecast answer, always an estimate (≈)
+  ///
+  /// In ar, this message translates to:
+  /// **'أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount} تقريبًا.'**
+  String chatAnswerTightest(String date, String amount);
+
+  /// E · date,amount · tightest day below zero (≈)
+  ///
+  /// In ar, this message translates to:
+  /// **'أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount} تقريبًا.'**
+  String chatAnswerTightestShort(String date, String amount);
+
+  /// E · no goals
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه معندكش هدف في الحصّالة. ابدأ واحد من «الحصّالة».'**
+  String get chatAnswerNoGoals;
+
+  /// E · no fees in the period
+  ///
+  /// In ar, this message translates to:
+  /// **'ملقتش رسوم في الفترة دي.'**
+  String get chatAnswerNoFees;
+
+  /// E · the named goal does not exist
+  ///
+  /// In ar, this message translates to:
+  /// **'مش لاقي هدف بالاسم ده.'**
+  String get chatAnswerGoalNotFound;
 }
 
 class _AppLocalizationsDelegate

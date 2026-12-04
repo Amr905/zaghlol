@@ -11331,4 +11331,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsForecastLinkRow => 'See your money day by day';
+
+  @override
+  String chatAnswerGoalLeft(
+    String goal,
+    String left,
+    String target,
+    String percent,
+  ) {
+    return '$goal: $left to go to reach $target ($percent saved).';
+  }
+
+  @override
+  String chatAnswerGoalReached(String goal, String saved) {
+    return '$goal: you reached it. You have $saved saved.';
+  }
+
+  @override
+  String chatAnswerGoalSaved(String goal, String saved) {
+    return '$goal: $saved saved so far. It has no target yet.';
+  }
+
+  @override
+  String chatAnswerFees(int count, String n, String span, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You paid $n fees $span, $total in all.',
+      one: 'You paid 1 fee $span, $total.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatAnswerTightest(String date, String amount) {
+    return 'Your tightest day looks like $date, with ≈ $amount left.';
+  }
+
+  @override
+  String chatAnswerTightestShort(String date, String amount) {
+    return 'Your tightest day looks like $date, when you could be ≈ $amount short.';
+  }
+
+  @override
+  String get chatAnswerNoGoals =>
+      'You don\'t have a savings goal yet. Start one from Savings goals.';
+
+  @override
+  String get chatAnswerNoFees => 'I found no fees for that period.';
+
+  @override
+  String get chatAnswerGoalNotFound => 'I can\'t find a goal with that name.';
 }

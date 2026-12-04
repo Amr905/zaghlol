@@ -37,6 +37,15 @@ enum AskIntent {
   /// T-282 (D-86): how much the user exchanged between currencies in a
   /// period ("غيّرت كام دولار الشهر ده؟").
   exchange,
+
+  /// T-398 (FR-CHAT-06): what is left to save for a savings goal.
+  goalLeft,
+
+  /// T-398: the fees the user paid in a period.
+  feesPaid,
+
+  /// T-398: the tightest day before payday (the forecast's lowest day).
+  tightestDay,
 }
 
 enum AskPeriodKind {
@@ -142,6 +151,7 @@ final class AskEntities {
     this.categories = const [],
     this.merchants = const [],
     this.accounts = const [],
+    this.goals = const [],
   });
 
   static const AskEntities none = AskEntities();
@@ -149,6 +159,10 @@ final class AskEntities {
   final List<AskEntity> categories;
   final List<AskEntity> merchants;
   final List<AskEntity> accounts;
+
+  /// T-398: the user's savings-goal names. User text: used only by this
+  /// parser on the phone, never part of anything the online helper sees.
+  final List<AskEntity> goals;
 }
 
 /// The filled slots of a question.
@@ -162,7 +176,15 @@ final class AskSlots {
     this.accountIds = const {},
     this.currencyCode,
     this.limit,
+    this.goalIds = const {},
+    this.goalNameUnmatched = false,
   });
+
+  /// T-398: the goals the user named (empty: all goals).
+  final Set<String> goalIds;
+
+  /// T-398: the user named a goal that matches none of theirs.
+  final bool goalNameUnmatched;
 
   /// The period asked about; null for intents that need none.
   final AskPeriod? period;
@@ -254,4 +276,9 @@ enum AskChip {
   savings,
   compareMonths,
   roast,
+
+  /// T-398: "how much is left for my goal" (the app names the goal).
+  goalLeft,
+  feesPaid,
+  tightestDay,
 }

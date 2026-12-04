@@ -9,6 +9,7 @@ import '../../../core/l10n/date_format.dart';
 import '../../../core/l10n/digits_mode.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/money_format.dart';
+import '../../goals/presentation/goal_view.dart' show gramsText;
 import '../../insights/domain/chart_models.dart';
 import '../domain/ask_models.dart';
 
@@ -172,14 +173,84 @@ class AskAnswerTextBuilder {
     AskExchangeAnswer() => AskBubbleContent([
       for (final f in a.figures) _exchange(a.period, f),
     ]),
-    AskNoDataAnswer(:final reason) => AskBubbleContent([
-      reason == AskNoDataReason.noDues
-          ? l.chatAnswerDues(0, l.chatPeriodUntilPayday, '', '', _n(0))
-          : l.chatAnswerNoDataGeneric,
+    AskGoalLeftAnswer() => AskBubbleContent([
+      for (final g in a.goals) _goal(g),
     ]),
+    AskFeesAnswer() => AskBubbleContent(
+      _perCurrency([
+        for (final f in a.figures)
+          (
+            f.total.currency.code,
+            l.chatAnswerFees(
+              f.count,
+              _n(f.count),
+              _span(a.period),
+              _money(f.total),
+            ),
+          ),
+      ]),
+    ),
+    AskTightestDayAnswer() => AskBubbleContent(
+      _perCurrency([
+        for (final f in a.figures)
+          (
+            f.left.currency.code,
+            f.left.isNegative
+                ? l.chatAnswerTightestShort(_date(f.date), _money(f.left.abs()))
+                : l.chatAnswerTightest(_date(f.date), _money(f.left)),
+          ),
+      ]),
+    ),
+    AskNoDataAnswer(:final reason) => AskBubbleContent([_noData(reason)]),
     AskFallbackAnswer() => AskBubbleContent([l.chatFallbackText]),
     AskUnavailableAnswer() => AskBubbleContent([l.chatAnswerError]),
   };
+
+  String _noData(AskNoDataReason reason) => switch (reason) {
+    AskNoDataReason.noDues => l.chatAnswerDues(
+      0,
+      l.chatPeriodUntilPayday,
+      '',
+      '',
+      _n(0),
+    ),
+    AskNoDataReason.noGoals => l.chatAnswerNoGoals,
+    AskNoDataReason.noFees => l.chatAnswerNoFees,
+    AskNoDataReason.goalNotFound => l.chatAnswerGoalNotFound,
+    AskNoDataReason.forecastNoStart => l.insightsForecastEmptyNoStart,
+    AskNoDataReason.forecastNothingComing => l.insightsForecastEmptyNothing,
+    AskNoDataReason.unavailable => l.chatFallbackText,
+    _ => l.chatAnswerNoDataGeneric,
+  };
+
+  /// A goal's amount in its own unit: money, or grams for a gold goal.
+  String _goalAmount(AskGoalFigure g, int units) {
+    if (!g.gold) return _money(Money(g.currency!, units));
+    // Grams: the decimal mark follows the digits (٫ with Arabic-Indic).
+    final t = digits.render(gramsText(units));
+    return l.commonUnitGrams(
+      hidden
+          ? kAmountMask
+          : digits == DigitsMode.arabicIndic
+          ? t.replaceAll('.', '٫')
+          : t,
+    );
+  }
+
+  String _goal(AskGoalFigure g) {
+    if (g.target == null) {
+      return l.chatAnswerGoalSaved(g.name, _goalAmount(g, g.saved));
+    }
+    if (g.reached) {
+      return l.chatAnswerGoalReached(g.name, _goalAmount(g, g.saved));
+    }
+    return l.chatAnswerGoalLeft(
+      g.name,
+      _goalAmount(g, g.left!),
+      _goalAmount(g, g.target!),
+      '${_n(g.percent)}%',
+    );
+  }
 
   AskBubbleContent _compare(AskCompareAnswer a) {
     final lines = <(String, String)>[];

@@ -189,6 +189,145 @@ void main() {
   }, tags: 'benchmark');
 
   test('chips list is the closed set the app maps to keys', () {
-    expect(AskChip.values.length, 10);
+    expect(AskChip.values.length, 13);
+  });
+
+  group('T-398 goal left, fees paid, tightest day', () {
+    const planEntities = AskEntities(
+      categories: [
+        AskEntity('sys:bills', ['فواتير', 'bills']),
+        AskEntity('sys:housing', ['ايجار', 'rent', 'housing']),
+      ],
+      goals: [
+        AskEntity('g_umrah', ['العمرة', 'Umrah'], partial: true),
+        AskEntity('g_phone', ['موبايل جديد', 'New phone'], partial: true),
+        AskEntity('g_wedding', ['الفرح', 'Wedding'], partial: true),
+        AskEntity('g_gold', ['الدهب', 'Gold stash'], partial: true),
+        AskEntity('g_rent', ['Rent'], partial: true),
+      ],
+    );
+    final rows = File('test/fixtures/chat/ask_plan_ahead.tsv')
+        .readAsLinesSync()
+        .where((l) => !l.startsWith('#') && l.isNotEmpty)
+        .toList();
+
+    test('every row parses to its intent and slots', () {
+      final failures = <String>[];
+      for (var i = 0; i < rows.length; i++) {
+        final c = rows[i].split('\t');
+        final r = parseAskQuestion(c[0], entities: planEntities);
+        final got = switch (r) {
+          final AskUnderstood u =>
+            '${u.intent.name}|${ids(u.slots.goalIds)}|'
+                '${u.slots.goalNameUnmatched ? 1 : 0}|'
+                '${period(u.slots.period)}|${u.slots.currencyCode ?? '-'}',
+          final AskUnrecognized u => '!${u.reason.name}',
+        };
+        final want = c.sublist(1).join('|');
+        if (got != want) failures.add('row ${i + 2}: want $want got $got');
+      }
+      expect(failures, isEmpty, reason: failures.join('\n'));
+    });
+
+    test('at least 8 phrasings per intent in each language', () {
+      for (final intent in ['goalLeft', 'feesPaid', 'tightestDay']) {
+        for (final arabic in [true, false]) {
+          final n = rows.where((r) {
+            final c = r.split('\t');
+            return c[1] == intent &&
+                RegExp(r'[\u0600-\u06FF]').hasMatch(c[0]) == arabic;
+          }).length;
+          expect(n, greaterThanOrEqualTo(8), reason: '$intent ar=$arabic');
+        }
+      }
+    });
+
+    test(
+      'Arabic-Indic digits and hamza / ta-marbuta variants are the same',
+      () {
+        AskIntent? of(String q) {
+          final r = parseAskQuestion(q, entities: planEntities);
+          return r is AskUnderstood ? r.intent : null;
+        }
+
+        expect(of('رسوم اخر ٣٠ يوم'), AskIntent.feesPaid);
+        expect(of('رسوم اخر 30 يوم'), AskIntent.feesPaid);
+        for (final q in ['أنهي يوم أضيق', 'انهي يوم اضيق', 'انهى يوم اضيق']) {
+          expect(of(q), AskIntent.tightestDay, reason: q);
+        }
+        for (final q in [
+          'فاضل كام على العمرة',
+          'فاضل كام على العمره',
+          'فاضل كام علي العمرة',
+        ]) {
+          expect(of(q), AskIntent.goalLeft, reason: q);
+        }
+        for (final q in ['رسوم', 'الرسوم', 'عمولة', 'عموله']) {
+          expect(of('كام $q الشهر ده'), AskIntent.feesPaid, reason: q);
+        }
+      },
+    );
+
+    test('they do not steal phrases from the existing intents', () {
+      const keep = {
+        'how much is left in my budget': AskIntent.budgetRemaining,
+        'فاضل كام في الميزانية': AskIntent.budgetRemaining,
+        'what is left of my budget this month': AskIntent.budgetRemaining,
+        'how much did I spend on rent': AskIntent.spend,
+        'صرفت كام على الايجار': AskIntent.spend,
+        'how much did I spend this month': AskIntent.spend,
+        'دفعت كام الشهر ده': AskIntent.spend,
+        'how much did I save this month': AskIntent.savings,
+        'وفرت كام الشهر ده': AskIntent.savings,
+        'what bills are due': AskIntent.upcomingDues,
+        'اقساطي الجاية': AskIntent.upcomingDues,
+        'what was my biggest expense': AskIntent.biggestExpense,
+        'اكبر مصروف الشهر ده': AskIntent.biggestExpense,
+        'my balance': AskIntent.accountBalance,
+        'رصيدي كام': AskIntent.accountBalance,
+        'top merchants this month': AskIntent.topMerchants,
+        'roast me': AskIntent.roast,
+        'compare this month with last month': AskIntent.comparePeriods,
+        'غيرت كام دولار الشهر ده': AskIntent.exchange,
+      };
+      for (final e in keep.entries) {
+        final r = parseAskQuestion(e.key, entities: planEntities);
+        expect(r, isA<AskUnderstood>(), reason: e.key);
+        expect((r as AskUnderstood).intent, e.value, reason: e.key);
+      }
+    });
+
+    test('a goal name alone never makes a goal question', () {
+      // A goal called "Rent" must not take "spent on rent" from the spend
+      // intent, and a bare name is not a question.
+      final r = parseAskQuestion(
+        'how much did I spend on Rent',
+        entities: planEntities,
+      );
+      expect((r as AskUnderstood).intent, AskIntent.spend);
+      expect(
+        parseAskQuestion('Umrah', entities: planEntities),
+        isA<AskUnrecognized>(),
+      );
+      expect(
+        parseAskQuestion('العمرة', entities: planEntities),
+        isA<AskUnrecognized>(),
+      );
+    });
+
+    test('goal questions with no goal list still parse and name no goal', () {
+      final r = parseAskQuestion('فاضل كام على الاهداف بتاعتي');
+      expect((r as AskUnderstood).intent, AskIntent.goalLeft);
+      expect(r.slots.goalIds, isEmpty);
+    });
+
+    test('goal names and the question never appear in toString', () {
+      final r = parseAskQuestion(
+        'how much is left for Umrah',
+        entities: planEntities,
+      );
+      expect(r.toString(), isNot(contains('Umrah')));
+      expect(r.toString(), isNot(contains('g_umrah')));
+    });
   });
 }

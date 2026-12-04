@@ -11543,4 +11543,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insightsForecastLinkRow => 'شوف فلوسك يوم بيوم';
+
+  @override
+  String chatAnswerGoalLeft(
+    String goal,
+    String left,
+    String target,
+    String percent,
+  ) {
+    return '$goal: فاضلك $left عشان توصل لـ$target (حوّشت $percent).';
+  }
+
+  @override
+  String chatAnswerGoalReached(String goal, String saved) {
+    return '$goal: وصلت للهدف! معاك $saved.';
+  }
+
+  @override
+  String chatAnswerGoalSaved(String goal, String saved) {
+    return '$goal: حوّشت $saved لحد دلوقتي. لسه ملهوش مبلغ مطلوب.';
+  }
+
+  @override
+  String chatAnswerFees(int count, String n, String span, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دفعت $n رسم $span، المجموع $total.',
+      many: 'دفعت $n رسم $span، المجموع $total.',
+      few: 'دفعت $n رسوم $span، المجموع $total.',
+      two: 'دفعت رسمين $span، المجموع $total.',
+      one: 'دفعت رسم واحد $span، $total.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatAnswerTightest(String date, String amount) {
+    return 'أضيق يوم متوقع $date، فاضلك فيه ≈ $amount تقريبًا.';
+  }
+
+  @override
+  String chatAnswerTightestShort(String date, String amount) {
+    return 'أضيق يوم متوقع $date، ممكن يبقى ناقصك ≈ $amount تقريبًا.';
+  }
+
+  @override
+  String get chatAnswerNoGoals =>
+      'لسه معندكش هدف في الحصّالة. ابدأ واحد من «الحصّالة».';
+
+  @override
+  String get chatAnswerNoFees => 'ملقتش رسوم في الفترة دي.';
+
+  @override
+  String get chatAnswerGoalNotFound => 'مش لاقي هدف بالاسم ده.';
 }
