@@ -28,8 +28,15 @@ int? changeBps(int current, int previous) {
   return _bps(current - previous, previous);
 }
 
-int _bps(int part, int whole) =>
-    (BigInt.from(part) * BigInt.from(10000) ~/ BigInt.from(whole)).toInt();
+/// Largest basis-point figure kept (a change from 1 minor unit to a huge one
+/// would otherwise overflow).
+const int recapBpsLimit = 1 << 31;
+
+int _bps(int part, int whole) {
+  final v = BigInt.from(part) * BigInt.from(10000) ~/ BigInt.from(whole);
+  final limit = BigInt.from(recapBpsLimit);
+  return (v > limit ? limit : (v < -limit ? -limit : v)).toInt();
+}
 
 /// Days of [txns] in [currency] with at least one posted or pending row that
 /// is not an internal transfer.

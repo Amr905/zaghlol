@@ -13,6 +13,7 @@ import '../../../core/settings/settings_providers.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../../settings/presentation/settings_widgets.dart';
 import '../application/notification_providers.dart';
+import '../../recap/domain/gate.dart';
 import '../domain/notification_types.dart';
 
 class NotificationsSettingsScreen extends ConsumerStatefulWidget {
@@ -312,6 +313,8 @@ class _NotificationsSettingsScreenState
               t.notificationsSettingsWeekly,
               t.notificationsSettingsWeeklySub,
             ),
+            if (RecapGate.enabled)
+              row(NotificationType.monthlyRecap, t.notificationsSettingsRecap),
           ],
         ),
         SettingsSection(
