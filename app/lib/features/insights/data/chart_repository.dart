@@ -400,6 +400,63 @@ class ChartRepository {
     return out;
   }
 
+  /// T-405 (plan-ahead §3.3): the dues the forecast counts, read live. Unlike
+  /// [upcomingDues] it keeps the first overdue charge of an item (its date is
+  /// before [today]; the caller counts it on day 0) and can add `card_due`
+  /// items ([includeCardDue]). Dates run from the item's next due date to
+  /// [to]. [upcomingDues] (the "Coming up" card) is left as it was.
+  Future<List<UpcomingDue>> forecastDues(
+    CivilDate today,
+    CivilDate to,
+    ChartFilter f, {
+    required bool includeCardDue,
+  }) async {
+    final out = <UpcomingDue>[];
+    for (final kind in [
+      'subscription',
+      'installment',
+      'bill',
+      if (includeCardDue) 'card_due',
+    ]) {
+      for (final r in await _recurring(kind, f)) {
+        final next = r.nextDueDate == null
+            ? null
+            : CivilDate.tryParse(r.nextDueDate!);
+        if (next == null) continue;
+        final dues = dueDatesInWindow(
+          next: next,
+          cadence: _cadence(r),
+          dueDay: r.dueDay,
+          days: r.cadenceDays,
+          remaining: r.totalCount == null ? null : r.totalCount! - r.paidCount,
+          firstYear: today.year,
+          firstMonth: today.month,
+          months: 3,
+        );
+        var overdueTaken = false;
+        for (final d in dues) {
+          if (d.date > to) continue;
+          if (d.date < today) {
+            // Only the oldest unpaid charge: later missed rounds are not
+            // recorded as owed.
+            if (overdueTaken) continue;
+            overdueTaken = true;
+          }
+          out.add(
+            UpcomingDue(
+              itemId: r.id,
+              name: r.name,
+              kind: kind,
+              date: d.date,
+              amount: Money.fromStorage(r.amountMinor, r.currency),
+            ),
+          );
+        }
+      }
+    }
+    return out;
+  }
+
   /// T-282 (D-86): per local day, the money exchanged in and out in the
   /// filter's currency: the internal legs of complete exchange pairs
   /// (`fx_conversion` / `cross_currency`), the same rule as the Home cycle

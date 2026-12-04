@@ -46,3 +46,33 @@ final class ForecastView {
   final CivilDate today;
   final CivilDate lastDay;
 }
+
+/// Why there is no forecast to show (T-405). The screen picks the empty state
+/// from it.
+enum ForecastEmptyReason {
+  /// The forecast is switched off (remote flag).
+  disabled,
+
+  /// No fresh balance and no budget in this currency: nothing to start from.
+  noStart,
+
+  /// A start exists, but no due, no expected income and no everyday spend
+  /// fall in the horizon: there is nothing to project.
+  nothingComing,
+}
+
+/// What the forecast read returns: a [ForecastReady] view or a
+/// [ForecastEmpty] with the reason.
+sealed class ForecastOutcome {
+  const ForecastOutcome();
+}
+
+final class ForecastReady extends ForecastOutcome {
+  const ForecastReady(this.view);
+  final ForecastView view;
+}
+
+final class ForecastEmpty extends ForecastOutcome {
+  const ForecastEmpty(this.reason);
+  final ForecastEmptyReason reason;
+}
