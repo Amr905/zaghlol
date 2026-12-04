@@ -1,0 +1,57 @@
+# T-398 synthetic utterances for goalLeft / feesPaid / tightestDay (not real user questions). Columns: text, intent or !reason, goalIds, goalUnmatched, period, currency.
+فاضل كام على العمرة	goalLeft	g_umrah	0	-	-
+فاضل كام على العمره	goalLeft	g_umrah	0	-	-
+فاضلي كام على هدف العمرة	goalLeft	g_umrah	0	-	-
+كام فاضل عشان اكمل العمرة	goalLeft	g_umrah	0	-	-
+باقي كام على العمرة يا زغلول	goalLeft	g_umrah	0	-	-
+لسه ناقص كام في الحصالة بتاعة الفرح	goalLeft	g_wedding	0	-	-
+ناقصني كام عشان الموبايل الجديد	goalLeft	g_phone	0	-	-
+فاضل كام على هدف الفرح	goalLeft	g_wedding	0	-	-
+فاضل كام على الاهداف بتاعتي	goalLeft	-	0	-	-
+فاضل كام على هدفي	goalLeft	-	0	-	-
+فاضل كام في الحصالة	goalLeft	-	0	-	-
+باقي كام على الدهب	goalLeft	g_gold	0	-	-
+How much is left for Umrah?	goalLeft	g_umrah	0	-	-
+how much is left for my umrah goal	goalLeft	g_umrah	0	-	-
+How much more do I need for the New phone	goalLeft	g_phone	0	-	-
+how much remaining on my wedding goal	goalLeft	g_wedding	0	-	-
+How far am I from my savings goal, how much is left	goalLeft	-	0	-	-
+what is left to save for my goals	goalLeft	-	0	-	-
+How much is left on my Gold stash goal	goalLeft	g_gold	0	-	-
+amount left for goal Wedding	goalLeft	g_wedding	0	-	-
+فاضل كام على هدف السفر	goalLeft	-	1	-	-
+how much is left for my goal named Car	goalLeft	-	1	-	-
+دفعت رسوم كام الشهر ده؟	feesPaid	-	0	month:0	-
+دفعت رسوم كام الشهر ده	feesPaid	-	0	month:0	-
+كام رسوم البنك الشهر اللي فات	feesPaid	-	0	month:-1	-
+الرسوم اللي دفعتها الشهر ده كام	feesPaid	-	0	month:0	-
+عمولات كام دفعت الشهر ده	feesPaid	-	0	month:0	-
+عمولة البنك دفعت منها كام	feesPaid	-	0	month:0	-
+مصاريف بنكية كام الشهر ده	feesPaid	-	0	month:0	-
+كام رسوم السحب من ATM الشهر ده	feesPaid	-	0	month:0	-
+رسومي بالدولار الشهر ده	feesPaid	-	0	month:0	USD
+دفعت رسوم كام اخر ٣٠ يوم	feesPaid	-	0	lastDays:30	-
+How much did I pay in fees this month?	feesPaid	-	0	month:0	-
+how much have I paid in fees	feesPaid	-	0	month:0	-
+bank charges last month	feesPaid	-	0	month:-1	-
+total fees this year	feesPaid	-	0	year:0	-
+What were my fees in the last 30 days	feesPaid	-	0	lastDays:30	-
+commission I paid this month	feesPaid	-	0	month:0	-
+how much did fees cost me in USD this month	feesPaid	-	0	month:0	USD
+fees paid yesterday	feesPaid	-	0	day:-1	-
+أنهي يوم أضيق قبل القبض؟	tightestDay	-	0	-	-
+أنهي يوم أضيق قبل المرتب	tightestDay	-	0	-	-
+اضيق يوم قبل القبض امتى	tightestDay	-	0	-	-
+امتى هبقى على الحديدة قبل المرتب	tightestDay	-	0	-	-
+هفلس امتى قبل القبض	tightestDay	-	0	-	-
+اصعب يوم الشهر ده فيه كام	tightestDay	-	0	-	-
+ايه اضيق يوم جاي	tightestDay	-	0	-	-
+ايه الايام الضيقة الجاية	tightestDay	-	0	-	-
+Which day is tightest before payday?	tightestDay	-	0	-	-
+which day will be the tightest	tightestDay	-	0	-	-
+what is my tightest day	tightestDay	-	0	-	-
+when will I be broke before payday	tightestDay	-	0	-	-
+show me the tight days ahead	tightestDay	-	0	-	-
+lowest day before payday	tightestDay	-	0	-	-
+when will I run out of money	tightestDay	-	0	-	-
+tightest day in USD	tightestDay	-	0	-	USD
