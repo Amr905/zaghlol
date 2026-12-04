@@ -3,6 +3,7 @@
 // T-398: goals, fees and forecast sources, read lazily on the phone at
 // answer time; goal names go to the on-phone grammar only.
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/app_database_providers.dart';
@@ -14,7 +15,7 @@ import '../../fees/domain/fees_models.dart';
 import '../../forecast/data/forecast_providers.dart';
 import '../../forecast/domain/gate.dart';
 import '../../goals/data/goals_providers.dart';
-import '../../goals/presentation/goal_view.dart' show buildGoalView;
+import '../../goals/presentation/goals_ui_providers.dart' show buildGoalViewFor;
 import '../../insights/data/chart_providers.dart';
 import '../application/ask_engine.dart';
 import '../domain/ask_models.dart';
@@ -28,7 +29,8 @@ final askForecastEnabledProvider = Provider<bool>(
 
 /// The goals Ask can answer about: active and reached, in the user's order.
 /// Empty when goals are switched off.
-Future<List<AskGoalFigure>> _goalFigures(Ref ref) async {
+@visibleForTesting
+Future<List<AskGoalFigure>> askGoalFigures(Ref ref) async {
   if (!ref.read(goalsEnabledProvider)) return const [];
   final repo = await ref.read(goalsRepositoryProvider.future);
   final schedule = await ref.read(paydayScheduleProvider.future);
@@ -38,12 +40,7 @@ Future<List<AskGoalFigure>> _goalFigures(Ref ref) async {
   );
   final out = <AskGoalFigure>[];
   for (final r in rows) {
-    final v = buildGoalView(
-      row: r,
-      entries: await repo.entriesOf(r.id),
-      schedule: schedule,
-      today: today,
-    );
+    final v = await buildGoalViewFor(repo, r, schedule, today);
     out.add(
       AskGoalFigure(
         id: v.id,
@@ -52,6 +49,7 @@ Future<List<AskGoalFigure>> _goalFigures(Ref ref) async {
         target: v.target,
         gold: v.isGold,
         currency: v.currency,
+        counted: v.counted,
       ),
     );
   }
@@ -73,11 +71,11 @@ final askEngineProvider = FutureProvider<AskEngine>((ref) async {
       db,
       () => accounts.list(includeHidden: true),
       goals: () async => [
-        for (final g in await _goalFigures(ref)) (id: g.id, name: g.name),
+        for (final g in await askGoalFigures(ref)) (id: g.id, name: g.name),
       ],
     ),
     today: () => ref.read(todayProvider),
-    goals: () => _goalFigures(ref),
+    goals: () => askGoalFigures(ref),
     goalsEnabled: () => ref.read(goalsEnabledProvider),
     forecastEnabled: () => ref.read(askForecastEnabledProvider),
     fees: (p, asked) async {
@@ -103,6 +101,6 @@ final askGoalChipProvider = FutureProvider<({String id, String name})?>((
   ref,
 ) async {
   ref.watch(goalsDataVersionProvider);
-  final goals = await _goalFigures(ref);
+  final goals = await askGoalFigures(ref);
   return goals.isEmpty ? null : (id: goals.first.id, name: goals.first.name);
 }, name: 'askGoalChipProvider');

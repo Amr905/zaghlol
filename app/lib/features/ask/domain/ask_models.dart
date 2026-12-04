@@ -341,10 +341,14 @@ final class AskGoalFigure {
     required this.gold,
     this.currency,
     this.target,
+    this.counted = true,
   });
   final String id;
   final String name;
   final int saved;
+
+  /// False when the linked account is hidden: no figure is given.
+  final bool counted;
   final int? target;
   final bool gold;
 
