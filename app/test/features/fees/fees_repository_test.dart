@@ -1,11 +1,18 @@
 // T-391: the fees read model and the user's choices, on a real encrypted
 // database. AC map: see docs/04-tasks/tasks/T-391.md.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/db/app_database.dart';
+import 'package:zaghlol/core/db/cash_cover_sql.dart';
 import 'package:zaghlol/core/db/daos/accounts_dao.dart';
 import 'package:zaghlol/core/db/daos/fee_notes_dao.dart';
 import 'package:zaghlol/core/db/daos/transactions_dao.dart';
+import 'package:zaghlol/features/budget/data/cycle_repository.dart';
 import 'package:zaghlol/features/fees/data/fees_repository.dart';
+import 'package:zaghlol/features/ingestion/data/device_local_zone.dart';
+import 'package:zaghlol/features/insights/data/chart_repository.dart';
+import 'package:zaghlol/features/insights/domain/chart_models.dart';
 import 'package:zaghlol/features/fees/domain/fees_models.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
@@ -43,13 +50,22 @@ void main() {
 
   tearDown(() => edb.close());
 
-  Future<int> spend() async {
-    final rows = await edb.db
-        .customSelect(
-          "SELECT sum(amount_minor) AS s FROM transactions WHERE currency = 'EGP'",
-        )
-        .get();
-    return rows.single.read<int>('s');
+  // M-1: the real spend figures, not a sum of rows. The cycle total
+  // (CycleRepository, which applies the cash cover) and the daily chart
+  // spend (ChartRepository), in EGP.
+  final cycle = Cycle(
+    start: CivilDate(2026, 10, 25),
+    end: CivilDate(2026, 11, 24),
+  );
+  Future<List<int>> spend() async {
+    final totals = await CycleRepository(
+      edb.db,
+      nowUtcMs: () => t0,
+      zone: const FixedLocalZone(120),
+    ).computeLive(cycle);
+    final daily = await ChartRepository(edb.db)
+        .dailySpend(ChartPeriod(from, to), ChartFilter(currency: egp));
+    return [totals[egp]!.spend.minor, daily.fold(0, (a, b) => a + b)];
   }
 
   test('rows and notes, per currency, never summed across', () async {
@@ -110,6 +126,130 @@ void main() {
       expect(info, isA<TxnIsFee>());
     },
   );
+
+  test('mark and unmark publish TransactionsChanged', () async {
+    final bus = DomainEventBus();
+    final seen = <TransactionsChanged>[];
+    final sub = bus.on<TransactionsChanged>().listen(seen.add);
+    final r = FeesRepository(
+      edb.db,
+      nowMs: () => t0 + 1000,
+      loadSchedule: () async => PaydaySchedule.single(25),
+      events: bus,
+    );
+    expect(await r.markAsFee('p1', FeeTypeCode.card), isTrue);
+    await pumpEventQueue();
+    expect(seen, hasLength(1));
+    expect(seen.single.accountIds, {'acc1'});
+    expect(await r.unmarkFee('p1'), isTrue);
+    await pumpEventQueue();
+    expect(seen, hasLength(2));
+    expect(await r.markAsFee('nope', FeeTypeCode.card), isFalse);
+    await pumpEventQueue();
+    expect(seen, hasLength(2));
+    await sub.cancel();
+  });
+
+  test('mark and unmark leave the spend figures identical', () async {
+    final before = await spend();
+    expect(await repo.markAsFee('p1', FeeTypeCode.card), isTrue);
+    expect(await spend(), before);
+    expect(await repo.unmarkFee('p1'), isTrue);
+    expect(await spend(), before);
+  });
+
+  group('refused: marking would change what the readers see', () {
+    Future<void> refused(String id) async {
+      final before = await spend();
+      expect(await repo.canMarkAsFee(id), isFalse);
+      expect(await repo.markAsFee(id, FeeTypeCode.card), isFalse);
+      expect((await txns.byId(id))!.direction, 'expense');
+      expect(await spend(), before);
+    }
+
+    test('a cash payment', () async {
+      await AccountsDao(
+        edb.db,
+      ).insert(account('cash1', kind: 'cash', institution: null, last4: null));
+      await edb.db
+          .into(edb.db.categories)
+          .insert(
+            CategoriesCompanion.insert(
+              id: 'sys:cash',
+              nameAr: 'c',
+              nameEn: 'c',
+              icon: 'x',
+              color: '#000000',
+              bucket: 'wants',
+              sort: 0,
+            ),
+          );
+      await txns.insert(txn('w1', accountId: 'acc1', amountMinor: 50000));
+      await txns.updateById(
+        'w1',
+        const TransactionsCompanion(categoryId: Value('sys:cash')),
+      );
+      await txns.insert(txn('c1', accountId: 'cash1', amountMinor: 30000));
+      await refused('c1');
+    });
+
+    test('a cash withdrawal (sys:cash)', () async {
+      await AccountsDao(
+        edb.db,
+      ).insert(account('cash1', kind: 'cash', institution: null, last4: null));
+      await edb.db
+          .into(edb.db.categories)
+          .insert(
+            CategoriesCompanion.insert(
+              id: 'sys:cash',
+              nameAr: 'c',
+              nameEn: 'c',
+              icon: 'x',
+              color: '#000000',
+              bucket: 'wants',
+              sort: 0,
+            ),
+          );
+      await txns.insert(txn('w1', accountId: 'acc1', amountMinor: 50000));
+      await txns.updateById(
+        'w1',
+        const TransactionsCompanion(categoryId: Value('sys:cash')),
+      );
+      await txns.insert(txn('c1', accountId: 'cash1', amountMinor: 30000));
+      await refused('w1');
+      // The cover is intact: the payment is still covered by the withdrawal.
+      final covered = await edb.db
+          .customSelect(
+            'WITH $cashCoverCte SELECT sum(covered) AS c FROM cash_cover',
+          )
+          .get();
+      expect(covered.single.read<int>('c'), 30000);
+    });
+
+    test('a pending expense', () async {
+      await txns.insert(txn('pe1', amountMinor: 700));
+      await txns.updateById(
+        'pe1',
+        const TransactionsCompanion(status: Value('pending')),
+      );
+      await refused('pe1');
+    });
+
+    test('an internal row and a split expense', () async {
+      await txns.insert(txn('i1', amountMinor: 700));
+      await txns.updateById(
+        'i1',
+        const TransactionsCompanion(isInternal: Value(1)),
+      );
+      await refused('i1');
+      await txns.insert(txn('s1', amountMinor: 900));
+      await edb.db.customStatement(
+        'INSERT INTO split_participants (id, expense_txn_id, name, '
+        'share_minor, created_at) VALUES (\'sp1\', \'s1\', \'A\', 300, 0)',
+      );
+      await refused('s1');
+    });
+  });
 
   test('not a fee: the row is an expense again with the same amount', () async {
     final before = await spend();

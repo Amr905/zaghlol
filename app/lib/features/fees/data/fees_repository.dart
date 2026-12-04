@@ -21,6 +21,7 @@ import '../../../core/db/daos/fee_notes_dao.dart';
 import '../../../core/db/daos/transactions_dao.dart';
 import '../../../core/db/daos/write_errors.dart';
 import '../../../core/db/excluded_accounts_sql.dart';
+import '../../transactions/application/transactions_changed_event.dart';
 import '../domain/fees_models.dart';
 
 const int _dayMs = 86400000;
@@ -33,9 +34,19 @@ const String _periodWhere =
     'AND ($_localMs / 86400000) BETWEEN ?4 AND ?5';
 
 class FeesRepository {
-  FeesRepository(this._db, {required this.nowMs});
+  FeesRepository(
+    this._db, {
+    required this.nowMs,
+    this.loadSchedule,
+    this.events,
+  });
 
   final AppDatabase _db;
+
+  /// With [events], a successful mark or unmark publishes
+  /// `TransactionsChanged` so Home, budget, streak and charts refresh.
+  final Future<PaydaySchedule> Function()? loadSchedule;
+  final DomainEventBus? events;
   final int Function() nowMs;
 
   List<Variable> _args(Currency c, CivilDate from, CivilDate to) => [
@@ -150,13 +161,42 @@ class FeesRepository {
     return fee == null ? null : TxnHasFeeNote(n.feeType, fee);
   });
 
-  /// FR-FEE-04: mark an expense as a fee of [type]. Same amount, same spend.
-  Future<bool> markAsFee(String txnId, String type) async =>
-      await TransactionsDao(_db).markAsFee(txnId, type, at: nowMs()) == 1;
+  /// Whether S-12 may offer "Mark as a fee" for [txnId] (M-1).
+  Future<bool> canMarkAsFee(String txnId) =>
+      TransactionsDao(_db).isFeeMarkable(txnId);
+
+  /// FR-FEE-04: mark a plain posted expense as a fee of [type]. Same amount,
+  /// same spend. False when refused (not eligible); nothing changed.
+  Future<bool> markAsFee(String txnId, String type) async {
+    final ok =
+        await TransactionsDao(_db).markAsFee(txnId, type, at: nowMs()) == 1;
+    if (ok) await _publish(txnId);
+    return ok;
+  }
+
+  Future<void> _publish(String txnId) async {
+    final bus = events;
+    final load = loadSchedule;
+    final t = await TransactionsDao(_db).byId(txnId);
+    if (bus == null || load == null || t == null) return;
+    bus.publish(
+      await transactionsChangedFor(_db, await load(), [
+        (
+          id: t.id,
+          accountId: t.accountId,
+          occurredAt: t.occurredAt,
+          offsetMin: t.occurredTzOffsetMin,
+        ),
+      ]),
+    );
+  }
 
   /// FR-FEE-04: "Not a fee" on a fee row.
-  Future<bool> unmarkFee(String txnId) async =>
-      await TransactionsDao(_db).unmarkFee(txnId, at: nowMs()) == 1;
+  Future<bool> unmarkFee(String txnId) async {
+    final ok = await TransactionsDao(_db).unmarkFee(txnId, at: nowMs()) == 1;
+    if (ok) await _publish(txnId);
+    return ok;
+  }
 
   /// Retypes a fee row or a note, whichever [txnId] has.
   Future<bool> setType(String txnId, String type) => guardWrite(() async {

@@ -7,7 +7,9 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../core/db/app_database_providers.dart';
 import '../../budget/application/budget_providers.dart'
-    show transactionsChangedProvider;
+    show paydayScheduleProvider, transactionsChangedProvider;
+import '../../budget/application/cycle_app_wiring.dart'
+    show domainEventBusProvider;
 import '../../insights/application/chart_period_providers.dart';
 import '../domain/fees_models.dart';
 import 'fees_repository.dart';
@@ -16,7 +18,12 @@ import 'fees_repository.dart';
 /// [feesChangedProvider].
 final feesRepositoryProvider = FutureProvider<FeesRepository>((ref) async {
   final db = await ref.watch(appDatabaseProvider.future);
-  return FeesRepository(db, nowMs: () => DateTime.now().millisecondsSinceEpoch);
+  return FeesRepository(
+    db,
+    nowMs: () => DateTime.now().millisecondsSinceEpoch,
+    loadSchedule: () => ref.read(paydayScheduleProvider.future),
+    events: ref.watch(domainEventBusProvider),
+  );
 }, name: 'feesRepositoryProvider');
 
 /// Raised after the user marks, unmarks or retypes a fee: that write changes
@@ -87,3 +94,13 @@ final txnFeeInfoProvider = FutureProvider.autoDispose
       final repo = await ref.watch(feesRepositoryProvider.future);
       return repo.infoOf(id);
     }, name: 'txnFeeInfoProvider');
+
+/// Whether S-12 offers "Mark as a fee" for one transaction (M-1).
+final feeMarkableProvider = FutureProvider.autoDispose.family<bool, String>((
+  ref,
+  id,
+) async {
+  ref.watch(feesVersionProvider);
+  final repo = await ref.watch(feesRepositoryProvider.future);
+  return repo.canMarkAsFee(id);
+}, name: 'feeMarkableProvider');
