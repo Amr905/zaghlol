@@ -28,6 +28,7 @@ Future<void> pump(
   double scale = 1.0,
   HideAmountsHarness? hidden,
   List<Currency>? currencies,
+  int warn = 0,
 }) async {
   await initDateFormatting();
   await tester.binding.setSurfaceSize(const Size(390, 1500));
@@ -44,6 +45,7 @@ Future<void> pump(
         error: error,
         loading: loading,
         currencies: currencies,
+        warn: warn,
       ),
     ),
   );
@@ -260,6 +262,21 @@ void main() {
         await tester.tap(find.text(l.commonActionSave));
         await tester.pumpAndSettle();
         expect(h.writes['forecast.warn_below.egp'], 50000);
+      });
+
+      testWidgets('warn below keeps the current amount when saved as is', (
+        tester,
+      ) async {
+        final h = HideAmountsHarness();
+        await pump(tester, locale: locale, hidden: h, warn: 150000);
+        final l = lOf(tester);
+        await tester.tap(find.byTooltip(l.commonActionMore));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l.insightsForecastWarnBelow));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l.commonActionSave));
+        await tester.pumpAndSettle();
+        expect(h.writes['forecast.warn_below.egp'], 150000);
       });
 
       testWidgets('touch targets are at least 48 dp', (tester) async {

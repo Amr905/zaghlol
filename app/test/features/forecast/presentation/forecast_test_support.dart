@@ -1,6 +1,5 @@
 // T-389: synthetic data and provider overrides for the S-26 tests.
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:zaghlol/features/forecast/data/forecast_providers.dart';
 import 'package:zaghlol/features/forecast/domain/forecast_view.dart';
@@ -85,10 +84,11 @@ List<Override> forecastOverrides(
   Object? error,
   bool loading = false,
   List<Currency>? currencies,
+  int warn = 0,
 }) => [
   overviewCurrencyProvider.overrideWith((ref) async => 'EGP'),
   chartsCurrenciesProvider.overrideWith((ref) async => currencies ?? [fEgp]),
-  forecastWarnBelowProvider.overrideWith((ref, code) => Stream.value(0)),
+  forecastWarnBelowProvider.overrideWith((ref, code) => Stream.value(warn)),
   forecastProvider.overrideWith((ref, key) async {
     if (loading) {
       await Future<void>.delayed(const Duration(days: 1));

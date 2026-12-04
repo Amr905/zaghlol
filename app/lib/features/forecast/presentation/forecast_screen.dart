@@ -32,6 +32,11 @@ import 'forecast_bars.dart';
 
 enum _Menu { warn, counted }
 
+// Id shapes written by the forecast repository (`due:<item>:<date>`).
+const _salaryPrefix = 'salary:';
+const _duePrefix = 'due:';
+const _idSeparator = ':';
+
 class ForecastScreen extends ConsumerStatefulWidget {
   const ForecastScreen({super.key, this.initialCode});
 
@@ -175,12 +180,22 @@ class _ForecastScreenState extends ConsumerState<ForecastScreen> {
 
   Future<void> _askWarnBelow(String code) async {
     final cur = Currency.of(code);
-    final current = ref.read(forecastWarnBelowProvider(code)).value ?? 0;
+    final current = await ref.read(forecastWarnBelowProvider(code).future);
+    if (!mounted) return;
     final minor = await showDialog<int>(
       context: context,
       builder: (_) => _WarnDialog(
         currency: cur,
-        initial: Money.fromStorage(current, code).toCanonicalString(),
+        initial: current == 0 || ref.read(hideAmountsProvider)
+            ? ''
+            : MoneyFormat.format(
+                Money.fromStorage(current, code),
+                languageCode: 'en',
+                digits: DigitsMode.western,
+                hidden: ref.read(hideAmountsProvider),
+                withCurrency: false,
+                dropZeroFraction: true,
+              ).replaceAll(',', ''),
       ),
     );
     if (minor == null) return;
@@ -615,7 +630,7 @@ class _Row extends ConsumerWidget {
     final item = entry.item!;
     final String name;
     if (entry.income) {
-      name = item.id.startsWith('salary:')
+      name = item.id.startsWith(_salaryPrefix)
           ? l.insightsForecastSalary
           : item.label ?? l.insightsForecastPayout;
     } else {
@@ -630,9 +645,9 @@ class _Row extends ConsumerWidget {
     final sign = entry.income ? '+' : '−';
     final amount = approx(item.amount, sign);
     // A bill or instalment opens its editor; income has nothing to open.
-    final parts = item.id.split(':');
+    final parts = item.id.split(_idSeparator);
     final billId =
-        !entry.income && item.id.startsWith('due:') && parts.length > 2
+        !entry.income && item.id.startsWith(_duePrefix) && parts.length > 2
         ? parts[1]
         : null;
     return _RowShell(
