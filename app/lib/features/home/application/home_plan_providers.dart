@@ -82,7 +82,7 @@ const int streakWeekStartIso = 6;
 /// gate or Preferences). Re-read after every streak run.
 final homeStreakProvider = FutureProvider<HomeStreak?>((ref) async {
   if (!ref.watch(streakEnabledProvider)) return null;
-  if (!await ref.watch(settingProvider(Settings.streakShow).future)) {
+  if (!await ref.watch(streakShowProvider.future)) {
     return null;
   }
   ref.watch(streakDataVersionProvider);

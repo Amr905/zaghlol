@@ -59,6 +59,7 @@ class SettingsHarness {
     voiceOnlineConsentProvider.overrideWith((ref) => Stream.value(voiceOnline)),
     // The real ones read the backup and sync services (WIRE-SVC); a widget
     // test wants fixed values and no timers.
+    streakShowProvider.overrideWith((ref) => Stream.value(true)),
     lastBackupAtProvider.overrideWithValue(null),
   ];
 

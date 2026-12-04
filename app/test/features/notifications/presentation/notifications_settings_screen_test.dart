@@ -81,6 +81,9 @@ void main() {
           t.notificationsSettingsRenewals,
           t.notificationsSettingsBackup,
           t.notificationsSettingsWeekly,
+          t.notificationsSettingsGoals,
+          t.notificationsSettingsTightDays,
+          t.notificationsSettingsRecap,
           t.notificationsSettingsQuiet,
           t.notificationsSettingsHideAmounts,
         ]) {
@@ -109,6 +112,25 @@ void main() {
       ),
       isFalse,
     );
+  });
+
+  testWidgets('goals and tight-day toggles write their settings', (
+    tester,
+  ) async {
+    final (h, _, _) = await _pump(tester);
+    final t = AppLocalizations.of(
+      tester.element(find.byType(NotificationsSettingsScreen)),
+    );
+    for (final (label, key) in [
+      (t.notificationsSettingsGoals, Settings.notifGoals),
+      (t.notificationsSettingsTightDays, Settings.notifTightDay),
+    ]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      expect(await tester.runAsync(() => h.repo.get(key)), isFalse);
+    }
   });
 
   testWidgets('first toggle on asks for the permission', (tester) async {

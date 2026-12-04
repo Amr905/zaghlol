@@ -12,6 +12,20 @@ void main() {
     expect((t! as TransactionTarget).id, 'ab-12_Z');
   });
 
+  test('T-397: goal, forecast and recap routes', () {
+    final g = notificationTargetFor('/goals/g-1');
+    expect((g! as GoalTarget).id, 'g-1');
+    expect(notificationTargetFor('/forecast'), isA<ForecastTarget>());
+    expect((notificationTargetFor('/recap')! as RecapTarget).period, isNull);
+    expect(
+      (notificationTargetFor('/recap/2026-11-01')! as RecapTarget).period,
+      '2026-11-01',
+    );
+    for (final r in ['/goals/', '/goals/a b', '/goals/a/b', '/recap/x y']) {
+      expect(notificationTargetFor(r), isNull, reason: r);
+    }
+  });
+
   test('recurring routes: the item opens Insights, the action pays', () {
     expect(notificationTargetFor('/recurring/a1'), isA<InsightsTarget>());
     final t = notificationTargetFor('/recurring/a1/paid/2026-11-10');

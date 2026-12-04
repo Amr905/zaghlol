@@ -285,9 +285,12 @@ void main() {
     test('every type has its own toggle and kind', () {
       expect(
         NotificationType.values.map((t) => t.toggle.name).toSet(),
-        hasLength(8),
+        hasLength(NotificationType.values.length),
       );
-      expect(NotificationType.values.map((t) => t.kind).toSet(), hasLength(8));
+      expect(
+        NotificationType.values.map((t) => t.kind).toSet(),
+        hasLength(NotificationType.values.length),
+      );
     });
   });
 }
