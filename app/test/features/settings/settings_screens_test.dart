@@ -212,6 +212,28 @@ void main() {
       );
     });
 
+    testWidgets('FU-519: the streak switch writes streak.show', (tester) async {
+      final h = SettingsHarness();
+      addTearDown(h.db.close);
+      await tester.pumpWidget(h.app(const PreferencesScreen()));
+      await settle(tester);
+      final row = find.byKey(const ValueKey('prefs-show-streak'));
+      await tester.ensureVisible(row);
+      await tester.pump();
+      expect(
+        find.text(_t(tester, PreferencesScreen).settingsPrefsShowStreak),
+        findsOneWidget,
+      );
+      await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      expect(
+        await tester.runAsync(() => h.repo.get(Settings.streakShow)),
+        isFalse,
+      );
+    });
+
     testWidgets('T-194: picking Dark shows the quip once; Light shows none', (
       tester,
     ) async {
