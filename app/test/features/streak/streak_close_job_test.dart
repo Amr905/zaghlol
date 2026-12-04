@@ -227,7 +227,7 @@ void main() {
     final job = make();
     await job.run();
     expect((await kept())['2026-11-08'], isTrue);
-    await spend('late', 50000, at(2026, 11, 8)); // captured later
+    await spend('late', 60000, at(2026, 11, 8)); // captured later
     await spend('old', 50000, at(2026, 11, 2)); // outside the 7-day window
     final r = await job.run();
     final k = await kept();
@@ -353,6 +353,29 @@ void main() {
     expect(fired, [7]);
     expect((await rows()).length, 7); // Nov 3..9
   });
+
+  test(
+    'a closed day keeps its stored limit; spend and kept still update',
+    () async {
+      await budget(300000, createdAt: at(2026, 11, 3, 0));
+      await make().run();
+      final before = {for (final r in await rows()) r.day: r};
+      final d = before['2026-11-09']!;
+      expect(d.kept, 1);
+      // Budget shrinks and a goal set-aside appears after the day closed.
+      await (db.update(db.budgets))
+          .write(const BudgetsCompanion(limitMinor: Value(1000)));
+      setAsideMinor = 200000;
+      await spend('late', 3000, at(2026, 11, 9, 12));
+      await make().run();
+      final after = {for (final r in await rows()) r.day: r};
+      for (final k in before.keys) {
+        expect(after[k]!.limitMinor, before[k]!.limitMinor, reason: k);
+      }
+      expect(after['2026-11-09']!.spendMinor, 3000);
+      expect(after['2026-11-09']!.kept, 1); // 3000 < stored limit
+    },
+  );
 }
 
 class _Zone implements LocalZone {

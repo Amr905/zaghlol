@@ -120,18 +120,26 @@ class StreakCloseJob {
               .where((d) => d <= yesterday && (floor == null || d >= floor))
               .toList()
             ..sort();
+      final stored0 = {for (final r in existing) r.day: r};
       for (final day in due) {
         final cycle = schedule.cycleOn(day);
         final data = loaded[cycle.key] ??= await _load(cycle);
-        final setAside = (await data.setAside(_setAside))[currency];
-        final spendBefore = data.spendBefore(currency, day);
-        final limit = safeToSpend(
-          budget: budget,
-          spend: Money(currency, spendBefore),
-          setAside: setAside ?? Money.zero(currency),
-          cycle: cycle,
-          today: day,
-        );
+        // BR-STK-01: the limit is fixed at the start of the day. A day that
+        // already has a row keeps its stored limit; only spend is recomputed.
+        final stored = stored0[day.toIso()];
+        final Money? limit;
+        if (stored != null) {
+          limit = Money.fromStorage(stored.limitMinor, currency.code);
+        } else {
+          final setAside = (await data.setAside(_setAside))[currency];
+          limit = safeToSpend(
+            budget: budget,
+            spend: Money(currency, data.spendBefore(currency, day)),
+            setAside: setAside ?? Money.zero(currency),
+            cycle: cycle,
+            today: day,
+          );
+        }
         if (limit == null) continue;
         final spend = Money(currency, data.spendOn(currency, day));
         await _days.upsert(
