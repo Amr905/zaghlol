@@ -224,11 +224,18 @@ class AskAnswerTextBuilder {
   };
 
   /// A goal's amount in its own unit: money, or grams for a gold goal.
-  String _goalAmount(AskGoalFigure g, int units) => g.gold
-      ? l.commonUnitGrams(
-          hidden ? kAmountMask : digits.render(gramsText(units)),
-        )
-      : _money(Money(g.currency!, units));
+  String _goalAmount(AskGoalFigure g, int units) {
+    if (!g.gold) return _money(Money(g.currency!, units));
+    // Grams: the decimal mark follows the digits (٫ with Arabic-Indic).
+    final t = digits.render(gramsText(units));
+    return l.commonUnitGrams(
+      hidden
+          ? kAmountMask
+          : digits == DigitsMode.arabicIndic
+          ? t.replaceAll('.', '٫')
+          : t,
+    );
+  }
 
   String _goal(AskGoalFigure g) {
     if (g.target == null) {

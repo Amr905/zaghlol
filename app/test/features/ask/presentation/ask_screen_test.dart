@@ -28,6 +28,7 @@ class FakeEngine implements AskEngine {
   FakeEngine(this.onAsk);
   final Future<AskAnswer> Function(String? q, AskChip? chip) onAsk;
   final List<String> asked = [];
+  final List<String?> goalIds = [];
 
   @override
   Future<AskAnswer> ask(
@@ -45,7 +46,10 @@ class FakeEngine implements AskEngine {
     String? goalId,
     int roastSeed = 0,
     Set<RoastKind> recentRoasts = const {},
-  }) => onAsk(null, chip);
+  }) {
+    goalIds.add(goalId);
+    return onAsk(null, chip);
+  }
 
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
@@ -69,8 +73,14 @@ AskAnswer compare() => AskCompareAnswer(
   ],
 );
 
-List<Override> overrides(FakeEngine e) => [
+List<Override> overrides(
+  FakeEngine e, {
+  ({String id, String name})? goal,
+  bool forecastOn = true,
+}) => [
   askEngineProvider.overrideWith((ref) async => e),
+  askGoalChipProvider.overrideWith((ref) async => goal),
+  askForecastEnabledProvider.overrideWithValue(forecastOn),
   askCategoryNamesProvider.overrideWith((ref) async => {}),
   todayProvider.overrideWith(FixedToday.new),
 ];
@@ -82,6 +92,8 @@ Future<void> pump(
   bool dark = false,
   double scale = 1.0,
   HideAmountsHarness? hideAmounts,
+  ({String id, String name})? goal,
+  bool forecastOn = true,
 }) async {
   await initDateFormatting();
   tester.view.physicalSize = const Size(400, 800);
@@ -93,7 +105,7 @@ Future<void> pump(
       locale: locale,
       dark: dark,
       scale: scale,
-      overrides: overrides(e),
+      overrides: overrides(e, goal: goal, forecastOn: forecastOn),
       hideAmounts: hideAmounts,
     ),
   );
@@ -107,7 +119,7 @@ void main() {
   for (final locale in const [Locale('ar', 'EG'), Locale('en')]) {
     final lang = locale.languageCode;
 
-    testWidgets('empty: greeting + 3 chips, send disabled ($lang)', (
+    testWidgets('empty: greeting + 5 chips, send disabled ($lang)', (
       tester,
     ) async {
       await pump(
@@ -118,7 +130,7 @@ void main() {
       );
       final l = l10n(tester);
       expect(find.text(l.chatMainGreeting), findsOneWidget);
-      expect(find.byType(ActionChip), findsNWidgets(3));
+      expect(find.byType(ActionChip), findsNWidgets(5));
       final send = tester.widget<IconButton>(
         find.byKey(const ValueKey('ask-send')),
       );
@@ -126,6 +138,40 @@ void main() {
       expect(find.byKey(const ValueKey('zaghlol-avatar')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'T-398: goal chip names the goal; off features hide chips ($lang)',
+      (tester) async {
+        final e = FakeEngine(
+          (_, _) async => AskGoalLeftAnswer([
+            AskGoalFigure(
+              id: 'g1',
+              name: 'Umrah',
+              saved: 100,
+              target: 1000,
+              gold: false,
+              currency: Currency.of('EGP'),
+            ),
+          ]),
+        );
+        await pump(
+          tester,
+          e,
+          locale: locale,
+          goal: (id: 'g1', name: 'Umrah'),
+          forecastOn: false,
+        );
+        final l = l10n(tester);
+        // base 3 + fees + goal; the tightest-day chip is off with the forecast.
+        expect(find.byType(ActionChip), findsNWidgets(5));
+        expect(find.text(l.chatChipsTight), findsNothing);
+        await tester.ensureVisible(find.text(l.chatChipsGoal('Umrah')));
+        await tester.tap(find.text(l.chatChipsGoal('Umrah')));
+        await tester.pumpAndSettle();
+        expect(e.goalIds.single, 'g1');
+        expect(find.textContaining('Umrah'), findsWidgets);
+      },
+    );
 
     testWidgets('one figure per currency, never summed ($lang)', (
       tester,

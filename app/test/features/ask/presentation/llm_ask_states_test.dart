@@ -308,7 +308,7 @@ void main() {
         expect(find.text(l10n(t).chatClarifyNoCard('9876')), findsOneWidget);
       });
 
-      testWidgets('offline: bubble, caption, 3 chips', (t) async {
+      testWidgets('offline: bubble, caption, 5 chips', (t) async {
         await pumpLlm(
           t,
           (_, _) => _one(const AskLlmOffline()),
@@ -319,7 +319,7 @@ void main() {
         await ask(t);
         expect(find.text(l.chatLlmStatusOffline), findsOneWidget);
         expect(find.text(l.chatLlmStatusNotQueued), findsOneWidget);
-        expect(find.byType(ActionChip), findsNWidgets(3));
+        expect(find.byType(ActionChip), findsNWidgets(5));
       });
 
       testWidgets('timeout: text + Try again resends the same question', (
@@ -424,7 +424,7 @@ void main() {
         );
         await ask(t);
         expect(find.text(l10n(t).chatConsentDeclined), findsOneWidget);
-        expect(find.byType(ActionChip), findsNWidgets(3));
+        expect(find.byType(ActionChip), findsNWidgets(5));
       });
 
       testWidgets('exhausted Free: Gold hint; See Gold opens the paywall once, '
