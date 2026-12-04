@@ -7323,6 +7323,12 @@ abstract class AppLocalizations {
   /// **'بسمعك…'**
   String get voiceLoggerListening;
 
+  /// L · T-406: calm hint while the user pauses mid-sentence
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه بسمعك، خد وقتك'**
+  String get voiceLoggerPausing;
+
   /// B · stop button, the record icon doesn't mirror
   ///
   /// In ar, this message translates to:

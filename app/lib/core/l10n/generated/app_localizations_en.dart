@@ -5010,6 +5010,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceLoggerListening => 'Listening…';
 
   @override
+  String get voiceLoggerPausing => 'Still listening, take your time';
+
+  @override
   String get voiceLoggerDone => 'Done';
 
   @override

@@ -49,9 +49,30 @@ class VoiceLoggerScreen extends ConsumerStatefulWidget {
   ConsumerState<VoiceLoggerScreen> createState() => _VoiceLoggerState();
 }
 
-class _VoiceLoggerState extends ConsumerState<VoiceLoggerScreen> {
+class _VoiceLoggerState extends ConsumerState<VoiceLoggerScreen>
+    with WidgetsBindingObserver {
   bool _consentShown = false;
   bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// T-406: going to the background ends listening (no silent restarts).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      unawaited(ref.read(voiceControllerProvider.notifier).onAppPaused());
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -449,7 +470,8 @@ class _Listening extends ConsumerWidget {
           ),
           const SizedBox(height: ZSpacing.xs),
           Text(
-            l.voiceLoggerListening,
+            state.pausing ? l.voiceLoggerPausing : l.voiceLoggerListening,
+            key: const ValueKey('voice-listening-line'),
             textAlign: TextAlign.center,
             style: ZType.bodySmall.copyWith(color: c.primary),
           ),

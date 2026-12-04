@@ -3101,6 +3101,10 @@
   "@voiceLoggerListening": {
     "description": "L"
   },
+  "voiceLoggerPausing": "Still listening, take your time",
+  "@voiceLoggerPausing": {
+    "description": "L · T-406: calm hint while the user pauses mid-sentence"
+  },
   "voiceLoggerDone": "Done",
   "@voiceLoggerDone": {
     "description": "B · stop button, the record icon doesn't mirror"

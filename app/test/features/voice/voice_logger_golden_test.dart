@@ -11,7 +11,7 @@ const phrase = 'دفعت ١٥٠ جنيه خضار وفاكهة و ٤٥ جنيه 
 
 void main() {
   for (final v in goldenVariants) {
-    testWidgets('voice logger parsed golden ${v.name}', (tester) async {
+    voiceTest('voice logger parsed golden ${v.name}', (tester) async {
       final r = VoiceRig();
       await r.pump(tester, locale: v.locale, dark: v.dark);
       r.speech.say(phrase);
@@ -24,7 +24,7 @@ void main() {
       );
     });
 
-    testWidgets('voice logger listening golden ${v.name}', (tester) async {
+    voiceTest('voice logger listening golden ${v.name}', (tester) async {
       final r = VoiceRig();
       await r.pump(tester, locale: v.locale, dark: v.dark);
       await expectLater(

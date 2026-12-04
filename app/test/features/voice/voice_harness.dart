@@ -171,9 +171,6 @@ class VoiceRig {
   final TxnLookups lookups;
   int paywall = 0;
 
-  /// The monotonic time the quick-end check sees (T-275); tests advance it
-  /// before ending a session to make it a "real" listening window.
-  Duration elapsed = Duration.zero;
   int settings = 0;
 
   /// In-memory settings, so the remembered consent (T-214) can be checked.
@@ -183,7 +180,6 @@ class VoiceRig {
   List<Override> get overrides => [
     ...hide.overrides,
     speechPortProvider.overrideWithValue(speech),
-    voiceMonotonicProvider.overrideWithValue(() => elapsed),
     voiceInterpreterProvider.overrideWith((ref) async => TestInterpreter()),
     voiceUsageProvider.overrideWith((ref) async => usage),
     transactionEditorProvider.overrideWith((ref) async => editor),
@@ -211,7 +207,8 @@ class VoiceRig {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final container = ProviderContainer(overrides: overrides);
-    addTearDown(container.dispose);
+    _live.add(container);
+    addTearDown(() => _dispose(container));
     // T-099: the listening mascot loops while the mic is open; these tests
     // settle, so they run with reduce motion (still pose).
     container.read(reduceMotionProvider.notifier).set(true);
@@ -262,3 +259,19 @@ class _RigRepo {
       _h.writes.containsKey(k.name) ? _h.writes[k.name] as T : k.defaultValue;
   Future<void> set<T>(SettingKey<T> k, T v) async => _h.writes[k.name] = v;
 }
+
+final _live = <ProviderContainer>{};
+
+void _dispose(ProviderContainer c) {
+  if (_live.remove(c)) c.dispose();
+}
+
+/// A widget test that ends by disposing the screen, so the controller's
+/// listening timers (T-406) are cancelled before the pending-timer check.
+void voiceTest(String description, Future<void> Function(WidgetTester) body) =>
+    testWidgets(description, (t) async {
+      await body(t);
+      await t.pumpWidget(const SizedBox());
+      _live.toList().forEach(_dispose);
+      await t.pump();
+    });
