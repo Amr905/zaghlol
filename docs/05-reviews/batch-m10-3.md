@@ -25,8 +25,8 @@
 | `flutter analyze` (app) | clean |
 | `packages/zaghlol_domain` `dart test --exclude-tags golden,benchmark` | 698 passed |
 | `packages/zaghlol_parsing` `dart test --exclude-tags golden,benchmark` | 2325 passed |
-| `app` focused suites (list from the Lead) `--exclude-tags golden,benchmark` | RESULT_APP |
-| T-390 mutation: drop the `return` after the included-fee note in `_insertFee` | RESULT_MUT |
+| `app` focused suites (list from the Lead) `--exclude-tags golden,benchmark` | 3191 passed, 1 skipped (no failures; timing tests passed this run) |
+| T-390 mutation: drop the `return` after the included-fee note in `_insertFee` | 7 tests fail, including all three negative proofs (proofs go red; restored afterwards) |
 
 Goldens (`goals_golden_test.dart`) not run here (no baselines; app-regen generates them).
 
@@ -119,7 +119,7 @@ Refusing credit / BNPL links is not needed now (no link UI, harmless floor to 0)
 | # | Severity | File:line | Issue | Required change |
 |---|----------|-----------|-------|-----------------|
 | m-12 | minor | `app/lib/features/ingestion/application/ingest_raw_messages.dart:2183-2203` | `_reparseFees` rewrites the note of an included fee on every examined re-parse and reports `updated` even when the note was already identical. Cheap (re-parse only looks at rows with a stale registry stamp, once per registry version), but the count of "updated" rows is inflated, and once T-391 lets the user change a note's type, the next registry bump would overwrite it. | T-391: skip the upsert when a note exists (insert-if-absent), or when the user touched it. |
-| m-13 | minor | `retypeFeeRows`, `drift_ingest_store.dart:1145-1161` | Guard is `is_user_verified = 0`. Check that T-381's `TransactionsDao.setFeeType` sets `is_user_verified = 1`; otherwise a user's choice of `other` is overwritten at the next registry bump. | Verify in T-391 (owner of FR-FEE-04). |
+| m-13 | minor | `retypeFeeRows`, `drift_ingest_store.dart:1145-1161` | Guard is `is_user_verified = 0`. Check that T-381's `TransactionsDao.setFeeType` sets `is_user_verified = 1`; otherwise a user's choice of `other` is overwritten at the next registry bump. Checked: `TransactionsDao.setFeeType` (`transactions_dao.dart:94`) does **not** set `is_user_verified`, so a user-set type would be overwritten at the next registry bump. | T-391: the user retype path must set `is_user_verified = 1` (or the retype guard must read a separate "user-set" marker). |
 | m-14 | minor | design note FU-486 / registry | The new `_feeText` changes fee typing without a registry bump, so existing rows are retyped only at the next registry version. | Note in `implementation-status.md`; no code change needed. |
 | n-4 | nit | `drift_ingest_store.dart:1123-1133` | `parentTxnIdOfRaw` picks `ORDER BY id LIMIT 1` for messages with several non-fee rows (exchange legs). | Fine for the current templates; comment. |
 
