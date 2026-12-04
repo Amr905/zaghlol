@@ -18,6 +18,8 @@ import '../../../core/ui/z_button.dart';
 import '../../../core/ui/z_card.dart';
 import '../../insights/presentation/charts/chart_format.dart';
 import '../../mascot/presentation/zaghlol_avatar.dart';
+import '../../forecast/domain/gate.dart';
+import '../../forecast/presentation/forecast_screen.dart';
 import '../data/recurring_repository.dart';
 import 'bill_edit_screen.dart';
 import 'bills_providers.dart';
@@ -158,6 +160,17 @@ class _Body extends ConsumerWidget {
         ZSpacing.fabClearance,
       ),
       children: [
+        // T-389: S-26 entry point; hidden when the forecast is switched off.
+        if (ForecastGate.enabled)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: ZButton(
+              label: l.insightsForecastTitle,
+              icon: Icons.calendar_month_outlined,
+              variant: ZButtonVariant.text,
+              onPressed: () => openForecast(context),
+            ),
+          ),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
