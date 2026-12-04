@@ -13,8 +13,14 @@ and `cd packages/zaghlol_parsing && dart test --tags benchmark -j 1`.
 | PERF-04 charts | < 300 ms, 2 years of data | `chart_benchmark_test` (each chart query < 100 ms on 10k rows; T-188 adds the selectable ranges: last 6 months weekly, last 12 months monthly, 2-year custom) | profile-mode frame timing, 60 fps scroll |
 | PERF-05 voice | < 2 s after speech ends | `voice_parser_test` budget + hostile (parse portion only) | on-device speech_to_text latency, manual |
 | Search (FR-TXN-01) | p95 < 200 ms on 50k rows | `transactions_search_benchmark_test`, `core/db/fts_benchmark_test` | db-platform emulator jobs |
+| PLAN-AHEAD Home | first frame unchanged: strip, streak card and recap banner read their own cached providers after the first frame (plan-ahead.md section 6) | `plan_ahead_benchmark_test` "Home first frame with strip, streak card and banner" (< 1.5 s for the whole widget pump incl. harness; host 130-220 ms) | profile-mode frame timing on the reference device, Home with all three present |
+| PLAN-AHEAD forecast | build < 50 ms for 35 days; S-26 open < 300 ms at 50k rows | `forecast_benchmark_test` (repository, 50k rows, < 50 ms, T-388); `plan_ahead_benchmark_test` "forecast build, 35 days with 120 dues" (< 50 ms, host < 1 ms) and "forecast screen, 35 days, first frame" (< 1 s widget pump, host 95-140 ms) | open S-26 in profile mode on the reference device with a 50k-row database |
+| PLAN-AHEAD recap | one pass over the period, once per period | `plan_ahead_benchmark_test` "recap build, a full month of 3,000 rows" (< 1 s on an encrypted db, host 25-47 ms) | build on the reference device after a month rollover |
+| PLAN-AHEAD goals | goals list and the set-aside figure scale to 50 goals | `plan_ahead_benchmark_test` "goals, 50 goals": list first frame (< 1.5 s widget pump, host 180-480 ms) and `setAsideByCurrency` over 50 goals with entries (< 200 ms, host about 1 ms) | scroll S-47 with 50 goals in profile mode |
 | PERF-02 cold start | < 2 s to home | not host-measurable | Manual: `flutter run --profile --trace-startup` / `adb shell am start -W` on the reference device, median of 5 cold starts |
 | PERF-06 battery | < 1 %/day attributable | not host-measurable | Manual 24 h check: `adb shell dumpsys batterystats` attributed to the app, capture on, screen off |
+
+The PLAN-AHEAD gates (T-401) are the 6th fastest of 7 runs after a warm-up, and the widget-pump gates are wide (about 8x the host numbers) because they include the test harness and run on shared GitHub runners; they catch a regression of an order of magnitude, not a 10 % drift. The numbers above are from a dev box and indicative only.
 
 Budgets in the tests are deliberately a small multiple over measured host
 numbers (the dev-box numbers are printed); a regression of more than 10 % over a

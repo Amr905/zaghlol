@@ -17,8 +17,8 @@ const recapNoticeHour = 9;
 /// `AlertRequest.subjectId` of the recap notification.
 const recapNoticeSubject = 'recap';
 
-/// Where a tap goes (the recap list lives in Insights).
-const recapNoticeRoute = '/insights';
+/// Where a tap goes: the recap viewer of the cycle the recap is about.
+String recapNoticeRoute(String periodKey) => '/recap/$periodKey';
 
 /// Cancels the alarm of the cycle that starts on [periodKey] (the recap of
 /// that period was opened, or the cycle stopped qualifying). Never throws.
@@ -65,7 +65,7 @@ Future<bool> scheduleRecapNotice({
         body: body,
         redactedTitle: title,
         redactedBody: body,
-        payload: recapNoticeRoute,
+        payload: recapNoticeRoute(running.key),
       ),
       DateTime(day.year, day.month, day.day, recapNoticeHour),
     );
