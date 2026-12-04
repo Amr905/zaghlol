@@ -110,21 +110,29 @@ final recapMerchantNameProvider =
       return name == null || name.isEmpty ? row.canonical : name;
     }, name: 'recapMerchantNameProvider');
 
-/// Marks the recap of [entry] seen (first time only), drops its "recap ready"
-/// alarm and refreshes the lists. Never throws: a failure leaves it unseen.
-Future<void> markRecapSeen(WidgetRef ref, RecapEntry entry) async {
-  if (entry.seen) return;
-  try {
-    final db = await ref.read(appDatabaseProvider.future);
-    final at = ref.read(clockProvider)().toUtc().millisecondsSinceEpoch;
-    await RecapsDao(db).markSeen(entry.periodStart, entry.currency, at: at);
-    ref.invalidate(recapPeriodsProvider);
-    final notifications = await ref.read(notificationServiceProvider.future);
-    await cancelRecapNotice(
-      notifications: notifications,
-      periodKey: entry.periodStart,
-    );
-  } on Object {
-    // Stays unseen; the banner and the list show it again.
-  }
-}
+/// Marks a recap seen (first time only), drops its "recap ready" alarm and
+/// refreshes the lists. Never throws: a failure leaves it unseen. A provider
+/// so tests can replace it.
+final recapMarkSeenProvider = Provider<Future<void> Function(RecapEntry)>((
+  ref,
+) {
+  return (entry) async {
+    if (entry.seen) return;
+    try {
+      final db = await ref.read(appDatabaseProvider.future);
+      final at = ref.read(clockProvider)().toUtc().millisecondsSinceEpoch;
+      await RecapsDao(db).markSeen(entry.periodStart, entry.currency, at: at);
+      ref.invalidate(recapPeriodsProvider);
+      final notifications = await ref.read(notificationServiceProvider.future);
+      await cancelRecapNotice(
+        notifications: notifications,
+        periodKey: entry.periodStart,
+      );
+    } on Object {
+      // Stays unseen; the banner and the list show it again.
+    }
+  };
+}, name: 'recapMarkSeenProvider');
+
+Future<void> markRecapSeen(WidgetRef ref, RecapEntry entry) =>
+    ref.read(recapMarkSeenProvider)(entry);

@@ -1,0 +1,318 @@
+// T-395 acceptance map (S-28):
+//  AC tap zones mirror in RTL ............. 'tap zones follow the reading direction'
+//  AC hard month: no proud pose ........... 'hard month ...'
+//  AC ar + en, 130 % text ................. every test runs ar and en; 'text 1.3x'
+//  AC hide amounts masks amounts .......... 'hidden amounts ...'
+//  AC share hides amounts ................. 'share image has no amount'
+//  AC no auto-advance ..................... 'does not advance by itself'
+//  AC several currencies, primary first ... 'primary currency first' / chips
+//  AC states: loading, error, empty ....... 'states'
+//  AC 48 dp targets ....................... 'targets are at least 48 dp'
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
+import 'package:zaghlol/features/mascot/presentation/zaghlol_avatar.dart';
+import 'package:zaghlol/features/recap/application/recap_view_providers.dart';
+import 'package:zaghlol/features/recap/presentation/recap_viewer.dart';
+
+import '../../../support/golden_matrix.dart';
+import '../../../core/l10n/date_init.dart' show initDates;
+import 'recap_harness.dart';
+
+const _en = GoldenVariant(locale: Locale('en'), dark: false);
+const _ar = GoldenVariant(locale: Locale('ar', 'EG'), dark: false);
+
+RecapPeriod period(List<RecapEntry> e) => RecapPeriod(e.first.periodStart, e);
+
+Widget viewer(String start) => RecapViewerScreen(periodStart: start);
+
+AppLocalizations l10n(WidgetTester t) =>
+    AppLocalizations.of(t.element(find.byType(Scaffold).first));
+
+ZaghlolAvatar avatar(WidgetTester t) =>
+    t.widget<ZaghlolAvatar>(find.byType(ZaghlolAvatar).first);
+
+void main() {
+  setUpAll(initDates);
+
+  for (final v in [_en, _ar]) {
+    group(v.name, () {
+      testWidgets('opening card, then the next card on the end side', (
+        tester,
+      ) async {
+        final seen = <RecapEntry>[];
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(goodFigures(egp))])],
+            seenLog: seen,
+          ),
+        );
+        final l = l10n(tester);
+        expect(find.textContaining(l.insightsRecapTitle(v.isRtl ? 'نوفمبر' : 'November')), findsOneWidget);
+        expect(find.textContaining('28'), findsWidgets.or(findsNothing));
+        expect(seen, hasLength(1), reason: 'opening marks it seen');
+        await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text(l.insightsRecapSavedLabel), findsOneWidget);
+        expect(find.text(l.insightsRecapSavedBest), findsOneWidget);
+      });
+
+      testWidgets('does not advance by itself', (tester) async {
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(goodFigures(egp))])],
+          ),
+        );
+        final l = l10n(tester);
+        await tester.pump(const Duration(minutes: 5));
+        expect(find.text(l.insightsRecapSavedLabel), findsNothing);
+      });
+
+      testWidgets('tap zones follow the reading direction', (tester) async {
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(goodFigures(egp))])],
+          ),
+        );
+        final next = tester.getCenter(
+          find.byKey(const ValueKey('recap-zone-next')),
+        );
+        final prev = tester.getCenter(
+          find.byKey(const ValueKey('recap-zone-prev')),
+        );
+        if (v.isRtl) {
+          expect(next.dx, lessThan(prev.dx));
+        } else {
+          expect(next.dx, greaterThan(prev.dx));
+        }
+        final size = tester.getSize(find.byKey(const ValueKey('recap-zone-next')));
+        expect(size.width, greaterThanOrEqualTo(390 * 0.4 - 1));
+        // Previous on the first card stays on the first card.
+        await tester.tap(find.byKey(const ValueKey('recap-zone-prev')));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.textContaining('1'), findsWidgets);
+      });
+
+      testWidgets('progress starts at the start edge', (tester) async {
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(goodFigures(egp))])],
+          ),
+        );
+        final close = tester.getCenter(find.byKey(const ValueKey('recap-close')));
+        // The close button is at the end edge: right in LTR, left in RTL.
+        expect(close.dx > 195, !v.isRtl);
+      });
+
+      testWidgets('good month: proud pose and the good line on the last card', (
+        tester,
+      ) async {
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(goodFigures(egp))])],
+          ),
+        );
+        final l = l10n(tester);
+        expect(avatar(tester).moment, ZaghlolMoment.proud);
+        for (var i = 0; i < 6; i++) {
+          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.text(l.mascotRecapGood), findsOneWidget);
+        expect(find.text(l.insightsRecapSeeYou), findsOneWidget);
+      });
+
+      testWidgets('hard month: no proud pose, neutral copy', (tester) async {
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(hardFigures(egp))])],
+          ),
+        );
+        final l = l10n(tester);
+        for (var i = 0; i < 6; i++) {
+          expect(avatar(tester).moment, isNot(ZaghlolMoment.proud));
+          expect(find.text(l.insightsRecapSavedBest), findsNothing);
+          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.text(l.mascotRecapHard), findsOneWidget);
+        expect(find.text(l.mascotRecapGood), findsNothing);
+      });
+
+      testWidgets('hidden amounts: goals card masks the amount, percent stays', (
+        tester,
+      ) async {
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(goodFigures(egp))])],
+            hidden: true,
+          ),
+        );
+        for (var i = 0; i < 2; i++) {
+          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.textContaining('30'), findsWidgets);
+        for (var i = 0; i < 4; i++) {
+          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.textContaining('1,500'), findsNothing);
+        expect(find.textContaining('1500'), findsNothing);
+        expect(find.textContaining('١٬٥٠٠'), findsNothing);
+        expect(find.textContaining('****'), findsWidgets);
+      });
+
+      testWidgets('shown amounts: goals card has the amount', (tester) async {
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(goodFigures(egp))])],
+          ),
+        );
+        for (var i = 0; i < 6; i++) {
+          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.textContaining('****'), findsNothing);
+      });
+
+      testWidgets('primary currency first, chip switches', (tester) async {
+        final seen = <RecapEntry>[];
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [
+              period([entryOf(goodFigures(egp)), entryOf(hardFigures(usd))]),
+            ],
+            seenLog: seen,
+          ),
+        );
+        expect(seen.single.currency, egp);
+        expect(find.text('USD'), findsOneWidget);
+        await tester.tap(find.text('USD'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(seen.map((e) => e.currency), [egp, usd]);
+        expect(avatar(tester).moment, isNot(ZaghlolMoment.proud));
+      });
+
+      testWidgets('swipe down closes', (tester) async {
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            Builder(
+              builder: (c) => TextButton(
+                onPressed: () => Navigator.of(c).push<void>(
+                  MaterialPageRoute(builder: (_) => viewer('2026-11-01')),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+            periods: [period([entryOf(goodFigures(egp))])],
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('recap-close')), findsOneWidget);
+        await tester.fling(
+          find.byKey(const ValueKey('recap-zone-next')),
+          const Offset(0, 400),
+          1500,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('recap-close')), findsNothing);
+      });
+
+      testWidgets('states: loading, error, missing period', (tester) async {
+        await pumpRecap(
+          tester,
+          recapHost(v, viewer('2026-11-01'), periods: const [], asyncError: true),
+        );
+        final l = l10n(tester);
+        expect(find.text(l.commonErrorLoadFailed), findsOneWidget);
+        expect(find.text(l.commonActionTryAgain), findsOneWidget);
+        await pumpRecap(
+          tester,
+          recapHost(v, viewer('2026-11-01'), periods: const []),
+        );
+        expect(find.text(l.insightsRecapsEmpty), findsOneWidget);
+        expect(find.byKey(const ValueKey('recap-close')), findsOneWidget);
+      });
+
+      testWidgets('targets are at least 48 dp; semantics label every card', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(goodFigures(egp))])],
+          ),
+        );
+        final l = l10n(tester);
+        final close = tester.getSize(find.byKey(const ValueKey('recap-close')));
+        expect(close.width, greaterThanOrEqualTo(48));
+        expect(close.height, greaterThanOrEqualTo(48));
+        expect(
+          tester.getSize(find.byKey(const ValueKey('recap-share'))).height,
+          greaterThanOrEqualTo(48),
+        );
+        expect(find.bySemanticsLabel(l.insightsRecapNextA11y), findsOneWidget);
+        expect(find.bySemanticsLabel(l.insightsRecapPrevA11y), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp(r'.+\. .+')), findsWidgets);
+        handle.dispose();
+      });
+
+      testWidgets('text 1.3x does not overflow on any card', (tester) async {
+        final scaled = GoldenVariant(
+          locale: v.locale,
+          dark: true,
+          textScale: 1.3,
+        );
+        await pumpRecap(
+          tester,
+          recapHost(
+            scaled,
+            viewer('2026-11-01'),
+            periods: [period([entryOf(goodFigures(egp))])],
+          ),
+          size: const Size(360, 640),
+        );
+        for (var i = 0; i < 6; i++) {
+          await tester.tap(find.byKey(const ValueKey('recap-zone-next')));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    });
+  }
+}

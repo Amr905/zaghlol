@@ -17,7 +17,6 @@ import '../../../core/ui/z_button.dart';
 import '../../../core/ui/z_chip.dart';
 import '../../mascot/presentation/zaghlol_avatar.dart';
 import '../application/recap_view_providers.dart';
-import '../domain/recap_figures.dart';
 import 'recap_card_text.dart';
 import 'recap_share_sheet.dart';
 import 'recap_style.dart';
