@@ -63,6 +63,8 @@ class _ForecastScreenState extends ConsumerState<ForecastScreen> {
         cur.code,
     ];
     if (code != null && !codes.contains(code)) codes.insert(0, code);
+    // Kept loaded so the dialog opens on the current threshold.
+    if (code != null) ref.watch(forecastWarnBelowProvider(code));
     return Scaffold(
       backgroundColor: c.bg,
       appBar: AppBar(
@@ -180,8 +182,7 @@ class _ForecastScreenState extends ConsumerState<ForecastScreen> {
 
   Future<void> _askWarnBelow(String code) async {
     final cur = Currency.of(code);
-    final current = await ref.read(forecastWarnBelowProvider(code).future);
-    if (!mounted) return;
+    final current = ref.read(forecastWarnBelowProvider(code)).value ?? 0;
     final minor = await showDialog<int>(
       context: context,
       builder: (_) => _WarnDialog(

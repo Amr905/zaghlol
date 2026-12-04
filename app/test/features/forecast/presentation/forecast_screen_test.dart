@@ -253,6 +253,7 @@ void main() {
         await tester.tap(find.byTooltip(l.commonActionMore));
         await tester.pumpAndSettle();
         await tester.tap(find.text(l.insightsForecastWarnBelow));
+        await tester.pump(const Duration(milliseconds: 50));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'abc');
         await tester.tap(find.text(l.commonActionSave));
@@ -273,6 +274,7 @@ void main() {
         await tester.tap(find.byTooltip(l.commonActionMore));
         await tester.pumpAndSettle();
         await tester.tap(find.text(l.insightsForecastWarnBelow));
+        await tester.pump(const Duration(milliseconds: 50));
         await tester.pumpAndSettle();
         await tester.tap(find.text(l.commonActionSave));
         await tester.pumpAndSettle();
