@@ -379,7 +379,13 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.byType(ForecastScreen), findsOneWidget);
         expect(
-          find.textContaining('Synthetic internet', skipOffstage: false),
+          find.descendant(
+            of: find.byType(ForecastScreen),
+            matching: find.textContaining(
+              'Synthetic internet',
+              skipOffstage: false,
+            ),
+          ),
           findsWidgets,
           reason: 'S-26 lists the due the strip showed',
         );
