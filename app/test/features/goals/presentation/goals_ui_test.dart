@@ -513,6 +513,21 @@ void main() {
         expect(repo.calls, ['createGold:Pound:21:8000']);
       });
 
+      testWidgets('m-2: editing a gold goal saves a changed grams plan', (
+        tester,
+      ) async {
+        final repo = await open(tester, goal: sampleGoals()[2], gold: true);
+        await tester.enterText(
+          find.byKey(const Key('goal-form-planned')),
+          '0.5',
+        );
+        await tester.pump();
+        await tester.ensureVisible(save(tester));
+        await tester.tap(save(tester));
+        await _settle(tester);
+        expect(repo.calls, contains('goldAmounts:g3:8000:500'));
+      });
+
       testWidgets('edit mode offers archive and delete; delete confirms', (
         tester,
       ) async {

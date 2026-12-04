@@ -161,6 +161,13 @@ class FakeGoalsRepo implements GoalsRepository {
   }) => _rec('amounts:$id:${target?.minor}:${planned.minor}');
 
   @override
+  Future<void> setGoldAmounts(
+    String id, {
+    int? targetMilligrams,
+    required int plannedMilligrams,
+  }) => _rec('goldAmounts:$id:$targetMilligrams:$plannedMilligrams');
+
+  @override
   Future<void> archive(String id) => _rec('archive:$id');
 
   @override
