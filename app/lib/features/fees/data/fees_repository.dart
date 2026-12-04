@@ -115,9 +115,7 @@ class FeesRepository {
               readsFrom: {_db.transactions, _db.feeNotes},
             )
             .get();
-        return [
-          for (final r in rows) ?Currency.tryOf(r.read<String>('c')),
-        ];
+        return [for (final r in rows) ?Currency.tryOf(r.read<String>('c'))];
       });
 
   /// Any live fee of [currency] ever (the Overview card stays hidden until
