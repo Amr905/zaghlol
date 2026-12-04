@@ -302,6 +302,48 @@ void main() {
         expect(find.byKey(const Key('goal-entry-amount')), findsNothing);
       });
 
+      testWidgets('m-6: Free user cannot delete a gold goal entry', (
+        tester,
+      ) async {
+        final gold = sampleGoals()[2];
+        final items = [
+          GoalHistoryItem(
+            id: 'e1',
+            kind: GoalEntryKind.manual,
+            minor: 5000,
+            date: CivilDate(2026, 11, 25),
+          ),
+        ];
+        await pumpGoals(
+          tester,
+          GoalDetailScreen(goalId: gold.id),
+          locale: locale,
+          overrides: _detail(gold, history: items),
+        );
+        expect(find.byType(Dismissible), findsNothing);
+      });
+
+      testWidgets('m-6: Gold user can still delete it', (tester) async {
+        final gold = sampleGoals()[2];
+        final items = [
+          GoalHistoryItem(
+            id: 'e1',
+            kind: GoalEntryKind.manual,
+            minor: 5000,
+            date: CivilDate(2026, 11, 25),
+          ),
+        ];
+        await pumpGoals(
+          tester,
+          GoalDetailScreen(goalId: gold.id),
+          locale: locale,
+          gold: true,
+          overrides: _detail(gold, history: items),
+        );
+        await tester.pump();
+        expect(find.byType(Dismissible), findsOneWidget);
+      });
+
       testWidgets('hidden amounts mask the figures', (tester) async {
         await pumpGoals(
           tester,
