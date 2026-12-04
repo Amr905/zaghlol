@@ -15540,6 +15540,12 @@ abstract class AppLocalizations {
   /// **'الهدف بالجرام، مش بالجنيه'**
   String get moneyGoalsGoldNote;
 
+  /// S · a goal linked to a hidden account (D-101)
+  ///
+  /// In ar, this message translates to:
+  /// **'مش محسوب: الحساب المربوط مخفي'**
+  String get moneyGoalNotCounted;
+
   /// S · shown while any goal sets money aside (FR-GOAL-05)
   ///
   /// In ar, this message translates to:

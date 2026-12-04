@@ -51,6 +51,19 @@ List<Override> _detail(
 
 void main() {
   group('goal view rules', () {
+    test('m-1: saved comes from the repository state when given', () {
+      final v = buildGoalView(
+        row: row('a', 'A', target: 1000000, linked: 'acc'),
+        entries: [deposit(100)],
+        schedule: schedule,
+        today: today,
+        savedOverride: 250000,
+      );
+      expect(v.saved, 250000);
+      expect(v.percent, 25);
+      expect(v.counted, isTrue);
+    });
+
     test('status: on track, behind, reached, date passed', () {
       final onTrack = view(
         row('a', 'A', target: 1000000, date: '2027-06-25', planned: 100000),
@@ -88,6 +101,26 @@ void main() {
     final tag = locale.languageCode;
 
     group('S-47 list ($tag)', () {
+      testWidgets('m-1: a goal on a hidden account says not counted', (
+        tester,
+      ) async {
+        final g = buildGoalView(
+          row: row('a', 'Linked', target: 1000000, linked: 'acc'),
+          entries: const [],
+          schedule: schedule,
+          today: today,
+          savedOverride: 0,
+          counted: false,
+        );
+        await pumpGoals(
+          tester,
+          const GoalsScreen(),
+          locale: locale,
+          overrides: _lists([g]),
+        );
+        expect(find.text(_l(tester).moneyGoalNotCounted), findsOneWidget);
+      });
+
       testWidgets('shows every goal with status chips and the footer', (
         tester,
       ) async {

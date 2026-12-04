@@ -44,6 +44,7 @@ final class GoalView {
     required this.monthsLeft,
     required this.needed,
     required this.catchUp,
+    this.counted = true,
   });
 
   final GoalRow row;
@@ -61,6 +62,9 @@ final class GoalView {
   /// How much more per cycle than planned (or than the recent average) the
   /// goal needs to make its date; set only when behind.
   final int? catchUp;
+
+  /// False for a goal linked to a hidden account (D-101): it saves 0 and says so.
+  final bool counted;
 
   String get id => row.id;
   bool get isGold => row.unit == GoalUnit.gold;
@@ -94,8 +98,10 @@ GoalView buildGoalView({
   required List<GoalEntry> entries,
   required PaydaySchedule schedule,
   required CivilDate today,
+  int? savedOverride,
+  bool counted = true,
 }) {
-  final saved = savedAmount(entries);
+  final saved = savedOverride ?? savedAmount(entries);
   final target = row.targetMinor;
   final date = row.targetDate == null
       ? null
@@ -147,6 +153,7 @@ GoalView buildGoalView({
     monthsLeft: months,
     needed: needed,
     catchUp: catchUp,
+    counted: counted,
   );
 }
 

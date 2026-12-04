@@ -3360,6 +3360,7 @@ Money sheets are calm: no jokes, no emoji (§0.8 gate 1). Zaghlol only records p
 | `money_goals_statusReached` | اتقفل | Reached | C |
 | `money_goals_statusDatePassed` | الميعاد عدّى | Date passed | C · neutral chip (EC-76) |
 | `money_goals_goldNote` | الهدف بالجرام، مش بالجنيه | This goal is in grams, not pounds | S · gold-gram goals |
+| `money_goal_notCounted` | مش محسوب: الحساب المربوط مخفي | Not counted: the linked account is hidden | S · a goal linked to a hidden account (D-101) |
 | `money_goals_footer` | اللي بتحوّشه بيتخصم من «مسموحلك تصرف النهارده» قبل ما تشوفه. | What you save is taken out of "safe to spend today" before you see it. | S · shown while any goal sets money aside (FR-GOAL-05) |
 | `money_goals_emptyTitle` | بتحوّش لإيه؟ | What are you saving for? | T · C-28 empty state |
 | `money_goals_emptyBody` | اعمل هدف وزغلول يحسبلك تحط كام كل قبض. | Create a goal and Zaghlol works out how much to put aside each payday. | S |
