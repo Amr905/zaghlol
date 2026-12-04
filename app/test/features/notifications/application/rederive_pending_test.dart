@@ -14,6 +14,8 @@ import 'package:zaghlol/core/db/daos/transactions_dao.dart';
 import 'package:zaghlol/core/settings/settings_keys.dart';
 import 'package:zaghlol/core/settings/settings_providers.dart';
 import 'package:zaghlol/core/settings/settings_repository.dart';
+import 'package:zaghlol/features/forecast/data/forecast_providers.dart'
+    show tightDayResumeProvider;
 import 'package:zaghlol/features/notifications/application/housekeeping_providers.dart';
 import 'package:zaghlol/features/notifications/application/notification_providers.dart';
 import 'package:zaghlol/features/notifications/domain/notification_types.dart';
@@ -66,6 +68,7 @@ void main() {
           (ref) async => SettingsRepository(SettingsDao(db)),
         ),
         notificationGatewayProvider.overrideWithValue(gw),
+        tightDayResumeProvider.overrideWithValue(() async {}),
         clockProvider.overrideWithValue(() => now.toUtc()),
       ],
     );
@@ -195,6 +198,7 @@ void main() {
         notificationGatewayProvider.overrideWithValue(gw),
         clockProvider.overrideWithValue(() => now.toUtc()),
         alertsResumeProvider.overrideWithValue(() async => resumes++),
+        tightDayResumeProvider.overrideWithValue(() async {}),
       ],
     );
     addTearDown(c.dispose);

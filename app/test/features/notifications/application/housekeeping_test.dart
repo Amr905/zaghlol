@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/features/capture/application/capture_providers.dart';
+import 'package:zaghlol/features/forecast/data/forecast_providers.dart'
+    show tightDayResumeProvider;
 import 'package:zaghlol/features/notifications/application/housekeeping.dart';
 import 'package:zaghlol/features/notifications/application/housekeeping_providers.dart';
 import 'package:zaghlol/features/notifications/application/notification_providers.dart';
@@ -200,6 +202,7 @@ void main() {
       final c = ProviderContainer(
         overrides: [
           alertsResumeProvider.overrideWithValue(() async {}),
+          tightDayResumeProvider.overrideWithValue(() async {}),
           housekeepingProvider.overrideWithValue(h),
         ],
       );

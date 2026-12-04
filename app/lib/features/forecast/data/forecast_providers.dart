@@ -112,10 +112,11 @@ final tightDayResumeProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     try {
       if (!ForecastGate.enabled) return;
+      // A stuck read must not hold back the other resume jobs.
       final primary = await ref.read(primaryCurrencyProvider.future);
-      final outcome = await ref.refresh(
-        forecastProvider(ForecastKey(primary.code)).future,
-      );
+      final outcome = await ref
+          .refresh(forecastProvider(ForecastKey(primary.code)).future)
+          .timeout(const Duration(seconds: 20));
       final l = notificationL10n(ref);
       await scheduleTightDayNotice(
         notifications: await ref.read(notificationServiceProvider.future),
