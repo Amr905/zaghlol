@@ -610,6 +610,17 @@ abstract final class Settings {
     byDefault: true,
   );
 
+  /// T-394: the start (`YYYY-MM-DD`) of the last payday cycle the recap
+  /// builder handled, built or not. Empty: none yet. Stops the builder from
+  /// working again at every start.
+  static final recapBuiltThrough = SettingKey.custom<String>(
+    'recap.built_through',
+    byDefault: '',
+    decode: (s) =>
+        s.isEmpty || RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(s) ? s : null,
+    encode: (v) => v,
+  );
+
   /// D-103: warn when the forecast's lowest point in [currency] drops below
   /// this many minor units (default 0). Key `forecast.warn_below.<code>`
   /// with the code in lower case (setting keys are `[a-z0-9_.]`).

@@ -87,6 +87,14 @@ class FeeNotesDao {
     return {for (final r in rows) r.read<String>('k'): r.read<int>('s')};
   }
 
+  /// T-391 (FR-FEE-04): the user retypes the note of [txnId]. Returns the
+  /// rows changed (0 when there is no note).
+  Future<int> setType(String txnId, String feeType) => guardWrite(
+    () => (_db.update(_db.feeNotes)..where((f) => f.txnId.equals(txnId))).write(
+      FeeNotesCompanion(feeType: Value(feeType)),
+    ),
+  );
+
   /// Deletes the note of [txnId]. Returns the rows deleted.
   Future<int> delete(String txnId) => guardWrite(
     () => (_db.delete(_db.feeNotes)..where((f) => f.txnId.equals(txnId))).go(),

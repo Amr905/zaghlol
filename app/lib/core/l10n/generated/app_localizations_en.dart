@@ -10944,6 +10944,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionsDetailFeeUnmark => 'Not a fee';
 
   @override
+  String get transactionsDetailFeeTypePick => 'Choose the fee type';
+
+  @override
+  String get transactionsDetailFeeChangeType => 'Change fee type';
+
+  @override
+  String get transactionsDetailFeeMarked => 'Marked as a fee.';
+
+  @override
+  String get transactionsDetailFeeUnmarked => 'No longer counted as a fee.';
+
+  @override
+  String insightsFeesRowA11y(String type, String count, String amount) {
+    return '$type, $count, $amount';
+  }
+
+  @override
+  String insightsFeesCardA11y(String amount) {
+    return 'Fees radar, $amount';
+  }
+
+  @override
   String mascotFeesAtm(int count, String amount, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11239,4 +11261,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transactionsDetailGoalFailed =>
       'We could not put it in the goal and nothing changed.';
+
+  @override
+  String get insightsForecastWhatCounted => 'What is counted?';
+
+  @override
+  String get insightsForecastCountedStart =>
+      'Where it starts: your known balances, or what is left in this month\'s budget.';
+
+  @override
+  String get insightsForecastCountedDues =>
+      'Bills, subscriptions and instalments due before the month ends, and card payments.';
+
+  @override
+  String get insightsForecastCountedIncome =>
+      'Your expected salary and certificate payouts.';
+
+  @override
+  String get insightsForecastCountedEveryday =>
+      'Everyday spending: your average of the last 3 months, or this month\'s pace until there is enough history.';
+
+  @override
+  String get insightsForecastCountedSetAside =>
+      'Money you set aside for goals comes off on the first day.';
+
+  @override
+  String get insightsForecastCountedHero =>
+      'The month projection on Overview is the total spend. Here you see the money left each day, so the two can differ a little.';
+
+  @override
+  String get insightsForecastWarnBelow => 'Warn me below';
+
+  @override
+  String insightsForecastWarnBelowField(String currency) {
+    return 'Amount ($currency)';
+  }
+
+  @override
+  String get insightsForecastWarnBelowInvalid => 'Enter 0 or a larger amount.';
+
+  @override
+  String insightsForecastOverdue(String date) {
+    return 'Overdue since $date';
+  }
+
+  @override
+  String get insightsForecastOverdueHint =>
+      'Still owed? Open it to mark it paid or stop it.';
+
+  @override
+  String get insightsForecastSalary => 'Salary';
+
+  @override
+  String get insightsForecastPayout => 'Certificate payout';
+
+  @override
+  String get insightsForecastEveryday => 'Everyday spending';
+
+  @override
+  String get insightsForecastEverydayPace => 'This month\'s pace';
+
+  @override
+  String get insightsForecastEmptyNoStart =>
+      'I need a card balance or a budget to start from before I can show the days ahead.';
+
+  @override
+  String get insightsForecastEmptyNothing =>
+      'Nothing is coming up before the month ends.';
+
+  @override
+  String get insightsForecastLinkRow => 'See your money day by day';
 }

@@ -26,6 +26,8 @@ import '../../salary/presentation/expected_salary_row.dart';
 import 'cards/home_cards_view.dart';
 import 'currency_cards.dart';
 import 'home_format.dart';
+import 'home_plan_cards.dart';
+import '../application/home_plan_providers.dart';
 import 'home_widgets.dart';
 
 /// True when the user has set a payday (A-43: none means calendar month).
@@ -213,6 +215,15 @@ class _HomeBody extends ConsumerWidget {
     // T-278 (D-86): the primary currency is the only hero page; the other
     // currencies are small cards under it.
     final hero = m.hero;
+    // T-393: read after the first frame; false until it loads.
+    final afterGoals = ref.watch(homeAfterGoalsProvider).value ?? false;
+    // Status cards describe the whole month: not in the empty state, during
+    // the first scan, under a card filter, or without a budget (A-75).
+    final showStatus =
+        !isEmpty &&
+        !m.scanInProgress &&
+        m.cardFilter.isEmpty &&
+        hero?.safeToSpend != null;
     final accounts = <String, Account>{
       for (final acc
           in ref.watch(homeAccountsProvider).value ?? const <Account>[])
@@ -235,6 +246,7 @@ class _HomeBody extends ConsumerWidget {
               model: m,
               format: format,
               paydaySet: paydaySet,
+              afterGoals: afterGoals,
               actions: a,
             ),
           HomeCurrencyCards(cards: m.currencyCards, format: format),
@@ -270,6 +282,10 @@ class _HomeBody extends ConsumerWidget {
               format: format,
               onTap: a.openReview,
             ),
+          ],
+          if (showStatus) ...[
+            HomeNextDueStrip(format: format),
+            HomeStreakCard(format: format),
           ],
           const SizedBox(height: ZSpacing.lg),
           if (isEmpty)
@@ -333,6 +349,7 @@ class _Page extends StatelessWidget {
     required this.model,
     required this.format,
     required this.paydaySet,
+    required this.afterGoals,
     required this.actions,
   });
 
@@ -340,6 +357,7 @@ class _Page extends StatelessWidget {
   final HomeModel model;
   final HomeFormat format;
   final bool paydaySet;
+  final bool afterGoals;
   final HomeActions actions;
 
   @override
@@ -354,6 +372,7 @@ class _Page extends StatelessWidget {
           model: model,
           format: format,
           paydaySet: paydaySet,
+          afterGoals: afterGoals,
           onTap: actions.openBudget,
           onSetBudget: actions.openSetBudget,
           onSpentTap: actions.openSpentTransactions,

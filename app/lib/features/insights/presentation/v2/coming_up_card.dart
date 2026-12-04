@@ -9,6 +9,8 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/z_tokens.dart';
 import '../../../../core/ui/amount_semantics.dart';
 import '../../../budget/application/budget_providers.dart' show todayProvider;
+import '../../../forecast/domain/gate.dart';
+import '../../../forecast/presentation/forecast_screen.dart';
 import '../../domain/overview_models.dart';
 import '../charts/chart_format.dart';
 import 'overview_providers.dart';
@@ -32,6 +34,8 @@ class ComingUpCard extends ConsumerWidget {
       child: Column(
         children: [
           for (final d in next) _Row(due: d, days: d.date.difference(today)),
+          // T-389: S-26 entry point; hidden when the forecast is switched off.
+          if (ForecastGate.enabled) _ForecastLink(code: code),
         ],
       ),
     );
@@ -87,6 +91,45 @@ class _Row extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// T-389: the link row at the foot of the card (UX §11.2).
+class _ForecastLink extends StatelessWidget {
+  const _ForecastLink({required this.code});
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = ZColors.of(context);
+    return Semantics(
+      button: true,
+      label: '${l.insightsForecastTitle}: ${l.insightsForecastLinkRow}',
+      excludeSemantics: true,
+      child: InkWell(
+        key: const ValueKey('forecast-link'),
+        onTap: () => openForecast(context, code: code),
+        borderRadius: BorderRadius.circular(ZRadius.sm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: ZSpacing.minTarget),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.insightsForecastTitle,
+                  style: ZType.label.copyWith(
+                    color: c.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, color: c.primary),
+            ],
+          ),
         ),
       ),
     );

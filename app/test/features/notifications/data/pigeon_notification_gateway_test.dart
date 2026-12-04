@@ -79,6 +79,7 @@ void main() {
         NotificationType.subscriptionRenewal: 'zaghlol_alert_renewal',
         NotificationType.backupFailure: 'zaghlol_alert_backup_failure',
         NotificationType.weeklySummary: 'zaghlol_alert_weekly',
+        NotificationType.monthlyRecap: 'zaghlol_alert_recap',
       },
     );
   });

@@ -3474,6 +3474,25 @@ Every figure is an estimate and carries `≈` (FR-FCST-06). The line "N days to 
 | `insights_forecast_barA11y` | {date}: ≈ {amount} | {date}: ≈ {amount} | A · one per bar; hidden amounts read `common_*` hidden text |
 | `insights_forecast_barLowA11y` | {date}: ≈ {amount}، أضيق يوم | {date}: ≈ {amount}, the tightest day | A · the low bar |
 | `mascot_forecast_low` | يوم {date} عليه {item} و{item2} مع بعض. خليك خفيف يومين قبلها. | {date} has {item} and {item2} together. Go easy for two days before. | M · Rive `shocked` with calm copy · FR-FCST-03; one warning per month per low day; no emoji |
+| `insights_forecast_whatCounted` | إيه اللي بيتحسب؟ | What is counted? | B · overflow, opens the sheet |
+| `insights_forecast_countedStart` | نقطة البداية: رصيدك المعروف، أو اللي فاضل في ميزانية الشهر. | Where it starts: your known balances, or what is left in this month's budget. | S · sheet |
+| `insights_forecast_countedDues` | الفواتير والاشتراكات والأقساط اللي معاد دفعها قبل آخر الشهر، وأقساط الكروت. | Bills, subscriptions and instalments due before the month ends, and card payments. | S · sheet |
+| `insights_forecast_countedIncome` | مرتبك المتوقع وعوائد الشهادات. | Your expected salary and certificate payouts. | S · sheet |
+| `insights_forecast_countedEveryday` | مصروفك اليومي: متوسط آخر ٣ شهور، أو سرعة الشهر ده لحد ما الحسبة تتجمع. | Everyday spending: your average of the last 3 months, or this month's pace until there is enough history. | S · sheet |
+| `insights_forecast_countedSetAside` | اللي بتحطه على جنب للأهداف بيتخصم من أول يوم. | Money you set aside for goals comes off on the first day. | S · sheet |
+| `insights_forecast_countedHero` | توقع الصرف في نظرة عامة هو إجمالي الصرف. هنا فلوسك اللي فاضلة كل يوم، فالرقمين ممكن يختلفوا شوية. | The month projection on Overview is the total spend. Here you see the money left each day, so the two can differ a little. | S · sheet · UX §11.2 'two estimates' |
+| `insights_forecast_warnBelow` | نبهني لو نزلت عن | Warn me below | B · overflow, dialog title |
+| `insights_forecast_warnBelowField` | المبلغ ({currency}) | Amount ({currency}) | L · dialog field |
+| `insights_forecast_warnBelowInvalid` | اكتب صفر أو رقم أكبر. | Enter 0 or a larger amount. | S · validation |
+| `insights_forecast_overdue` | متأخر من {date} | Overdue since {date} | S · FU-510, warning colour plus words |
+| `insights_forecast_overdueHint` | لسه عليك؟ افتحه وعلّمه مدفوع أو وقّفه. | Still owed? Open it to mark it paid or stop it. | S · FU-510 |
+| `insights_forecast_salary` | المرتب | Salary | L · income row |
+| `insights_forecast_payout` | عائد شهادة | Certificate payout | L · income row |
+| `insights_forecast_everyday` | المصروف اليومي | Everyday spending | L · row |
+| `insights_forecast_everydayPace` | سرعة الشهر ده | This month's pace | L · row detail |
+| `insights_forecast_emptyNoStart` | محتاج رصيد كارت أو ميزانية الأول عشان أحسب الأيام الجاية. | I need a card balance or a budget to start from before I can show the days ahead. | S · empty (no start) |
+| `insights_forecast_emptyNothing` | مفيش حاجة جاية لآخر الشهر. | Nothing is coming up before the month ends. | S · empty (nothing coming) |
+| `insights_forecast_linkRow` | شوف فلوسك يوم بيوم | See your money day by day | L · Overview Coming up card, semantics |
 
 ## 5.4 S-27 Fees radar — `insights_fees_*`, S-12 `transactions_detail_fee*`, `mascot_fees_*`
 Only fees stated in a message or marked by the user are counted (FR-FEE-05). The tip never names a bank or provider (FR-FEE-03). States: populated · empty · amounts hidden · offline (works). Fee types are Copy placeholders (`feeType`).
@@ -3501,6 +3520,12 @@ Only fees stated in a message or marked by the user are counted (FR-FEE-05). The
 | `transactions_detail_feeSeparate` | اتخصمت لوحدها | Charged separately | L · BR-FEE-02 |
 | `transactions_detail_feeMark` | دي رسوم | Mark as a fee | L · text button (FR-FEE-04) |
 | `transactions_detail_feeUnmark` | مش رسوم | Not a fee | L · text button |
+| `transactions_detail_feeTypePick` | اختار نوع الرسوم | Choose the fee type | L · sheet title (FR-FEE-04) |
+| `transactions_detail_feeChangeType` | غيّر نوع الرسوم | Change fee type | L · text button (FR-FEE-04) |
+| `transactions_detail_feeMarked` | علّمناها رسوم. | Marked as a fee. | S · snackbar after Mark as a fee |
+| `transactions_detail_feeUnmarked` | مبقتش بتتحسب رسوم. | No longer counted as a fee. | S · snackbar after Not a fee |
+| `insights_fees_rowA11y` | {type}، {count}، {amount} | {type}, {count}, {amount} | A · screen reader, one fee type row |
+| `insights_fees_cardA11y` | رادار الرسوم، {amount} | Fees radar, {amount} | A · screen reader, the Overview card |
 | `mascot_fees_atm` | `{count, plural, =1{سحبة واحدة من ماكينة بنك تاني كلّفتك {amount}. اسحب من ماكينة بنكك وتوفّرها.} =2{سحبتين من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} few{{n} سحبات من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} many{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} other{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.}}` | `{count, plural, =1{1 withdrawal from another bank's machine cost you {amount}. Use your own bank's machine and keep it.} other{{n} withdrawals from another bank's machine cost you {amount}. Use your own bank's machine and keep it.}}` | M · count:int, n, amount · Rive `detective` · FR-FEE-03; no emoji |
 | `mascot_fees_fx` | مشترياتك بره كلّفتك {amount} فرق عملة الشهر ده. | Your purchases abroad cost you {amount} in currency fees this month. | M · amount · Rive `detective` · FR-FEE-03 |
 

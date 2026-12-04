@@ -14,16 +14,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/app_database_providers.dart';
 import '../../../core/db/daos/transfers_dao.dart';
 import '../../categorization/data/drift_ai_suggestion_states.dart';
+import '../../goals/data/goals_providers.dart';
 import '../../transactions/data/transactions_providers.dart';
 import '../application/export.dart';
+import '../data/goals_export_source.dart';
 
 /// The system save dialog (SAF on Android, document picker on iOS). A user
 /// who backs out leaves nothing written and the write reports false.
-final class SystemExportDestination implements ExportDestination {
+final class SystemExportDestination implements ConfirmingExportDestination {
   SystemExportDestination();
 
-  /// False when the user backed out of the dialog.
+  /// False when the user backed out of the first dialog (the service then
+  /// offers no further file, so nothing was written).
   bool saved = false;
+
+  @override
+  bool lastSaved = false;
 
   @override
   Future<void> write(String suggestedName, Uint8List bytes) async {
@@ -31,7 +37,8 @@ final class SystemExportDestination implements ExportDestination {
       fileName: suggestedName,
       bytes: bytes,
     );
-    saved = uri != null;
+    lastSaved = uri != null;
+    saved = saved || lastSaved;
   }
 }
 
@@ -39,10 +46,15 @@ final exportServiceProvider = FutureProvider<ExportService>((ref) async {
   final repo = await ref.watch(transactionRepositoryProvider.future);
   final db = await ref.watch(appDatabaseProvider.future);
   final pairs = TransferPairsDao(db);
+  // T-399: the goal sheets, while goals are switched on (ADR-028).
+  final goals = ref.watch(goalsEnabledProvider)
+      ? await ref.watch(goalsRepositoryProvider.future)
+      : null;
   return ExportService(
     repo,
     aiStates: DriftAiSuggestionStates(db),
     pairKinds: pairs.kindsByIds,
+    goals: goals == null ? null : () => loadGoalsExport(goals),
   );
 }, name: 'exportServiceProvider');
 

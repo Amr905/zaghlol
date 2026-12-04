@@ -15222,6 +15222,46 @@
   "@transactionsDetailFeeUnmark": {
     "description": "L · text button"
   },
+  "transactionsDetailFeeTypePick": "اختار نوع الرسوم",
+  "@transactionsDetailFeeTypePick": {
+    "description": "L · sheet title (FR-FEE-04)"
+  },
+  "transactionsDetailFeeChangeType": "غيّر نوع الرسوم",
+  "@transactionsDetailFeeChangeType": {
+    "description": "L · text button (FR-FEE-04)"
+  },
+  "transactionsDetailFeeMarked": "علّمناها رسوم.",
+  "@transactionsDetailFeeMarked": {
+    "description": "S · snackbar after Mark as a fee"
+  },
+  "transactionsDetailFeeUnmarked": "مبقتش بتتحسب رسوم.",
+  "@transactionsDetailFeeUnmarked": {
+    "description": "S · snackbar after Not a fee"
+  },
+  "insightsFeesRowA11y": "{type}، {count}، {amount}",
+  "@insightsFeesRowA11y": {
+    "description": "A · screen reader, one fee type row",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsFeesCardA11y": "رادار الرسوم، {amount}",
+  "@insightsFeesCardA11y": {
+    "description": "A · screen reader, the Overview card",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "mascotFeesAtm": "{count, plural, =1{سحبة واحدة من ماكينة بنك تاني كلّفتك {amount}. اسحب من ماكينة بنكك وتوفّرها.} =2{سحبتين من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} few{{n} سحبات من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} many{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.} other{{n} سحبة من ماكينة بنك تاني كلّفوك {amount}. اسحب من ماكينة بنكك وتوفّرهم.}}",
   "@mascotFeesAtm": {
     "description": "M · count:int, n, amount · Rive detective · FR-FEE-03; no emoji",
@@ -15647,5 +15687,91 @@
   "transactionsDetailGoalFailed": "مقدرناش نحطها في الهدف ومفيش حاجة اتغيرت.",
   "@transactionsDetailGoalFailed": {
     "description": "S · calm"
+  },
+  "insightsForecastWhatCounted": "إيه اللي بيتحسب؟",
+  "@insightsForecastWhatCounted": {
+    "description": "B · opens the sheet"
+  },
+  "insightsForecastCountedStart": "نقطة البداية: رصيدك المعروف، أو اللي فاضل في ميزانية الشهر.",
+  "@insightsForecastCountedStart": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedDues": "الفواتير والاشتراكات والأقساط اللي معاد دفعها قبل آخر الشهر، وأقساط الكروت.",
+  "@insightsForecastCountedDues": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedIncome": "مرتبك المتوقع وعوائد الشهادات.",
+  "@insightsForecastCountedIncome": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedEveryday": "مصروفك اليومي: متوسط آخر ٣ شهور، أو سرعة الشهر ده لحد ما الحسبة تتجمع.",
+  "@insightsForecastCountedEveryday": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedSetAside": "اللي بتحطه على جنب للأهداف بيتخصم من أول يوم.",
+  "@insightsForecastCountedSetAside": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastCountedHero": "توقع الصرف في نظرة عامة هو إجمالي الصرف. هنا فلوسك اللي فاضلة كل يوم، فالرقمين ممكن يختلفوا شوية.",
+  "@insightsForecastCountedHero": {
+    "description": "S · sheet line"
+  },
+  "insightsForecastWarnBelow": "نبهني لو نزلت عن",
+  "@insightsForecastWarnBelow": {
+    "description": "B · overflow action"
+  },
+  "insightsForecastWarnBelowField": "المبلغ ({currency})",
+  "@insightsForecastWarnBelowField": {
+    "description": "L · dialog field",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsForecastWarnBelowInvalid": "اكتب صفر أو رقم أكبر.",
+  "@insightsForecastWarnBelowInvalid": {
+    "description": "S · validation"
+  },
+  "insightsForecastOverdue": "متأخر من {date}",
+  "@insightsForecastOverdue": {
+    "description": "S · date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsForecastOverdueHint": "لسه عليك؟ افتحه وعلّمه مدفوع أو وقّفه.",
+  "@insightsForecastOverdueHint": {
+    "description": "S · calm, not red"
+  },
+  "insightsForecastSalary": "المرتب",
+  "@insightsForecastSalary": {
+    "description": "L · income row"
+  },
+  "insightsForecastPayout": "عائد شهادة",
+  "@insightsForecastPayout": {
+    "description": "L · income row"
+  },
+  "insightsForecastEveryday": "المصروف اليومي",
+  "@insightsForecastEveryday": {
+    "description": "L · row"
+  },
+  "insightsForecastEverydayPace": "سرعة الشهر ده",
+  "@insightsForecastEverydayPace": {
+    "description": "L · row detail"
+  },
+  "insightsForecastEmptyNoStart": "محتاج رصيد كارت أو ميزانية الأول عشان أحسب الأيام الجاية.",
+  "@insightsForecastEmptyNoStart": {
+    "description": "S · empty"
+  },
+  "insightsForecastEmptyNothing": "مفيش حاجة جاية لآخر الشهر.",
+  "@insightsForecastEmptyNothing": {
+    "description": "S · empty"
+  },
+  "insightsForecastLinkRow": "شوف فلوسك يوم بيوم",
+  "@insightsForecastLinkRow": {
+    "description": "L · link row, Coming up card"
   }
 }

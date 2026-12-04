@@ -6,6 +6,7 @@
 import 'package:drift/drift.dart';
 
 import '../app_database.dart';
+import '../fee_mark_sql.dart';
 import 'write_errors.dart';
 
 /// Longest search text used, in Unicode code points; longer input is cut.
@@ -90,12 +91,74 @@ class TransactionsDao {
   /// T-381 (D-104): sets the fee type of transaction [id] (one of
   /// `FeeTypeCode.values`, fee_notes_dao.dart; null clears it). Only a `fee`
   /// row takes a type (plan-ahead.md §2): any other row is left unchanged
-  /// and 0 is returned.
-  Future<int> setFeeType(String id, String? feeType) => guardWrite(
+  /// and 0 is returned. T-391 (FU-506): the user's choice, so the row is
+  /// marked `is_user_verified = 1` and a later re-parse never retypes it.
+  Future<int> setFeeType(String id, String? feeType, {int? at}) => guardWrite(
     () =>
-        (_db.update(_db.transactions)
-              ..where((t) => t.id.equals(id) & t.direction.equals('fee')))
-            .write(TransactionsCompanion(feeType: Value(feeType))),
+        (_db.update(_db.transactions)..where(
+              (t) =>
+                  t.id.equals(id) &
+                  t.direction.equals('fee') &
+                  t.deletedAt.isNull(),
+            ))
+            .write(
+              TransactionsCompanion(
+                feeType: Value(feeType),
+                isUserVerified: const Value(1),
+                updatedAt: at == null ? const Value.absent() : Value(at),
+              ),
+            ),
+  );
+
+  /// Whether [id] may be marked as a fee (`feeMarkableWhere`, M-1).
+  Future<bool> isFeeMarkable(String id) => guardRead(() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT 1 FROM transactions t WHERE t.id = ?1 AND $feeMarkableWhere',
+          variables: [Variable.withString(id)],
+          readsFrom: {_db.transactions},
+        )
+        .get();
+    return rows.isNotEmpty;
+  });
+
+  /// T-391 (FR-FEE-04): the user marks a plain posted expense as a fee of
+  /// [feeType] (rule: `feeMarkableWhere`). Same row, same amount; verified by
+  /// the user. Returns the rows changed: 0 means refused (not eligible).
+  Future<int> markAsFee(String id, String feeType, {required int at}) =>
+      guardWrite(
+        () => _db.customUpdate(
+          "UPDATE transactions AS t SET direction = 'fee', fee_type = ?2, "
+          'is_user_verified = 1, updated_at = ?3 '
+          'WHERE t.id = ?1 AND $feeMarkableWhere',
+          variables: [
+            Variable.withString(id),
+            Variable.withString(feeType),
+            Variable.withInt(at),
+          ],
+          updates: {_db.transactions},
+        ),
+      );
+
+  /// T-391 (FR-FEE-04): "Not a fee": a live `fee` row becomes a plain
+  /// `expense` again (same amount, same spend), type cleared, verified by
+  /// the user so a re-parse leaves it alone. Returns the rows changed.
+  Future<int> unmarkFee(String id, {required int at}) => guardWrite(
+    () =>
+        (_db.update(_db.transactions)..where(
+              (t) =>
+                  t.id.equals(id) &
+                  t.direction.equals('fee') &
+                  t.deletedAt.isNull(),
+            ))
+            .write(
+              TransactionsCompanion(
+                direction: const Value('expense'),
+                feeType: const Value(null),
+                isUserVerified: const Value(1),
+                updatedAt: Value(at),
+              ),
+            ),
   );
 
   /// Soft delete for Undo (FR-TXN-06). Only a live row changes: an already

@@ -15924,6 +15924,42 @@ abstract class AppLocalizations {
   /// **'مش رسوم'**
   String get transactionsDetailFeeUnmark;
 
+  /// L · sheet title (FR-FEE-04)
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار نوع الرسوم'**
+  String get transactionsDetailFeeTypePick;
+
+  /// L · text button (FR-FEE-04)
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر نوع الرسوم'**
+  String get transactionsDetailFeeChangeType;
+
+  /// S · snackbar after Mark as a fee
+  ///
+  /// In ar, this message translates to:
+  /// **'علّمناها رسوم.'**
+  String get transactionsDetailFeeMarked;
+
+  /// S · snackbar after Not a fee
+  ///
+  /// In ar, this message translates to:
+  /// **'مبقتش بتتحسب رسوم.'**
+  String get transactionsDetailFeeUnmarked;
+
+  /// A · screen reader, one fee type row
+  ///
+  /// In ar, this message translates to:
+  /// **'{type}، {count}، {amount}'**
+  String insightsFeesRowA11y(String type, String count, String amount);
+
+  /// A · screen reader, the Overview card
+  ///
+  /// In ar, this message translates to:
+  /// **'رادار الرسوم، {amount}'**
+  String insightsFeesCardA11y(String amount);
+
   /// M · count:int, n, amount · Rive detective · FR-FEE-03; no emoji
   ///
   /// In ar, this message translates to:
@@ -16394,6 +16430,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مقدرناش نحطها في الهدف ومفيش حاجة اتغيرت.'**
   String get transactionsDetailGoalFailed;
+
+  /// B · opens the sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي بيتحسب؟'**
+  String get insightsForecastWhatCounted;
+
+  /// S · sheet line
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة البداية: رصيدك المعروف، أو اللي فاضل في ميزانية الشهر.'**
+  String get insightsForecastCountedStart;
+
+  /// S · sheet line
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير والاشتراكات والأقساط اللي معاد دفعها قبل آخر الشهر، وأقساط الكروت.'**
+  String get insightsForecastCountedDues;
+
+  /// S · sheet line
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبك المتوقع وعوائد الشهادات.'**
+  String get insightsForecastCountedIncome;
+
+  /// S · sheet line
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفك اليومي: متوسط آخر ٣ شهور، أو سرعة الشهر ده لحد ما الحسبة تتجمع.'**
+  String get insightsForecastCountedEveryday;
+
+  /// S · sheet line
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي بتحطه على جنب للأهداف بيتخصم من أول يوم.'**
+  String get insightsForecastCountedSetAside;
+
+  /// S · sheet line
+  ///
+  /// In ar, this message translates to:
+  /// **'توقع الصرف في نظرة عامة هو إجمالي الصرف. هنا فلوسك اللي فاضلة كل يوم، فالرقمين ممكن يختلفوا شوية.'**
+  String get insightsForecastCountedHero;
+
+  /// B · overflow action
+  ///
+  /// In ar, this message translates to:
+  /// **'نبهني لو نزلت عن'**
+  String get insightsForecastWarnBelow;
+
+  /// L · dialog field
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ ({currency})'**
+  String insightsForecastWarnBelowField(String currency);
+
+  /// S · validation
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب صفر أو رقم أكبر.'**
+  String get insightsForecastWarnBelowInvalid;
+
+  /// S · date
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر من {date}'**
+  String insightsForecastOverdue(String date);
+
+  /// S · calm, not red
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه عليك؟ افتحه وعلّمه مدفوع أو وقّفه.'**
+  String get insightsForecastOverdueHint;
+
+  /// L · income row
+  ///
+  /// In ar, this message translates to:
+  /// **'المرتب'**
+  String get insightsForecastSalary;
+
+  /// L · income row
+  ///
+  /// In ar, this message translates to:
+  /// **'عائد شهادة'**
+  String get insightsForecastPayout;
+
+  /// L · row
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروف اليومي'**
+  String get insightsForecastEveryday;
+
+  /// L · row detail
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة الشهر ده'**
+  String get insightsForecastEverydayPace;
+
+  /// S · empty
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج رصيد كارت أو ميزانية الأول عشان أحسب الأيام الجاية.'**
+  String get insightsForecastEmptyNoStart;
+
+  /// S · empty
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حاجة جاية لآخر الشهر.'**
+  String get insightsForecastEmptyNothing;
+
+  /// L · link row, Coming up card
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف فلوسك يوم بيوم'**
+  String get insightsForecastLinkRow;
 }
 
 class _AppLocalizationsDelegate

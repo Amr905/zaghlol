@@ -315,6 +315,18 @@ void main() {
       expect(v.result.days[0].date, today);
       expect(v.result.days[0].dues.minor, 10000);
       expect(v.result.days[10].dues.minor, 3000); // the 20th, in time
+      // FU-510: the screen can tell an overdue due from one that is in time.
+      final late = v.result.dueItems.firstWhere(
+        (d) => d.id == 'due:late:2026-11-03',
+      );
+      expect(late.overdue, isTrue);
+      expect(late.originalDate, CivilDate(2026, 11, 3));
+      expect(late.label, isNotNull);
+      final inTime = v.result.dueItems.firstWhere(
+        (d) => d.id == 'due:lastmonth:2026-11-20',
+      );
+      expect(inTime.overdue, isFalse);
+      expect(inTime.originalDate, isNull);
     });
 
     test('an overdue due that is paid is not counted', () async {

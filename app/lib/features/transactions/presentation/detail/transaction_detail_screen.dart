@@ -39,11 +39,14 @@ import '../../../../core/ui/z_haptics.dart';
 import '../../../../core/settings/settings_providers.dart';
 import '../../../../core/ui/z_hide_amounts_button.dart';
 import '../../../goals/presentation/txn_goal_section.dart';
+import '../../../fees/data/fees_providers.dart';
+import '../../../fees/presentation/fee_actions.dart';
+import '../../../fees/presentation/txn_fee_section.dart';
 
 /// Longest note, in characters (S-12 validation).
 const int detailNoteMaxChars = 200;
 
-enum _Menu { delete }
+enum _Menu { delete, markFee }
 
 class TransactionDetailScreen extends ConsumerStatefulWidget {
   const TransactionDetailScreen({
@@ -109,6 +112,8 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
     final lookups = ref.watch(txnLookupsProvider);
     final fmt = _fmt(context);
     final d = detail.value;
+    final markable =
+        d != null && ref.watch(feeMarkableProvider(d.record.id)).value == true;
     final c = ZColors.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -159,11 +164,23 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
             if (d.exchange == null) const SizedBox(width: ZSpacing.sm),
             PopupMenuButton<_Menu>(
               tooltip: l.commonActionMoreA11y,
-              onSelected: (_) {
+              onSelected: (m) {
+                if (m == _Menu.markFee) {
+                  unawaited(markAsFeeFlow(context, ref, d.record.id));
+                  return;
+                }
                 unawaited(ZHaptics.ui(ZUiHaptic.warning));
                 _delete(d.record, exchange: d.exchange != null);
               },
               itemBuilder: (_) => [
+                // T-391 (FR-FEE-04): an expense with no fee yet.
+                if (d.exchange == null &&
+                    markable &&
+                    ref.read(txnFeeInfoProvider(d.record.id)).value == null)
+                  PopupMenuItem<_Menu>(
+                    value: _Menu.markFee,
+                    child: Text(l.transactionsDetailFeeMark),
+                  ),
                 PopupMenuItem<_Menu>(
                   value: _Menu.delete,
                   child: Text(l.commonActionDelete),
@@ -1029,6 +1046,8 @@ class _Body extends StatelessWidget {
             ),
           ),
         ],
+        // T-391: the fee line (nothing for a transaction with no fee).
+        TxnFeeSection(transactionId: t.id, amount: t.amount),
         // T-387: put towards a goal (FR-GOAL-02b).
         TxnGoalSection(
           transactionId: t.id,
