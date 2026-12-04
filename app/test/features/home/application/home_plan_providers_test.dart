@@ -9,6 +9,7 @@ import 'package:zaghlol/features/forecast/domain/forecast_view.dart';
 import 'package:zaghlol/features/forecast/data/forecast_providers.dart';
 import 'package:zaghlol/features/home/application/home_plan_providers.dart';
 import 'package:zaghlol/features/insights/domain/overview_models.dart';
+import 'package:zaghlol/features/streak/data/streak_providers.dart';
 import 'package:zaghlol/features/insights/presentation/v2/overview_providers.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
@@ -70,5 +71,17 @@ void main() {
       _due('a', 12),
     ], const ForecastEmpty(ForecastEmptyReason.disabled));
     expect(await c.read(homeNextDueProvider.future), isNull);
+  });
+
+  test('FU-519: "Show my streak" off: the streak card has no data', () async {
+    final c = ProviderContainer(
+      overrides: [
+        streakEnabledProvider.overrideWithValue(true),
+        streakShowProvider.overrideWith((ref) => Stream.value(false)),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(homeStreakProvider, (_, _) {});
+    expect(await c.read(homeStreakProvider.future), isNull);
   });
 }
