@@ -5115,6 +5115,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voiceLoggerListening => 'بسمعك…';
 
   @override
+  String get voiceLoggerPausing => 'لسه بسمعك، خد وقتك';
+
+  @override
   String get voiceLoggerDone => 'خلصت';
 
   @override

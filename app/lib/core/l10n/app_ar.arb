@@ -6860,6 +6860,10 @@
   "@voiceLoggerListening": {
     "description": "L"
   },
+  "voiceLoggerPausing": "لسه بسمعك، خد وقتك",
+  "@voiceLoggerPausing": {
+    "description": "L · T-406: calm hint while the user pauses mid-sentence"
+  },
   "voiceLoggerDone": "خلصت",
   "@voiceLoggerDone": {
     "description": "B · stop button, the record icon doesn't mirror"
