@@ -17,6 +17,7 @@ import '../../../core/settings/settings_providers.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../../../core/ui/z_components.dart';
 import '../../budget/application/budget_providers.dart';
+import '../../streak/domain/gate.dart';
 import '../../mascot/presentation/zaghlol_avatar.dart';
 import '../../security/domain/app_lock_controller.dart';
 import '../../salary/presentation/salary_settings.dart';
@@ -213,6 +214,19 @@ class PreferencesScreen extends ConsumerWidget {
             ),
           ],
         ),
+        if (StreakGate.enabled)
+          SettingsSection(
+            children: [
+              SettingsSwitchRow(
+                key: const ValueKey('prefs-show-streak'),
+                title: t.settingsPrefsShowStreak,
+                value:
+                    ref.watch(settingProvider(Settings.streakShow)).value ??
+                    Settings.streakShow.defaultValue,
+                onChanged: (v) => _write(ref, Settings.streakShow, v),
+              ),
+            ],
+          ),
         SettingsSection(
           children: [
             const _PaydayRow(),

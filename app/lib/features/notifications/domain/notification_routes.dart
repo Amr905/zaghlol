@@ -37,6 +37,23 @@ final class MarkPaidTarget extends NotificationTarget {
   final String dueDate;
 }
 
+/// One savings goal (S-48): goal milestone and "falling behind" alerts.
+final class GoalTarget extends NotificationTarget {
+  const GoalTarget(this.id);
+  final String id;
+}
+
+/// "Days ahead" (S-26): the tight-day alert.
+final class ForecastTarget extends NotificationTarget {
+  const ForecastTarget();
+}
+
+/// The monthly recap (S-28); [period] is a cycle key, null for the latest.
+final class RecapTarget extends NotificationTarget {
+  const RecapTarget([this.period]);
+  final String? period;
+}
+
 final _id = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
 final _date = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
@@ -51,6 +68,20 @@ NotificationTarget? notificationTargetFor(String? route) {
       return const InsightsTarget();
     case '/settings/backup':
       return const BackupTarget();
+    case '/forecast':
+      return const ForecastTarget();
+    case '/recap':
+      return const RecapTarget();
+  }
+  const goal = '/goals/';
+  if (route.startsWith(goal)) {
+    final id = route.substring(goal.length);
+    if (_id.hasMatch(id)) return GoalTarget(id);
+  }
+  const recap = '/recap/';
+  if (route.startsWith(recap)) {
+    final p = route.substring(recap.length);
+    if (_id.hasMatch(p)) return RecapTarget(p);
   }
   const prefix = '/transactions/';
   if (route.startsWith(prefix)) {

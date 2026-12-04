@@ -13,6 +13,8 @@ import '../../../core/settings/settings_providers.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../../settings/presentation/settings_widgets.dart';
 import '../application/notification_providers.dart';
+import '../../forecast/domain/gate.dart';
+import '../../goals/domain/gate.dart';
 import '../../recap/domain/gate.dart';
 import '../domain/notification_types.dart';
 
@@ -313,6 +315,10 @@ class _NotificationsSettingsScreenState
               t.notificationsSettingsWeekly,
               t.notificationsSettingsWeeklySub,
             ),
+            if (GoalsGate.enabled)
+              row(NotificationType.goals, t.notificationsSettingsGoals),
+            if (ForecastGate.enabled)
+              row(NotificationType.tightDay, t.notificationsSettingsTightDays),
             if (RecapGate.enabled)
               row(NotificationType.monthlyRecap, t.notificationsSettingsRecap),
           ],

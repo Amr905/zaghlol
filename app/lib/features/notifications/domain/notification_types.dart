@@ -11,7 +11,9 @@ enum NotificationType {
   subscriptionRenewal,
   backupFailure,
   weeklySummary,
-  monthlyRecap;
+  monthlyRecap,
+  goals,
+  tightDay;
 
   /// The setting that switches this type off.
   SettingKey<bool> get toggle => switch (this) {
@@ -23,6 +25,8 @@ enum NotificationType {
     backupFailure => Settings.notifBackupFailure,
     weeklySummary => Settings.notifWeeklySummary,
     monthlyRecap => Settings.notifMonthlyRecap,
+    goals => Settings.notifGoals,
+    tightDay => Settings.notifTightDay,
   };
 
   /// The `fired_alerts.kind` slug.
@@ -35,6 +39,8 @@ enum NotificationType {
     backupFailure => 'backup_failure',
     weeklySummary => 'weekly',
     monthlyRecap => 'recap_ready',
+    goals => 'goal',
+    tightDay => 'tight_day',
   };
 }
 

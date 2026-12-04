@@ -21,6 +21,8 @@ String notificationChannelId(NotificationType t) => switch (t) {
   NotificationType.backupFailure => 'zaghlol_alert_backup_failure',
   NotificationType.weeklySummary => 'zaghlol_alert_weekly',
   NotificationType.monthlyRecap => 'zaghlol_alert_recap',
+  NotificationType.goals => 'zaghlol_alert_goals',
+  NotificationType.tightDay => 'zaghlol_alert_tight_day',
 };
 
 String _channelName(AppLocalizations l, NotificationType t) => switch (t) {
@@ -32,6 +34,8 @@ String _channelName(AppLocalizations l, NotificationType t) => switch (t) {
   NotificationType.backupFailure => l.notificationsSettingsBackup,
   NotificationType.weeklySummary => l.notificationsSettingsWeekly,
   NotificationType.monthlyRecap => l.notificationsSettingsRecap,
+  NotificationType.goals => l.notificationsSettingsGoals,
+  NotificationType.tightDay => l.notificationsSettingsTightDays,
 };
 
 final class PigeonNotificationGateway implements NotificationGateway {

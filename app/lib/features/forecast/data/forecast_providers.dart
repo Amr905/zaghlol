@@ -14,7 +14,9 @@ import '../../salary/application/salary_providers.dart';
 import '../../transactions/data/transactions_providers.dart' show clockProvider;
 import '../../wealth/data/net_worth_providers.dart';
 import '../domain/forecast_view.dart';
+import '../../notifications/application/notification_providers.dart';
 import '../domain/gate.dart';
+import 'tight_day_notice.dart';
 import 'forecast_repository.dart';
 
 /// Which forecast: a currency and the card filter (empty = all accounts).
@@ -102,3 +104,28 @@ final forecastProvider = FutureProvider.family<ForecastOutcome, ForecastKey>((
     accountIds: key.accountIds,
   );
 }, name: 'forecastProvider');
+
+/// T-397: reads the primary currency's forecast fresh and schedules (or
+/// cancels) the tight-day notification. Called by the resume jobs. Never
+/// throws.
+final tightDayResumeProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    try {
+      if (!ForecastGate.enabled) return;
+      final primary = await ref.read(primaryCurrencyProvider.future);
+      final outcome = await ref.refresh(
+        forecastProvider(ForecastKey(primary.code)).future,
+      );
+      final l = notificationL10n(ref);
+      await scheduleTightDayNotice(
+        notifications: await ref.read(notificationServiceProvider.future),
+        outcome: outcome,
+        today: ref.read(todayProvider),
+        title: l.notificationsSettingsTightDays,
+        body: l.notificationsAlertTightDay,
+      );
+    } on Object {
+      // The next start tries again.
+    }
+  };
+}, name: 'tightDayResumeProvider');
