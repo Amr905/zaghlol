@@ -238,6 +238,7 @@ class AskAnswerTextBuilder {
   }
 
   String _goal(AskGoalFigure g) {
+    if (!g.counted) return '${g.name}: ${l.moneyGoalNotCounted}';
     if (g.target == null) {
       return l.chatAnswerGoalSaved(g.name, _goalAmount(g, g.saved));
     }

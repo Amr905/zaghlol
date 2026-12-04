@@ -27,7 +27,8 @@ CivilDate _today(Ref ref) {
 
 /// m-1: `saved` comes from the repository's `savedState` (a linked goal saves
 /// the account balance; a hidden linked account is "not counted").
-Future<GoalView> _build(
+/// Shared with Ask so both show the same figure (linked balance, not counted).
+Future<GoalView> buildGoalViewFor(
   GoalsRepository repo,
   GoalRow row,
   PaydaySchedule schedule,
@@ -50,7 +51,9 @@ Future<List<GoalView>> _views(Ref ref, Set<String> statuses) async {
   final schedule = await ref.watch(paydayScheduleProvider.future);
   final today = _today(ref);
   final rows = await repo.list(statuses: statuses);
-  return [for (final r in rows) await _build(repo, r, schedule, today)];
+  return [
+    for (final r in rows) await buildGoalViewFor(repo, r, schedule, today),
+  ];
 }
 
 /// Active and reached goals, in the user's order.
@@ -73,7 +76,7 @@ final goalViewProvider = FutureProvider.autoDispose.family<GoalView?, String>((
   final repo = await ref.watch(goalsRepositoryProvider.future);
   final row = await repo.byId(id);
   if (row == null) return null;
-  return _build(
+  return buildGoalViewFor(
     repo,
     row,
     await ref.watch(paydayScheduleProvider.future),
