@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // T-120: fakes and pump helper for the S-31 tests. Synthetic data only.
 
 import 'package:flutter/material.dart';
@@ -76,6 +78,9 @@ class FakeSpeech implements SpeechPort {
   int stops = 0;
   SpeechSink? sink;
 
+  /// When set, the first `start` waits for it (a permission dialog).
+  Completer<void>? startGate;
+
   @override
   Future<SpeechError?> start({
     required String localeId,
@@ -86,6 +91,9 @@ class FakeSpeech implements SpeechPort {
   }) async {
     onDeviceCalls.add(onDevice);
     this.sink = sink;
+    final gate = startGate;
+    startGate = null;
+    if (gate != null) await gate.future;
     if (startErrors.isNotEmpty) return startErrors.removeAt(0);
     return startError;
   }

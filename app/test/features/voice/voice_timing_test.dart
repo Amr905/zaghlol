@@ -1,6 +1,8 @@
 // T-406: listening limits and quiet restarts. Time is driven with
 // tester.pump; the recognizer is the scripted FakeSpeech. Synthetic phrases.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
@@ -62,9 +64,49 @@ void main() {
     await t.pump(_s(3));
     expect(find.text('Still listening, take your time'), findsOneWidget);
     expect(find.byKey(const ValueKey('voice-done')), findsOneWidget);
-    r.speech.say('خضار ٥٠ جنيه');
+    r.speech.say('خضار ٥٠ جنيه ونص');
     await t.pump();
     expect(find.text('Listening…'), findsOneWidget);
+  });
+
+  voiceTest('repeated identical partials do not keep a silent session', (
+    t,
+  ) async {
+    final r = VoiceRig();
+    await r.pump(t);
+    r.speech.say('خضار ٥٠ جنيه');
+    for (var i = 0; i < 3; i++) {
+      await t.pump(_s(1));
+      r.speech.say('خضار ٥٠ جنيه');
+    }
+    await t.pump(_s(1));
+    await t.pumpAndSettle();
+    expect(find.text('Groceries'), findsOneWidget);
+  });
+
+  voiceTest('an empty final result keeps the words already heard', (t) async {
+    final r = VoiceRig();
+    await r.pump(t);
+    r.speech.say('خضار ٥٠ جنيه');
+    await t.pump();
+    r.speech.say('', isFinal: true);
+    await t.pump();
+    expect(find.textContaining('خضار ٥٠ جنيه'), findsOneWidget);
+  });
+
+  voiceTest('the 8 s window starts after start() returns', (t) async {
+    final gate = Completer<void>();
+    final r = VoiceRig(speech: FakeSpeech()..startGate = gate);
+    await r.pump(t);
+    await t.pump(_s(10)); // permission dialog still open
+    expect(find.text(_empty), findsNothing);
+    gate.complete();
+    await t.pump();
+    await t.pump(_s(7));
+    expect(find.text(_empty), findsNothing);
+    await t.pump(_s(2));
+    await t.pumpAndSettle();
+    expect(find.text(_empty), findsOneWidget);
   });
 
   voiceTest('a 5 s pause after talking ends and parses', (t) async {

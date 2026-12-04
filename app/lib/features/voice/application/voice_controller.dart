@@ -22,8 +22,8 @@ import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/edit/txn_edit_providers.dart';
 import '../../transactions/presentation/list/txn_list_providers.dart';
 import 'speech_port.dart';
-import 'voice_timing.dart';
 import 'voice_models.dart';
+import 'voice_timing.dart';
 import 'voice_providers.dart';
 
 const int _msPerDay = 86400000;
@@ -217,13 +217,11 @@ class VoiceController extends Notifier<VoiceState> {
         pausing: false,
       ),
     );
-    _startTimer = Timer(voiceStartWindow, _onStartWindowEnded);
-    _capTimer = Timer(voiceListenFor, _onCapReached);
-    await _startEngine(onDevice);
+    await _startEngine(onDevice, first: true);
   }
 
   /// One engine run (the first, or a quiet restart inside the same visit).
-  Future<void> _startEngine(bool onDevice) async {
+  Future<void> _startEngine(bool onDevice, {bool first = false}) async {
     final id = ++_session;
     final err = await ref
         .read(speechPortProvider)
@@ -256,13 +254,31 @@ class VoiceController extends Notifier<VoiceState> {
             },
           ),
         );
-    if (err != null && id == _session) await _failed(err);
+    if (err != null && id == _session) {
+      await _failed(err);
+      return;
+    }
+    // The mic is open (a permission dialog may have taken a while): only now
+    // do the start window and the cap begin, once per visit.
+    if (first &&
+        err == null &&
+        id == _session &&
+        !_userStopped &&
+        !_disposed &&
+        state.phase == VoicePhase.listening) {
+      if (_joined.trim().isEmpty) {
+        _startTimer = Timer(voiceStartWindow, _onStartWindowEnded);
+      }
+      _capTimer = Timer(voiceListenFor, _onCapReached);
+    }
   }
 
   void _onHeard(String t) {
+    if (t.trim().isEmpty && _segment.trim().isNotEmpty) return;
+    final changed = t != _segment;
     _segment = t;
     final text = _joined;
-    if (text.trim().isNotEmpty) {
+    if (changed && text.trim().isNotEmpty) {
       _startTimer?.cancel();
       _startTimer = null;
       _pauseTimer?.cancel();
@@ -274,7 +290,7 @@ class VoiceController extends Notifier<VoiceState> {
         }
       });
     }
-    _set(state.copyWith(transcript: text, pausing: false));
+    if (changed) _set(state.copyWith(transcript: text, pausing: false));
   }
 
   /// The platform recogniser ended early (its own silence timeout, a final
@@ -317,6 +333,7 @@ class VoiceController extends Notifier<VoiceState> {
   /// A limit ran out: stop the engine for good and parse what was heard.
   Future<void> _endVisit() async {
     _userStopped = true;
+    _cancelTimers();
     await ref.read(speechPortProvider).stop();
     await _finish();
   }
