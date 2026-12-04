@@ -525,7 +525,7 @@ Plan, lanes and batches: [`m10-plan-ahead-plan.md`](m10-plan-ahead-plan.md). Lan
 | [T-398](tasks/T-398.md) | Ask: local intents for goal left, fees paid, tightest day | FR-CHAT-06 | C3 | Sonnet | parsing-engine-engineer | T-386, T-388, T-390 | P | 110 | DONE (batch M10-5) |
 | [T-399](tasks/T-399.md) | Backup, restore and export cover the PLAN-AHEAD data | FR-GOAL-09, FR-BAK-06 | C4 | Opus | flutter-core-engineer | T-381 | A | 109 | DONE (batch M10-4) |
 | [T-400](tasks/T-400.md) | ARB strings for PLAN-AHEAD from copy deck Part 5 | D-102…D-107 | C1 | Haiku | boilerplate-engineer | T-380 | U | 107 | DONE (batch M10-2) |
-| [T-401](tasks/T-401.md) | PLAN-AHEAD verification: integration flows, accessibility, performance budgets | D-102…D-107 | C2 | Sonnet | test-engineer | T-387, T-389, T-391, T-393, T-395, T-396, T-397 | A | 110 | TODO |
+| [T-401](tasks/T-401.md) | PLAN-AHEAD verification: integration flows, accessibility, performance budgets | D-102…D-107 | C2 | Sonnet | test-engineer | T-387, T-389, T-391, T-393, T-395, T-396, T-397 | A | 111 | DONE (batch M10-6) |
 | [T-402](tasks/T-402.md) | Redraw the PLAN-AHEAD mockups against the real Home and Insights v2 | D-102…D-107 | Docs | Sonnet | ux-designer | — | Doc | 107 | DONE (batch M10-2) |
 | [T-404](tasks/T-404.md) | Goals data rules: one goal per transaction, entries follow the live transaction, left-Savings, atomic assign, linked-account checks (FU-490…FU-493) | D-102 | C4 | Sonnet | flutter-core-engineer | T-386 | A | 108 | DONE (batch M10-3) |
 | [T-405](tasks/T-405.md) | Forecast: card dues by start type, overdue dues on day 0, typed empty result | D-103 | C3 | Sonnet | flutter-core-engineer | T-388 | A | 108 | DONE (batch M10-3) |

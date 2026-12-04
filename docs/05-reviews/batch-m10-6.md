@@ -49,3 +49,12 @@ Scope: only test files, the two named product files, one harness `overrides` par
 4. Same key (`Cycle.key` = recap `periodStart`), period is the cycle the recap is about; unknown period falls back; old `/insights` alarms harmless.
 5. B-2 OK (see above).
 6. Privacy allow-list unchanged; suite green.
+
+## Lead delta check (2026-12-04)
+
+- Review minor on flow b fixed by the Lead (test only): the "due is listed" assertion is now scoped to `ForecastScreen`; the flow b tests pass.
+- T-401 AC1 reworded in the task file (host flows; device job → FU-535), as the review asked.
+- Goal-detail goldens regenerated on GitHub from the merged tree (B-2 layout).
+- Other minors: FU-536, FU-537.
+
+**Batch verdict: APPROVED** (T-401, fix B-1, fix B-2). Milestone M10: 25 of 25.
