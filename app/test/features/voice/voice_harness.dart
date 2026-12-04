@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // T-120: fakes and pump helper for the S-31 tests. Synthetic data only.
 
 import 'package:flutter/material.dart';
@@ -76,6 +78,9 @@ class FakeSpeech implements SpeechPort {
   int stops = 0;
   SpeechSink? sink;
 
+  /// When set, the first `start` waits for it (a permission dialog).
+  Completer<void>? startGate;
+
   @override
   Future<SpeechError?> start({
     required String localeId,
@@ -86,6 +91,9 @@ class FakeSpeech implements SpeechPort {
   }) async {
     onDeviceCalls.add(onDevice);
     this.sink = sink;
+    final gate = startGate;
+    startGate = null;
+    if (gate != null) await gate.future;
     if (startErrors.isNotEmpty) return startErrors.removeAt(0);
     return startError;
   }
@@ -171,9 +179,6 @@ class VoiceRig {
   final TxnLookups lookups;
   int paywall = 0;
 
-  /// The monotonic time the quick-end check sees (T-275); tests advance it
-  /// before ending a session to make it a "real" listening window.
-  Duration elapsed = Duration.zero;
   int settings = 0;
 
   /// In-memory settings, so the remembered consent (T-214) can be checked.
@@ -183,7 +188,6 @@ class VoiceRig {
   List<Override> get overrides => [
     ...hide.overrides,
     speechPortProvider.overrideWithValue(speech),
-    voiceMonotonicProvider.overrideWithValue(() => elapsed),
     voiceInterpreterProvider.overrideWith((ref) async => TestInterpreter()),
     voiceUsageProvider.overrideWith((ref) async => usage),
     transactionEditorProvider.overrideWith((ref) async => editor),
@@ -211,7 +215,8 @@ class VoiceRig {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final container = ProviderContainer(overrides: overrides);
-    addTearDown(container.dispose);
+    _live.add(container);
+    addTearDown(() => _dispose(container));
     // T-099: the listening mascot loops while the mic is open; these tests
     // settle, so they run with reduce motion (still pose).
     container.read(reduceMotionProvider.notifier).set(true);
@@ -262,3 +267,19 @@ class _RigRepo {
       _h.writes.containsKey(k.name) ? _h.writes[k.name] as T : k.defaultValue;
   Future<void> set<T>(SettingKey<T> k, T v) async => _h.writes[k.name] = v;
 }
+
+final _live = <ProviderContainer>{};
+
+void _dispose(ProviderContainer c) {
+  if (_live.remove(c)) c.dispose();
+}
+
+/// A widget test that ends by disposing the screen, so the controller's
+/// listening timers (T-406) are cancelled before the pending-timer check.
+void voiceTest(String description, Future<void> Function(WidgetTester) body) =>
+    testWidgets(description, (t) async {
+      await body(t);
+      await t.pumpWidget(const SizedBox());
+      _live.toList().forEach(_dispose);
+      await t.pump();
+    });

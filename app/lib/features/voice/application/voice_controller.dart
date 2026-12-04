@@ -23,15 +23,8 @@ import '../../transactions/presentation/edit/txn_edit_providers.dart';
 import '../../transactions/presentation/list/txn_list_providers.dart';
 import 'speech_port.dart';
 import 'voice_models.dart';
+import 'voice_timing.dart';
 import 'voice_providers.dart';
-
-/// UX-A-02: auto-stop after 2 s of silence, 30 s at most.
-const Duration voicePauseFor = Duration(seconds: 2);
-const Duration voiceListenFor = Duration(seconds: 30);
-
-/// T-275: a first attempt that ends with nothing heard sooner than this is the
-/// cold recognizer, not the user's silence: listening restarts once, quietly.
-const Duration voiceQuickEnd = Duration(seconds: 2);
 
 const int _msPerDay = 86400000;
 
@@ -47,6 +40,7 @@ final class VoiceState {
     this.saveFailed = false,
     this.savedIds = const [],
     this.itemAccounts = const {},
+    this.pausing = false,
   });
 
   final VoicePhase phase;
@@ -68,6 +62,9 @@ final class VoiceState {
   /// Per-item account the user picked on a row (draft key -> account id).
   final Map<int, String> itemAccounts;
 
+  /// T-406: listening, words heard, and a quiet moment: show the calm hint.
+  final bool pausing;
+
   bool get canSave => drafts.isNotEmpty && drafts.every((d) => d.ready);
 
   VoiceState copyWith({
@@ -82,6 +79,7 @@ final class VoiceState {
     bool? saveFailed,
     List<String>? savedIds,
     Map<int, String>? itemAccounts,
+    bool? pausing,
   }) => VoiceState(
     phase: phase ?? this.phase,
     transcript: transcript ?? this.transcript,
@@ -93,6 +91,7 @@ final class VoiceState {
     saveFailed: saveFailed ?? this.saveFailed,
     savedIds: savedIds ?? this.savedIds,
     itemAccounts: itemAccounts ?? this.itemAccounts,
+    pausing: pausing ?? this.pausing,
   );
 }
 
@@ -112,17 +111,25 @@ class VoiceController extends Notifier<VoiceState> {
   /// (counted on the first row written, so a partial save can't bypass it).
   bool _counted = false;
 
-  /// T-275: the one silent restart of this screen visit was used, or the user
-  /// pressed stop (no retry after that).
-  bool _retried = false;
+  /// T-406: the user pressed Done (or the app paused): no restarts after that.
   bool _userStopped = false;
-  Duration _listenStartedAt = Duration.zero;
+
+  /// Finished engine segments and the current one; the transcript is both,
+  /// joined, so it stays continuous when the engine restarts.
+  String _committed = '';
+  String _segment = '';
+  Timer? _startTimer;
+  Timer? _pauseTimer;
+  Timer? _capTimer;
+  Timer? _hintTimer;
+  Timer? _restartTimer;
 
   @override
   VoiceState build() {
     final port = ref.read(speechPortProvider);
     ref.onDispose(() {
       _disposed = true;
+      _cancelTimers();
       unawaited(port.cancel());
     });
     return const VoiceState();
@@ -136,7 +143,6 @@ class VoiceController extends Notifier<VoiceState> {
   Future<void> begin({required String languageCode}) async {
     _localeId = languageCode == 'ar' ? 'ar_EG' : 'en_US';
     _set(const VoiceState());
-    _retried = false;
     _userStopped = false;
     if (!ref.read(entitlementStateProvider).isGold) {
       final usage = await ref.read(voiceUsageProvider.future);
@@ -183,9 +189,24 @@ class VoiceController extends Notifier<VoiceState> {
     }
   }
 
+  void _cancelTimers() {
+    _startTimer?.cancel();
+    _pauseTimer?.cancel();
+    _capTimer?.cancel();
+    _hintTimer?.cancel();
+    _restartTimer?.cancel();
+    _startTimer = _pauseTimer = _capTimer = _hintTimer = _restartTimer = null;
+  }
+
+  String get _joined =>
+      [_committed, _segment].where((t) => t.trim().isNotEmpty).join(' ');
+
+  /// A fresh listening visit: clears the transcript and arms the limits.
   Future<void> _listen({required bool onDevice}) async {
-    final id = ++_session;
-    _listenStartedAt = ref.read(voiceMonotonicProvider)();
+    _cancelTimers();
+    _committed = '';
+    _segment = '';
+    _userStopped = false;
     _set(
       state.copyWith(
         phase: VoicePhase.listening,
@@ -193,19 +214,26 @@ class VoiceController extends Notifier<VoiceState> {
         level: 0,
         drafts: const [],
         itemAccounts: const {},
+        pausing: false,
       ),
     );
+    await _startEngine(onDevice, first: true);
+  }
+
+  /// One engine run (the first, or a quiet restart inside the same visit).
+  Future<void> _startEngine(bool onDevice, {bool first = false}) async {
+    final id = ++_session;
     final err = await ref
         .read(speechPortProvider)
         .start(
           localeId: _localeId,
           onDevice: onDevice,
-          pauseFor: voicePauseFor,
-          listenFor: voiceListenFor,
+          pauseFor: voiceEnginePauseFor,
+          listenFor: voiceEngineListenFor,
           sink: SpeechSink(
             onText: (t, {required isFinal}) {
               if (id == _session && state.phase == VoicePhase.listening) {
-                _set(state.copyWith(transcript: t));
+                _onHeard(t);
               }
             },
             onLevel: (v) {
@@ -214,46 +242,110 @@ class VoiceController extends Notifier<VoiceState> {
               }
             },
             onEnded: () {
-              if (id == _session && !_quickRetry(onDevice)) {
-                unawaited(_finish());
-              }
+              if (id == _session) _engineEnded(onDevice);
             },
             onError: (e) {
-              if (id == _session) {
-                if (e == SpeechError.noSpeech && _quickRetry(onDevice)) return;
+              if (id != _session) return;
+              if (e == SpeechError.noSpeech) {
+                _engineEnded(onDevice);
+              } else {
                 unawaited(_failed(e));
               }
             },
           ),
         );
-    if (err != null && id == _session) await _failed(err);
-  }
-
-  /// T-275: restarts listening once, silently, when the first attempt of this
-  /// visit ended almost at once with no text (cold recognizer). Never after the
-  /// user's stop; nothing is saved from it. True when it restarted.
-  bool _quickRetry(bool onDevice) {
-    if (_retried || _userStopped || _disposed) return false;
-    if (state.phase != VoicePhase.listening ||
-        state.transcript.trim().isNotEmpty) {
-      return false;
+    if (err != null && id == _session) {
+      await _failed(err);
+      return;
     }
-    final took = ref.read(voiceMonotonicProvider)() - _listenStartedAt;
-    if (took >= voiceQuickEnd) return false;
-    _retried = true;
-    unawaited(_restart(onDevice));
-    return true;
+    // The mic is open (a permission dialog may have taken a while): only now
+    // do the start window and the cap begin, once per visit.
+    if (first &&
+        err == null &&
+        id == _session &&
+        !_userStopped &&
+        !_disposed &&
+        state.phase == VoicePhase.listening) {
+      if (_joined.trim().isEmpty) {
+        _startTimer = Timer(voiceStartWindow, _onStartWindowEnded);
+      }
+      _capTimer = Timer(voiceListenFor, _onCapReached);
+    }
   }
 
-  Future<void> _restart(bool onDevice) async {
-    _session++;
-    await ref.read(speechPortProvider).cancel();
-    if (_disposed || _userStopped) return;
-    await _listen(onDevice: onDevice);
+  void _onHeard(String t) {
+    if (t.trim().isEmpty && _segment.trim().isNotEmpty) return;
+    final changed = t != _segment;
+    _segment = t;
+    final text = _joined;
+    if (changed && text.trim().isNotEmpty) {
+      _startTimer?.cancel();
+      _startTimer = null;
+      _pauseTimer?.cancel();
+      _pauseTimer = Timer(voicePauseFor, _onPauseTooLong);
+      _hintTimer?.cancel();
+      _hintTimer = Timer(voicePauseHintAfter, () {
+        if (state.phase == VoicePhase.listening) {
+          _set(state.copyWith(pausing: true));
+        }
+      });
+    }
+    if (changed) _set(state.copyWith(transcript: text, pausing: false));
+  }
+
+  /// The platform recogniser ended early (its own silence timeout, a final
+  /// result, no match). While our limits are not reached, listen again quietly
+  /// and keep what was heard.
+  void _engineEnded(bool onDevice) {
+    if (_userStopped || _disposed || state.phase != VoicePhase.listening) {
+      return;
+    }
+    if (_restartTimer != null) return;
+    _session++; // late events of the ended run are ignored
+    _committed = _joined;
+    _segment = '';
+    _restartTimer = Timer(voiceRestartGap, () {
+      _restartTimer = null;
+      if (_userStopped || _disposed || state.phase != VoicePhase.listening) {
+        return;
+      }
+      unawaited(_startEngine(onDevice));
+    });
+  }
+
+  void _onStartWindowEnded() {
+    _startTimer = null;
+    if (state.phase != VoicePhase.listening) return;
+    if (_joined.trim().isNotEmpty) return;
+    unawaited(_endVisit());
+  }
+
+  void _onPauseTooLong() {
+    _pauseTimer = null;
+    if (state.phase == VoicePhase.listening) unawaited(_endVisit());
+  }
+
+  void _onCapReached() {
+    _capTimer = null;
+    if (state.phase == VoicePhase.listening) unawaited(_endVisit());
+  }
+
+  /// A limit ran out: stop the engine for good and parse what was heard.
+  Future<void> _endVisit() async {
+    _userStopped = true;
+    _cancelTimers();
+    await ref.read(speechPortProvider).stop();
+    await _finish();
+  }
+
+  /// The app went to the background: no restarts, parse what was heard.
+  Future<void> onAppPaused() async {
+    if (state.phase == VoicePhase.listening) await _endVisit();
   }
 
   Future<void> _failed(SpeechError e) async {
     if (state.phase != VoicePhase.listening) return;
+    _cancelTimers();
     switch (e) {
       case SpeechError.permissionDenied:
         _set(state.copyWith(phase: VoicePhase.micDenied));
@@ -284,9 +376,7 @@ class VoiceController extends Notifier<VoiceState> {
 
   /// The "Done" button.
   Future<void> stopListening() async {
-    _userStopped = true;
-    await ref.read(speechPortProvider).stop();
-    await _finish();
+    await _endVisit();
   }
 
   /// Consent sheet: "Allow".
@@ -304,6 +394,7 @@ class VoiceController extends Notifier<VoiceState> {
   /// "Try again": discards everything, nothing counted.
   Future<void> tryAgain() async {
     _session++;
+    _cancelTimers();
     _userStopped = false;
     await ref.read(speechPortProvider).cancel();
     _savedKeys.clear();
@@ -318,7 +409,8 @@ class VoiceController extends Notifier<VoiceState> {
   Future<void> _finish() async {
     if (state.phase != VoicePhase.listening) return;
     _session++;
-    final text = state.transcript.trim();
+    _cancelTimers();
+    final text = _joined.trim();
     if (text.isEmpty) {
       _set(state.copyWith(phase: VoicePhase.empty));
       return;

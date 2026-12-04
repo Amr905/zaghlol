@@ -27,7 +27,7 @@ Future<void> speakAndStop(WidgetTester t, VoiceRig r, String text) async {
 void main() {
   setUpAll(initDateFormatting);
 
-  testWidgets('listening: example shown, transcript grows, Done is 48dp', (
+  voiceTest('listening: example shown, transcript grows, Done is 48dp', (
     t,
   ) async {
     final r = VoiceRig();
@@ -43,7 +43,7 @@ void main() {
     expect(size.height, greaterThanOrEqualTo(48));
   });
 
-  testWidgets('parsed list shows 3 items and saves NOTHING before Save', (
+  voiceTest('parsed list shows 3 items and saves NOTHING before Save', (
     t,
   ) async {
     final r = VoiceRig();
@@ -58,9 +58,7 @@ void main() {
     expect(r.usage.counted, 0);
   });
 
-  testWidgets('Save stores 3 exact expenses and counts ONE voice log', (
-    t,
-  ) async {
+  voiceTest('Save stores 3 exact expenses and counts ONE voice log', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     await speakAndStop(t, r, phrase);
@@ -83,9 +81,7 @@ void main() {
     expect(find.text('open'), findsOneWidget, reason: 'screen closed');
   });
 
-  testWidgets('Try again discards and listens again without counting', (
-    t,
-  ) async {
+  voiceTest('Try again discards and listens again without counting', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     await speakAndStop(t, r, phrase);
@@ -97,9 +93,7 @@ void main() {
     expect(r.usage.counted, 0);
   });
 
-  testWidgets('remove an item and edit another amount before saving', (
-    t,
-  ) async {
+  voiceTest('remove an item and edit another amount before saving', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     await speakAndStop(t, r, phrase);
@@ -119,7 +113,7 @@ void main() {
     );
   });
 
-  testWidgets('an item without a category blocks Save until one is picked', (
+  voiceTest('an item without a category blocks Save until one is picked', (
     t,
   ) async {
     final r = VoiceRig();
@@ -136,7 +130,7 @@ void main() {
     expect(saveBtn().onPressed, isNotNull);
   });
 
-  testWidgets('an item without an amount shows Amount? and blocks Save', (
+  voiceTest('an item without an amount shows Amount? and blocks Save', (
     t,
   ) async {
     final r = VoiceRig();
@@ -157,13 +151,12 @@ void main() {
     expect(r.editor.added.single.single.amount.minor, 2000);
   });
 
-  testWidgets('empty: nothing recognized offers Try again and Type instead', (
+  voiceTest('empty: nothing recognized offers Try again and Type instead', (
     t,
   ) async {
     final r = VoiceRig();
     await r.pump(t);
-    r.elapsed = const Duration(seconds: 5);
-    r.speech.end();
+    await t.pump(const Duration(seconds: 9));
     await t.pumpAndSettle();
     expect(find.text("I didn't catch an amount"), findsOneWidget);
     expect(find.text('Type it instead'), findsOneWidget);
@@ -172,14 +165,13 @@ void main() {
     expect(find.text('Tell me what you paid'), findsOneWidget);
   });
 
-  testWidgets('T-275 cold start: quick end retries silently, then works', (
+  voiceTest('T-275 cold start: quick end retries silently, then works', (
     t,
   ) async {
     final r = VoiceRig();
     await r.pump(t);
-    r.elapsed = const Duration(milliseconds: 300);
     r.speech.end();
-    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 300));
     expect(find.text("I didn't catch an amount"), findsNothing);
     expect(r.speech.onDeviceCalls.length, 2);
     expect(find.text('Tell me what you paid'), findsOneWidget);
@@ -188,31 +180,23 @@ void main() {
     expect(r.editor.added, isEmpty);
   });
 
-  testWidgets('T-275 a quick no-match error retries once, not twice', (
+  voiceTest('T-406 no-match errors keep restarting until the 8 s window', (
     t,
   ) async {
     final r = VoiceRig();
     await r.pump(t);
     r.speech.fail(SpeechError.noSpeech);
-    await t.pumpAndSettle();
-    expect(r.speech.onDeviceCalls.length, 2);
+    await t.pump(const Duration(milliseconds: 300));
     r.speech.fail(SpeechError.noSpeech);
+    await t.pump(const Duration(milliseconds: 300));
+    expect(r.speech.onDeviceCalls.length, 3);
+    expect(find.text('Tell me what you paid'), findsOneWidget);
+    await t.pump(const Duration(seconds: 8));
     await t.pumpAndSettle();
-    expect(r.speech.onDeviceCalls.length, 2);
     expect(find.text("I didn't catch an amount"), findsOneWidget);
   });
 
-  testWidgets('T-275 genuine silence still shows the message', (t) async {
-    final r = VoiceRig();
-    await r.pump(t);
-    r.elapsed = const Duration(seconds: 4);
-    r.speech.fail(SpeechError.noSpeech);
-    await t.pumpAndSettle();
-    expect(r.speech.onDeviceCalls.length, 1);
-    expect(find.text("I didn't catch an amount"), findsOneWidget);
-  });
-
-  testWidgets('T-275 the user stopping never retries', (t) async {
+  voiceTest('T-275 the user stopping never retries', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     await t.tap(find.byKey(const ValueKey('voice-done')));
@@ -222,14 +206,14 @@ void main() {
     expect(find.text("I didn't catch an amount"), findsOneWidget);
   });
 
-  testWidgets('words without an amount end as empty', (t) async {
+  voiceTest('words without an amount end as empty', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     await speakAndStop(t, r, 'دفعت');
     expect(find.text("I didn't catch an amount"), findsOneWidget);
   });
 
-  testWidgets('mic denied: explainer with Open settings', (t) async {
+  voiceTest('mic denied: explainer with Open settings', (t) async {
     final r = VoiceRig(
       speech: FakeSpeech(startError: SpeechError.permissionDenied),
     );
@@ -241,7 +225,7 @@ void main() {
     expect(find.text('Type it instead'), findsOneWidget);
   });
 
-  testWidgets('Free, 15 used: limit screen before listening, never the mic', (
+  voiceTest('Free, 15 used: limit screen before listening, never the mic', (
     t,
   ) async {
     final r = VoiceRig(used: 15);
@@ -254,7 +238,7 @@ void main() {
     expect(find.text('Type it instead'), findsOneWidget);
   });
 
-  testWidgets('Free, 14 used: the 15th log is allowed and counted', (t) async {
+  voiceTest('Free, 14 used: the 15th log is allowed and counted', (t) async {
     final r = VoiceRig(used: 14);
     await r.pump(t);
     await speakAndStop(t, r, phrase);
@@ -264,7 +248,7 @@ void main() {
     expect(r.editor.added, hasLength(3));
   });
 
-  testWidgets('Free: the limit is rechecked at Save (16th is blocked)', (
+  voiceTest('Free: the limit is rechecked at Save (16th is blocked)', (
     t,
   ) async {
     final r = VoiceRig(used: 14);
@@ -277,13 +261,13 @@ void main() {
     expect(find.text("You've used this month's voice logs"), findsOneWidget);
   });
 
-  testWidgets('Gold: unlimited', (t) async {
+  voiceTest('Gold: unlimited', (t) async {
     final r = VoiceRig(used: 99, gold: true);
     await r.pump(t);
     expect(find.text('Tell me what you paid'), findsOneWidget);
   });
 
-  testWidgets('no on-device Arabic: consent first; Deny sends nothing', (
+  voiceTest('no on-device Arabic: consent first; Deny sends nothing', (
     t,
   ) async {
     final r = VoiceRig(speech: FakeSpeech(onDeviceSupported: false));
@@ -297,7 +281,7 @@ void main() {
     expect(find.byType(TransactionEditScreen), findsOneWidget);
   });
 
-  testWidgets('consent Allow starts the online recognizer (once, explicitly)', (
+  voiceTest('consent Allow starts the online recognizer (once, explicitly)', (
     t,
   ) async {
     final speech = FakeSpeech(onDeviceSupported: false);
@@ -310,7 +294,7 @@ void main() {
     expect(find.text('Tell me what you paid'), findsOneWidget);
   });
 
-  testWidgets('T-214: Allow is remembered; the next entry skips the sheet', (
+  voiceTest('T-214: Allow is remembered; the next entry skips the sheet', (
     t,
   ) async {
     final r = VoiceRig(speech: FakeSpeech(onDeviceSupported: false));
@@ -328,7 +312,7 @@ void main() {
     expect(find.text('Tell me what you paid'), findsOneWidget);
   });
 
-  testWidgets('T-214: Not now stores nothing', (t) async {
+  voiceTest('T-214: Not now stores nothing', (t) async {
     final r = VoiceRig(speech: FakeSpeech(onDeviceSupported: false));
     await r.pump(t);
     await t.tap(find.byKey(const ValueKey('voice-consent-deny')));
@@ -336,7 +320,7 @@ void main() {
     expect(await r.repo.get(Settings.voiceOnlineConsent), isFalse);
   });
 
-  testWidgets('T-214: stored consent, on-device now supported: on-device', (
+  voiceTest('T-214: stored consent, on-device now supported: on-device', (
     t,
   ) async {
     final r = VoiceRig();
@@ -345,16 +329,14 @@ void main() {
     expect(r.speech.onDeviceCalls, [true]);
   });
 
-  testWidgets('on-device supported: starts on-device without consent', (
-    t,
-  ) async {
+  voiceTest('on-device supported: starts on-device without consent', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     expect(find.text('Use online speech recognition?'), findsNothing);
     expect(r.speech.onDeviceCalls, [true]);
   });
 
-  testWidgets('EGP chip + USD item: the USD account shows on the row, and '
+  voiceTest('EGP chip + USD item: the USD account shows on the row, and '
       'the saved leg uses it', (t) async {
     final r = VoiceRig();
     await r.pump(t);
@@ -372,7 +354,7 @@ void main() {
     expect(r.editor.added.single.single.accountId, 'usd');
   });
 
-  testWidgets('picking a different account on the row saves to it (FU-229d)', (
+  voiceTest('picking a different account on the row saves to it (FU-229d)', (
     t,
   ) async {
     final r = VoiceRig(
@@ -396,14 +378,14 @@ void main() {
     expect(r.editor.added.single.single.accountId, 'usd2');
   });
 
-  testWidgets('same-currency item shows no per-row account', (t) async {
+  voiceTest('same-currency item shows no per-row account', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     await speakAndStop(t, r, 'coffee 20 pounds');
     expect(find.byKey(const ValueKey('voice-acct-0')), findsNothing);
   });
 
-  testWidgets('Arabic: the cash account shows as "كاش"', (t) async {
+  voiceTest('Arabic: the cash account shows as "كاش"', (t) async {
     final r = VoiceRig();
     await r.pump(t, locale: const Locale('ar'));
     await speakAndStop(t, r, 'قهوة ٢٠ جنيه');
@@ -411,7 +393,7 @@ void main() {
     expect(find.text('Cash'), findsNothing);
   });
 
-  testWidgets('online also fails: unavailable explainer', (t) async {
+  voiceTest('online also fails: unavailable explainer', (t) async {
     final speech = FakeSpeech(onDeviceSupported: false)
       ..startErrors.add(SpeechError.unavailable);
     final r = VoiceRig(speech: speech);
@@ -424,7 +406,7 @@ void main() {
     );
   });
 
-  testWidgets('save failure keeps the list, shows the error, counts nothing', (
+  voiceTest('save failure keeps the list, shows the error, counts nothing', (
     t,
   ) async {
     final ed = FakeEditor()..failWith = TransactionsException('TXN_INVALID');
@@ -441,27 +423,26 @@ void main() {
     expect(r.usage.counted, 0);
   });
 
-  testWidgets(
-    'partial save counts one log once, even after a retry (FU-229a)',
-    (t) async {
-      final ed = FakeEditor()
-        ..failWith = TransactionsException('TXN_INVALID')
-        ..failOnlyAddCall = 1;
-      final r = VoiceRig(editor: ed);
-      await r.pump(t);
-      await speakAndStop(t, r, phrase);
-      await t.tap(find.byKey(const ValueKey('voice-save')));
-      await t.pumpAndSettle();
-      expect(r.editor.added.length, 1, reason: 'one row written, then failed');
-      expect(r.usage.counted, 1, reason: 'the written row is already a log');
-      await t.tap(find.byKey(const ValueKey('voice-save')));
-      await t.pumpAndSettle();
-      expect(r.editor.added.length, 3, reason: 'saved rows are not repeated');
-      expect(r.usage.counted, 1);
-    },
-  );
+  voiceTest('partial save counts one log once, even after a retry (FU-229a)', (
+    t,
+  ) async {
+    final ed = FakeEditor()
+      ..failWith = TransactionsException('TXN_INVALID')
+      ..failOnlyAddCall = 1;
+    final r = VoiceRig(editor: ed);
+    await r.pump(t);
+    await speakAndStop(t, r, phrase);
+    await t.tap(find.byKey(const ValueKey('voice-save')));
+    await t.pumpAndSettle();
+    expect(r.editor.added.length, 1, reason: 'one row written, then failed');
+    expect(r.usage.counted, 1, reason: 'the written row is already a log');
+    await t.tap(find.byKey(const ValueKey('voice-save')));
+    await t.pumpAndSettle();
+    expect(r.editor.added.length, 3, reason: 'saved rows are not repeated');
+    expect(r.usage.counted, 1);
+  });
 
-  testWidgets('countOne throwing after a write is not retried (FU-273)', (
+  voiceTest('countOne throwing after a write is not retried (FU-273)', (
     t,
   ) async {
     final r = VoiceRig();
@@ -478,7 +459,7 @@ void main() {
     expect(find.text('3 expenses saved ✓'), findsOneWidget);
   });
 
-  testWidgets('closing without saving saves and counts nothing', (t) async {
+  voiceTest('closing without saving saves and counts nothing', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     await speakAndStop(t, r, phrase);
@@ -491,7 +472,7 @@ void main() {
   });
 
   for (final lang in ['ar', 'en']) {
-    testWidgets('$lang at text scale 1.3: parsed screen has no overflow', (
+    voiceTest('$lang at text scale 1.3: parsed screen has no overflow', (
       t,
     ) async {
       final r = VoiceRig();
