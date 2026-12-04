@@ -293,6 +293,10 @@ class GoalsRepository {
     return rows;
   }
 
+  /// T-399: the counted entries of every goal (the export's Goal entries
+  /// sheet): the same live join as [historyOf], in no particular order.
+  Future<List<GoalHistoryEntry>> countedEntriesOfAll() => _liveRows();
+
   Future<List<GoalHistoryEntry>> _liveRows({String? goalId}) async {
     final rows = await _db
         .customSelect(

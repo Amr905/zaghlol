@@ -10,6 +10,9 @@
 //  * Amounts are exact decimal strings from minor units, never double,
 //    never converted; each row carries its own currency.
 //  * Free text is neutralised against CSV/formula injection.
+//  * T-399: goals and their counted entries go into two more sheets (xlsx)
+//    or two more files (csv), amounts in the goal's own unit (currency
+//    minor units, or gold milligrams written as grams).
 // Nothing here logs; errors never echo cell content.
 
 import 'dart:convert';
@@ -186,13 +189,65 @@ String _csvCell(String s) {
 
 // ---- XLSX (minimal, uncompressed zip; no dependency) ----
 
+/// One worksheet of an .xlsx workbook. [numericColumns]: see [encodeXlsx].
+final class XlsxSheet {
+  const XlsxSheet(this.name, this.rows, {this.numericColumns = const {}});
+
+  /// The tab name (a fixed ASCII name, never user text).
+  final String name;
+  final List<List<String>> rows;
+  final Set<int> numericColumns;
+}
+
 /// Builds a one-sheet .xlsx. Columns listed in [numericColumns] are written
 /// as numbers when the value is a plain decimal of at most 15 digits;
 /// otherwise as text so no precision is lost.
 Uint8List encodeXlsx(
   List<List<String>> rows, {
   Set<int> numericColumns = const {6, 8},
-}) {
+}) => encodeXlsxSheets([
+  XlsxSheet('Transactions', rows, numericColumns: numericColumns),
+]);
+
+/// T-399: an .xlsx with one worksheet per entry of [sheets], in order (the
+/// first is the active one). One sheet gives the same bytes as before.
+Uint8List encodeXlsxSheets(List<XlsxSheet> sheets) {
+  final files = <String, String>{};
+  for (var i = 0; i < sheets.length; i++) {
+    files['xl/worksheets/sheet${i + 1}.xml'] = _sheetXml(sheets[i]);
+  }
+  final n = [for (var i = 1; i <= sheets.length; i++) i];
+  return _zip({
+    '[Content_Types].xml':
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        '${n.map((i) => '<Override PartName="/xl/worksheets/sheet$i.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join()}'
+        '</Types>',
+    '_rels/.rels':
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        '</Relationships>',
+    'xl/workbook.xml':
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        '<sheets>${n.map((i) => '<sheet name="${_xml(sheets[i - 1].name)}" sheetId="$i" r:id="rId$i"/>').join()}</sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '${n.map((i) => '<Relationship Id="rId$i" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet$i.xml"/>').join()}'
+        '</Relationships>',
+    ...files,
+  });
+}
+
+String _sheetXml(XlsxSheet s) {
+  final rows = s.rows;
+  final numericColumns = s.numericColumns;
   final sheet = StringBuffer(
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>',
@@ -218,32 +273,7 @@ Uint8List encodeXlsx(
     sheet.write('</row>');
   }
   sheet.write('</sheetData></worksheet>');
-  return _zip({
-    '[Content_Types].xml':
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-        '<Default Extension="xml" ContentType="application/xml"/>'
-        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-        '</Types>',
-    '_rels/.rels':
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
-        '</Relationships>',
-    'xl/workbook.xml':
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
-        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-        '<sheets><sheet name="Transactions" sheetId="1" r:id="rId1"/></sheets></workbook>',
-    'xl/_rels/workbook.xml.rels':
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-        '</Relationships>',
-    'xl/worksheets/sheet1.xml': sheet.toString(),
-  });
+  return sheet.toString();
 }
 
 String _col(int i) {
@@ -360,11 +390,211 @@ Uint8List _zip(Map<String, String> files) {
   return out.toBytes();
 }
 
+// ---- Goals (T-399, FR-GOAL-09) ----
+
+/// One goal as the export reads it (plain values; the data layer maps the
+/// row). Amounts are in the goal's unit: minor units of [currency] for a
+/// money goal, milligrams for a gold goal.
+final class GoalExportRow {
+  const GoalExportRow({
+    required this.id,
+    required this.name,
+    required this.icon,
+    required this.gold,
+    required this.currency,
+    required this.karat,
+    required this.targetMinor,
+    required this.plannedMinor,
+    required this.savedMinor,
+    required this.targetDate,
+    required this.reserve,
+    required this.linkedAccountId,
+    required this.status,
+    required this.sortOrder,
+    required this.reachedAtMs,
+    required this.createdAtMs,
+  });
+
+  final String id;
+  final String name;
+  final String icon;
+
+  /// True for a gold goal (milligrams of [karat]); false for money.
+  final bool gold;
+
+  /// ISO code of a money goal; null for gold.
+  final String? currency;
+  final int? karat;
+  final int? targetMinor;
+  final int plannedMinor;
+
+  /// Saved so far, or null when it does not count (a hidden linked account).
+  final int? savedMinor;
+
+  /// Civil `YYYY-MM-DD`, or null.
+  final String? targetDate;
+  final bool reserve;
+  final String? linkedAccountId;
+  final String status;
+  final int sortOrder;
+  final int? reachedAtMs;
+  final int createdAtMs;
+}
+
+/// One goal entry that counts (the T-404 live view: a `txn` entry carries
+/// its live transaction's amount and date).
+final class GoalEntryExportRow {
+  const GoalEntryExportRow({
+    required this.id,
+    required this.goalId,
+    required this.date,
+    required this.kind,
+    required this.minor,
+    required this.txnId,
+    required this.note,
+  });
+
+  final String id;
+  final String goalId;
+
+  /// Civil `YYYY-MM-DD`.
+  final String date;
+
+  /// The stored code: `manual`, `txn` or `withdraw` (the sign).
+  final String kind;
+
+  /// Positive, in the goal's unit.
+  final int minor;
+  final String? txnId;
+  final String? note;
+}
+
+/// The goals and their counted entries, read in one go.
+final class GoalsExport {
+  const GoalsExport(this.goals, this.entries);
+  final List<GoalExportRow> goals;
+  final List<GoalEntryExportRow> entries;
+}
+
+/// Reads every goal (all statuses) and its counted entries.
+typedef GoalsExportSource = Future<GoalsExport> Function();
+
+const List<String> goalsExportHeader = [
+  'id',
+  'name',
+  'icon',
+  'unit',
+  'currency',
+  'karat',
+  'target',
+  'planned_per_month',
+  'saved',
+  'target_date',
+  'reserve',
+  'linked_account_id',
+  'status',
+  'sort_order',
+  'reached_at_utc',
+  'created_at_utc',
+];
+
+const List<String> goalEntriesExportHeader = [
+  'id',
+  'goal_id',
+  'date',
+  'kind',
+  'amount',
+  'unit',
+  'currency',
+  'transaction_id',
+  'note',
+];
+
+/// Grams with three decimals from integer milligrams (`12345` → `12.345`).
+/// Integer arithmetic only.
+String goldGramsText(int milligrams) {
+  final neg = milligrams < 0;
+  final abs = neg ? -milligrams : milligrams;
+  final text = '${abs ~/ 1000}.${(abs % 1000).toString().padLeft(3, '0')}';
+  return neg ? '-$text' : text;
+}
+
+/// An amount in [g]'s own unit: an exact decimal in the goal's currency for
+/// money (throws [CorruptMoney] for an unknown code: the export fails
+/// rather than write a wrong figure), grams for gold.
+String _goalAmount(GoalExportRow g, int minor) => g.gold
+    ? goldGramsText(minor)
+    // ignore: no_unmasked_amount - the exported file is user-initiated and exact (as exportRow)
+    : Money.fromStorage(minor, g.currency ?? '').toCanonicalString();
+
+String _utc(int ms) =>
+    DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).toIso8601String();
+
+/// One goals-sheet row, in [goalsExportHeader] order.
+List<String> goalExportRow(GoalExportRow g) => [
+  neutralizeFormula(g.id),
+  neutralizeFormula(g.name),
+  neutralizeFormula(g.icon),
+  g.gold ? 'gold' : 'money',
+  g.gold ? '' : (g.currency ?? ''),
+  g.karat == null ? '' : '${g.karat}',
+  g.targetMinor == null ? '' : _goalAmount(g, g.targetMinor!),
+  _goalAmount(g, g.plannedMinor),
+  g.savedMinor == null ? '' : _goalAmount(g, g.savedMinor!),
+  g.targetDate ?? '',
+  g.reserve ? '1' : '0',
+  neutralizeFormula(g.linkedAccountId ?? ''),
+  g.status,
+  '${g.sortOrder}',
+  g.reachedAtMs == null ? '' : _utc(g.reachedAtMs!),
+  _utc(g.createdAtMs),
+];
+
+/// One goal-entries-sheet row of [e] (of goal [g]), in
+/// [goalEntriesExportHeader] order.
+List<String> goalEntryExportRow(GoalEntryExportRow e, GoalExportRow g) => [
+  neutralizeFormula(e.id),
+  neutralizeFormula(e.goalId),
+  e.date,
+  e.kind,
+  _goalAmount(g, e.minor),
+  g.gold ? 'gold' : 'money',
+  g.gold ? '' : (g.currency ?? ''),
+  neutralizeFormula(e.txnId ?? ''),
+  neutralizeFormula(e.note ?? ''),
+];
+
+/// The goals and goal-entries tables (header first). Entries of a goal that
+/// is not in [x] are left out.
+(List<List<String>>, List<List<String>>) goalsExportTables(GoalsExport x) {
+  final byId = {for (final g in x.goals) g.id: g};
+  return (
+    [goalsExportHeader, for (final g in x.goals) goalExportRow(g)],
+    [
+      goalEntriesExportHeader,
+      for (final e in x.entries)
+        if (byId[e.goalId] case final g?) goalEntryExportRow(e, g),
+    ],
+  );
+}
+
+/// Numeric columns of the goal sheets (target, planned, saved; amount).
+const Set<int> _goalsNumeric = {6, 7, 8};
+const Set<int> _entriesNumeric = {4};
+
 // ---- Service ----
 
 /// Where bytes go: bound by the UI to the location the user picked.
 abstract interface class ExportDestination {
   Future<void> write(String suggestedName, Uint8List bytes);
+}
+
+/// T-399: a destination that knows whether the user saved the last file (a
+/// system save dialog can be backed out of). After a backed-out file the
+/// service offers no further file.
+abstract interface class ConfirmingExportDestination
+    implements ExportDestination {
+  bool get lastSaved;
 }
 
 sealed class ExportOutcome {
@@ -380,9 +610,18 @@ final class ExportPreview extends ExportOutcome {
 }
 
 final class ExportWritten extends ExportOutcome {
-  const ExportWritten(this.fileName, this.rowCount);
+  const ExportWritten(
+    this.fileName,
+    this.rowCount, {
+    this.extraFiles = const [],
+  });
+
+  /// The transactions file (the workbook for xlsx).
   final String fileName;
   final int rowCount;
+
+  /// T-399: further CSV files offered after [fileName] (goals, goal entries).
+  final List<String> extraFiles;
 }
 
 /// The user has not acknowledged the unencrypted-file warning (FR-EXP-05).
@@ -399,10 +638,18 @@ class ExportService {
   /// null every `ai` row exports as [exportAiUnconfirmed]. [pairKinds]
   /// resolves pair ids to `transfer_pairs.kind`; without it every pair
   /// exports as `transfer`.
-  ExportService(this._repo, {AiSuggestionStates? aiStates, this.pairKinds})
-    : _aiStates = aiStates; // ignore: prefer_initializing_formals - a private named parameter can't be an initializing formal
+  ///
+  /// [goals] (T-399) reads the goals for the Goals and Goal entries sheets;
+  /// when null, or when there is no goal, the export holds transactions only.
+  ExportService(
+    this._repo, {
+    AiSuggestionStates? aiStates,
+    this.pairKinds,
+    this.goals,
+  }) : _aiStates = aiStates; // ignore: prefer_initializing_formals - a private named parameter can't be an initializing formal
   final TransactionRepository _repo;
   final AiSuggestionStates? _aiStates;
+  final GoalsExportSource? goals;
 
   final Future<Map<String, String>> Function(Set<String> pairIds)? pairKinds;
 
@@ -479,15 +726,52 @@ class ExportService {
     final rows = await _load(filter, exportMaxRows + 1);
     if (rows.length > exportMaxRows) return const ExportTooLarge();
     final table = [exportHeader, ...await _rows(rows)];
-    final bytes = format == ExportFormat.csv
-        ? encodeCsv(table)
-        : encodeXlsx(table);
+    // Goals are not transactions: the filter does not apply to them.
+    final g = goals == null ? null : await goals!();
+    if (g != null && g.entries.length > exportMaxRows) {
+      return const ExportTooLarge();
+    }
+    final goalTables = g == null || g.goals.isEmpty
+        ? null
+        : goalsExportTables(g);
     final d = (now ?? DateTime.now()).toUtc();
     final stamp =
         '${d.year}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
-    final name =
-        'zaghlol-export-$stamp.${format == ExportFormat.csv ? 'csv' : 'xlsx'}';
-    await destination.write(name, bytes);
-    return ExportWritten(name, rows.length);
+    if (format == ExportFormat.xlsx) {
+      final name = 'zaghlol-export-$stamp.xlsx';
+      await destination.write(
+        name,
+        encodeXlsxSheets([
+          XlsxSheet('Transactions', table, numericColumns: const {6, 8}),
+          if (goalTables != null) ...[
+            XlsxSheet('Goals', goalTables.$1, numericColumns: _goalsNumeric),
+            XlsxSheet(
+              'Goal entries',
+              goalTables.$2,
+              numericColumns: _entriesNumeric,
+            ),
+          ],
+        ]),
+      );
+      return ExportWritten(name, rows.length);
+    }
+    final name = 'zaghlol-export-$stamp.csv';
+    await destination.write(name, encodeCsv(table));
+    final extra = <String>[];
+    if (goalTables != null) {
+      for (final (file, t) in [
+        ('zaghlol-goals-$stamp.csv', goalTables.$1),
+        ('zaghlol-goal-entries-$stamp.csv', goalTables.$2),
+      ]) {
+        // A backed-out save dialog: offer nothing more.
+        if (destination is ConfirmingExportDestination &&
+            !destination.lastSaved) {
+          break;
+        }
+        await destination.write(file, encodeCsv(t));
+        extra.add(file);
+      }
+    }
+    return ExportWritten(name, rows.length, extraFiles: extra);
   }
 }
