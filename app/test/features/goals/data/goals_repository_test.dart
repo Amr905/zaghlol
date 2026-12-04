@@ -419,7 +419,7 @@ void main() {
       await repo.assignTransaction(id, 't2');
       await repo.addManual(id, Money(egp, 1000), date: CivilDate(2026, 11, 4));
       await (db.update(db.transactions)..where((t) => t.id.equals('t1'))).write(
-        const TransactionsCompanion(categoryId: Value('food')),
+        const TransactionsCompanion(categoryId: Value(null)),
       );
       await (db.update(db.transactions)..where((t) => t.id.equals('t2'))).write(
         const TransactionsCompanion(deletedAt: Value(1)),
