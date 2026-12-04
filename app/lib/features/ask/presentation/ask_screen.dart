@@ -24,6 +24,8 @@ import '../../budget/presentation/budget_providers_ui.dart';
 import '../../mascot/presentation/zaghlol_avatar.dart';
 import '../../gold/application/gating.dart';
 import '../application/llm_ask_flow.dart';
+import '../data/ask_providers.dart'
+    show askForecastEnabledProvider, askGoalChipProvider;
 import '../data/llm_ask_providers.dart';
 import '../domain/ask_models.dart';
 import '../../settings/presentation/privacy_ask_llm_section.dart'
@@ -539,7 +541,11 @@ class _TypingBubble extends StatelessWidget {
   }
 }
 
-String askChipLabel(AppLocalizations l, AskChip chip) => switch (chip) {
+String askChipLabel(
+  AppLocalizations l,
+  AskChip chip, {
+  String? goalName,
+}) => switch (chip) {
   AskChip.spendThisMonth => '${l.budgetEditOverall} ${l.chatPeriodThisMonth}',
   AskChip.spendLastMonth => '${l.budgetEditOverall} ${l.chatPeriodLastMonth}',
   AskChip.topMerchants => l.chatChipTopMerchants,
@@ -550,9 +556,28 @@ String askChipLabel(AppLocalizations l, AskChip chip) => switch (chip) {
   AskChip.savings => l.chatChipSavings,
   AskChip.compareMonths => l.chatChipCompare,
   AskChip.roast => l.chatMainRoast,
+  AskChip.goalLeft => l.chatChipsGoal(goalName ?? ''),
+  AskChip.feesPaid => l.chatChipsFees,
+  AskChip.tightestDay => l.chatChipsTight,
 };
 
-List<AskChip> _chipsFor(AskChatState chat) {
+/// Chips of the plan-ahead intents are offered only when their feature is on
+/// (goal chip: a goal exists; tightest day: the forecast gate).
+List<AskChip> _chipsFor(
+  AskChatState chat, {
+  required bool hasGoal,
+  required bool forecastOn,
+}) => [
+  for (final c in _baseChips(chat))
+    if (switch (c) {
+      AskChip.goalLeft => hasGoal,
+      AskChip.tightestDay => forecastOn,
+      _ => true,
+    })
+      c,
+];
+
+List<AskChip> _baseChips(AskChatState chat) {
   AskAnswer? last;
   for (final m in chat.messages.reversed) {
     if (m.answer != null) {
@@ -565,6 +590,9 @@ List<AskChip> _chipsFor(AskChatState chat) {
       AskChip.spendThisMonth,
       AskChip.topMerchants,
       AskChip.upcomingDues,
+      AskChip.goalLeft,
+      AskChip.feesPaid,
+      AskChip.tightestDay,
     ],
     AskFallbackAnswer(:final chips) => chips.take(3).toList(),
     AskSpendAnswer() => followUpChips(AskIntent.spend),
@@ -577,6 +605,9 @@ List<AskChip> _chipsFor(AskChatState chat) {
     AskSavingsAnswer() => followUpChips(AskIntent.savings),
     AskRoastAnswer() => followUpChips(AskIntent.roast),
     AskExchangeAnswer() => followUpChips(AskIntent.exchange),
+    AskGoalLeftAnswer() => followUpChips(AskIntent.goalLeft),
+    AskFeesAnswer() => followUpChips(AskIntent.feesPaid),
+    AskTightestDayAnswer() => followUpChips(AskIntent.tightestDay),
     _ => const [AskChip.spendThisMonth, AskChip.topMerchants, AskChip.roast],
   };
 }
@@ -588,6 +619,12 @@ class _Chips extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final goal = ref.watch(askGoalChipProvider).value;
+    final chips = _chipsFor(
+      chat,
+      hasGoal: goal != null,
+      forecastOn: ref.watch(askForecastEnabledProvider),
+    );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsetsDirectional.symmetric(
@@ -595,7 +632,7 @@ class _Chips extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          for (final chip in _chipsFor(chat))
+          for (final chip in chips)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: ZSpacing.sm),
               child: ConstrainedBox(
@@ -603,7 +640,7 @@ class _Chips extends ConsumerWidget {
                   minHeight: ZSpacing.minTarget,
                 ),
                 child: ActionChip(
-                  label: Text(askChipLabel(l, chip)),
+                  label: Text(askChipLabel(l, chip, goalName: goal?.name)),
                   labelStyle: ZType.titleSmall.copyWith(
                     color: ZColors.of(context).text,
                     fontWeight: FontWeight.w500,
@@ -621,7 +658,13 @@ class _Chips extends ConsumerWidget {
                       ? null
                       : () => ref
                             .read(askChatProvider.notifier)
-                            .sendChip(chip, askChipLabel(l, chip)),
+                            .sendChip(
+                              chip,
+                              askChipLabel(l, chip, goalName: goal?.name),
+                              goalId: chip == AskChip.goalLeft
+                                  ? goal?.id
+                                  : null,
+                            ),
                 ),
               ),
             ),

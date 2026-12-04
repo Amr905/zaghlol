@@ -311,6 +311,98 @@ enum AskNoDataReason {
   noAccounts,
   noDues,
   noIncome,
+
+  /// T-398: the user has no goal / no fee in the period.
+  noGoals,
+  noFees,
+
+  /// T-398: the user named a goal they do not have.
+  goalNotFound,
+
+  /// T-398: the forecast has no starting balance or budget in the currency.
+  forecastNoStart,
+
+  /// T-398: a start exists but nothing is due, expected or spent ahead.
+  forecastNothingComing,
+
+  /// T-398: the feature is switched off (a local gate); the question gets
+  /// the normal "can't answer that yet" reply, on the phone.
+  unavailable,
+}
+
+/// T-398: one goal's progress. [saved] and [target] are minor units of
+/// [currency], or milligrams when [gold]. Goal names are the user's own text
+/// and live only in this on-phone answer.
+final class AskGoalFigure {
+  const AskGoalFigure({
+    required this.id,
+    required this.name,
+    required this.saved,
+    required this.gold,
+    this.currency,
+    this.target,
+  });
+  final String id;
+  final String name;
+  final int saved;
+  final int? target;
+  final bool gold;
+
+  /// Null for a gold goal (grams).
+  final Currency? currency;
+
+  /// 0 or more; null without a target.
+  int? get left =>
+      target == null ? null : (target! > saved ? target! - saved : 0);
+  bool get reached => target != null && saved >= target!;
+
+  /// 0..100, rounded down.
+  int get percent {
+    final t = target;
+    if (t == null || t <= 0) return 0;
+    final p = saved * 100 ~/ t;
+    return p > 100 ? 100 : p;
+  }
+}
+
+/// T-398 (FR-CHAT-06): what is left for the asked goal, or for each goal.
+/// One line per goal; goals are never added up.
+final class AskGoalLeftAnswer extends AskAnswer {
+  const AskGoalLeftAnswer(this.goals);
+  final List<AskGoalFigure> goals;
+}
+
+final class AskFeesFigure {
+  const AskFeesFigure({required this.total, required this.count});
+  final Money total;
+  final int count;
+}
+
+/// T-398: the fees paid in a period, one figure per currency.
+final class AskFeesAnswer extends AskAnswer {
+  const AskFeesAnswer({
+    required this.period,
+    required this.periodDefaulted,
+    required this.figures,
+  });
+  final ChartPeriod period;
+  final bool periodDefaulted;
+  final List<AskFeesFigure> figures;
+}
+
+final class AskTightestFigure {
+  const AskTightestFigure({required this.date, required this.left});
+  final CivilDate date;
+
+  /// The estimated money left at the end of [date]; may be negative.
+  final Money left;
+}
+
+/// T-398: the tightest day of the forecast, one per currency; always an
+/// estimate ("≈").
+final class AskTightestDayAnswer extends AskAnswer {
+  const AskTightestDayAnswer(this.figures);
+  final List<AskTightestFigure> figures;
 }
 
 /// The question was understood and there is nothing to report.
@@ -368,4 +460,7 @@ List<AskChip> followUpChips(AskIntent intent) => switch (intent) {
   AskIntent.savings => const [AskChip.spendThisMonth, AskChip.compareMonths],
   AskIntent.roast => const [AskChip.savings, AskChip.topMerchants],
   AskIntent.exchange => const [AskChip.spendThisMonth, AskChip.savings],
+  AskIntent.goalLeft => const [AskChip.budgetLeft, AskChip.savings],
+  AskIntent.feesPaid => const [AskChip.spendThisMonth, AskChip.topMerchants],
+  AskIntent.tightestDay => const [AskChip.upcomingDues, AskChip.budgetLeft],
 };

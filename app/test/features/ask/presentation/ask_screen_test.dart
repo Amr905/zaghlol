@@ -42,6 +42,7 @@ class FakeEngine implements AskEngine {
   @override
   Future<AskAnswer> askChip(
     AskChip chip, {
+    String? goalId,
     int roastSeed = 0,
     Set<RoastKind> recentRoasts = const {},
   }) => onAsk(null, chip);

@@ -52,11 +52,14 @@ enum AskSystemNote { roastOn, roastOff }
 
 /// A question to (re)ask: free text or a tapped chip.
 final class AskRequest {
-  const AskRequest.text(String this.question) : chip = null;
-  const AskRequest.chip(AskChip this.chip) : question = null;
+  const AskRequest.text(String this.question) : chip = null, goalId = null;
+  const AskRequest.chip(AskChip this.chip, {this.goalId}) : question = null;
 
   final String? question;
   final AskChip? chip;
+
+  /// T-398: the goal a goal chip is about.
+  final String? goalId;
 
   @override
   String toString() => 'AskRequest(<redacted>)';
@@ -134,9 +137,9 @@ class AskChatController extends Notifier<AskChatState> {
 
   /// Sends a tapped chip; [label] is the chip's text, shown as the user's
   /// bubble.
-  Future<void> sendChip(AskChip chip, String label) async {
+  Future<void> sendChip(AskChip chip, String label, {String? goalId}) async {
     if (state.thinking) return;
-    await _run(label, AskRequest.chip(chip));
+    await _run(label, AskRequest.chip(chip, goalId: goalId));
   }
 
   /// T-347: a chip that starts a known plan runs on the phone directly: no
@@ -233,6 +236,7 @@ class AskChatController extends Notifier<AskChatState> {
       answer = req.chip != null
           ? await engine.askChip(
               req.chip!,
+              goalId: req.goalId,
               roastSeed: seed,
               recentRoasts: {..._recentRoasts},
             )

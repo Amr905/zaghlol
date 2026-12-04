@@ -13,10 +13,16 @@ import '../../accounts/domain/account.dart';
 /// Most merchants offered to the grammar (the most-used first).
 const int askMaxMerchants = 500;
 
+/// Most goal names offered to the grammar.
+const int askMaxGoals = 50;
+
+/// [goals] (T-398) is passed by the on-phone Ask engine only: goal names are
+/// user text that no online-helper path (mask sources, plan executor) gets.
 Future<AskEntities> loadAskEntities(
   AppDatabase db,
-  Future<List<Account>> Function() accounts,
-) async {
+  Future<List<Account>> Function() accounts, {
+  Future<List<({String id, String name})>> Function()? goals,
+}) async {
   final cats = await CategoriesDao(db).active();
   final categories = <AskEntity>[
     for (final c in cats)
@@ -47,9 +53,16 @@ Future<AskEntities> loadAskEntities(
         if (a.institutionCode != null) a.institutionCode!,
       ], partial: true),
   ];
+  final goalNames = <AskEntity>[
+    for (final g in await (goals?.call() ?? Future.value(const [])).then(
+      (l) => l.take(askMaxGoals),
+    ))
+      AskEntity(g.id, [g.name], partial: true),
+  ];
   return AskEntities(
     categories: categories,
     merchants: merchants,
     accounts: cards,
+    goals: goalNames,
   );
 }

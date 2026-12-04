@@ -3570,6 +3570,15 @@ Notification titles reuse the feature name (`insights_forecast_title`, `insights
 | `chat_chips_goal` | فاضلي كام على {goal}؟ | How much is left for {goal}? | L · goal · S-50 suggestion chip (FR-CHAT-06); shown only when a goal exists |
 | `chat_chips_fees` | دفعت رسوم كام الشهر ده؟ | How much did I pay in fees this month? | S · chip |
 | `chat_chips_tight` | أنهي يوم أضيق قبل القبض؟ | Which day is tightest before payday? | S · chip; the answer is marked "≈" |
+| `chat_answer_goalLeft` | {goal}: فاضلك {left} عشان توصل لـ{target} (حوّشت {percent}). | {goal}: {left} to go to reach {target} ({percent} saved). | E · goal,left,target,percent · FR-CHAT-06; amounts per the goal's own unit (money or grams) (T-398) |
+| `chat_answer_goalReached` | {goal}: وصلت للهدف! معاك {saved}. | {goal}: you reached it. You have {saved} saved. | E · goal,saved · reached goal (T-398) |
+| `chat_answer_goalSaved` | {goal}: حوّشت {saved} لحد دلوقتي. لسه ملهوش مبلغ مطلوب. | {goal}: {saved} saved so far. It has no target yet. | E · goal,saved · goal without a target (T-398) |
+| `chat_answer_fees` | {count, plural, =1{دفعت رسم واحد {span}، {total}.} =2{دفعت رسمين {span}، المجموع {total}.} few{دفعت {n} رسوم {span}، المجموع {total}.} many{دفعت {n} رسم {span}، المجموع {total}.} other{دفعت {n} رسم {span}، المجموع {total}.}} | {count, plural, =1{You paid 1 fee {span}, {total}.} other{You paid {n} fees {span}, {total} in all.}} | E · count:int,n,span,total · fees paid, one line per currency; fees stated inside a purchase count (T-398) |
+| `chat_answer_tightest` | أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount} تقريبًا. | Your tightest day looks like {date}, with ≈ {amount} left. | E · date,amount · forecast answer, always an estimate (≈) (T-398) |
+| `chat_answer_tightestShort` | أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount} تقريبًا. | Your tightest day looks like {date}, when you could be ≈ {amount} short. | E · date,amount · tightest day below zero (≈) (T-398) |
+| `chat_answer_noGoals` | لسه معندكش هدف في الحصّالة. ابدأ واحد من «الحصّالة». | You don't have a savings goal yet. Start one from Savings goals. | E · no goals (T-398) |
+| `chat_answer_noFees` | ملقتش رسوم في الفترة دي. | I found no fees for that period. | E · no fees in the period (T-398) |
+| `chat_answer_goalNotFound` | مش لاقي هدف بالاسم ده. | I can't find a goal with that name. | E · the named goal does not exist (T-398) |
 
 ### Android notification channels (not ARB; native strings, T-029 skips them)
 | Key | AR | EN | Notes |
@@ -3588,3 +3597,4 @@ Notification titles reuse the feature name (`insights_forecast_title`, `insights
 
 ## 5.K Key count and changelog (Part 5)
 - 2026-12-03 — T-380 (PLAN-AHEAD, D-102…D-107): **135 ARB keys + 3 native channel names**. Home 28 (hero 1, streak 7, next due 1, setup 11, goal question 7, mascot 1), goals 40 (overview 15, detail 11, form 10, mascot 4), days ahead 14, fees radar 23, recap 16, notifications, Settings and Ask 14. Plurals: 7 (`=0` on `home_nextDue_label`; no-zero: `home_streak_title`, `home_mascot_proudStreak`, `money_goals_itemLeft`, `mascot_goal_onTrack`, `insights_fees_count`, `mascot_fees_atm`). Registry: added `goal`, `item2`, `feeType`; widened `done` and `target`. Parts 1–4 unchanged apart from the three registry notes and the no-zero table. `home_prompt_finishSetupSteps` stays until the Home setup card task retires it. Reuses: `home_prompt_finishSetup`, `commonAmountsHide` / `commonAmountsShow`. Native-speaker review pending.
+- 2026-12-04 — T-398 (FR-CHAT-06): **+9 ARB keys** in §5.6 for the three Ask answers (`chat_answer_goalLeft`, `goalReached`, `goalSaved`, `fees` (plural), `tightest`, `tightestShort`, `noGoals`, `noFees`, `goalNotFound`). Forecast empty states reuse `insights_forecast_emptyNoStart` / `emptyNothing`; the gated-off reply reuses `chat_fallbackText`. Native-speaker review pending.
