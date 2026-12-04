@@ -47,8 +47,7 @@ import 'package:zaghlol/features/ingestion/data/review_repository.dart'
 import 'package:zaghlol/features/insights/data/chart_repository.dart';
 import 'package:zaghlol/features/insights/domain/chart_models.dart';
 import 'package:zaghlol/features/notifications/domain/notification_routes.dart';
-import 'package:zaghlol/app/notification_taps.dart'
-    show openNotificationTarget;
+import 'package:zaghlol/app/notification_taps.dart' show openNotificationTarget;
 import 'package:zaghlol/features/recap/application/recap_view_providers.dart';
 import 'package:zaghlol/features/recap/data/recap_builder.dart';
 import 'package:zaghlol/features/recap/data/recap_notice.dart';
@@ -85,7 +84,8 @@ class _Today extends TodayNotifier {
 
 String _plain(int minor, String lang) {
   final digits = lang == 'ar' ? DigitsMode.arabicIndic : DigitsMode.western;
-  final s = '${minor ~/ 100}${lang == 'ar' ? '٫' : '.'}'
+  final s =
+      '${minor ~/ 100}${lang == 'ar' ? '٫' : '.'}'
       '${(minor % 100).toString().padLeft(2, '0')}';
   return digits.render(s);
 }
@@ -122,15 +122,17 @@ void main() {
         bucket: 'savings',
         sort: 13,
       );
-      await db.into(db.budgets).insert(
-        BudgetsCompanion.insert(
-          id: 'b1',
-          currency: 'EGP',
-          limitMinor: 100000,
-          period: 'cycle',
-          createdAt: 0,
-        ),
-      );
+      await db
+          .into(db.budgets)
+          .insert(
+            BudgetsCompanion.insert(
+              id: 'b1',
+              currency: 'EGP',
+              limitMinor: 100000,
+              period: 'cycle',
+              createdAt: 0,
+            ),
+          );
       await db.customStatement(
         'INSERT INTO transactions (id, account_id, source, direction, '
         'amount_minor, currency, occurred_at, occurred_tz_offset_min, '
@@ -166,7 +168,9 @@ void main() {
           () => container.read(homeModelProvider.future),
         ))!;
         expect(
-          await tester.runAsync(() => container.read(homeAfterGoalsProvider.future)),
+          await tester.runAsync(
+            () => container.read(homeAfterGoalsProvider.future),
+          ),
           isFalse,
         );
         final plain = before.hero!.safeToSpend!;
@@ -216,10 +220,19 @@ void main() {
             homeAfterGoalsProvider.overrideWith((ref) async => after),
           ],
         );
-        final l = AppLocalizations.of(tester.element(find.byType(Scaffold).first));
+        final l = AppLocalizations.of(
+          tester.element(find.byType(Scaffold).first),
+        );
         final figure = _plain(expected.minor, lang);
-        expect(find.textContaining(figure), findsWidgets, reason: 'hero figure');
-        final daysText = l.homeHeroDaysToPayday(days, DigitsMode.resolve(DigitsPref.auto, lang).render('$days'));
+        expect(
+          find.textContaining(figure),
+          findsWidgets,
+          reason: 'hero figure',
+        );
+        final daysText = l.homeHeroDaysToPayday(
+          days,
+          DigitsMode.resolve(DigitsPref.auto, lang).render('$days'),
+        );
         expect(
           find.textContaining(l.homeHeroAfterGoals(daysText)),
           findsOneWidget,
@@ -355,7 +368,10 @@ void main() {
         final strip = find.byKey(const ValueKey('home-next-due'));
         expect(strip, findsOneWidget);
         expect(
-          find.descendant(of: strip, matching: find.textContaining(lang == 'ar' ? '٤٢٠' : '420')),
+          find.descendant(
+            of: strip,
+            matching: find.textContaining(lang == 'ar' ? '٤٢٠' : '420'),
+          ),
           findsWidgets,
           reason: 'the strip carries the bill amount',
         );
@@ -397,8 +413,8 @@ void main() {
       db = edb.db;
       await db.into(db.accounts).insert(account('acc1'));
       // November: income 12,345.00; 15 days with an expense of 321.00.
-      Future<void> tx(String id, int day, String dir, int amount) => db
-          .customStatement(
+      Future<void> tx(String id, int day, String dir, int amount) =>
+          db.customStatement(
             'INSERT INTO transactions (id, account_id, source, direction, '
             'amount_minor, currency, occurred_at, occurred_tz_offset_min, '
             'is_internal, category_source, created_at, updated_at) VALUES '
@@ -455,8 +471,11 @@ void main() {
           'opens the story, the share image has no amount', (tester) async {
         final r = (await tester.runAsync(build))!;
         expect(r.built, [_egp]);
-        expect((await tester.runAsync(build))!.built, isEmpty,
-            reason: 'a second run builds nothing');
+        expect(
+          (await tester.runAsync(build))!.built,
+          isEmpty,
+          reason: 'a second run builds nothing',
+        );
         final periods = (await tester.runAsync(
           () => container.read(recapPeriodsProvider.future),
         ))!;
@@ -482,7 +501,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(RecapViewerScreen), findsOneWidget);
 
-        final l = AppLocalizations.of(tester.element(find.byType(Scaffold).first));
+        final l = AppLocalizations.of(
+          tester.element(find.byType(Scaffold).first),
+        );
         // Walk the cards; on each, the share sheet shows no figure of the
         // month. Opening the sheet first on a card that does carry amounts.
         var viewerShowedAnAmount = false;
@@ -512,24 +533,136 @@ void main() {
         expect(
           viewerShowedAnAmount,
           isTrue,
-          reason: 'the story itself shows the real amounts (else the share '
+          reason:
+              'the story itself shows the real amounts (else the share '
               'check proves nothing)',
         );
       });
     }
 
-    test('flow c: the notification tap lands on the recap viewer (S-28)', () {
-      // The route the recap notification carries must resolve to the recap.
-      expect(notificationTargetFor(recapNoticeRoute), isA<RecapTarget>());
-    }, skip: 'PRODUCT BUG B-1: the recap notification payload is '
-        '"/insights" (recap_notice.dart recapNoticeRoute), so a tap opens '
-        'Insights, never S-28; notificationTargetFor("/recap/<period>") '
-        'works but nothing emits it');
+    test(
+      'flow c: the notification tap lands on the recap viewer (S-28)',
+      () {
+        // The route the recap notification carries must resolve to the recap.
+        expect(notificationTargetFor(recapNoticeRoute), isA<RecapTarget>());
+      },
+      skip:
+          'PRODUCT BUG B-1: the recap notification payload is '
+          '"/insights" (recap_notice.dart recapNoticeRoute), so a tap opens '
+          'Insights, never S-28; notificationTargetFor("/recap/<period>") '
+          'works but nothing emits it',
+    );
 
     test('flow c: a "/recap/<period>" route does resolve to that period', () {
       final t = notificationTargetFor('/recap/2026-11-01');
       expect(t, isA<RecapTarget>());
       expect((t! as RecapTarget).period, '2026-11-01');
     });
+  });
+
+  group('flow d: fee message -> fee row / included note -> S-27', () {
+    // Synthetic messages (the bundled NBE templates); no real SMS.
+    const atm =
+        'NBE: ATM withdrawal EGP 1005.00 incl. fee EGP 5.00 with card **4567. '
+        'Avl Bal EGP 5000.00';
+    const transferFee = 'NBE: Transfer fee EGP 5.00 charged to card **4567.';
+    final rx = _at(2026, 10, 23, 8);
+    final from = CivilDate(2026, 10, 1);
+    final to = CivilDate(2026, 10, 31);
+    late IngestWorld w;
+    late Registry registry;
+
+    setUp(() async {
+      registry = await preloadBundledRegistry();
+      w = await IngestWorld.open(background: false);
+      addTearDown(w.close);
+    });
+
+    Future<void> ingest(String id, String body, int at) =>
+        w.useCase(registry: registry)([sms(id, body, source: 'NBE', rx: at)]);
+
+    Future<int> spend() async {
+      final daily = await ChartRepository(w.db)
+          .dailySpend(ChartPeriod(from, to), ChartFilter(currency: _egp));
+      return daily.fold<int>(0, (a, b) => a + b);
+    }
+
+    test('flow d: an included fee is a note, adds no spend, and counts in '
+        'the radar; a fee row counts too', () async {
+      await ingest('a', atm, rx);
+      final repo = FeesRepository(w.db, nowMs: () => rx + 1000);
+      final spendWithNote = await spend();
+      expect(spendWithNote, 100500, reason: 'the stated amount, once');
+      var entries = await repo.entries(_egp, from, to);
+      expect(entries, hasLength(1));
+      expect(entries.single.included, isTrue);
+      expect(entries.single.amount, Money(_egp, 500));
+
+      // The same message again: no second fee.
+      await ingest('b', atm, rx + 1000);
+      expect(await repo.entries(_egp, from, to), hasLength(1));
+
+      // A separate fee message becomes a fee row.
+      await ingest('c', transferFee, rx + 60000);
+      entries = await repo.entries(_egp, from, to);
+      expect(entries, hasLength(2));
+      expect(entries.where((e) => !e.included).single.amount, Money(_egp, 500));
+      expect(summarizeFees(_egp, entries).total, Money(_egp, 1000));
+
+      // "Not a fee" on the included note: the radar drops 5.00, the spend
+      // is exactly what it was with the note (the fee row is a spend row of
+      // its own, so compare against the figure before it).
+      final spendAll = await spend();
+      expect(
+        await repo.removeNote(entries.firstWhere((e) => e.included).txnId),
+        isTrue,
+      );
+      expect(
+        await spend(),
+        spendAll,
+        reason: 'an included fee never moves spend',
+      );
+      expect(
+        summarizeFees(_egp, await repo.entries(_egp, from, to)).total,
+        Money(_egp, 500),
+      );
+    });
+
+    for (final (locale, hidden) in const [
+      (_en, false),
+      (_ar, false),
+      (_en, true),
+      (_ar, true),
+    ]) {
+      final lang = locale.languageCode;
+      testWidgets('flow d ($lang, hidden: $hidden): S-27 shows the total of '
+          'the real data', (tester) async {
+        await tester.runAsync(() async {
+          await ingest('a', atm, rx);
+          await ingest('c', transferFee, rx + 60000);
+        });
+        final repo = FeesRepository(w.db, nowMs: () => rx + 1000);
+        final entries = (await tester.runAsync(
+          () => repo.entries(_egp, from, to),
+        ))!;
+        final summary = summarizeFees(_egp, entries);
+        expect(summary.total, Money(_egp, 1000));
+
+        await fees_ui.pumpFees(
+          tester,
+          const FeesRadarScreen(),
+          locale: locale,
+          hidden: hidden,
+          overrides: fees_ui.feeOverrides(summary: summary),
+        );
+        final total = tester.widget<Text>(find.byKey(const Key('fees-total')));
+        if (hidden) {
+          expect(total.data, contains('****'));
+          expect(total.data, isNot(contains(lang == 'ar' ? '١٠' : '10')));
+        } else {
+          expect(total.data, contains(lang == 'ar' ? '١٠' : '10'));
+        }
+      });
+    }
   });
 }
