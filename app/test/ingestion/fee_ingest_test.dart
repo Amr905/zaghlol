@@ -6,6 +6,8 @@
 // adds no second fee.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/db/daos/fee_notes_dao.dart';
+import 'package:zaghlol/core/db/daos/transactions_dao.dart';
 import 'package:zaghlol/features/ingestion/application/reparse.dart';
 import 'package:zaghlol/features/ingestion/data/drift_ingest_store.dart';
 import 'package:zaghlol/features/ingestion/domain/ingest_types.dart';
@@ -186,6 +188,42 @@ void main() {
       await reparse();
       expect((await feeRows()).single['fee_type'], 'fx');
       expect(await feeRows(), hasLength(1));
+    });
+
+    // T-391 (FU-506): the user's choices survive a re-parse.
+    test('a type the user set through the DAO survives re-parse', () async {
+      await ingest('a', _transferFee);
+      final id = (await feeRows()).single['id']! as String;
+      expect(
+        await TransactionsDao(w.db).setFeeType(id, FeeTypeCode.other, at: 1),
+        1,
+      );
+      await w.db.customUpdate('UPDATE raw_messages SET registry_version = 1');
+      await reparse();
+      final row = (await feeRows()).single;
+      expect(row['fee_type'], 'other');
+      expect(row['is_user_verified'], 1);
+    });
+
+    test('a note the user retyped is not rewritten', () async {
+      await ingest('a', _atm);
+      final id = (await notes()).single['txn_id']! as String;
+      await FeeNotesDao(w.db).setType(id, FeeTypeCode.card);
+      await w.db.customUpdate('UPDATE raw_messages SET registry_version = 1');
+      await reparse();
+      expect((await notes()).single['fee_type'], 'card');
+    });
+
+    test('a note the user removed is not written back', () async {
+      await ingest('a', _atm);
+      final id = (await notes()).single['txn_id']! as String;
+      await FeeNotesDao(w.db).delete(id);
+      // What FeesRepository.removeNote does to the parent.
+      await w.db.customUpdate('UPDATE transactions SET is_user_verified = 1');
+      await w.db.customUpdate('UPDATE raw_messages SET registry_version = 1');
+      await reparse();
+      expect(await notes(), isEmpty);
+      expect(await w.txns(), hasLength(1));
     });
   });
 }

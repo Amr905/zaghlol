@@ -254,6 +254,16 @@ abstract interface class IngestStorePort {
     required String feeType,
   });
 
+  /// T-391 (FU-506, m-12): [upsertFeeNote] for a re-parse, but never over
+  /// the user's choice: nothing is written when [txnId] already has a note
+  /// (the user may have retyped it) or is verified by the user (they may have
+  /// removed the note). Returns whether a note was written.
+  Future<bool> upsertFeeNoteUnlessUserOwned({
+    required String txnId,
+    required Money fee,
+    required String feeType,
+  });
+
   /// T-390: gives the live, unverified `fee` rows of [rawId] whose type is
   /// still `other` (or unset) [feeType]. Returns the rows changed.
   Future<int> retypeFeeRows(String rawId, String feeType, {required int atMs});
