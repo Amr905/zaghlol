@@ -10,7 +10,9 @@ import 'package:zaghlol/core/db/daos/streak_days_dao.dart';
 import 'package:zaghlol/core/settings/settings_keys.dart';
 import 'package:zaghlol/core/settings/settings_repository.dart';
 import 'package:zaghlol/core/db/daos/settings_dao.dart';
+import 'package:zaghlol/core/db/daos/categories_dao.dart';
 import 'package:zaghlol/features/budget/data/cycle_repository.dart';
+import 'package:zaghlol/features/goals/data/goals_repository.dart';
 import 'package:zaghlol/features/ingestion/domain/ingest_ports.dart'
     show LocalZone;
 import 'package:zaghlol/features/streak/data/streak_close_job.dart';
@@ -40,6 +42,13 @@ void main() {
     settings: settings,
     schedule: () async => PaydaySchedule.single(1),
     setAside: (_) async => {egp: Money(egp, setAsideMinor)},
+    // FU-505: the goals repository's live rule, not a copy of its SQL.
+    goalTxnIds: () => GoalsRepository(
+      db,
+      nowMs: () => now,
+      newId: () => 'id',
+      offsetMinAt: (_) => offset,
+    ).countedTxnIds(),
     primary: () async => egp,
     nowMs: () => now,
     zone: _Zone(() => offset),
@@ -96,6 +105,15 @@ void main() {
     fired = [];
     settings = SettingsRepository(SettingsDao(db), nowMs: () => now);
     await db.into(db.accounts).insert(account('acc1'));
+    await CategoriesDao(db).upsertSystem(
+      code: 'savings',
+      nameAr: 'ادخار',
+      nameEn: 'Savings',
+      icon: 'savings',
+      color: '#60B669',
+      bucket: 'savings',
+      sort: 13,
+    );
   });
   tearDown(() => edb.close());
 
@@ -178,6 +196,10 @@ void main() {
       "entry_date, created_at) VALUES ('e1', 'g1', 'txn', 50000, 'goal', "
       "'2026-11-05', 0)",
     );
+    await db.customStatement(
+      'UPDATE transactions SET category_id = ? WHERE id = ?',
+      [systemCategoryId('savings'), 'goal'],
+    );
     await make().run();
     final k = await kept();
     expect(k['2026-11-04'], isTrue);
@@ -186,6 +208,38 @@ void main() {
     final rec = (await rows()).firstWhere((x) => x.day == '2026-11-04');
     expect(rec.spendMinor, 0);
   });
+
+  test(
+    'FU-505: a goal entry that no longer counts leaves the spend in',
+    () async {
+      await budget(300000);
+      await spend('moved', 50000, at(2026, 11, 5));
+      await db.customStatement(
+        'INSERT INTO goals (id, name, icon, unit, currency, status, '
+        "created_at, updated_at) VALUES ('g1', 'Trip', 'trip', 'money', 'EGP', "
+        "'active', 0, 0)",
+      );
+      await db.customStatement(
+        'INSERT INTO goal_entries (id, goal_id, kind, amount_minor, txn_id, '
+        "entry_date, created_at) VALUES ('e1', 'g1', 'txn', 50000, 'moved', "
+        "'2026-11-05', 0)",
+      );
+      // Still in Savings: left out.
+      await db.customStatement(
+        'UPDATE transactions SET category_id = ? WHERE id = ?',
+        [systemCategoryId('savings'), 'moved'],
+      );
+      await make().run();
+      expect((await kept())['2026-11-05'], isTrue);
+      // Moved back out of Savings: the entry stops counting, so the spend does.
+      await db.customStatement(
+        'UPDATE transactions SET category_id = NULL WHERE id = ?',
+        ['moved'],
+      );
+      await make().run();
+      expect((await kept())['2026-11-05'], isFalse);
+    },
+  );
 
   test('days before the first budget do not count', () async {
     await budget(300000, createdAt: at(2026, 11, 6));

@@ -39,6 +39,8 @@ final streakCloseJobProvider = FutureProvider<StreakCloseJob>((ref) async {
     setAside: (cycle) async =>
         (await ref.read(goalsRepositoryProvider.future))
             .setAsideByCurrency(cycle),
+    goalTxnIds: () async =>
+        (await ref.read(goalsRepositoryProvider.future)).countedTxnIds(),
     primary: () => ref.read(primaryCurrencyProvider.future),
     nowMs: () => clock().toUtc().millisecondsSinceEpoch,
     zone: zone,
@@ -46,18 +48,54 @@ final streakCloseJobProvider = FutureProvider<StreakCloseJob>((ref) async {
   );
 }, name: 'streakCloseJobProvider');
 
-/// Runs the job; never throws.
+/// Bumped after each finished run; the Home streak card re-reads on it.
+final streakDataVersionProvider = NotifierProvider<StreakDataVersion, int>(
+  StreakDataVersion.new,
+  name: 'streakDataVersionProvider',
+);
+
+class StreakDataVersion extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+/// Runs the job; never throws. While a run is going, further calls only mark
+/// "run once more" (one waiting run at most, FU-509 m-16): a burst of
+/// `TransactionsChanged` events costs two runs, not one per event.
 final streakRunProvider = Provider<Future<void> Function()>((ref) {
-  return () async {
+  var running = false;
+  var again = false;
+  Future<void> once() async {
     try {
       await (await ref.read(streakCloseJobProvider.future)).run();
     } on Object catch (error) {
       try {
         final logger = await ref.read(diagLoggerProvider.future);
-        await logger.record(diagEventForError(DiagCodes.resumeFailed, error));
+        await logger.record(
+          diagEventForError(DiagCodes.streakCloseFailed, error),
+        );
       } on Object {
         // The next trigger tries again.
       }
+    }
+  }
+
+  return () async {
+    if (running) {
+      again = true;
+      return;
+    }
+    running = true;
+    try {
+      do {
+        again = false;
+        await once();
+        if (ref.mounted) ref.read(streakDataVersionProvider.notifier).bump();
+      } while (again);
+    } finally {
+      running = false;
     }
   };
 }, name: 'streakRunProvider');

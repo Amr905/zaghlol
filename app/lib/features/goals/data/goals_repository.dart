@@ -297,6 +297,14 @@ class GoalsRepository {
   /// sheet): the same live join as [historyOf], in no particular order.
   Future<List<GoalHistoryEntry>> countedEntriesOfAll() => _liveRows();
 
+  /// Ids of the transactions whose goal entry counts right now (live, in the
+  /// goal's currency, still in Savings): the streak leaves out only these
+  /// (FU-505). Same join as [saved] and [historyOf].
+  Future<Set<String>> countedTxnIds() async => {
+    for (final e in await _liveRows())
+      if (e.txnId != null) e.txnId!,
+  };
+
   Future<List<GoalHistoryEntry>> _liveRows({String? goalId}) async {
     final rows = await _db
         .customSelect(
