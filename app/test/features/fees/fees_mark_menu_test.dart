@@ -16,7 +16,6 @@ import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/features/fees/data/fees_providers.dart';
 import 'package:zaghlol/features/fees/data/fees_repository.dart';
 import 'package:zaghlol/features/fees/domain/fees_models.dart';
-import 'package:zaghlol/features/transactions/data/transaction_detail_reader.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../core/db/financial_fixtures.dart';

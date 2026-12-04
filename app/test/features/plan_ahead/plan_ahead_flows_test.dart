@@ -38,7 +38,6 @@ import 'package:zaghlol/features/forecast/data/forecast_repository.dart';
 import 'package:zaghlol/features/forecast/domain/forecast_view.dart';
 import 'package:zaghlol/features/forecast/presentation/forecast_screen.dart';
 import 'package:zaghlol/features/goals/data/goals_providers.dart';
-import 'package:zaghlol/features/goals/data/goals_repository.dart';
 import 'package:zaghlol/features/home/application/home_plan_providers.dart';
 import 'package:zaghlol/features/home/application/home_read_model.dart';
 import 'package:zaghlol/features/ingestion/data/device_local_zone.dart';
@@ -47,7 +46,6 @@ import 'package:zaghlol/features/ingestion/data/review_repository.dart'
 import 'package:zaghlol/features/insights/data/chart_repository.dart';
 import 'package:zaghlol/features/insights/domain/chart_models.dart';
 import 'package:zaghlol/features/notifications/domain/notification_routes.dart';
-import 'package:zaghlol/app/notification_taps.dart' show openNotificationTarget;
 import 'package:zaghlol/features/recap/application/recap_view_providers.dart';
 import 'package:zaghlol/features/recap/data/recap_builder.dart';
 import 'package:zaghlol/features/recap/data/recap_notice.dart';

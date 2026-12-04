@@ -14,7 +14,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zaghlol/core/db/app_database.dart' hide Settings;
 import 'package:zaghlol/core/db/daos/settings_dao.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/settings/settings_repository.dart';
@@ -30,11 +29,9 @@ import 'package:zaghlol/features/ingestion/data/device_local_zone.dart';
 import 'package:zaghlol/features/insights/domain/overview_models.dart';
 import 'package:zaghlol/features/recap/application/recap_view_providers.dart';
 import 'package:zaghlol/features/recap/data/recap_builder.dart';
-import 'package:zaghlol/features/recap/presentation/recap_home_banner.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../core/db/financial_fixtures.dart';
-import '../../support/golden_matrix.dart';
 import '../../support/hide_amounts_support.dart';
 import '../budget/presentation/budget_test_support.dart' as budget_t;
 import '../forecast/presentation/forecast_test_support.dart' as fc;
@@ -235,7 +232,7 @@ void main() {
 
     Future<int> once() async {
       // A fresh "built through" mark so every run builds the recap.
-      await db.customStatement("DELETE FROM recaps");
+      await db.customStatement('DELETE FROM recaps');
       await db.customStatement("DELETE FROM settings WHERE key LIKE 'recap.%'");
       final builder = RecapBuilder(
         db: db,

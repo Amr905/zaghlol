@@ -19,8 +19,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/db/daos/goals_dao.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
-import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
-import 'package:zaghlol/features/ask/presentation/ask_screen.dart';
 import 'package:zaghlol/features/budget/application/budget_providers.dart';
 import 'package:zaghlol/features/fees/presentation/fees_radar_screen.dart';
 import 'package:zaghlol/features/forecast/presentation/forecast_screen.dart';
@@ -81,7 +79,7 @@ Future<void> _expectLabelledTargets(WidgetTester t, {int atLeast = 1}) async {
     final data = n.getSemanticsData();
     if (data.hasAction(SemanticsAction.tap) &&
         !n.isMergedIntoParent &&
-        !data.hasFlag(SemanticsFlag.isHidden)) {
+        !data.flagsCollection.isHidden) {
       tappable++;
       if (n.label.trim().isEmpty && n.tooltip.trim().isEmpty) {
         unlabelled.add('${n.rect}');
