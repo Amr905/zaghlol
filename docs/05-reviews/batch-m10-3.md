@@ -188,3 +188,17 @@ Sound. Card dues only with the real-balance start is right because `_freshStart`
 | UI (T-387) | M-1 eligibility on S-12 + test | small (< 30 lines) — Lead delta check |
 | UI (T-387) | M-2 history from live entries + test | medium (repository read + provider) — delta re-review |
 | Core (T-392) | M-3 keep stored limit on recompute + test | small — Lead delta check |
+
+## Delta re-review (fix round)
+
+Delta `a8798294..abbc60b0` (app/lib, app/test; goldens not read). Ran `flutter test --exclude-tags golden,benchmark test/features/goals test/features/transactions test/features/streak`: 413 passed, 0 failed.
+
+| Finding | Verdict | Notes |
+|---|---|---|
+| M-1 (T-387) | CLOSED | `TxnGoalSection` now takes `direction` + `categoryId`, shows only if `goalPuttable` (transfer out, or expense in `sys:savings`) or the transaction already has a link (chip stays, so it can be removed). The picker SQL uses `goalPuttableSql` (`direction='transfer_out' OR (direction='expense' AND category_id=?2)`), which matches the Dart predicate; the redundant `direction IN (...)` clause was dropped and is implied. Test "a plain expense shows no goal section" fails on the old behaviour by reasoning (old code showed the section for every expense; the old `eligible` flag was true). Savings expense, transfer out and income cases covered. |
+| M-2 (T-387) | CLOSED | `historyOf` and `_liveEntries` share `_liveRows`, so history amounts and dates are the live transaction's, and entries that no longer count are dropped. Sum of history equals `saved` (asserted in both new tests). Sorted newest first with id tiebreak, as before. Manual and withdraw entries use the stored amount (raw, same as before; sign still comes from `kind`). `goalHistoryProvider` goes through the repository, so the hide-amounts masking in the UI is untouched. |
+| M-3 (T-392) | CLOSED | A day with a stored row keeps `limit_minor`; spend and kept are still recomputed and upserted. Days without a row compute the limit as before. New test shrinks the budget and adds set-aside after close, and fails on the old code (the limit would be recomputed to a different value). The existing test edit (50000 to 60000) is consistent with the fixed limit. Stored rows are read per currency, so a budget currency change only affects the new currency's rows; no money bug today. |
+
+New findings: none. Nit (follow-up only): the new `goal_entries` history query reads `e.note` and `e.txn_id` for every row; fine, no action.
+
+Verdicts: **T-387 APPROVED**, **T-392 APPROVED**. No blocker or major.
