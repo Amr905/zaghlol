@@ -3,6 +3,8 @@
 // offer (FR-ONB-04) and the finish-setup prompt (FR-ONB-11). Nothing here
 // blocks interaction; the bird ignores pointers.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +14,8 @@ import '../../../../core/ui/z_button.dart';
 import '../../../../core/ui/z_card.dart';
 import '../../../accounts/data/account_review_providers.dart';
 import '../../../accounts/presentation/review/account_review_entries.dart';
+import '../../../accounts/presentation/review/account_review_screen.dart'
+    show openAccountReview;
 import '../../../mascot/presentation/zaghlol_avatar.dart';
 import '../../../salary/application/salary_providers.dart'
     show paydayAutoProvider;
@@ -19,7 +23,8 @@ import '../../../salary/presentation/payday_auto_banner.dart';
 import '../../../onboarding/application/contextual.dart';
 import '../../../security/domain/app_lock_controller.dart';
 import '../../application/home_cards.dart';
-import '../home_format.dart';
+import 'home_setup_cards.dart';
+import '../../../onboarding/application/setup_steps.dart';
 import '../../../../core/ui/z_haptics.dart';
 
 /// ICU select key; no biometric type API yet, so the generic phone-lock copy.
@@ -60,7 +65,9 @@ class HomeContextualCards extends ConsumerWidget {
           const PaydayAutoBanner(),
           if (!cards.isEmpty) const SizedBox(height: ZSpacing.md),
         ],
-        if (s != null)
+        if (s != null && s.kind == SetupSuggestionKind.goal)
+          const GoalQuestionCard(key: ValueKey('home-card-suggestion'))
+        else if (s != null)
           SuggestionCard(
             key: const ValueKey('home-card-suggestion'),
             suggestion: s,
@@ -76,8 +83,17 @@ class HomeContextualCards extends ConsumerWidget {
             const SizedBox(height: ZSpacing.md),
           FinishSetupCard(
             key: const ValueKey('home-card-finish-setup'),
-            steps: cards.stepsLeft,
-            onTap: openFinishSetup,
+            steps: cards.steps,
+            open: cards.openSteps,
+            onOpenStep: (step) {
+              if (step == SetupStep.cards) {
+                unawaited(openAccountReview(context));
+              } else if (step == SetupStep.lock) {
+                unawaited(_enableLock(context, ref));
+              } else {
+                openFinishSetup?.call();
+              }
+            },
           ),
         ],
         if (review) const AccountReviewHomeTip(),
@@ -115,6 +131,8 @@ class SuggestionCard extends ConsumerWidget {
           await actions.handle(kind);
           openSetBudget?.call();
         };
+      case SetupSuggestionKind.goal:
+        return const SizedBox.shrink();
       case SetupSuggestionKind.backup:
         message = l.homePromptBackup;
         yes = l.homePromptBackupYes;
@@ -260,43 +278,16 @@ class _AppLockOfferCardState extends ConsumerState<AppLockOfferCard> {
   }
 }
 
-class FinishSetupCard extends ConsumerWidget {
-  const FinishSetupCard({super.key, required this.steps, this.onTap});
-
-  final int steps;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final c = ZColors.of(context);
-    final format = HomeFormat.of(context, ref);
-    final t = Theme.of(context).textTheme;
-    final sub = l.homePromptFinishSetupSteps(steps, format.count(steps));
-    return Semantics(
-      button: true,
-      label: '${l.homePromptFinishSetup}, $sub',
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: ZSpacing.minTarget),
-        child: ZCard(
-          color: c.warningBg,
-          onTap: onTap,
-          child: Row(
-            children: [
-              Icon(Icons.warning_amber_rounded, color: c.warningText),
-              const SizedBox(width: ZSpacing.md),
-              Expanded(
-                child: Text(
-                  '${l.homePromptFinishSetup} · $sub',
-                  style: t.titleSmall?.copyWith(color: c.warningText),
-                ),
-              ),
-              Icon(Icons.chevron_right, color: c.warningText),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+Future<void> _enableLock(BuildContext context, WidgetRef ref) async {
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final r = await ref
+      .read(homeCardActionsProvider)
+      .enableAppLock(l.appLockReason);
+  final msg = switch (r) {
+    EnableLockResult.notSecure => l.appLockUnavailable,
+    EnableLockResult.failed => l.appLockFailed,
+    _ => null,
+  };
+  if (msg != null) messenger?.showSnackBar(SnackBar(content: Text(msg)));
 }

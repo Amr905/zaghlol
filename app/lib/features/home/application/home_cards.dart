@@ -3,11 +3,17 @@
 // backup state, and decides on the one-time app-lock offer and the finish
 // setup card. No UI here.
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../core/settings/settings_keys.dart';
 import '../../../core/settings/settings_providers.dart';
+import '../../goals/data/goals_providers.dart';
+import '../../transactions/data/transactions_providers.dart'
+    show transactionRepositoryProvider;
+import '../../accounts/data/account_review_providers.dart';
 import '../../backup/application/schedule_providers.dart';
 import '../../budget/application/budget_providers.dart';
 import '../../onboarding/application/contextual.dart';
@@ -68,6 +74,17 @@ final setupContextProvider = FutureProvider<SetupContext>((ref) async {
   final eras = await ref.watch(paydayErasProvider.future);
   final salary = ref.watch(setupSalaryCreditProvider).value;
   final backup = await ref.watch(setupBackupExistsProvider.future);
+  final goalsOn = ref.watch(goalsEnabledProvider);
+  var hasGoals = false;
+  var txnCount = 0;
+  if (goalsOn) {
+    final goals = await ref.watch(goalsRepositoryProvider.future);
+    hasGoals = (await goals.list(
+      statuses: const {'active', 'reached', 'archived'},
+    )).isNotEmpty;
+    final txns = await ref.watch(transactionRepositoryProvider.future);
+    txnCount = await txns.count();
+  }
   // The first full cycle starts after the one the user installed in.
   final firstFull = schedule.cycleOn(
     schedule.cycleOn(installed).end.plusDays(1),
@@ -80,6 +97,9 @@ final setupContextProvider = FutureProvider<SetupContext>((ref) async {
     backupExists: backup,
     latestSalaryCredit: salary?.date,
     firstCycleEnd: firstFull.end,
+    goalsEnabled: goalsOn,
+    hasGoals: hasGoals,
+    transactionCount: txnCount,
   );
 }, name: 'setupContextProvider');
 
@@ -87,12 +107,19 @@ final class HomeCards {
   const HomeCards({
     this.suggestion,
     this.offerAppLock = false,
-    this.stepsLeft = 0,
+    this.steps = const [],
+    this.openSteps = const [],
   });
 
   final SetupSuggestion? suggestion;
   final bool offerAppLock;
-  final int stepsLeft;
+
+  /// C-41: the platform's steps, and which of them are still open. The card
+  /// shows while any is open and it was not dismissed.
+  final List<SetupStep> steps;
+  final List<SetupStep> openSteps;
+
+  int get stepsLeft => openSteps.length;
 
   bool get isEmpty => suggestion == null && !offerAppLock && stepsLeft == 0;
 }
@@ -106,12 +133,25 @@ final homeCardsProvider = FutureProvider.family<HomeCards, bool>((
   final lockOn = await ref.watch(appLockEnabledProvider.future);
   final progress = await ref.watch(setupProgressProvider.future);
   final ctx = await ref.watch(setupContextProvider.future);
-  final s = nextSetupSuggestion(ctx, handled: handled);
+  final steps = setupStepsFor(ios: defaultTargetPlatform == TargetPlatform.iOS);
+  final open = handled.contains(finishSetupDismissedSlug)
+      ? const <SetupStep>[]
+      : openSetupSteps(
+          steps,
+          progress: progress,
+          lockOn: lockOn,
+          cardsPending: ref.watch(pendingAccountReviewCountProvider) > 0,
+        );
   return HomeCards(
-    suggestion: s,
+    suggestion: nextSetupSuggestion(ctx, handled: handled),
+    // The checklist's lock step covers the offer while the card shows.
     offerAppLock:
-        hasTransactions && !lockOn && !handled.contains(appLockOfferSlug),
-    stepsLeft: stepsLeft(progress).length,
+        hasTransactions &&
+        !lockOn &&
+        open.isEmpty &&
+        !handled.contains(appLockOfferSlug),
+    steps: steps,
+    openSteps: open,
   );
 }, name: 'homeCardsProvider');
 
@@ -119,6 +159,24 @@ final homeCardsProvider = FutureProvider.family<HomeCards, bool>((
 class HomeCardActions {
   HomeCardActions(this._ref);
   final Ref _ref;
+
+  /// × on the finish-setup card: never shown again. Returns an undo.
+  Future<void> dismissFinishSetup() => _mark(finishSetupDismissedSlug);
+
+  Future<void> undoDismissFinishSetup() async {
+    final repo = await _ref.read(settingsRepositoryProvider.future);
+    final now = await repo.get(Settings.setupSuggestionsHandled);
+    await repo.set(Settings.setupSuggestionsHandled, {
+      for (final x in now)
+        if (x != finishSetupDismissedSlug) x,
+    });
+  }
+
+  Future<void> _mark(String slug) async {
+    final repo = await _ref.read(settingsRepositoryProvider.future);
+    final now = await repo.get(Settings.setupSuggestionsHandled);
+    await repo.set(Settings.setupSuggestionsHandled, {...now, slug});
+  }
 
   Future<void> handle(SetupSuggestionKind kind) async {
     final repo = await _ref.read(settingsRepositoryProvider.future);

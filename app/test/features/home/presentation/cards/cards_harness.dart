@@ -7,6 +7,7 @@ import 'package:zaghlol/core/theme/app_theme.dart';
 import 'package:zaghlol/features/home/application/home_cards.dart';
 import 'package:zaghlol/features/home/presentation/cards/home_cards_view.dart';
 import 'package:zaghlol/features/onboarding/application/contextual.dart';
+import 'package:zaghlol/features/onboarding/application/setup_steps.dart';
 import 'package:zaghlol/features/security/domain/app_lock_controller.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
@@ -19,6 +20,12 @@ class FakeCardActions implements HomeCardActions {
   @override
   Future<void> handle(SetupSuggestionKind kind) async =>
       calls.add('handle:${kind.slug}');
+
+  @override
+  Future<void> dismissFinishSetup() async => calls.add('dismiss-setup');
+
+  @override
+  Future<void> undoDismissFinishSetup() async => calls.add('undo-setup');
 
   @override
   Future<EnableLockResult> enableAppLock(String reason) async {
@@ -83,5 +90,12 @@ final salary = Money(Currency.of('EGP'), 3200000);
 const allCards = HomeCards(
   suggestion: SetupSuggestion(SetupSuggestionKind.budget),
   offerAppLock: true,
-  stepsLeft: 2,
+  steps: _steps,
+  openSteps: [SetupStep.cards, SetupStep.lock],
 );
+const _steps = [
+  SetupStep.sms,
+  SetupStep.notifications,
+  SetupStep.cards,
+  SetupStep.lock,
+];

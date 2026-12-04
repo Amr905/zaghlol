@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/features/home/application/home_cards.dart';
 import 'package:zaghlol/features/onboarding/application/contextual.dart';
+import 'package:zaghlol/features/onboarding/application/setup_steps.dart';
 import 'package:zaghlol/features/security/domain/app_lock_controller.dart';
 
 import 'cards_harness.dart';
@@ -109,12 +110,16 @@ void main() {
     await pumpCards(
       tester,
       locale: _en,
-      cards: const HomeCards(stepsLeft: 2),
+      cards: const HomeCards(
+        steps: [SetupStep.sms, SetupStep.notifications, SetupStep.lock],
+        openSteps: [SetupStep.sms],
+      ),
       actions: FakeCardActions(),
       openFinishSetup: () => opened++,
     );
-    expect(find.textContaining('2 steps left'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('home-card-finish-setup')));
+    expect(find.text('2 of 3'), findsOneWidget);
+    expect(find.byKey(const ValueKey('finish-setup-action')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('finish-setup-action')));
     expect(opened, 1);
   });
 
@@ -122,7 +127,11 @@ void main() {
     await pumpCards(
       tester,
       locale: _en,
-      cards: const HomeCards(offerAppLock: true, stepsLeft: 1),
+      cards: const HomeCards(
+        offerAppLock: true,
+        steps: [SetupStep.lock],
+        openSteps: [SetupStep.lock],
+      ),
       actions: FakeCardActions(),
     );
     expect(
@@ -134,4 +143,58 @@ void main() {
     );
     expect(h.height, greaterThanOrEqualTo(48));
   });
+
+  for (final locale in [_ar, _en]) {
+    testWidgets('finish setup: done ticks, dismiss (${locale.languageCode})', (
+      tester,
+    ) async {
+      final a = FakeCardActions();
+      await pumpCards(
+        tester,
+        locale: locale,
+        cards: const HomeCards(
+          steps: [SetupStep.shortcuts, SetupStep.cards, SetupStep.lock],
+          openSteps: [SetupStep.cards],
+        ),
+        actions: a,
+        textScale: 1.3,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('finish-setup-action')), findsOneWidget);
+      final d = tester.getSize(
+        find.byKey(const ValueKey('finish-setup-dismiss')),
+      );
+      expect(d.shortestSide, greaterThanOrEqualTo(48));
+      await tester.tap(find.byKey(const ValueKey('finish-setup-dismiss')));
+      await tester.pump();
+      expect(a.calls, ['dismiss-setup']);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets(
+      'goal question: chips prefill S-49, dismiss (${locale.languageCode})',
+      (tester) async {
+        final a = FakeCardActions();
+        await pumpCards(
+          tester,
+          locale: locale,
+          cards: const HomeCards(
+            suggestion: SetupSuggestion(SetupSuggestionKind.goal),
+          ),
+          actions: a,
+          textScale: 1.3,
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byKey(const ValueKey('goal-question-card')),
+          findsOneWidget,
+        );
+        expect(find.byType(ActionChip), findsNWidgets(5));
+        await tester.tap(find.byKey(const ValueKey('goal-question-dismiss')));
+        await tester.pump();
+        expect(a.calls, ['handle:goal']);
+      },
+    );
+  }
 }
