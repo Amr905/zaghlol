@@ -10944,6 +10944,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionsDetailFeeUnmark => 'Not a fee';
 
   @override
+  String get transactionsDetailFeeTypePick => 'Choose the fee type';
+
+  @override
+  String get transactionsDetailFeeChangeType => 'Change fee type';
+
+  @override
+  String get transactionsDetailFeeMarked => 'Marked as a fee.';
+
+  @override
+  String get transactionsDetailFeeUnmarked => 'No longer counted as a fee.';
+
+  @override
+  String insightsFeesRowA11y(String type, String count, String amount) {
+    return '$type, $count, $amount';
+  }
+
+  @override
+  String insightsFeesCardA11y(String amount) {
+    return 'Fees radar, $amount';
+  }
+
+  @override
   String mascotFeesAtm(int count, String amount, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

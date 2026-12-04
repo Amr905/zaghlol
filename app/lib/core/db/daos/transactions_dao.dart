@@ -94,15 +94,15 @@ class TransactionsDao {
   /// marked `is_user_verified = 1` and a later re-parse never retypes it.
   Future<int> setFeeType(String id, String? feeType, {int? at}) => guardWrite(
     () =>
-        (_db.update(_db.transactions)
-              ..where((t) => t.id.equals(id) & t.direction.equals('fee')))
-            .write(
-              TransactionsCompanion(
-                feeType: Value(feeType),
-                isUserVerified: const Value(1),
-                updatedAt: at == null ? const Value.absent() : Value(at),
-              ),
-            ),
+        (_db.update(
+          _db.transactions,
+        )..where((t) => t.id.equals(id) & t.direction.equals('fee'))).write(
+          TransactionsCompanion(
+            feeType: Value(feeType),
+            isUserVerified: const Value(1),
+            updatedAt: at == null ? const Value.absent() : Value(at),
+          ),
+        ),
   );
 
   /// T-391 (FR-FEE-04): the user marks a live `expense` row as a fee of

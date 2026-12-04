@@ -15924,6 +15924,42 @@ abstract class AppLocalizations {
   /// **'مش رسوم'**
   String get transactionsDetailFeeUnmark;
 
+  /// L · sheet title (FR-FEE-04)
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار نوع الرسوم'**
+  String get transactionsDetailFeeTypePick;
+
+  /// L · text button (FR-FEE-04)
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر نوع الرسوم'**
+  String get transactionsDetailFeeChangeType;
+
+  /// S · snackbar after Mark as a fee
+  ///
+  /// In ar, this message translates to:
+  /// **'علّمناها رسوم.'**
+  String get transactionsDetailFeeMarked;
+
+  /// S · snackbar after Not a fee
+  ///
+  /// In ar, this message translates to:
+  /// **'مبقتش بتتحسب رسوم.'**
+  String get transactionsDetailFeeUnmarked;
+
+  /// A · screen reader, one fee type row
+  ///
+  /// In ar, this message translates to:
+  /// **'{type}، {count}، {amount}'**
+  String insightsFeesRowA11y(String type, String count, String amount);
+
+  /// A · screen reader, the Overview card
+  ///
+  /// In ar, this message translates to:
+  /// **'رادار الرسوم، {amount}'**
+  String insightsFeesCardA11y(String amount);
+
   /// M · count:int, n, amount · Rive detective · FR-FEE-03; no emoji
   ///
   /// In ar, this message translates to:
