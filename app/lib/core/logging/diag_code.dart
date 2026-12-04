@@ -68,6 +68,7 @@ abstract final class DiagCodes {
     entitlementSubMismatch,
     accountIidMismatch,
     resumeFailed,
+    streakCloseFailed,
     goalCreated,
     goalDeleted,
     goalEntryAdded,
@@ -117,6 +118,9 @@ abstract final class DiagCodes {
 
   /// FU-126: a foreground-resume job failed (cycle sweep). Code only.
   static const DiagCode resumeFailed = DiagCode._('RESUME_FAILED');
+
+  /// FU-509: the streak close job failed. Code only.
+  static const DiagCode streakCloseFailed = DiagCode._('STREAK_CLOSE_FAILED');
 
   /// T-386: a savings goal was created, deleted, or got an entry. Code only:
   /// never the goal's name or an amount.

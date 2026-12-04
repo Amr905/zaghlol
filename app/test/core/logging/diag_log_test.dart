@@ -364,6 +364,7 @@ import 'package:zaghlol/core/logging/diag_field.dart';
         DiagCodes.dbMigrated,
         DiagCodes.backupExclusionFailed,
         DiagCodes.resumeFailed,
+        DiagCodes.streakCloseFailed,
       ]) {
         expect(DiagCode.fromRegistry(c.value), c);
         expect(DiagCodes.all, contains(c));

@@ -52,6 +52,7 @@ class StreakCloseJob {
     required this._settings,
     required this._schedule,
     required this._setAside,
+    required this._goalTxnIds,
     required this._primary,
     required this._nowMs,
     required this._zone,
@@ -65,6 +66,10 @@ class StreakCloseJob {
   final SettingsRepository _settings;
   final Future<PaydaySchedule> Function() _schedule;
   final Future<Map<Currency, Money>> Function(Cycle cycle) _setAside;
+
+  /// Transactions whose goal entry still counts (FU-505): the goals
+  /// repository's live rule.
+  final Future<Set<String>> Function() _goalTxnIds;
   final Future<Currency> Function() _primary;
   final int Function() _nowMs;
   final LocalZone _zone;
@@ -175,21 +180,18 @@ class StreakCloseJob {
     final (txns, offsets) = await _cycles.loadRows(cycle);
     final ids = {for (final t in txns) t.id};
     final excluded = <String>{};
-    for (final sql in const [
-      'SELECT txn_id AS id FROM recurring_occurrences WHERE txn_id IS NOT NULL',
-      "SELECT txn_id AS id FROM goal_entries WHERE kind = 'txn'",
-    ]) {
-      final rows = await _db
-          .customSelect(
-            sql,
-            readsFrom: {_db.recurringOccurrences, _db.goalEntries},
-          )
-          .get();
-      for (final r in rows) {
-        final id = r.read<String>('id');
-        if (ids.contains(id)) excluded.add(id);
-      }
+    final recurring = await _db
+        .customSelect(
+          'SELECT txn_id AS id FROM recurring_occurrences '
+          'WHERE txn_id IS NOT NULL',
+          readsFrom: {_db.recurringOccurrences},
+        )
+        .get();
+    for (final r in recurring) {
+      final id = r.read<String>('id');
+      if (ids.contains(id)) excluded.add(id);
     }
+    excluded.addAll((await _goalTxnIds()).where(ids.contains));
     return _CycleData(cycle, txns, offsets, excluded);
   }
 
