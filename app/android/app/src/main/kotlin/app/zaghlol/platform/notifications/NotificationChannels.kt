@@ -16,6 +16,7 @@ object NotificationChannels {
       "zaghlol_alert_renewal",
       "zaghlol_alert_backup_failure",
       "zaghlol_alert_weekly",
+      "zaghlol_alert_recap",
     )
 
   /** Anything not in [IDS] is shown on the first channel rather than dropped. */

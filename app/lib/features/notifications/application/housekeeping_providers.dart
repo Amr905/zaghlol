@@ -33,6 +33,7 @@ import '../../transactions/application/refund_matching.dart';
 import '../../transactions/application/transfer_pairing.dart';
 import '../../transactions/data/transactions_providers.dart' show clockProvider;
 import '../domain/notification_types.dart';
+import '../../recap/data/recap_providers.dart' show recapResumeProvider;
 import 'housekeeping.dart';
 import 'notification_providers.dart';
 
@@ -367,6 +368,7 @@ final resumeJobsProvider = Provider<Future<void> Function({bool coldStart})>((
       }
     }
     await ref.read(alertsResumeProvider)();
+    await ref.read(recapResumeProvider)();
     try {
       await ref
           .read(housekeepingProvider)
@@ -437,6 +439,7 @@ final rederivePendingAlertsProvider =
         }
         if (rerun && (pending.isNotEmpty || hidden)) {
           await ref.read(alertsResumeProvider)();
+          await ref.read(recapResumeProvider)();
           await ref.read(housekeepingProvider).run(force: true);
         }
         return pending.length;

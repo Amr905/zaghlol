@@ -68,6 +68,19 @@ class RecapsDao {
             ]))
           .watch();
 
+  /// Keeps the newest [keep] periods of [currency] and deletes the rest
+  /// (FR-RCP-04: the last 12 stay reachable). Returns the rows deleted.
+  Future<int> pruneKeepLast(Currency currency, {int keep = 12}) => guardWrite(
+    () => _db.customUpdate(
+      'DELETE FROM recaps WHERE currency = ?1 AND period_start NOT IN '
+      '(SELECT period_start FROM recaps WHERE currency = ?1 '
+      'ORDER BY period_start DESC LIMIT ?2)',
+      variables: [Variable.withString(currency.code), Variable.withInt(keep)],
+      updates: {_db.recaps},
+      updateKind: UpdateKind.delete,
+    ),
+  );
+
   /// Marks the recap seen (first time only). Returns the rows changed.
   Future<int> markSeen(
     String periodStart,

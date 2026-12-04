@@ -19,6 +19,7 @@ class NotificationChannelsTest {
         "zaghlol_alert_renewal",
         "zaghlol_alert_backup_failure",
         "zaghlol_alert_weekly",
+        "zaghlol_alert_recap",
       ),
       NotificationChannels.IDS,
     )
