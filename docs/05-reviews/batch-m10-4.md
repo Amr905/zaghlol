@@ -219,3 +219,23 @@ Follow-ups (not blocking): m-1 (PO: marked fee category), m-2/m-3 (note tombston
 ## Test run
 
 Focused suites: 4027 passed, 1 skipped, 0 failed (17:53 wall time; no timing flakes this run). Mascot + goals: 213 passed. Domain: 698 passed.
+
+## Delta re-review (fix round)
+
+Scope: `git diff 6385b310..bf9cf2c9 -- app/lib app/test` (merge of `fix/m10-4-fees`). Ran `flutter test --exclude-tags golden,benchmark test/features/fees test/features/transactions test/ingestion test/core/db`: all passed (1454 tests).
+
+**M-1: CLOSED. T-391 verdict: APPROVED.**
+
+Checked:
+- One rule: `feeMarkableWhere` (`app/lib/core/db/fee_mark_sql.dart`) is used by the DAO's guarded `UPDATE ... AS t` (`transactions_dao.dart` `markAsFee`) and by `isFeeMarkable`, which backs `feeMarkableProvider` and the S-12 menu. The rule covers all of: posted, live, non-internal, not `sys:cash`, not on a cash account, no transfer pair, no offset link, no split.
+- Schema: `accounts.kind`, `transfer_pairs.out_txn_id/in_txn_id`, `offset_links.expense_txn_id/source_txn_id` and `split_participants.expense_txn_id` all exist in `app_schema.g.dart`. Alias `t` is right in both uses (`UPDATE transactions AS t`, `FROM transactions t`). The guard is in SQL, so a stale menu cannot bypass it.
+- A refusal returns 0 rows, so `markAsFee` returns false. `fee_actions.dart` `_finish` then shows `commonErrorSaveFailed`, not the success text. `_publish` runs only when `ok`, so a refusal publishes no `TransactionsChanged`. Mark and unmark both publish through `transactionsChangedFor`.
+- `setFeeType` now has `deleted_at IS NULL`.
+- Menu: `feeMarkableProvider` is a `FutureProvider.autoDispose.family` read with `.value == true`. While loading, the item is simply absent. It is not awaited in `build`, so the detail screen's first paint is not blocked. It re-evaluates on `feesVersionProvider` (bumped by `TransactionsChanged`), and the popup is built on tap, so there is no visible flicker.
+- Tests use real `CycleRepository` and `ChartRepository` figures (`fees_repository_test.dart`: spend and cash cover identical after mark and unmark; refusal cases; publish test).
+
+New findings:
+- **minor** `app/lib/core/db/daos/transactions_dao.dart:146` (`unmarkFee`): it accepts any live `fee` row, including a parser-made one (an FX or exchange fee, a fee note row). The row becomes an uncategorised `expense`, so spend totals are unchanged because both directions count as spend. It does leave the row eligible for the expense-only readers (cash cover, status matcher, offset links). If the row was on a cash account, `feeMarkableWhere` then refuses the re-mark, so the user cannot undo it. It is the user's explicit "Not a fee" action on a row shown as a fee, and no money total moves, so I rate it minor and not a blocker. Follow-up: restrict `unmarkFee` to rows with `is_user_verified = 1` and `source` equal to the user's mark, or re-run the same eligibility check before turning a row back into an `expense`.
+- **nit** A refused mark shows the generic "save failed" text. That is acceptable, because the menu normally hides the item.
+
+No blocker or major remains.
