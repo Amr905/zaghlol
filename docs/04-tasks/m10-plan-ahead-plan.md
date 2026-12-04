@@ -25,7 +25,7 @@ Ids and batch numbers were free on `main` at `2f43a5d`. **Re-check right before 
 |---|---|---|
 | 106 | T-380 (Doc) · T-381 (A, C4, Opus) · T-382 (Q) · T-383 (Q) · T-385 (P) | Roots with no dependencies: docs, schema, pure rules, fee classifier |
 | 107 | T-384 (Q) · T-386 (A, C4) · T-388 (A) · T-400 (U, C1) · T-402 (Doc) | Data layers that need only batch 106; mockups and ARB before any screen |
-| 108 | T-387 (U) · T-389 (U) · T-390 (A, C4) · T-392 (A) · T-394 (A) | First screens (goals, forecast) and the remaining data jobs |
+| 108 (M10-3, merged) | T-387 (U) · T-390 (A, C4) · T-392 (A) · T-404 (A, C4) · T-405 (A) | Goal screens, fee storage, streak job; T-404 / T-405 added on 2026-12-04 from the M10-2 review (25 tasks in the milestone). T-389 and T-394 moved to M10-4 |
 | 109 | T-391 (U) · T-393 (U) · T-395 (U) · T-396 (U) · T-399 (A, C4, Opus) | Remaining screens; backup coverage |
 | 110 | T-397 (A) · T-398 (P) · T-401 (A) | Cross-cutting: alerts, Ask, verification |
 

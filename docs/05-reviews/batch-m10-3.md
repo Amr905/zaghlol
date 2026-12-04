@@ -202,3 +202,12 @@ Delta `a8798294..abbc60b0` (app/lib, app/test; goldens not read). Ran `flutter t
 New findings: none. Nit (follow-up only): the new `goal_entries` history query reads `e.note` and `e.txn_id` for every row; fine, no action.
 
 Verdicts: **T-387 APPROVED**, **T-392 APPROVED**. No blocker or major.
+
+## Lead delta check (2026-12-04)
+
+- M-3 (T-392, `fix/m10-3-core` 1ad7bbb4, 41 changed lines): read the production delta in `streak_close_job.dart`; a day with a row keeps `limit_minor`, days without a row compute it. The builder showed the new test red with the lib change stashed.
+- M-1 / M-2 (T-387, `fix/m10-3-ui` 41f7130d): covered by the delta re-review above. Neither the builder nor the re-reviewer ran the new tests against the old code; the M-1 test uses the new `direction` / `categoryId` parameters and the M-2 tests call `historyOf`, so neither compiles against the old code.
+- Merged tree: `flutter analyze` clean; goals, transactions and streak suites 413 passed.
+- Minors and nits: FU-501…FU-512 in `docs/implementation-status.md`.
+
+**Batch verdict: APPROVED** (T-387, T-390, T-392, T-404, T-405).
