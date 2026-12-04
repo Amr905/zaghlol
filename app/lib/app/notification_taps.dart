@@ -8,8 +8,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:go_router/go_router.dart';
-
 import '../core/l10n/date_format.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import '../core/l10n/locale_providers.dart';
@@ -23,6 +21,7 @@ import '../features/forecast/presentation/forecast_screen.dart'
 import '../features/goals/presentation/goals_navigation.dart'
     show openGoalDetail;
 import '../features/notifications/application/notification_providers.dart';
+import '../features/recap/presentation/recap_open.dart' as recap;
 import '../features/recurring/presentation/bills_providers.dart';
 import '../features/security/domain/app_lock_controller.dart';
 import '../features/notifications/domain/notification_routes.dart';
@@ -179,12 +178,9 @@ void openNotificationTarget(
   }
 }
 
-/// The single call site of S-28. T-395 exports `openRecap(BuildContext,
-/// {String? period})`; the Lead points this body at it when the branches meet.
-/// Until then the recap list lives in Insights, so the tap lands there.
+/// The single call site of S-28 (T-395's `openRecap`).
 void openRecapFromNotification(BuildContext context, String? period) {
-  // TODO(T-395 merge): call `openRecap(context, period: period)` here.
-  GoRouter.maybeOf(context)?.go(AppRoutes.insights);
+  unawaited(recap.openRecap(context, period: period));
 }
 
 /// L-1 (defence in depth): a notification route is an intent from outside
