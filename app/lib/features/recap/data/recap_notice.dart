@@ -20,6 +20,24 @@ const recapNoticeSubject = 'recap';
 /// Where a tap goes (the recap list lives in Insights).
 const recapNoticeRoute = '/insights';
 
+/// Cancels the alarm of the cycle that starts on [periodKey] (the recap of
+/// that period was opened, or the cycle stopped qualifying). Never throws.
+Future<void> cancelRecapNotice({
+  required NotificationService notifications,
+  required String periodKey,
+}) async {
+  try {
+    await notifications.cancelAlerts(
+      type: NotificationType.monthlyRecap,
+      subjectId: recapNoticeSubject,
+      periodKey: periodKey,
+      thresholds: const [0],
+    );
+  } on Object {
+    // Best effort: a stale alarm is harmless and the next start clears it.
+  }
+}
+
 /// Schedules (or cancels) the notice for [running], the cycle in progress.
 /// Returns true when one was scheduled.
 Future<bool> scheduleRecapNotice({
@@ -31,11 +49,9 @@ Future<bool> scheduleRecapNotice({
 }) async {
   try {
     if (!qualifies) {
-      await notifications.cancelAlerts(
-        type: NotificationType.monthlyRecap,
-        subjectId: recapNoticeSubject,
+      await cancelRecapNotice(
+        notifications: notifications,
         periodKey: running.key,
-        thresholds: const [0],
       );
       return false;
     }

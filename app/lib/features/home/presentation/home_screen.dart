@@ -2,6 +2,7 @@
 // title; Android a Material 3 collapsing app bar. Contextual cards (T-104)
 // are in the banner slot (T-104); one hero page (the primary currency) plus small currency cards (T-278).
 
+import '../../recap/presentation/recap_home_banner.dart';
 import '../../categorization/presentation/llm_cat_discovery_card.dart';
 
 import 'package:flutter/material.dart';
@@ -272,6 +273,7 @@ class _HomeBody extends ConsumerWidget {
               openBackup: a.openBackup,
               openFinishSetup: a.openFinishSetup,
             ),
+          const HomeRecapBanner(),
           const ExpectedSalaryRow(),
           const LlmCatDiscoveryCard(),
           if (m.reviewCount > 0) ...[

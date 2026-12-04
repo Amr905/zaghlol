@@ -11048,6 +11048,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsRecapPrevA11y => 'Previous card';
 
   @override
+  String get insightsRecapsRow => 'Monthly recaps';
+
+  @override
+  String get insightsRecapsEmpty =>
+      'No recaps yet. Your first one shows up after a month of tracking.';
+
+  @override
+  String get insightsRecapsNew => 'New';
+
+  @override
+  String insightsRecapOpening(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n days tracked',
+      one: '1 day tracked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsRecapSpentLabel => 'spent of your income';
+
+  @override
+  String insightsRecapQuietWeekday(String weekday) {
+    return 'Quietest day: $weekday';
+  }
+
+  @override
+  String get insightsRecapSeeYou => 'See you next month.';
+
+  @override
+  String get insightsRecapBannerAction => 'See it';
+
+  @override
+  String get insightsRecapBannerDismissA11y => 'Dismiss the recap reminder';
+
+  @override
+  String get insightsRecapShareNoAmount => 'Percentages only, no amounts.';
+
+  @override
   String get mascotRecapGood => 'A clean month. Shall we beat it next month?';
 
   @override

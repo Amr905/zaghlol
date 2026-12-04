@@ -157,6 +157,7 @@ allKeys = [
   (key: Settings.notifTightDay, byDefault: true, other: false),
   (key: Settings.notifMonthlyRecap, byDefault: true, other: false),
   (key: Settings.recapBuiltThrough, byDefault: '', other: '2026-11-01'),
+  (key: Settings.recapNoticePeriod, byDefault: '', other: '2026-11-01'),
   (key: Settings.forecastWarnBelow(egp), byDefault: 0, other: 150000),
   (key: Settings.forecastWarnBelow(kwd), byDefault: 0, other: 1234567),
 ];

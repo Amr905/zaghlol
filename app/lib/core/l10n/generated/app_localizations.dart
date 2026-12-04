@@ -16060,6 +16060,66 @@ abstract class AppLocalizations {
   /// **'الكارت اللي قبله'**
   String get insightsRecapPrevA11y;
 
+  /// L · Trends row and list title, S-20 / S-28 list
+  ///
+  /// In ar, this message translates to:
+  /// **'حصاد الشهور'**
+  String get insightsRecapsRow;
+
+  /// S · empty list
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حصاد. أول واحد هيظهر بعد ما تسجّل شهر.'**
+  String get insightsRecapsEmpty;
+
+  /// C · chip on a recap not opened yet
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get insightsRecapsNew;
+
+  /// L · count:int, n · card 1
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد متسجّل} =2{يومين متسجّلين} few{{n} أيام متسجّلين} many{{n} يوم متسجّلين} other{{n} يوم متسجّلين}}'**
+  String insightsRecapOpening(int count, String n);
+
+  /// L · under the big percent in a hard month (neutral)
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف من دخلك'**
+  String get insightsRecapSpentLabel;
+
+  /// L · weekday name
+  ///
+  /// In ar, this message translates to:
+  /// **'أهدى يوم: {weekday}'**
+  String insightsRecapQuietWeekday(String weekday);
+
+  /// S · last card
+  ///
+  /// In ar, this message translates to:
+  /// **'أشوفك الشهر الجاي.'**
+  String get insightsRecapSeeYou;
+
+  /// B · Home banner
+  ///
+  /// In ar, this message translates to:
+  /// **'شوفه'**
+  String get insightsRecapBannerAction;
+
+  /// A · 48 dp
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل تنبيه الحصاد'**
+  String get insightsRecapBannerDismissA11y;
+
+  /// S · line under the share preview
+  ///
+  /// In ar, this message translates to:
+  /// **'نِسب بس من غير مبالغ.'**
+  String get insightsRecapShareNoAmount;
+
   /// M · Rive proud · FR-RCP-05, good month; no emoji
   ///
   /// In ar, this message translates to:

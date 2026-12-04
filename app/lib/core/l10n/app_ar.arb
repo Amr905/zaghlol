@@ -15387,6 +15387,59 @@
   "@insightsRecapPrevA11y": {
     "description": "A"
   },
+  "insightsRecapsRow": "حصاد الشهور",
+  "@insightsRecapsRow": {
+    "description": "L · Trends row and list title, S-20 / S-28 list"
+  },
+  "insightsRecapsEmpty": "لسه مفيش حصاد. أول واحد هيظهر بعد ما تسجّل شهر.",
+  "@insightsRecapsEmpty": {
+    "description": "S · empty list"
+  },
+  "insightsRecapsNew": "جديد",
+  "@insightsRecapsNew": {
+    "description": "C · chip on a recap not opened yet"
+  },
+  "insightsRecapOpening": "{count, plural, =1{يوم واحد متسجّل} =2{يومين متسجّلين} few{{n} أيام متسجّلين} many{{n} يوم متسجّلين} other{{n} يوم متسجّلين}}",
+  "@insightsRecapOpening": {
+    "description": "L · count:int, n · card 1",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapSpentLabel": "اتصرف من دخلك",
+  "@insightsRecapSpentLabel": {
+    "description": "L · under the big percent in a hard month (neutral)"
+  },
+  "insightsRecapQuietWeekday": "أهدى يوم: {weekday}",
+  "@insightsRecapQuietWeekday": {
+    "description": "L · weekday name",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapSeeYou": "أشوفك الشهر الجاي.",
+  "@insightsRecapSeeYou": {
+    "description": "S · last card"
+  },
+  "insightsRecapBannerAction": "شوفه",
+  "@insightsRecapBannerAction": {
+    "description": "B · Home banner"
+  },
+  "insightsRecapBannerDismissA11y": "اقفل تنبيه الحصاد",
+  "@insightsRecapBannerDismissA11y": {
+    "description": "A · 48 dp"
+  },
+  "insightsRecapShareNoAmount": "نِسب بس من غير مبالغ.",
+  "@insightsRecapShareNoAmount": {
+    "description": "S · line under the share preview"
+  },
   "mascotRecapGood": "شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟",
   "@mascotRecapGood": {
     "description": "M · Rive proud · FR-RCP-05, good month; no emoji"

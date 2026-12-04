@@ -3548,6 +3548,16 @@ Story viewer (C-40): never auto-advances (UX-D-13); Reduce Motion shows the same
 | `insights_recap_closeA11y` | اقفل الحصاد | Close the recap | A · 48 dp |
 | `insights_recap_nextA11y` | الكارت اللي بعده | Next card | A · right tap zone in LTR, left in RTL (follows the reading direction) |
 | `insights_recap_prevA11y` | الكارت اللي قبله | Previous card | A |
+| `insights_recaps_row` | حصاد الشهور | Monthly recaps | L · Trends row and list title, S-20 / S-28 list |
+| `insights_recaps_empty` | لسه مفيش حصاد. أول واحد هيظهر بعد ما تسجّل شهر. | No recaps yet. Your first one shows up after a month of tracking. | S · empty list |
+| `insights_recaps_new` | جديد | New | C · chip on a recap not opened yet |
+| `insights_recap_opening` | {count, plural, =1{يوم واحد متسجّل} =2{يومين متسجّلين} few{{n} أيام متسجّلين} many{{n} يوم متسجّلين} other{{n} يوم متسجّلين}} | {count, plural, =1{1 day tracked} other{{n} days tracked}} | L · count:int, n · card 1 |
+| `insights_recap_spentLabel` | اتصرف من دخلك | spent of your income | L · under the big percent in a hard month (neutral) |
+| `insights_recap_quietWeekday` | أهدى يوم: {weekday} | Quietest day: {weekday} | L · weekday name |
+| `insights_recap_seeYou` | أشوفك الشهر الجاي. | See you next month. | S · last card |
+| `insights_recap_bannerAction` | شوفه | See it | B · Home banner |
+| `insights_recap_bannerDismissA11y` | اقفل تنبيه الحصاد | Dismiss the recap reminder | A · 48 dp |
+| `insights_recap_shareNoAmount` | نِسب بس من غير مبالغ. | Percentages only, no amounts. | S · line under the share preview |
 | `mascot_recap_good` | شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟ | A clean month. Shall we beat it next month? | M · Rive `proud` · FR-RCP-05, good month; no emoji |
 | `mascot_recap_hard` | شهر تقيل وعدّى. نبدأ الجديد على نضافة؟ | A heavy month, and it's behind you. Fresh start? | M · Rive `tourGuide` · FR-RCP-05, hard month; encouraging, never shaming |
 

@@ -10904,6 +10904,59 @@
   "insightsRecapCloseA11y": "Close the recap",
   "insightsRecapNextA11y": "Next card",
   "insightsRecapPrevA11y": "Previous card",
+  "insightsRecapsRow": "Monthly recaps",
+  "@insightsRecapsRow": {
+    "description": "L · Trends row and list title, S-20 / S-28 list"
+  },
+  "insightsRecapsEmpty": "No recaps yet. Your first one shows up after a month of tracking.",
+  "@insightsRecapsEmpty": {
+    "description": "S · empty list"
+  },
+  "insightsRecapsNew": "New",
+  "@insightsRecapsNew": {
+    "description": "C · chip on a recap not opened yet"
+  },
+  "insightsRecapOpening": "{count, plural, =1{1 day tracked} other{{n} days tracked}}",
+  "@insightsRecapOpening": {
+    "description": "L · count:int, n · card 1",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapSpentLabel": "spent of your income",
+  "@insightsRecapSpentLabel": {
+    "description": "L · under the big percent in a hard month (neutral)"
+  },
+  "insightsRecapQuietWeekday": "Quietest day: {weekday}",
+  "@insightsRecapQuietWeekday": {
+    "description": "L · weekday name",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRecapSeeYou": "See you next month.",
+  "@insightsRecapSeeYou": {
+    "description": "S · last card"
+  },
+  "insightsRecapBannerAction": "See it",
+  "@insightsRecapBannerAction": {
+    "description": "B · Home banner"
+  },
+  "insightsRecapBannerDismissA11y": "Dismiss the recap reminder",
+  "@insightsRecapBannerDismissA11y": {
+    "description": "A · 48 dp"
+  },
+  "insightsRecapShareNoAmount": "Percentages only, no amounts.",
+  "@insightsRecapShareNoAmount": {
+    "description": "S · line under the share preview"
+  },
   "mascotRecapGood": "A clean month. Shall we beat it next month?",
   "mascotRecapHard": "A heavy month, and it's behind you. Fresh start?",
   "notificationsSettingsGoals": "Savings goals",
