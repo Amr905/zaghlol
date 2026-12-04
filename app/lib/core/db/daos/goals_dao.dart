@@ -43,6 +43,18 @@ final class GoalWriteException extends SafeException {
   /// The transaction cannot be assigned to a goal: missing, deleted, not an
   /// expense or transfer-out, or already in the goal (T-386).
   static const String txnNotEligible = 'GOAL_TXN_NOT_ELIGIBLE';
+
+  /// The transaction is already assigned to another goal (T-404, m-4).
+  static const String txnAlreadyAssigned = 'GOAL_TXN_ALREADY_ASSIGNED';
+
+  /// The account to link does not exist (or was merged away) (T-404).
+  static const String linkAccountNotFound = 'GOAL_LINK_ACCOUNT_NOT_FOUND';
+
+  /// The account to link is hidden (D-101) (T-404).
+  static const String linkAccountHidden = 'GOAL_LINK_ACCOUNT_HIDDEN';
+
+  /// The account is already linked to another goal (FR-GOAL-03) (T-404).
+  static const String linkAccountTaken = 'GOAL_LINK_ACCOUNT_TAKEN';
 }
 
 class GoalsDao {
