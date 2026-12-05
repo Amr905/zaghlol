@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | `docs/01-requirements/charts-plus.md` (addendum to `requirements.md`; sibling of `plan-ahead.md`, `ask-llm.md`) |
-| Version | 0.1 — DRAFT for PO review |
+| Version | 1.0 — **approved by the PO 2026-12-06 01:58 (Cairo)** with the recommended answer to every open question (OQ-22…OQ-27, see "PO answers" below) |
 | Date | 2026-12-06 |
 | Milestone | M11 |
 | Source | PO, 2026-12-05/06 (Cairo), on the charts mockups: "implement that: Ask from a chart, compare (2), the category page (5)". Mockups: `docs/02-design/mockups/charts-plus/source/ChartDetail.dc.html`, `CategoryPage.dc.html`, `ChartAsk.dc.html` |
@@ -13,6 +13,20 @@
 IDs used here: **FR-CHT-09…FR-CHT-24**, **FR-CHAT-07…FR-CHAT-11**, **BR-CHT-01…BR-CHT-14** (new series; the SRS has no BR-CHT rows), **A-79…A-88**, **EC-83…EC-97**, **OOS-25…OOS-30**, **OQ-22…OQ-27**. Highest used before: FR-CHT-08 (SRS §7.13), FR-CHAT-06 (`plan-ahead.md`), A-78, EC-82, OOS-24 (`plan-ahead.md`), OQ-21 (SRS §15). Priority: MoSCoW. Tier: F = Free, G = Gold.
 
 "Month" means the budget month («شهر»): payday to the day before the next payday, named by D-82 (a month that starts after day 20 carries the next month's name). Arabic never says «دورة» (D-84). Charts may also show calendar months or other ranges (D-68); rules below say which.
+
+
+## PO answers (2026-12-06 01:58 Cairo) — these settle the open questions
+
+| OQ | Answer |
+|---|---|
+| OQ-22 | Compare ships first on **Categories «راحت فين», Top places, Cards & wallets**. |
+| OQ-23 | "Same month last year" is **hidden** when there is no data that far back. |
+| OQ-24 | The category page **opens first**; its button opens the transactions (today's drill). |
+| OQ-25 | The better empty state (D-113) is **in scope**. |
+| OQ-26 | Everything in CHARTS-PLUS is **Free**. |
+| OQ-27 | **Build** the three new on-phone answers (`paceDrivers`, `monthEndLeft`, `topSpendDay`) with their grammar changes. |
+
+Where the text below still says "PO to confirm" or "recommended", read it as decided as above.
 
 ## 0. What already exists — read first
 

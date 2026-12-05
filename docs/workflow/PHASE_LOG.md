@@ -50,6 +50,8 @@ The Lead updates this file at every gate. Newest entry at the bottom.
 | 2026-12-03 | 4 — Tasks (PLAN-AHEAD, M10) | Task board: T-380…T-402 (23 tasks; batches 106–110), plan in `docs/04-tasks/m10-plan-ahead-plan.md`, section "M10 — Plan ahead" in `TASKS.md`. | **Awaiting PO approval of the board.** Nothing built. Ids and batch numbers to re-check against `main` before the first batch. |
 | 2026-12-03 | 4 → 5 — Change (PLAN-AHEAD, M10) | **Gate approved by the PO 2026-12-03 04:39 Cairo**: task board T-380…T-402, `m10-plan-ahead-plan.md`. | Building may start once PR #161 is merged and the PO says which Lead session takes M10. Re-check task ids and batch numbers against `main` first. |
 | 2026-12-03 | 5 — Implementation (PLAN-AHEAD, M10) | **PO, 2026-12-03 20:01 Cairo: "approve and start working on the enhancement tasks."** PR #161 merged on that word; M10 is built by the PLAN-AHEAD Lead session. Ids T-380…T-402, batch 106 and schema v9 re-checked free on `main` at `41d410a`. | Batch 106 starting: T-380, T-381, T-382, T-383, T-385. |
+| 2026-12-06 | 1 — Requirements (CHARTS-PLUS, M11) | PO, 2026-12-06 01:49 Cairo, from the mockups canvas: "implement that: Ask from a chart, compare (2), the category page (5)". Addendum `docs/01-requirements/charts-plus.md` (D-110…D-114, FR-CHT-09…24, FR-CHAT-07…11, OQ-22…27), requirements-analyst on Opus. | PO review. |
+| 2026-12-06 | 1 → 2 — Change (CHARTS-PLUS, M11) | **Gate approved by the PO 2026-12-06 01:58 Cairo** ("approve") with the recommended answer to OQ-22…OQ-27. | Design pass (ux-designer, Opus): `docs/02-design/charts-plus-ux.md`. |
 
 ## Current phase
 **Phase 5 — Implementation: RUNNING (CI on GitHub Actions)**
