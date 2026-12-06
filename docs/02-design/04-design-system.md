@@ -18,6 +18,8 @@ Text needs ≥ 4.5:1, large text and graphical elements ≥ 3:1.
 
 > **PLAN-AHEAD components:** C-37 Goal card, C-38 Forecast bars, C-39 Streak card, C-40 Story viewer and C-41 Setup checklist card are specified in `plan-ahead-ux.md` §7 (colours from `05-theme-2026.md` §0). Not repeated here.
 
+> **CHARTS-PLUS components:** C-42 Compare chart, C-43 Zaghlol note, C-44 Chart question chips and C-45 Not-enough preview are specified in `charts-plus-ux.md` §2–§5 and §9 (colours from `05-theme-2026.md` §0). Not repeated here.
+
 ### 1.2 Semantic tokens
 | Token | Light | Dark | Use |
 |---|---|---|---|
