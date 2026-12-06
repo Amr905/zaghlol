@@ -52,6 +52,8 @@ The Lead updates this file at every gate. Newest entry at the bottom.
 | 2026-12-03 | 5 — Implementation (PLAN-AHEAD, M10) | **PO, 2026-12-03 20:01 Cairo: "approve and start working on the enhancement tasks."** PR #161 merged on that word; M10 is built by the PLAN-AHEAD Lead session. Ids T-380…T-402, batch 106 and schema v9 re-checked free on `main` at `41d410a`. | Batch 106 starting: T-380, T-381, T-382, T-383, T-385. |
 | 2026-12-06 | 1 — Requirements (CHARTS-PLUS, M11) | PO, 2026-12-06 01:49 Cairo, from the mockups canvas: "implement that: Ask from a chart, compare (2), the category page (5)". Addendum `docs/01-requirements/charts-plus.md` (D-110…D-114, FR-CHT-09…24, FR-CHAT-07…11, OQ-22…27), requirements-analyst on Opus. | PO review. |
 | 2026-12-06 | 1 → 2 — Change (CHARTS-PLUS, M11) | **Gate approved by the PO 2026-12-06 01:58 Cairo** ("approve") with the recommended answer to OQ-22…OQ-27. | Design pass (ux-designer, Opus): `docs/02-design/charts-plus-ux.md`. |
+| 2026-12-06 | 2 — Design (CHARTS-PLUS, M11) | `docs/02-design/charts-plus-ux.md`: S-29 category page, C-42…C-45, UX-D-15…UX-D-28, 55 new strings; ux-designer on Opus, designed against the app as built. | PO review. |
+| 2026-12-06 | 2 → 3 — Change (CHARTS-PLUS, M11) | **Gate approved by the PO 2026-12-06 02:29 Cairo** ("approve") with the recommended answer to the six design questions (PO answers table in the design doc). | Technical spec (solution-architect, Opus): `docs/03-technical/charts-plus.md`. |
 
 ## Current phase
 **Phase 5 — Implementation: RUNNING (CI on GitHub Actions)**

@@ -14,6 +14,18 @@
 
 ---
 
+
+## PO answers (2026-12-06 02:29 Cairo) — design approved; these settle §11
+
+| # | Answer |
+|---|---|
+| 1 | On the Categories chart detail the compare bars **replace the donut** when a comparison is available (the donut stays on the card and the Overview). |
+| 2 | The Categories tab **drops its tip strip and trend card**; a row tap opens S-29. |
+| 3 | A chip opens Ask **on top of the chart** with a back button. |
+| 4 | The pace chip **follows the real pace** («ليه ماشي أسرع الشهر ده؟» only when faster, otherwise «ماشي إزاي الشهر ده؟»). |
+| 5 | Chip row label: **«اسأل زغلول عن الرسم ده»**. |
+| 6 | The three mockups are **redrawn** (Arabic light, True Black, English) as a docs task before the UI tasks. |
+
 ## 0. What exists today (read from the code)
 
 | Area | As built | File |
