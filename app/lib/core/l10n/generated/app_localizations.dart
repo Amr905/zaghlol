@@ -17028,7 +17028,7 @@ abstract class AppLocalizations {
   /// CHARTS-PLUS UX §7 #55
   ///
   /// In ar, this message translates to:
-  /// **'أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأغلبه على {category}.'**
+  /// **'أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأكبر جزء منه على {category}.'**
   String chatAnswerTopSpendDay(
     String span,
     String day,

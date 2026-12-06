@@ -11788,6 +11788,6 @@ class AppLocalizationsEn extends AppLocalizations {
     String amount,
     String category,
   ) {
-    return 'Your biggest day $span was $day: $amount, mostly on $category.';
+    return 'Your biggest day $span was $day: $amount, the biggest share on $category.';
   }
 }

@@ -173,7 +173,7 @@ void main() {
     }
     expect(
       ar.chatAnswerTopSpendDay('S', 'D', 'A', 'C'),
-      contains('وأغلبه على C'),
+      contains('وأكبر جزء منه على C'),
     );
   });
 }

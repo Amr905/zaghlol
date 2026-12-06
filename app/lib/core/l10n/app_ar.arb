@@ -16444,7 +16444,7 @@
       }
     }
   },
-  "chatAnswerTopSpendDay": "أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأغلبه على {category}.",
+  "chatAnswerTopSpendDay": "أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأكبر جزء منه على {category}.",
   "@chatAnswerTopSpendDay": {
     "description": "CHARTS-PLUS UX §7 #55",
     "placeholders": {

@@ -11820,7 +11820,7 @@
       }
     }
   },
-  "chatAnswerTopSpendDay": "Your biggest day {span} was {day}: {amount}, mostly on {category}.",
+  "chatAnswerTopSpendDay": "Your biggest day {span} was {day}: {amount}, the biggest share on {category}.",
   "@chatAnswerTopSpendDay": {
     "description": "CHARTS-PLUS UX §7 #55",
     "placeholders": {

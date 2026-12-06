@@ -12015,6 +12015,6 @@ class AppLocalizationsAr extends AppLocalizations {
     String amount,
     String category,
   ) {
-    return 'أكتر يوم صرفت فيه $span كان $day: $amount، وأغلبه على $category.';
+    return 'أكتر يوم صرفت فيه $span كان $day: $amount، وأكبر جزء منه على $category.';
   }
 }
