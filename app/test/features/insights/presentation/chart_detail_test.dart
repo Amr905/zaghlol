@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/features/gold/application/gating.dart';
+import 'package:zaghlol/features/insights/data/chart_providers.dart'
+    show chartsPlusEnabledProvider;
 import 'package:zaghlol/features/insights/domain/chart_models.dart';
 import 'package:zaghlol/features/insights/domain/explanations.dart';
 import 'package:zaghlol/features/insights/presentation/chart_detail.dart';
@@ -178,7 +180,11 @@ void main() {
       expect(find.text(l.insightsChartDetailDeepUpsell), findsNothing);
     });
 
-    testWidgets('$tag: not enough data says what is needed', (tester) async {
+    // T-421: with the charts-plus gate on (now the default) S-21 hides the
+    // explainer while a chart is not enough (UX-D-26): the not-enough card
+    // with its progress says what is needed instead (FU-550).
+    testWidgets('$tag: not enough data, gate on: no explainer, the progress '
+        'says what is needed', (tester) async {
       await _pump(
         tester,
         locale: locale,
@@ -190,6 +196,32 @@ void main() {
             need: 5,
           ),
         ),
+      );
+      await _typed(tester);
+      final l = _l(tester);
+      expect(find.text(l.insightsChartsExplain), findsNothing);
+      expect(find.byKey(const ValueKey('explainer-bubble')), findsNothing);
+      expect(find.text(l.insightsChartDetailNeedsData('cycle')), findsNothing);
+      expect(find.byKey(const Key('thin-progress')), findsOneWidget);
+    });
+
+    // The older path (gate off) is kept until the follow-up that deletes it.
+    testWidgets('$tag: not enough data, gate off: the explainer says what is '
+        'needed', (tester) async {
+      await _pump(
+        tester,
+        locale: locale,
+        open: true,
+        overrides: [
+          ..._overrides(
+            donut: const ChartNotEnoughData(
+              NotEnoughReason.tooFewTransactions,
+              have: 1,
+              need: 5,
+            ),
+          ),
+          chartsPlusEnabledProvider.overrideWithValue(false),
+        ],
       );
       await _typed(tester);
       expect(

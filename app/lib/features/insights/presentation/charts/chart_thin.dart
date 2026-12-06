@@ -99,6 +99,7 @@ class ChartNotEnough extends ConsumerWidget {
           label: label,
           left: leftText,
           a11y: l.insightsThinProgressA11y(label, leftText),
+          valueText: digits.render('${(have * 100 / result.need).round()}%'),
           animate: !ref.watch(reduceMotionProvider),
         );
       }

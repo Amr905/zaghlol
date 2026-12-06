@@ -16,6 +16,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
+import 'package:zaghlol/features/insights/data/chart_providers.dart'
+    show chartsPlusEnabledProvider;
 import 'package:zaghlol/features/insights/domain/category_tab_models.dart';
 import 'package:zaghlol/features/insights/domain/chart_models.dart';
 import 'package:zaghlol/features/insights/presentation/charts/charts_providers.dart';
@@ -49,7 +51,14 @@ Future<void> _pump(
       scale: scale,
       dark: dark,
       hideAmounts: hidden,
-      overrides: overrides ?? catsOverrides(),
+      overrides: [
+        ...(overrides ?? catsOverrides()),
+        // T-421: this file pins the pre-CHARTS-PLUS tab (tip strip, trend
+        // card, selection). With the gate on a row opens S-29 and the strip
+        // and trend are gone (entry_points_test.dart, the T-421 flows); the
+        // old tab stays until the follow-up that deletes it.
+        chartsPlusEnabledProvider.overrideWithValue(false),
+      ],
     ),
   );
   if (settle) {
