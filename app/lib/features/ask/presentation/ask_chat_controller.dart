@@ -14,6 +14,8 @@ import '../data/ask_providers.dart';
 import '../data/llm_ask_providers.dart';
 import '../domain/llm_answer_models.dart';
 import '../domain/ask_models.dart';
+import '../domain/ask_request.dart';
+import '../domain/chart_ask_binding.dart';
 
 /// Longest question the field accepts (S-50 validation).
 const int askMaxQuestionChars = 300;
@@ -49,21 +51,6 @@ final class AskMessage {
 }
 
 enum AskSystemNote { roastOn, roastOff }
-
-/// A question to (re)ask: free text or a tapped chip.
-final class AskRequest {
-  const AskRequest.text(String this.question) : chip = null, goalId = null;
-  const AskRequest.chip(AskChip this.chip, {this.goalId}) : question = null;
-
-  final String? question;
-  final AskChip? chip;
-
-  /// T-398: the goal a goal chip is about.
-  final String? goalId;
-
-  @override
-  String toString() => 'AskRequest(<redacted>)';
-}
 
 /// Where an online-helper question is (the typing row's status line).
 enum AskLlmPhase { none, sending, computing }
@@ -131,7 +118,7 @@ class AskChatController extends Notifier<AskChatState> {
   Future<bool> sendText(String text) async {
     if (!isValid(text) || state.thinking) return false;
     final q = text.trim();
-    await _run(q, AskRequest.text(q));
+    await _run(q, AskTextRequest(q));
     return true;
   }
 
@@ -139,7 +126,16 @@ class AskChatController extends Notifier<AskChatState> {
   /// bubble.
   Future<void> sendChip(AskChip chip, String label, {String? goalId}) async {
     if (state.thinking) return;
-    await _run(label, AskRequest.chip(chip, goalId: goalId));
+    await _run(label, AskChipRequest(chip, goalId: goalId));
+  }
+
+  /// T-417: a chip under a chart. [label] is only the user's bubble; the
+  /// question is [binding] (intent, period, currency), answered on the phone
+  /// by `AskEngine.askResolved`. There is no path from here to the online
+  /// helper, its quota or its consent sheet (see [_answer]).
+  Future<void> sendBound(String label, ChartAskBinding binding) async {
+    if (state.thinking) return;
+    await _run(label, AskBoundRequest(binding));
   }
 
   /// T-347: a chip that starts a known plan runs on the phone directly: no
@@ -222,29 +218,39 @@ class AskChatController extends Notifier<AskChatState> {
     await _answer(req);
   }
 
-  Future<void> _answer(AskRequest req) async {
-    // Typed questions go to the flow (local engine first) while the online
-    // helper is switched on; chips always run on the phone (UX §1).
-    if (req.question != null &&
-        ref.read(featureFlagProvider(FeatureFlag.askLlm))) {
-      return _answerOnline(req);
-    }
+  /// FR-CHAT-07: the one place that decides where a request goes. Only a
+  /// typed question can reach [_answerOnline] (it takes an [AskTextRequest],
+  /// so nothing else type-checks); chips and chart chips run on the phone.
+  Future<void> _answer(AskRequest req) => switch (req) {
+    AskTextRequest() when ref.read(featureFlagProvider(FeatureFlag.askLlm)) =>
+      _answerOnline(req),
+    AskTextRequest() || AskChipRequest() || AskBoundRequest() => _answerLocal(
+      req,
+    ),
+  };
+
+  /// The on-phone engine. No reference to the online flow, the quota or the
+  /// consent sheet in here, on any path (error and "no data" included).
+  Future<void> _answerLocal(AskRequest req) async {
     AskAnswer answer;
     try {
       final engine = await ref.read(askEngineProvider.future);
       final seed = _seed++;
-      answer = req.chip != null
-          ? await engine.askChip(
-              req.chip!,
-              goalId: req.goalId,
-              roastSeed: seed,
-              recentRoasts: {..._recentRoasts},
-            )
-          : await engine.ask(
-              req.question!,
-              roastSeed: seed,
-              recentRoasts: {..._recentRoasts},
-            );
+      final recent = {..._recentRoasts};
+      answer = switch (req) {
+        AskTextRequest(:final question) => await engine.ask(
+          question,
+          roastSeed: seed,
+          recentRoasts: recent,
+        ),
+        AskChipRequest(:final chip, :final goalId) => await engine.askChip(
+          chip,
+          goalId: goalId,
+          roastSeed: seed,
+          recentRoasts: recent,
+        ),
+        AskBoundRequest(:final binding) => await engine.askResolved(binding),
+      };
     } on Exception {
       answer = const AskUnavailableAnswer();
     }
@@ -270,14 +276,14 @@ class AskChatController extends Notifier<AskChatState> {
     );
   }
 
-  Future<void> _answerOnline(AskRequest req) async {
+  Future<void> _answerOnline(AskTextRequest req) async {
     final signal = AbortSignal();
     _signal = signal;
     state = state.copyWith(phase: AskLlmPhase.sending);
     var gotState = false;
     try {
       final flow = await ref.read(llmAskFlowProvider.future);
-      await for (final s in flow.ask(req.question!, stop: signal)) {
+      await for (final s in flow.ask(req.question, stop: signal)) {
         gotState = true;
         _apply(s, req);
       }
@@ -298,7 +304,7 @@ class AskChatController extends Notifier<AskChatState> {
     ref.invalidate(askQuotaSnapshotProvider);
   }
 
-  void _apply(AskLlmState s, AskRequest req) {
+  void _apply(AskLlmState s, AskTextRequest req) {
     switch (s) {
       case AskLlmSending():
         state = state.copyWith(phase: AskLlmPhase.sending);

@@ -31,6 +31,7 @@ import '../domain/ask_models.dart';
 import '../../settings/presentation/privacy_ask_llm_section.dart'
     show askQuotaStateProvider;
 import 'ask_answer_text.dart';
+import '../domain/ask_request.dart';
 import 'ask_chat_controller.dart';
 import 'llm_ask_ui.dart';
 
@@ -50,7 +51,10 @@ final askCategoryNamesProvider =
 enum _Menu { clear }
 
 class AskScreen extends ConsumerStatefulWidget {
-  const AskScreen({super.key});
+  const AskScreen({super.key, this.showBack = false});
+
+  /// T-417: pushed over a chart, the header starts with the round back button.
+  final bool showBack;
 
   @override
   ConsumerState<AskScreen> createState() => _AskScreenState();
@@ -62,12 +66,14 @@ class _AskScreenState extends ConsumerState<AskScreen> {
   late final AskConsentHost _host = ref.read(askConsentHostProvider);
 
   @override
+  void initState() {
+    super.initState();
+    _host.attach(this, context, ref);
+  }
+
+  @override
   void dispose() {
-    if (_host.context == context) {
-      _host
-        ..context = null
-        ..ref = null;
-    }
+    _host.detach(this);
     _text.dispose();
     _scroll.dispose();
     super.dispose();
@@ -101,9 +107,6 @@ class _AskScreenState extends ConsumerState<AskScreen> {
     final l = AppLocalizations.of(context);
     final c = ZColors.of(context);
     final chat = ref.watch(askChatProvider);
-    _host
-      ..context = context
-      ..ref = ref;
     ref.listen(askChatProvider, (prev, next) {
       if (prev != null && prev.stoppedCount != next.stoppedCount) {
         ScaffoldMessenger.of(context)
@@ -129,6 +132,10 @@ class _AskScreenState extends ConsumerState<AskScreen> {
               ),
               child: Row(
                 children: [
+                  if (widget.showBack) ...[
+                    _AskBackButton(tooltip: l.commonActionBackA11y),
+                    const SizedBox(width: ZSpacing.sm),
+                  ],
                   Expanded(
                     child: Semantics(
                       header: true,
@@ -186,6 +193,32 @@ class _AskScreenState extends ConsumerState<AskScreen> {
             _InputRow(controller: _text, onSend: _send, roast: chat.roast),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The round back button of the pushed S-50 (T-417), like S-21's.
+class _AskBackButton extends StatelessWidget {
+  const _AskBackButton({required this.tooltip});
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ZColors.of(context);
+    return Material(
+      color: c.surface,
+      shape: const CircleBorder(),
+      elevation: 0,
+      child: IconButton(
+        tooltip: tooltip,
+        constraints: const BoxConstraints(
+          minWidth: ZSpacing.minTarget,
+          minHeight: ZSpacing.minTarget,
+        ),
+        // chevron_left mirrors itself in RTL.
+        icon: Icon(Icons.chevron_left, color: c.text),
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
     );
   }
@@ -637,11 +670,22 @@ class _Chips extends ConsumerWidget {
             Padding(
               padding: const EdgeInsetsDirectional.only(end: ZSpacing.sm),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
+                // FU-529 m-1: a long goal name can't make the chip wider than
+                // most of the screen; it ends in an ellipsis instead.
+                constraints: BoxConstraints(
                   minHeight: ZSpacing.minTarget,
+                  maxWidth: chip == AskChip.goalLeft
+                      ? MediaQuery.sizeOf(context).width * 0.7
+                      : double.infinity,
                 ),
                 child: ActionChip(
-                  label: Text(askChipLabel(l, chip, goalName: goal?.name)),
+                  label: Text(
+                    askChipLabel(l, chip, goalName: goal?.name),
+                    maxLines: chip == AskChip.goalLeft ? 1 : null,
+                    overflow: chip == AskChip.goalLeft
+                        ? TextOverflow.ellipsis
+                        : null,
+                  ),
                   labelStyle: ZType.titleSmall.copyWith(
                     color: ZColors.of(context).text,
                     fontWeight: FontWeight.w500,
