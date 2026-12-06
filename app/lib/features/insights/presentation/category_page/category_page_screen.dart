@@ -801,7 +801,12 @@ class _PlaceRow extends ConsumerWidget {
       ),
     );
     if (onTap == null) {
-      return MergeSemantics(
+      // Not tappable: read as plain text, with a masked amount spoken as
+      // "amount hidden".
+      return Semantics(
+        container: true,
+        excludeSemantics: true,
+        label: a11yAmounts(l, [data.name, ?count, amount].join(' ')),
         child: KeyedSubtree(
           key: Key('cat-page-place-${data.key}'),
           child: body,
