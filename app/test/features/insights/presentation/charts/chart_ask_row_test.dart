@@ -28,7 +28,6 @@ import 'package:zaghlol/core/db/daos/settings_dao.dart';
 import 'package:zaghlol/core/flags/flags_providers.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/digits_mode.dart';
-import 'package:zaghlol/features/insights/presentation/charts/charts_providers.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/core/llm/llm_consent.dart';
 import 'package:zaghlol/core/llm/llm_feature.dart';
@@ -47,10 +46,7 @@ import 'package:zaghlol/features/ask/domain/chart_ask_binding.dart';
 import 'package:zaghlol/features/ask/domain/chart_ask_chips.dart';
 import 'package:zaghlol/features/ask/presentation/ask_answer_text.dart';
 import 'package:zaghlol/features/ask/presentation/ask_chat_controller.dart';
-import 'package:zaghlol/features/ask/presentation/ask_route.dart';
 import 'package:zaghlol/features/ask/presentation/ask_screen.dart';
-import 'package:zaghlol/features/ask/presentation/consent_sheet.dart';
-import 'package:zaghlol/features/ask/presentation/llm_ask_ui.dart';
 import 'package:zaghlol/features/gold/application/gating.dart';
 import 'package:zaghlol/features/insights/data/chart_providers.dart'
     show chartsPlusEnabledProvider;
@@ -62,7 +58,6 @@ import 'package:zaghlol/features/settings/presentation/privacy_ask_llm_section.d
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 import 'package:zaghlol_parsing/zaghlol_parsing.dart';
 
-import '../../../settings/settings_harness.dart';
 import 'charts_test_support.dart';
 
 const _ar = Locale('ar', 'EG');
@@ -125,8 +120,8 @@ AskPaceFigure paceFigure(PaceState s) => AskPaceFigure(
   ideal: egpM(4800),
 );
 
-class _Engine implements AskEngine {
-  _Engine({this.pace, this.gate});
+class AskRowEngine implements AskEngine {
+  AskRowEngine({this.pace, this.gate});
   final AskPaceFigure? pace;
   final Completer<void>? gate;
   final List<ChartAskBinding> bound = [];
@@ -203,7 +198,7 @@ final class _MemDao implements SettingsDao {
 }
 
 /// The real flow, helper on, consent already granted, real HTTP leg.
-Future<LlmAskFlow> realFlowWithHttpLeg(_Engine engine) async {
+Future<LlmAskFlow> realFlowWithHttpLeg(AskRowEngine engine) async {
   final repo = SettingsRepository(_MemDao(), nowMs: () => 1);
   final consent = LlmConsentStore(repo, nowMs: () => 2);
   const terms = LlmTerms(provider: 'openai-luna', v: askLlmConsentVersion);
@@ -237,8 +232,8 @@ class FlowScript implements LlmAskFlow {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-List<Override> _overrides({
-  required _Engine engine,
+List<Override> askRowOverrides({
+  required AskRowEngine engine,
   bool plus = true,
   bool forecast = true,
   bool helperOn = false,
@@ -274,7 +269,7 @@ List<Override> _overrides({
   ...extra,
 ];
 
-Future<void> _pump(
+Future<void> pumpAskRow(
   WidgetTester tester, {
   required ChartId chart,
   required List<Override> overrides,
@@ -335,11 +330,11 @@ void main() {
       testWidgets('$tag: burn rate shows its three chips under the chart', (
         t,
       ) async {
-        await _pump(
+        await pumpAskRow(
           t,
           chart: ChartId.burnCurve,
           locale: locale,
-          overrides: _overrides(engine: _Engine()),
+          overrides: askRowOverrides(engine: AskRowEngine()),
         );
         final l = _l(t);
         expect(find.text(l.chatChartChipsLabel), findsOneWidget);
@@ -363,11 +358,11 @@ void main() {
         ];
         l10n[ChartId.cashFlow] = [(l) => l.chatChartChipMonthEnd];
         for (final e in l10n.entries) {
-          await _pump(
+          await pumpAskRow(
             t,
             chart: e.key,
             locale: locale,
-            overrides: _overrides(engine: _Engine()),
+            overrides: askRowOverrides(engine: AskRowEngine()),
           );
           final l = _l(t);
           expect(
@@ -387,10 +382,10 @@ void main() {
       t,
     ) async {
       for (final chart in chartAskChips.keys) {
-        await _pump(
+        await pumpAskRow(
           t,
           chart: chart,
-          overrides: _overrides(engine: _Engine(), plus: false),
+          overrides: askRowOverrides(engine: AskRowEngine(), plus: false),
         );
         expect(_anyChip, findsNothing, reason: chart.name);
         expect(find.text(_l(t).chatChartChipsLabel), findsNothing);
@@ -400,11 +395,11 @@ void main() {
     testWidgets('a past period hides pace and month end; no row at 0 chips', (
       t,
     ) async {
-      await _pump(
+      await pumpAskRow(
         t,
         chart: ChartId.cashFlow,
-        overrides: _overrides(
-          engine: _Engine(),
+        overrides: askRowOverrides(
+          engine: AskRowEngine(),
           selection: const ChartPeriodSelection(ChartPreset.lastMonth),
         ),
       );
@@ -421,11 +416,11 @@ void main() {
     });
 
     testWidgets('burn rate on a period it does not draw: no row', (t) async {
-      await _pump(
+      await pumpAskRow(
         t,
         chart: ChartId.burnCurve,
-        overrides: _overrides(
-          engine: _Engine(),
+        overrides: askRowOverrides(
+          engine: AskRowEngine(),
           selection: const ChartPeriodSelection(ChartPreset.last3Months),
         ),
       );
@@ -435,10 +430,10 @@ void main() {
     testWidgets('forecast switch off: month end is gone, the others stay', (
       t,
     ) async {
-      await _pump(
+      await pumpAskRow(
         t,
         chart: ChartId.burnCurve,
-        overrides: _overrides(engine: _Engine(), forecast: false),
+        overrides: askRowOverrides(engine: AskRowEngine(), forecast: false),
       );
       expect(_chip(ChartAskChip.monthEndLeft), findsNothing);
       expect(_chip(ChartAskChip.paceDrivers), findsOneWidget);
@@ -446,11 +441,11 @@ void main() {
     });
 
     testWidgets('not enough data, error and loading: no row', (t) async {
-      await _pump(
+      await pumpAskRow(
         t,
         chart: ChartId.categoryDonut,
-        overrides: _overrides(
-          engine: _Engine(),
+        overrides: askRowOverrides(
+          engine: AskRowEngine(),
           donut: const ChartNotEnoughData(
             NotEnoughReason.tooFewTransactions,
             have: 1,
@@ -459,31 +454,34 @@ void main() {
         ),
       );
       expect(_anyChip, findsNothing);
-      await _pump(
+      await pumpAskRow(
         t,
         chart: ChartId.topMerchants,
-        overrides: _overrides(engine: _Engine(), top: ChartReady(const [])),
+        overrides: askRowOverrides(
+          engine: AskRowEngine(),
+          top: ChartReady(const []),
+        ),
       );
       expect(_anyChip, findsNothing);
-      await _pump(
+      await pumpAskRow(
         t,
         chart: ChartId.cashFlow,
-        overrides: _overrides(engine: _Engine(), cashFlowError: true),
+        overrides: askRowOverrides(engine: AskRowEngine(), cashFlowError: true),
       );
       expect(_anyChip, findsNothing);
-      await _pump(
+      await pumpAskRow(
         t,
         chart: ChartId.categoryDonut,
-        overrides: _overrides(engine: _Engine(), donutLoading: true),
+        overrides: askRowOverrides(engine: AskRowEngine(), donutLoading: true),
       );
       expect(_anyChip, findsNothing);
     });
 
     testWidgets('locked chart: no row', (t) async {
-      await _pump(
+      await pumpAskRow(
         t,
         chart: ChartId.burnCurve,
-        overrides: _overrides(engine: _Engine(), openToFree: false),
+        overrides: askRowOverrides(engine: AskRowEngine(), openToFree: false),
       );
       expect(_anyChip, findsNothing);
     });
@@ -493,13 +491,13 @@ void main() {
     ) async {
       for (final locale in const [_en, _ar]) {
         for (final dark in const [false, true]) {
-          await _pump(
+          await pumpAskRow(
             t,
             chart: ChartId.burnCurve,
             locale: locale,
             dark: dark,
             scale: 1.3,
-            overrides: _overrides(engine: _Engine()),
+            overrides: askRowOverrides(engine: AskRowEngine()),
           );
           final rects = [
             for (final c in ChartAskChip.values)
@@ -524,10 +522,12 @@ void main() {
         (PaceState.slower, false),
         (PaceState.onPace, false),
       ]) {
-        await _pump(
+        await pumpAskRow(
           t,
           chart: ChartId.burnCurve,
-          overrides: _overrides(engine: _Engine(pace: paceFigure(state))),
+          overrides: askRowOverrides(
+            engine: AskRowEngine(pace: paceFigure(state)),
+          ),
         );
         final l = _l(t);
         expect(
@@ -544,11 +544,11 @@ void main() {
     testWidgets('pace label and the answer agree on the same figure', (
       t,
     ) async {
-      final engine = _Engine(pace: paceFigure(PaceState.faster));
-      await _pump(
+      final engine = AskRowEngine(pace: paceFigure(PaceState.faster));
+      await pumpAskRow(
         t,
         chart: ChartId.burnCurve,
-        overrides: _overrides(engine: engine),
+        overrides: askRowOverrides(engine: engine),
       );
       final l = _l(t);
       expect(find.text(l.chatChartChipPaceFaster), findsOneWidget);
@@ -586,11 +586,11 @@ void main() {
     testWidgets(
       'tap opens Ask over the chart, bubble = chip text, one session',
       (t) async {
-        final engine = _Engine();
-        await _pump(
+        final engine = AskRowEngine();
+        await pumpAskRow(
           t,
           chart: ChartId.cashFlow,
-          overrides: _overrides(engine: engine),
+          overrides: askRowOverrides(engine: engine),
         );
         final l = _l(t);
         final container = ProviderScope.containerOf(
@@ -622,11 +622,11 @@ void main() {
 
     testWidgets('chips are disabled while Ask is thinking', (t) async {
       final gate = Completer<void>();
-      final engine = _Engine(gate: gate);
-      await _pump(
+      final engine = AskRowEngine(gate: gate);
+      await pumpAskRow(
         t,
         chart: ChartId.cashFlow,
-        overrides: _overrides(engine: engine),
+        overrides: askRowOverrides(engine: engine),
       );
       await t.tap(_chip(ChartAskChip.savings));
       await _settle(t);
@@ -665,12 +665,16 @@ void main() {
     ) async {
       var tapped = 0;
       for (final chart in chartAskChips.keys) {
-        final engine = _Engine();
+        final engine = AskRowEngine();
         final flow = await t.runAsync(() => realFlowWithHttpLeg(engine));
-        await _pump(
+        await pumpAskRow(
           t,
           chart: chart,
-          overrides: _overrides(engine: engine, helperOn: true, flow: flow),
+          overrides: askRowOverrides(
+            engine: engine,
+            helperOn: true,
+            flow: flow,
+          ),
         );
         final keys = [for (final c in chartAskChips[chart]!) _chip(c)];
         for (final k in keys) {
@@ -692,12 +696,12 @@ void main() {
     testWidgets('control: the same flow does reach the spy for typed text', (
       t,
     ) async {
-      final engine = _Engine();
+      final engine = AskRowEngine();
       final flow = await t.runAsync(() => realFlowWithHttpLeg(engine));
-      await _pump(
+      await pumpAskRow(
         t,
         chart: ChartId.cashFlow,
-        overrides: _overrides(engine: engine, helperOn: true, flow: flow),
+        overrides: askRowOverrides(engine: engine, helperOn: true, flow: flow),
       );
       final container = ProviderScope.containerOf(
         t.element(find.byType(ChartDetailScreen)),

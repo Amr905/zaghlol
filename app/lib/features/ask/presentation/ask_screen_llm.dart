@@ -99,7 +99,8 @@ class _LlmMessageView extends ConsumerWidget {
                   child: ActionChip(
                     key: ValueKey('ask-clarify-${a.id}'),
                     label: Text(a.label),
-                    onPressed: () => onPick(a.label, _retryQuestion(message.retry)),
+                    onPressed: () =>
+                        onPick(a.label, _retryQuestion(message.retry)),
                   ),
                 ),
             ],

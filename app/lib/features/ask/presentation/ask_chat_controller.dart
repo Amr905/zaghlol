@@ -224,9 +224,9 @@ class AskChatController extends Notifier<AskChatState> {
   Future<void> _answer(AskRequest req) => switch (req) {
     AskTextRequest() when ref.read(featureFlagProvider(FeatureFlag.askLlm)) =>
       _answerOnline(req),
-    AskTextRequest() || AskChipRequest() || AskBoundRequest() => _answerLocal(
-      req,
-    ),
+    AskTextRequest() ||
+    AskChipRequest() ||
+    AskBoundRequest() => _answerLocal(req),
   };
 
   /// The on-phone engine. No reference to the online flow, the quota or the

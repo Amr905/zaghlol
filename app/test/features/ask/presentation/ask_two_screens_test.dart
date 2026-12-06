@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/flags/flags_providers.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/llm/llm_consent.dart';
-import 'package:zaghlol/core/llm/llm_feature.dart';
 import 'package:zaghlol/core/llm/llm_gateway_client.dart';
 import 'package:zaghlol/core/llm/llm_quota_snapshot.dart';
 import 'package:zaghlol/features/ask/application/ask_engine.dart';
