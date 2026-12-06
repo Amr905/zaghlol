@@ -38,6 +38,7 @@ Every task file has: ID, description, technical details, dependencies, affected 
 | **M8 — Post-audit improvements** | PO requests of 2026-11-19 (hide amounts, charts, app size, dark-mode quip, salary, recurring bills, card types, bank badges, net-worth breakdown) and the open QA / security bugs; self-hosted key custody. | 15 |
 | **M9 — LLM helper** | Ask Zaghlol online helper (ASK-LLM, D-88…D-93) and automatic category for unknown merchants (LLM-CATEGORISE, D-94…D-96) on one backend LLM gateway (ADR-027), behind flags that stay off until the launch checklist (T-365). Plan: `m9-llm-plan.md`. **Awaiting PO approval (Phase 4).** | 44 |
 | **M10 — Plan ahead** | Savings goals, cash-flow forecast, fees radar, Home streak + next-due strip, monthly recap, finish-setup card + goal question (PLAN-AHEAD, D-102…D-109). On the phone only; schema v9; no backend change. | 23 |
+| **M11 — Charts plus** | Compare on a chart, category page S-29, ask from a chart (3 new local intents), better empty state (CHARTS-PLUS, D-110…D-114). On the phone only; no schema or backend change; behind `ChartsPlusGate` until T-421. Plan: `m11-charts-plus-plan.md`. **Awaiting PO approval (Phase 4).** | 15 |
 
 ## M0 — Foundations & spikes
 
@@ -529,3 +530,25 @@ Plan, lanes and batches: [`m10-plan-ahead-plan.md`](m10-plan-ahead-plan.md). Lan
 | [T-402](tasks/T-402.md) | Redraw the PLAN-AHEAD mockups against the real Home and Insights v2 | D-102…D-107 | Docs | Sonnet | ux-designer | — | Doc | 107 | DONE (batch M10-2) |
 | [T-404](tasks/T-404.md) | Goals data rules: one goal per transaction, entries follow the live transaction, left-Savings, atomic assign, linked-account checks (FU-490…FU-493) | D-102 | C4 | Sonnet | flutter-core-engineer | T-386 | A | 108 | DONE (batch M10-3) |
 | [T-405](tasks/T-405.md) | Forecast: card dues by start type, overdue dues on day 0, typed empty result | D-103 | C3 | Sonnet | flutter-core-engineer | T-388 | A | 108 | DONE (batch M10-3) |
+
+## M11 — Charts plus
+
+Plan, lanes, batches and the departures from the tech spec's suggested split: [`m11-charts-plus-plan.md`](m11-charts-plus-plan.md). Lanes as M10 (Doc · A app core/data/Ask engine · Q domain package · P parsing + Ask grammar · U UI + ARB). **Batches are M11-1…M11-4 (branch `batch/<date>-m11-<n>`, report `docs/05-reviews/batch-m11-<n>.md`); the Wave column names the batch.** T-421 is built last on the assembled M11-4 branch. `ChartsPlusGate.enabled` stays `false` on `main` until T-421. Task ids T-407…T-421 are reserved for M11.
+
+| ID | Title | Story | Cx | Model | Agent | Depends on | Lane | Wave | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| [T-407](tasks/T-407.md) | Charts-plus domain rules: compare maths, pace and top-day rules, public `cycleNamed` | D-110, D-112 | C3 | Sonnet | flutter-core-engineer | — | Q | M11-1 | TODO |
+| [T-408](tasks/T-408.md) | Ask grammar: `paceDrivers`, `monthEndLeft`, `topSpendDay`, intent suppression, regression phrases (+ FU-529 m-2, m-3) | FR-CHAT-11 | C3 | Sonnet | parsing-engine-engineer | — | P | M11-1 | TODO |
+| [T-409](tasks/T-409.md) | Chart repository: places in a category, in-category value rule, no-place sum, currencies with activity; `ChartsPlusGate` (+ FU-522) | D-110, D-111 | C3 | Sonnet | flutter-core-engineer | — | A | M11-1 | TODO |
+| [T-410](tasks/T-410.md) | ARB strings for CHARTS-PLUS (55 keys from UX §7) | D-110…D-113 | C1 | Haiku | boilerplate-engineer | — | U | M11-1 | TODO |
+| [T-411](tasks/T-411.md) | Redraw the three CHARTS-PLUS mockups (Arabic light, True Black, English) | D-110…D-113 | Docs | Sonnet | ux-designer | — | Doc | M11-1 | TODO |
+| [T-412](tasks/T-412.md) | Chart drills list exactly the rows the chart counts (`chartScope`) | FR-CHT-19 | C3 | Sonnet | flutter-core-engineer | T-409 | A | M11-2 | TODO |
+| [T-413](tasks/T-413.md) | Compare read model: compared periods, providers, remembered choice, currency list | D-110 | C3 | Sonnet | flutter-core-engineer | T-407, T-409 | A | M11-2 | TODO |
+| [T-414](tasks/T-414.md) | Category page (S-29) read model, tip rule and one source for "left of budget" | D-111 | C3 | Sonnet | flutter-core-engineer | T-407, T-409 | A | M11-2 | TODO |
+| [T-415](tasks/T-415.md) | Ask engine: bound requests (`askResolved`) and answers for pace, month end and top spend day | FR-CHAT-08…10 | C3 | Sonnet | flutter-core-engineer | T-407, T-408, T-409, T-410 | A | M11-2 | TODO |
+| [T-416](tasks/T-416.md) | Better empty state (C-45): preview shape and progress; inflation "have" and "places" fixes | D-113 | C2 | Sonnet | flutter-ui-engineer | T-409, T-410, T-411 | U | M11-2 | TODO |
+| [T-417](tasks/T-417.md) | Ask from a chart: bound chips that never reach the online helper, Ask pushed over S-21, chip row C-44 (+ FU-529 m-1) | D-112, FR-CHAT-07 | C4 | Sonnet | flutter-core-engineer | T-415, T-410, T-411 | A | M11-3 | TODO |
+| [T-418](tasks/T-418.md) | Category page S-29, its entry points and the shared Zaghlol note (C-43) | D-111 | C2 | Sonnet | flutter-ui-engineer | T-414, T-412, T-410, T-411 | U | M11-3 | TODO |
+| [T-419](tasks/T-419.md) | CHARTS-PLUS docs: SRS pointer rows, copy deck Part 6, design pointers | D-110…D-114 | Docs | Sonnet | ux-designer | T-410 | Doc | M11-3 | TODO |
+| [T-420](tasks/T-420.md) | Compare on the chart detail (C-42 columns with ghost bars, tooltip band, C-43 line, control) | D-110 | C3 | Sonnet | flutter-ui-engineer | T-413, T-417, T-418, T-410, T-411 | U | M11-4 | TODO |
+| [T-421](tasks/T-421.md) | CHARTS-PLUS verification: flows, accessibility, performance budgets; gate on | D-110…D-113 | C2 | Sonnet | test-engineer | T-407…T-420 | A | M11-4 (last) | TODO |
