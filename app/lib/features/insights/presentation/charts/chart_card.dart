@@ -10,6 +10,7 @@ import '../../../../core/ui/z_card.dart';
 import '../../../../core/ui/z_mascot_bubble.dart';
 import '../../../mascot/presentation/zaghlol_avatar.dart' show ZaghlolMoment;
 import '../../../../core/ui/amount_semantics.dart';
+import 'chart_preview_shapes.dart';
 
 class ChartCard extends StatelessWidget {
   const ChartCard({
@@ -319,17 +320,43 @@ class ExplainLink extends StatelessWidget {
   }
 }
 
+/// T-416: the progress of a not-enough chart: "6 of 10 transactions" at the
+/// start, "4 transactions to go" at the end, a bar below.
+class ChartThinProgress {
+  const ChartThinProgress({
+    required this.have,
+    required this.need,
+    required this.label,
+    required this.left,
+    required this.a11y,
+    this.animate = true,
+  });
+  final int have;
+  final int need;
+  final String label;
+  final String left;
+  final String a11y;
+  final bool animate;
+
+  double get fraction => need <= 0 ? 0 : (have.clamp(0, need)) / need;
+}
+
 /// T-189: the "not enough data yet" state of a chart: a Zaghlol line (never
 /// blocks taps) and an optional action. Shown below a chart's minimum data
-/// rule instead of a near-empty drawing.
+/// rule instead of a near-empty drawing. T-416: optional preview [shape] above
+/// the line and [progress] below it (both only when the charts-plus gate is on).
 class ChartThinState extends StatelessWidget {
   const ChartThinState({
     super.key,
     required this.message,
     this.action,
     this.current,
+    this.shape,
+    this.progress,
   });
   final String message;
+  final ChartPreviewShape? shape;
+  final ChartThinProgress? progress;
 
   /// T-223: today's number above the message, when one exists.
   final Widget? current;
@@ -337,15 +364,81 @@ class ChartThinState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZColors.of(context);
+    final dark = c.brightness == Brightness.dark;
+    final p = progress;
+    final reduce = MediaQuery.disableAnimationsOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (shape != null) ...[
+          ChartPreviewShapeView(shape: shape!),
+          const SizedBox(height: ZSpacing.md),
+        ],
         if (current != null) ...[current!, const SizedBox(height: ZSpacing.sm)],
         ZMascotBubble(
           message: message,
           moment: ZaghlolMoment.thinking,
           avatarSize: 40,
         ),
+        if (p != null) ...[
+          const SizedBox(height: ZSpacing.md),
+          Semantics(
+            container: true,
+            label: p.a11y,
+            value: '${(p.fraction * 100).round()}%',
+            excludeSemantics: true,
+            child: Column(
+              key: const Key('thin-progress'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        p.label,
+                        style: ZType.caption.copyWith(color: c.textMuted),
+                      ),
+                    ),
+                    const SizedBox(width: ZSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        p.left,
+                        textAlign: TextAlign.end,
+                        style: ZType.caption.copyWith(color: c.textMuted),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ZSpacing.xs),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(ZRadius.pill),
+                  child: Container(
+                    height: 8,
+                    color: dark ? c.surfaceAlt : c.primaryContainer,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TweenAnimationBuilder<double>(
+                      key: const Key('thin-progress-bar'),
+                      tween: Tween(begin: 0, end: p.fraction),
+                      duration: (reduce || !p.animate)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      builder: (_, v, _) => FractionallySizedBox(
+                        widthFactor: v,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: dark ? c.brandMint : c.primary,
+                            borderRadius: BorderRadius.circular(ZRadius.pill),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         if (action != null) ...[const SizedBox(height: ZSpacing.sm), action!],
       ],
     );

@@ -3,6 +3,9 @@
 // `chart_gate.dart`: in and out and saved come from the cash-flow chart, the
 // heatmap from the day/hour pattern; a closed card shows the locked card.
 
+import '../../data/chart_providers.dart' show chartsPlusEnabledProvider;
+import '../charts/chart_preview_shapes.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -110,6 +113,9 @@ class InOutCard extends ConsumerWidget {
         subtitle: l.insightsV2TrendsInOutSub,
         child: switch (res) {
           ChartNotEnoughData<List<InOutBar>>() => ChartThinState(
+            shape: ref.watch(chartsPlusEnabledProvider)
+                ? ChartPreviewShape.columns
+                : null,
             message: l.insightsChartsEmptyCycle,
           ),
           ChartReady<List<InOutBar>>(:final data) => _InOutBody(

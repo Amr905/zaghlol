@@ -116,6 +116,7 @@ class GoldChartCard extends ConsumerWidget {
           ChartNotEnoughData<T>() => ChartCard(
             title: title,
             child: ChartNotEnough(
+              chart: chart,
               result: r,
               fallback: emptyText ?? l.insightsChartsEmptyFilter,
             ),

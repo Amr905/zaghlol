@@ -92,6 +92,21 @@ void main() {
     expect(() => projectLinear(Money(egp, 1), 0, 10), throwsArgumentError);
   });
 
+  group('inflationRepeatingMerchants (T-416)', () {
+    int m(int y, int mo) => y * 12 + mo - 1;
+    test('counts merchants seen in two or more months, not all merchants', () {
+      final pts = [
+        PricePoint('a', m(2026, 1), 100),
+        PricePoint('a', m(2026, 1), 120), // same month twice: still one month
+        PricePoint('b', m(2026, 1), 100),
+        PricePoint('c', m(2026, 2), 100),
+        PricePoint('c', m(2026, 3), 100),
+      ];
+      expect(inflationRepeatingMerchants(pts), 1);
+      expect(inflationRepeatingMerchants(const []), 0);
+    });
+  });
+
   group('personalInflation', () {
     int m(int y, int mo) => y * 12 + mo - 1;
     test('median ratio per month against each merchant first month', () {

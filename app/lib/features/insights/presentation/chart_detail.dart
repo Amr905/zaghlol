@@ -23,7 +23,9 @@ import '../domain/explanations.dart';
 import 'chart_explain_l10n.dart';
 import 'chart_explain_providers.dart';
 import 'charts/chart_bodies.dart';
+import '../data/chart_providers.dart' show chartsPlusEnabledProvider;
 import 'charts/chart_card.dart';
+import 'charts/chart_thin.dart';
 import 'charts/chart_format.dart';
 import 'charts/charts_providers.dart';
 import 'charts/chart_period_text.dart';
@@ -79,6 +81,32 @@ class ChartDetailScreen extends ConsumerWidget {
   final String code;
   final bool openExplainer;
 
+  /// T-416 / UX-D-26: with the charts-plus gate on, the explainer is hidden
+  /// while the chart is not enough (it would only repeat "needs more data").
+  bool _isThin(WidgetRef ref) {
+    if (!ref.watch(chartsPlusEnabledProvider)) return false;
+    final Object? r = switch (chart) {
+      ChartId.cashFlow => ref.watch(cashFlowChartProvider(code)).value,
+      ChartId.categoryDonut => ref.watch(donutChartProvider(code)).value,
+      ChartId.topMerchants => ref.watch(merchantsChartProvider(code)).value,
+      ChartId.burnCurve => ref.watch(burnChartProvider(code)).value,
+      ChartId.fiftyThirtyTwenty =>
+        ref.watch(rule503020ChartProvider(code)).value,
+      ChartId.dayHourPattern => ref.watch(dayHourChartProvider(code)).value,
+      ChartId.monthVsAverage => ref.watch(vsAverageChartProvider(code)).value,
+      ChartId.installmentTimeline =>
+        ref.watch(installmentsChartProvider(code)).value,
+      ChartId.subscriptionsAnnual =>
+        ref.watch(subscriptionsChartProvider(code)).value,
+      ChartId.cardsSplit => ref.watch(cardsChartProvider(code)).value,
+      ChartId.netWorth => ref.watch(netWorthChartProvider(code)).value,
+      ChartId.personalInflation =>
+        ref.watch(inflationChartProvider(code)).value,
+      ChartId.budgetProgress => null,
+    };
+    return r is ChartNotEnoughData;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -112,7 +140,7 @@ class ChartDetailScreen extends ConsumerWidget {
             _LockedDetail(title: title)
           else ...[
             _ChartSection(chart: chart, code: code, title: title),
-            if (!unsupported)
+            if (!unsupported && !_isThin(ref))
               _Explainer(chart: chart, code: code, startOpen: openExplainer),
           ],
         ],
@@ -199,6 +227,7 @@ class _ChartSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     String money0(Money m) => chartMoney(ref, context, m);
+    final plus = ref.watch(chartsPlusEnabledProvider);
     final resolved = ref.watch(chartsResolvedPeriodProvider).value;
     final periodLabel = resolved == null
         ? ''
@@ -208,11 +237,17 @@ class _ChartSection extends ConsumerWidget {
       bare: true,
       title: title,
       contextLine: _contextLine(l, code, periodLabel),
-      child: ChartMessage(
-        text: r?.reason == NotEnoughReason.noData
-            ? l.insightsChartsEmptyFilter
-            : l.insightsChartsEmptyCycle,
-      ),
+      child: plus && r != null
+          ? ChartNotEnough(
+              chart: chart,
+              result: r,
+              fallback: l.insightsChartsEmptyFilter,
+            )
+          : ChartMessage(
+              text: r?.reason == NotEnoughReason.noData
+                  ? l.insightsChartsEmptyFilter
+                  : l.insightsChartsEmptyCycle,
+            ),
     );
     Widget skeleton() => ChartSkeleton(title: title);
     Widget error(VoidCallback retry) =>
