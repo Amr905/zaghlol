@@ -50,6 +50,7 @@ final class TxnListFilter {
     this.currency,
     this.merchantNorm,
     this.merchantName,
+    this.chartScope = false,
   });
 
   final TxnPeriod period;
@@ -66,6 +67,10 @@ final class TxnListFilter {
   /// T-189: one merchant (from a chart); [merchantName] is its chip text.
   final String? merchantNorm;
   final String? merchantName;
+
+  /// T-412: set only by a chart drill; the list then shows exactly the rows
+  /// the chart counts. Never a chip, never cleared by the chips.
+  final bool chartScope;
 
   /// Everything narrowed beyond the default period.
   bool get hasNarrowing =>
@@ -99,6 +104,7 @@ final class TxnListFilter {
     currency: clearCurrency ? null : (currency ?? this.currency),
     merchantNorm: clearMerchant ? null : merchantNorm,
     merchantName: clearMerchant ? null : merchantName,
+    chartScope: chartScope,
   );
 }
 
@@ -109,7 +115,10 @@ class TxnListFilterNotifier extends Notifier<TxnListFilter> {
   void set(TxnListFilter next) => state = next;
 
   /// "Clear search & filters": every filter off, including the period.
-  void clearAll() => state = const TxnListFilter(period: TxnPeriod.all);
+  void clearAll() => state = TxnListFilter(
+    period: TxnPeriod.all,
+    chartScope: state.chartScope,
+  );
 }
 
 final txnListFilterProvider =
@@ -267,9 +276,17 @@ TransactionFilter txnToRepoFilter(
     TxnTypeFilter.refund => {TxnDirection.refund},
     _ => <TxnDirection>{},
   };
+  final dayBounds =
+      f.chartScope &&
+      f.period == TxnPeriod.custom &&
+      f.customFrom != null &&
+      f.customTo != null;
   return TransactionFilter(
-    from: range.from,
-    to: range.to,
+    from: dayBounds ? null : range.from,
+    to: dayBounds ? null : range.to,
+    chartScope: f.chartScope,
+    fromDay: dayBounds ? f.customFrom!.epochDay : null,
+    toDay: dayBounds ? f.customTo!.epochDay : null,
     accountIds: cardIds,
     categoryIds: f.categoryIds,
     includeUncategorized: f.includeUncategorized,
