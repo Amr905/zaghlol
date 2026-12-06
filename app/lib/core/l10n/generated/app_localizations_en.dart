@@ -11377,6 +11377,230 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsForecastLinkRow => 'See your money day by day';
 
   @override
+  String get insightsCompareWith => 'Compare with';
+
+  @override
+  String insightsCompareAverage(int months) {
+    return 'Average of $months';
+  }
+
+  @override
+  String insightsCompareSameLastYear(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'month': 'Same month last year',
+      'other': 'Same time last year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String insightsCompareOpenNote(String now) {
+    return '$now isn\'t over yet, so I compare the same number of days.';
+  }
+
+  @override
+  String insightsCompareTipNow(String item, String amount) {
+    return '$item · $amount';
+  }
+
+  @override
+  String insightsCompareTipThen(String name, String amount, String change) {
+    return '$name $amount · $change';
+  }
+
+  @override
+  String insightsCompareChartA11y(String now, String compared) {
+    return 'Chart comparing $now with $compared. Tap a column to hear the difference.';
+  }
+
+  @override
+  String insightsCompareGroupA11y(
+    String item,
+    String now,
+    String amount,
+    String compared,
+    String amount2,
+    String change,
+  ) {
+    return '$item: $now $amount, $compared $amount2, $change';
+  }
+
+  @override
+  String insightsCompareLineRest(String trend, String compared) {
+    String _temp0 = intl.Intl.selectLogic(trend, {
+      'up': 'The rest went up a little too.',
+      'down': 'The rest came down from $compared.',
+      'other': 'The rest is close to $compared.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String insightsCompareLineFlat(String now, String compared) {
+    return '$now looks a lot like $compared. Nothing changed much.';
+  }
+
+  @override
+  String insightsCompareOpenCategory(String item, String period) {
+    return 'See $item for $period';
+  }
+
+  @override
+  String insightsCompareOpenPlace(String place) {
+    return 'See $place transactions';
+  }
+
+  @override
+  String insightsCompareOpenCard(String card) {
+    return 'Open $card';
+  }
+
+  @override
+  String insightsCatPageSubtitle(String period, String share) {
+    return '$period · $share of your spending';
+  }
+
+  @override
+  String insightsCatPageOtherCurrency(String amount) {
+    return 'Plus $amount in this category';
+  }
+
+  @override
+  String get insightsCatPageAvg => 'Average transaction';
+
+  @override
+  String get insightsCatPageCount => 'Transactions';
+
+  @override
+  String get insightsCatPageOver => 'Over budget by';
+
+  @override
+  String insightsCatPageBudgetNote(String name) {
+    return 'Dashed line: today\'s $name budget, drawn across every month.';
+  }
+
+  @override
+  String insightsCatPageTrendBudgetA11y(String amount) {
+    return 'Today\'s budget $amount';
+  }
+
+  @override
+  String get insightsCatPagePlacesTitle => 'Where it goes';
+
+  @override
+  String get insightsCatPageNoPlace => 'No place name';
+
+  @override
+  String insightsCatPageAllTxns(String category, int count, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: 'See the $category transaction',
+      other: 'See all $category transactions ($n)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsCatPageTipBigPlace(
+    String place,
+    String amount,
+    String share,
+    String category,
+  ) {
+    return '$place alone is $amount, $share of your $category.';
+  }
+
+  @override
+  String insightsCatPageTipPlaceCount(String place, int times, String period) {
+    return 'You paid $place $times in $period.';
+  }
+
+  @override
+  String insightsCatPageTipSaving(String saving) {
+    return 'Two fewer a week saves ≈ $saving a month.';
+  }
+
+  @override
+  String get insightsCatPageTipUncategorised =>
+      'These have no category yet. Sort them and I can help more.';
+
+  @override
+  String insightsCatPageEmpty(String category, String period) {
+    return 'No $category spending in $period.';
+  }
+
+  @override
+  String get insightsCatPageOpenHint => 'Opens the category page';
+
+  @override
+  String insightsChartDetailLegendRowPageA11y(
+    String category,
+    String amount,
+    String percent,
+  ) {
+    return '$category: $amount, $percent. Tap to open its page';
+  }
+
+  @override
+  String insightsThinNeedPlaces(int count, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'I need prices from $n more places for this chart to show.',
+      one: 'I need prices from 1 more place for this chart to show.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsThinProgressTxns(int have, int need) {
+    return '$have of $need transactions';
+  }
+
+  @override
+  String insightsThinProgressMonths(int have, int need) {
+    return '$have of $need months';
+  }
+
+  @override
+  String insightsThinProgressPlaces(int have, int need) {
+    return '$have of $need places';
+  }
+
+  @override
+  String insightsThinLeft(String what) {
+    return '$what to go';
+  }
+
+  @override
+  String insightsChartsTxnsCount(int count, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 transaction',
+      other: '$n transactions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsChartsPlacesCount(int count, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 place',
+      other: '$n places',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsThinProgressA11y(String progress, String left) {
+    return '$progress, $left';
+  }
+
+  @override
   String chatAnswerGoalLeft(
     String goal,
     String left,
@@ -11426,4 +11650,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatAnswerGoalNotFound => 'I can\'t find a goal with that name.';
+
+  @override
+  String get chatChartChipsLabel => 'Ask Zaghlol about this chart';
+
+  @override
+  String get chatChartChipPaceFaster => 'Why am I spending faster this month?';
+
+  @override
+  String get chatChartChipPaceHow => 'How\'s my pace this month?';
+
+  @override
+  String get chatChartChipMonthEnd => 'How much will I have left at month end?';
+
+  @override
+  String get chatChartChipTopDay => 'Which day did I spend the most?';
+
+  @override
+  String chatChartChipCompare(String period) {
+    return 'Compare $period with the one before';
+  }
+
+  @override
+  String chatChartChipSavings(String period) {
+    return 'How much did I save in $period?';
+  }
+
+  @override
+  String get chatChartChipHint => 'Opens Ask Zaghlol, answered on your phone';
+
+  @override
+  String chatAnswerPace(
+    String trend,
+    String day,
+    String spent,
+    String pct,
+    String ideal,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(trend, {
+      'up':
+          'By day $day you\'ve spent $spent, about $pct ahead of your budget\'s even pace ($ideal).',
+      'down':
+          'By day $day you\'ve spent $spent, about $pct under your budget\'s even pace. Nice and steady.',
+      'other': 'By day $day you\'ve spent $spent, right about on pace.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chatAnswerPaceNoBudget(String trend, String spent, String delta) {
+    String _temp0 = intl.Intl.selectLogic(trend, {
+      'up':
+          'No budget set, so I compared with the same days last month: $spent, $delta more.',
+      'down': '…$delta less.',
+      'other': '…about the same.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chatAnswerPaceDrivers(String list) {
+    return 'What rose most against the same days last month: $list.';
+  }
+
+  @override
+  String chatAnswerPaceDriverItem(String category, String delta) {
+    return '$category (+$delta)';
+  }
+
+  @override
+  String get chatAnswerPaceNoDrivers =>
+      'No single category jumped; it\'s spread out.';
+
+  @override
+  String chatAnswerTopSpendDay(
+    String span,
+    String day,
+    String amount,
+    String category,
+  ) {
+    return 'Your biggest day $span was $day: $amount, the biggest share on $category.';
+  }
 }
