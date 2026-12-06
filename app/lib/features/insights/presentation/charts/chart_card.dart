@@ -330,6 +330,7 @@ class ChartThinProgress {
     required this.left,
     required this.a11y,
     this.animate = true,
+    this.valueText,
   });
   final int have;
   final int need;
@@ -337,6 +338,10 @@ class ChartThinProgress {
   final String left;
   final String a11y;
   final bool animate;
+
+  /// What a screen reader says for the bar ("60%"), in the user's digits.
+  /// Null: Latin digits (a caller that has no digits mode).
+  final String? valueText;
 
   double get fraction => need <= 0 ? 0 : (have.clamp(0, need)) / need;
 }
@@ -386,7 +391,7 @@ class ChartThinState extends StatelessWidget {
           Semantics(
             container: true,
             label: p.a11y,
-            value: '${(p.fraction * 100).round()}%',
+            value: p.valueText ?? '${(p.fraction * 100).round()}%',
             excludeSemantics: true,
             child: Column(
               key: const Key('thin-progress'),

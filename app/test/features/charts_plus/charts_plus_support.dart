@@ -22,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/db/app_database.dart';
+import 'package:zaghlol/core/ui/z_money_text.dart';
 import 'package:zaghlol/core/db/app_database_providers.dart';
 import 'package:zaghlol/core/l10n/digits_mode.dart';
 import 'package:zaghlol/core/l10n/locale_providers.dart';
@@ -378,3 +379,28 @@ Future<void> settleDb(WidgetTester t, {int rounds = 12}) async {
 
 AppLocalizations l10n(WidgetTester t, [Type screen = Scaffold]) =>
     AppLocalizations.of(t.element(find.byType(Scaffold).first));
+
+/// ASCII digits of [s]: Arabic-Indic digits mapped, everything else dropped
+/// ("EGP 1,300" and "ج.م ١٬٣٠٠" both give "1300").
+String digitsOf(String s) {
+  final b = StringBuffer();
+  for (final r in s.runes) {
+    if (r >= 0x30 && r <= 0x39) b.writeCharCode(r);
+    if (r >= 0x660 && r <= 0x669) b.writeCharCode(r - 0x660 + 0x30);
+  }
+  return b.toString();
+}
+
+String textOf(WidgetTester t, Finder f) {
+  final w = t.widget(f);
+  if (w is Text) return w.data ?? w.textSpan!.toPlainText();
+  if (w is ZMoneyText) return w.text;
+  throw StateError('not a Text: $w');
+}
+
+/// All text under [root], joined.
+String allTextUnder(WidgetTester t, Finder root) => [
+  for (final e
+      in find.descendant(of: root, matching: find.byType(Text)).evaluate())
+    (e.widget as Text).data ?? (e.widget as Text).textSpan?.toPlainText() ?? '',
+].join(' | ');

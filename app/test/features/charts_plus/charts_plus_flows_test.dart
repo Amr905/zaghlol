@@ -76,31 +76,6 @@ import 'package:zaghlol/core/ui/z_segmented.dart';
 import '../../core/db/financial_fixtures.dart';
 import 'charts_plus_support.dart';
 
-/// ASCII digits of [s]: Arabic-Indic digits mapped, everything else dropped
-/// ("EGP 1,300" and "ج.م ١٬٣٠٠" both give "1300").
-String digitsOf(String s) {
-  final b = StringBuffer();
-  for (final r in s.runes) {
-    if (r >= 0x30 && r <= 0x39) b.writeCharCode(r);
-    if (r >= 0x660 && r <= 0x669) b.writeCharCode(r - 0x660 + 0x30);
-  }
-  return b.toString();
-}
-
-String textOf(WidgetTester t, Finder f) {
-  final w = t.widget(f);
-  if (w is Text) return w.data ?? w.textSpan!.toPlainText();
-  if (w is ZMoneyText) return w.text;
-  throw StateError('not a Text: $w');
-}
-
-/// All text under [root], joined.
-String allTextUnder(WidgetTester t, Finder root) => [
-  for (final e
-      in find.descendant(of: root, matching: find.byType(Text)).evaluate())
-    (e.widget as Text).data ?? (e.widget as Text).textSpan?.toPlainText() ?? '',
-].join(' | ');
-
 Future<void> pumpScreen(
   WidgetTester t,
   Widget child,
