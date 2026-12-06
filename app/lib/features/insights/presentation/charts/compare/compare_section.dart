@@ -137,16 +137,33 @@ class _CompareSectionState extends ConsumerState<CompareSection> {
         if (list.isEmpty) return const SizedBox.shrink();
         final basis = ref.watch(chartCompareEffectiveProvider(_key));
         return basis.when(
+          skipLoadingOnReload: true,
           loading: () => _Skeleton(withControl: true),
-          error: (_, _) => _ErrorBlock(
-            onRetry: () => ref.invalidate(chartCompareEffectiveProvider),
+          error: (_, _) => _withChips(
+            _ErrorBlock(
+              onRetry: () => ref.invalidate(chartCompareEffectiveProvider),
+            ),
           ),
-          data: (b) =>
-              b == null ? const SizedBox.shrink() : _body(context, l, list, b),
+          data: (b) => b == null
+              ? _withChips(const SizedBox.shrink())
+              : _body(context, l, list, b),
         );
       },
     );
   }
+
+  /// The question chips under a compare block that has no line (error / no
+  /// data); never while loading (UX 1.7).
+  Widget _withChips(Widget w) => widget.afterLine == null
+      ? w
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            w,
+            widget.afterLine!,
+            const SizedBox(height: ZSpacing.xl),
+          ],
+        );
 
   Widget _body(
     BuildContext context,
@@ -167,12 +184,13 @@ class _CompareSectionState extends ConsumerState<CompareSection> {
       loading: () => _last == null || resolved == null
           ? _Skeleton(withControl: false)
           : _loaded(context, l, _last!, resolved, text, c),
-      error: (_, _) =>
-          _ErrorBlock(onRetry: () => ref.invalidate(chartCompareProvider)),
+      error: (_, _) => _withChips(
+        _ErrorBlock(onRetry: () => ref.invalidate(chartCompareProvider)),
+      ),
       data: (data) {
         _last = data;
         return data == null || resolved == null
-            ? const SizedBox.shrink()
+            ? _withChips(const SizedBox.shrink())
             : _loaded(context, l, data, resolved, text, c);
       },
     );

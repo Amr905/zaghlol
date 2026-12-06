@@ -18,6 +18,7 @@ import '../../../ask/presentation/ask_chat_controller.dart';
 import '../../../ask/presentation/ask_route.dart';
 import '../../data/chart_providers.dart' show chartsPlusEnabledProvider;
 import '../../domain/chart_models.dart';
+import 'compare/compare_section.dart' show CompareGateState, compareGateOf;
 import 'chart_period_text.dart';
 import 'charts_providers.dart';
 
@@ -54,11 +55,17 @@ class ChartAskRow extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     if (!_ready(ref, chart, code)) return const SizedBox.shrink();
-    final chips = availableChartAskChips(
-      chart,
-      resolved,
-      forecastEnabled: ref.watch(askForecastEnabledProvider),
-    );
+    // T-420: the compare block already answers "compare" (FU-556).
+    final comparing =
+        compareGateOf(ref, chart, code) == CompareGateState.active;
+    final chips = [
+      for (final chip in availableChartAskChips(
+        chart,
+        resolved,
+        forecastEnabled: ref.watch(askForecastEnabledProvider),
+      ))
+        if (!(comparing && chip == ChartAskChip.compare)) chip,
+    ];
     if (chips.isEmpty) return const SizedBox.shrink();
 
     final l = AppLocalizations.of(context);

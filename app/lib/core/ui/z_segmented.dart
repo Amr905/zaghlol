@@ -79,6 +79,7 @@ class _Segment extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: ZMotion.standard,
