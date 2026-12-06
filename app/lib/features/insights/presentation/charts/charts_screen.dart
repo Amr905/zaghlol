@@ -265,7 +265,11 @@ class _CashFlowCard extends ConsumerWidget {
             ),
             ChartNotEnoughData() => ChartCard(
               title: title,
-              child: ChartNotEnough(result: r, fallback: _emptyText(l, r)),
+              child: ChartNotEnough(
+                chart: ChartId.cashFlow,
+                result: r,
+                fallback: _emptyText(l, r),
+              ),
             ),
           },
         );
@@ -371,7 +375,11 @@ class _DonutCard extends ConsumerWidget {
             ),
             ChartNotEnoughData() => ChartCard(
               title: title,
-              child: ChartNotEnough(result: r, fallback: _emptyText(l, r)),
+              child: ChartNotEnough(
+                chart: ChartId.categoryDonut,
+                result: r,
+                fallback: _emptyText(l, r),
+              ),
             ),
           },
         );
@@ -426,7 +434,11 @@ class _MerchantsCard extends ConsumerWidget {
             ),
             ChartNotEnoughData() => ChartCard(
               title: title,
-              child: ChartNotEnough(result: r, fallback: _emptyText(l, r)),
+              child: ChartNotEnough(
+                chart: ChartId.topMerchants,
+                result: r,
+                fallback: _emptyText(l, r),
+              ),
             ),
           },
         );

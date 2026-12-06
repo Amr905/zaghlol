@@ -1619,7 +1619,7 @@ class ChartRepository {
         merchants.isEmpty
             ? NotEnoughReason.noData
             : NotEnoughReason.tooFewMerchants,
-        have: merchants.length,
+        have: inflationRepeatingMerchants(points),
         need: ChartThresholds.inflationMinMerchants,
       );
     }

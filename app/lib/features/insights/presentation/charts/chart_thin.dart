@@ -9,7 +9,11 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/l10n/locale_providers.dart';
 import '../../domain/chart_models.dart';
 import '../../../../core/theme/z_tokens.dart';
+import '../../../mascot/presentation/zaghlol_avatar.dart'
+    show reduceMotionProvider;
+import '../../data/chart_providers.dart' show chartsPlusEnabledProvider;
 import 'chart_card.dart';
+import 'chart_preview_shapes.dart';
 import 'chart_format.dart';
 
 /// The message for [r]: what is missing, or [fallback] when the chart has no
@@ -20,7 +24,9 @@ class ChartNotEnough extends ConsumerWidget {
     required this.result,
     required this.fallback,
     this.action,
+    this.chart,
   });
+  final ChartId? chart;
   final ChartNotEnoughData<Object?> result;
   final String fallback;
   final Widget? action;
@@ -40,17 +46,66 @@ class ChartNotEnough extends ConsumerWidget {
         text,
       ),
       NotEnoughReason.noIncome => l.insightsThinNeedIncome,
-      NotEnoughReason.tooFewCycles ||
-      NotEnoughReason.tooFewSnapshots ||
-      NotEnoughReason.tooFewMerchants => l.insightsThinNeedMonths(
-        l.insightsChartsMonthsCount(missing, text),
+      NotEnoughReason.tooFewMerchants => l.insightsThinNeedPlaces(
+        missing,
+        text,
       ),
+      NotEnoughReason.tooFewCycles || NotEnoughReason.tooFewSnapshots =>
+        l.insightsThinNeedMonths(l.insightsChartsMonthsCount(missing, text)),
     };
     final now = result.current;
     final line = now == null
         ? null
         : l.insightsChartsNetWorthNow(chartMoney(ref, context, now));
+    final plus = ref.watch(chartsPlusEnabledProvider);
+    ChartThinProgress? progress;
+    if (plus) {
+      final have = result.have.clamp(0, result.need);
+      final left = result.need - have;
+      String? label;
+      String? what;
+      switch (result.reason) {
+        case NotEnoughReason.tooFewTransactions:
+          label = l.insightsThinProgressTxns(
+            result.need,
+            digits.render('$have'),
+            digits.render('${result.need}'),
+          );
+          what = l.insightsChartsTxnsCount(left, digits.render('$left'));
+        case NotEnoughReason.tooFewCycles:
+        case NotEnoughReason.tooFewSnapshots:
+          label = l.insightsThinProgressMonths(
+            result.need,
+            digits.render('$have'),
+            digits.render('${result.need}'),
+          );
+          what = l.insightsChartsMonthsCount(left, digits.render('$left'));
+        case NotEnoughReason.tooFewMerchants:
+          label = l.insightsThinProgressPlaces(
+            result.need,
+            digits.render('$have'),
+            digits.render('${result.need}'),
+          );
+          what = l.insightsChartsPlacesCount(left, digits.render('$left'));
+        case NotEnoughReason.noData:
+        case NotEnoughReason.noIncome:
+          break;
+      }
+      if (label != null && what != null && result.need > 0) {
+        final leftText = l.insightsThinLeft(what);
+        progress = ChartThinProgress(
+          have: have,
+          need: result.need,
+          label: label,
+          left: leftText,
+          a11y: l.insightsThinProgressA11y(label, leftText),
+          animate: !ref.watch(reduceMotionProvider),
+        );
+      }
+    }
     return ChartThinState(
+      shape: plus && chart != null ? chartPreviewShapeOf[chart] : null,
+      progress: progress,
       message: message,
       action: action,
       current: line == null

@@ -2,6 +2,9 @@
 // previous period's same-days amount and a change chip. [CategoryBarRow] is
 // reused by the Categories tab (T-210); [WhereItWentCard] is the Overview card.
 
+import '../../data/chart_providers.dart' show chartsPlusEnabledProvider;
+import '../charts/chart_preview_shapes.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -220,7 +223,12 @@ class WhereItWentCard extends ConsumerWidget {
         actionKey: const Key('cat-see-all'),
         onAction: onSeeAll,
         child: switch (r) {
-          ChartNotEnoughData() => ChartThinState(message: l.insightsThinNoData),
+          ChartNotEnoughData() => ChartThinState(
+            shape: ref.watch(chartsPlusEnabledProvider)
+                ? ChartPreviewShape.rows
+                : null,
+            message: l.insightsThinNoData,
+          ),
           ChartReady<CategoryDonut>(:final data) => _Rows(
             code: code,
             donut: data,

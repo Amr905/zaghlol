@@ -926,6 +926,18 @@ void main() {
       },
     );
 
+    test('3 merchants, none repeating: have is 0, not 3 (T-416)', () async {
+      for (final m in ['a', 'b', 'c']) {
+        await add('$m-1', merchant: m, amount: 10000, when: at(2026, 11, 5));
+      }
+      final n = notEnough(
+        await repo.personalInflationIndex(day(2026, 11, 20), fEgp),
+      );
+      expect(n.reason, NotEnoughReason.tooFewMerchants);
+      expect(n.have, 0);
+      expect(n.need, ChartThresholds.inflationMinMerchants);
+    });
+
     test('empty: no data', () async {
       expect(
         notEnough(await repo.personalInflationIndex(day(2026, 11, 20), fEgp))
