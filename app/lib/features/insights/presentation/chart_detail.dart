@@ -27,6 +27,7 @@ import '../data/chart_providers.dart' show chartsPlusEnabledProvider;
 import 'charts/chart_ask_row.dart';
 import 'charts/chart_card.dart';
 import 'charts/chart_thin.dart';
+import 'charts/compare/compare_section.dart';
 import 'charts/chart_format.dart';
 import 'charts/charts_providers.dart';
 import 'charts/chart_period_text.dart';
@@ -108,6 +109,13 @@ class ChartDetailScreen extends ConsumerWidget {
     return r is ChartNotEnoughData;
   }
 
+  /// T-420: the compare block carries the chips while it shows (or loads).
+  bool _chipsInCompare(WidgetRef ref) =>
+      switch (compareGateOf(ref, chart, code)) {
+        CompareGateState.loading || CompareGateState.active => true,
+        _ => false,
+      };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -141,7 +149,9 @@ class ChartDetailScreen extends ConsumerWidget {
             _LockedDetail(title: title)
           else ...[
             _ChartSection(chart: chart, code: code, title: title),
-            if (!unsupported) ChartAskRow(chart: chart, code: code),
+            // T-420: with compare the chips sit under its line.
+            if (!unsupported && !_chipsInCompare(ref))
+              ChartAskRow(chart: chart, code: code),
             if (!unsupported && !_isThin(ref))
               _Explainer(chart: chart, code: code, startOpen: openExplainer),
           ],
@@ -235,11 +245,21 @@ class _ChartSection extends ConsumerWidget {
         ? ''
         : ChartPeriodText.of(context, ref).range(resolved.period);
     final bucketKind = resolved?.bucketKind ?? ChartBucketKind.month;
+    // T-420: Categories, Top places and Cards & wallets compare (gate on).
+    final gate = compareGateOf(ref, chart, code);
+    Widget compare({bool chips = true}) => CompareSection(
+      chart: chart,
+      code: code,
+      afterLine: chips ? ChartAskRow(chart: chart, code: code) : null,
+    );
     Widget empty(ChartNotEnoughData<Object?>? r) => ChartCard(
       bare: true,
       title: title,
       contextLine: _contextLine(l, code, periodLabel),
-      child: plus && r != null
+      // EC-90: nothing in this period but something in the compared one.
+      child: gate == CompareGateState.active && (r == null || r.have == 0)
+          ? compare()
+          : plus && r != null
           ? ChartNotEnough(
               chart: chart,
               result: r,
@@ -302,17 +322,24 @@ class _ChartSection extends ConsumerWidget {
                   bare: true,
                   title: title,
                   contextLine: _contextLine(l, code, periodLabel),
-                  summary: DonutBody.summary(
-                    l,
-                    money0,
-                    (bp) => chartPercentBp(ref, context, bp),
-                    data,
-                    nameOf,
-                  ),
+                  summary: gate != CompareGateState.off
+                      ? null
+                      : DonutBody.summary(
+                          l,
+                          money0,
+                          (bp) => chartPercentBp(ref, context, bp),
+                          data,
+                          nameOf,
+                        ),
+                  // T-420: compare replaces the large donut (PO answer 1).
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      DonutBody(donut: data, nameOf: nameOf, large: true),
-                      const SizedBox(height: ZSpacing.lg),
+                      if (gate == CompareGateState.off) ...[
+                        DonutBody(donut: data, nameOf: nameOf, large: true),
+                        const SizedBox(height: ZSpacing.lg),
+                      ] else
+                        compare(),
                       DonutRows(donut: data, nameOf: nameOf, categories: cats),
                     ],
                   ),
@@ -332,8 +359,18 @@ class _ChartSection extends ConsumerWidget {
                   bare: true,
                   title: title,
                   contextLine: _contextLine(l, code, periodLabel),
-                  summary: MerchantsBody.summary(l, money0, data),
-                  child: MerchantsBody(rows: data),
+                  summary: gate != CompareGateState.off
+                      ? null
+                      : MerchantsBody.summary(l, money0, data),
+                  child: gate == CompareGateState.off
+                      ? MerchantsBody(rows: data)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            compare(),
+                            MerchantsBody(rows: data),
+                          ],
+                        ),
                 ),
                 ChartReady() => empty(null),
                 ChartNotEnoughData() => empty(r),
@@ -341,7 +378,30 @@ class _ChartSection extends ConsumerWidget {
             );
       default:
         if (goldChartIds.contains(chart)) {
-          return GoldChartCard(chart: chart, code: code, showExplain: false);
+          final card = GoldChartCard(
+            chart: chart,
+            code: code,
+            showExplain: false,
+          );
+          // T-420: the compare block sits above the cards body, unless the
+          // chart is "not enough" with data in this period.
+          final cards =
+              chart == ChartId.cardsSplit && gate != CompareGateState.off
+              ? ref.watch(cardsChartProvider(code)).value
+              : null;
+          final thin = switch (cards) {
+            ChartNotEnoughData(:final have) => have > 0,
+            _ => false,
+          };
+          if (chart == ChartId.cardsSplit &&
+              gate != CompareGateState.off &&
+              !thin) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [compare(chips: false), card],
+            );
+          }
+          return card;
         }
         return ChartCard(
           bare: true,
