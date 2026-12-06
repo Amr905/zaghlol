@@ -15831,6 +15831,406 @@
   "@insightsForecastLinkRow": {
     "description": "L · link row, Coming up card"
   },
+  "insightsCompareWith": "قارن بـ",
+  "@insightsCompareWith": {
+    "description": "CHARTS-PLUS UX §7 #1",
+    "placeholders": {}
+  },
+  "insightsCompareAverage": "متوسط {months}",
+  "@insightsCompareAverage": {
+    "description": "CHARTS-PLUS UX §7 #2",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsCompareSameLastYear": "{kind, select, month{نفس الشهر من سنة} other{نفس الفترة من سنة}}",
+  "@insightsCompareSameLastYear": {
+    "description": "CHARTS-PLUS UX §7 #3",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareOpenNote": "{now} لسه ماخلصش، فبقارن بنفس عدد الأيام.",
+  "@insightsCompareOpenNote": {
+    "description": "CHARTS-PLUS UX §7 #4",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareTipNow": "{item} · {amount}",
+  "@insightsCompareTipNow": {
+    "description": "CHARTS-PLUS UX §7 #5",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareTipThen": "{name} {amount} · {change}",
+  "@insightsCompareTipThen": {
+    "description": "CHARTS-PLUS UX §7 #6",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareChartA11y": "رسم بيقارن {now} بـ{compared}. دوس على أي عمود تسمع الفرق.",
+  "@insightsCompareChartA11y": {
+    "description": "CHARTS-PLUS UX §7 #8",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareGroupA11y": "{item}: {now} {amount}، {compared} {amount2}، {change}",
+  "@insightsCompareGroupA11y": {
+    "description": "CHARTS-PLUS UX §7 #9",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      },
+      "amount2": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineRest": "{trend, select, up{والباقي زاد شوية كمان.} down{والباقي قلّ عن {compared}.} other{الباقي قريب من {compared}.}}",
+  "@insightsCompareLineRest": {
+    "description": "CHARTS-PLUS UX §7 #11",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineFlat": "صرفك في {now} قريب من {compared}، مفيش حاجة اتغيرت أوي.",
+  "@insightsCompareLineFlat": {
+    "description": "CHARTS-PLUS UX §7 #12",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareOpenCategory": "شوف {item} في {period}",
+  "@insightsCompareOpenCategory": {
+    "description": "CHARTS-PLUS UX §7 #13",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareOpenPlace": "شوف حركات {place}",
+  "@insightsCompareOpenPlace": {
+    "description": "CHARTS-PLUS UX §7 #14",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareOpenCard": "افتح {card}",
+  "@insightsCompareOpenCard": {
+    "description": "CHARTS-PLUS UX §7 #15",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageSubtitle": "{period} · {share} من صرفك",
+  "@insightsCatPageSubtitle": {
+    "description": "CHARTS-PLUS UX §7 #16",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageOtherCurrency": "كمان {amount} في نفس التصنيف",
+  "@insightsCatPageOtherCurrency": {
+    "description": "CHARTS-PLUS UX §7 #17",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageAvg": "متوسط الحركة",
+  "@insightsCatPageAvg": {
+    "description": "CHARTS-PLUS UX §7 #18",
+    "placeholders": {}
+  },
+  "insightsCatPageCount": "عدد الحركات",
+  "@insightsCatPageCount": {
+    "description": "CHARTS-PLUS UX §7 #19",
+    "placeholders": {}
+  },
+  "insightsCatPageOver": "عدّيت الميزانية بـ",
+  "@insightsCatPageOver": {
+    "description": "CHARTS-PLUS UX §7 #20",
+    "placeholders": {}
+  },
+  "insightsCatPageBudgetNote": "الخط المتقطّع هو ميزانية {name} النهارده، مرسوم على كل الشهور.",
+  "@insightsCatPageBudgetNote": {
+    "description": "CHARTS-PLUS UX §7 #21",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageTrendBudgetA11y": "الميزانية النهارده {amount}",
+  "@insightsCatPageTrendBudgetA11y": {
+    "description": "CHARTS-PLUS UX §7 #22",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPagePlacesTitle": "بتتصرف فين",
+  "@insightsCatPagePlacesTitle": {
+    "description": "CHARTS-PLUS UX §7 #23",
+    "placeholders": {}
+  },
+  "insightsCatPageNoPlace": "من غير اسم مكان",
+  "@insightsCatPageNoPlace": {
+    "description": "CHARTS-PLUS UX §7 #24",
+    "placeholders": {}
+  },
+  "insightsCatPageAllTxns": "{count, plural, other{شوف كل حركات {category} ({n})} one{شوف حركة {category}}}",
+  "@insightsCatPageAllTxns": {
+    "description": "CHARTS-PLUS UX §7 #25",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsCatPageTipBigPlace": "{place} لوحده {amount}، يعني {share} من {category}.",
+  "@insightsCatPageTipBigPlace": {
+    "description": "CHARTS-PLUS UX §7 #26",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageTipPlaceCount": "دفعت لـ{place} {times} في {period}.",
+  "@insightsCatPageTipPlaceCount": {
+    "description": "CHARTS-PLUS UX §7 #27",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "times": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageTipSaving": "لو قلّلت مرتين في الأسبوع، توفّر ≈ {saving} في الشهر.",
+  "@insightsCatPageTipSaving": {
+    "description": "CHARTS-PLUS UX §7 #28",
+    "placeholders": {
+      "saving": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageTipUncategorised": "الحركات دي من غير تصنيف. صنّفها وأنا أقدر أساعدك أكتر.",
+  "@insightsCatPageTipUncategorised": {
+    "description": "CHARTS-PLUS UX §7 #29",
+    "placeholders": {}
+  },
+  "insightsCatPageEmpty": "مفيش صرف على {category} في {period}.",
+  "@insightsCatPageEmpty": {
+    "description": "CHARTS-PLUS UX §7 #30",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageOpenHint": "بيفتح صفحة التصنيف",
+  "@insightsCatPageOpenHint": {
+    "description": "CHARTS-PLUS UX §7 #31",
+    "placeholders": {}
+  },
+  "insightsChartDetailLegendRowPageA11y": "{category}: {amount}، {percent}. اضغط تفتح صفحته",
+  "@insightsChartDetailLegendRowPageA11y": {
+    "description": "CHARTS-PLUS UX §7 #32",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsThinNeedPlaces": "{count, plural, one{محتاج أسعار من مكان كمان عشان الرسم ده يبان.} two{محتاج أسعار من مكانين كمان عشان الرسم ده يبان.} few{محتاج أسعار من {n} أماكن كمان عشان الرسم ده يبان.} other{محتاج أسعار من {n} مكان كمان عشان الرسم ده يبان.}}",
+  "@insightsThinNeedPlaces": {
+    "description": "CHARTS-PLUS UX §7 #33",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsThinProgressTxns": "{need, plural, few{{have} من {need} حركات} other{{have} من {need} حركة}}",
+  "@insightsThinProgressTxns": {
+    "description": "CHARTS-PLUS UX §7 #34",
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsThinProgressMonths": "{need, plural, few{{have} من {need} شهور} other{{have} من {need} شهر}}",
+  "@insightsThinProgressMonths": {
+    "description": "CHARTS-PLUS UX §7 #35",
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsThinProgressPlaces": "{need, plural, few{{have} من {need} أماكن} other{{have} من {need} مكان}}",
+  "@insightsThinProgressPlaces": {
+    "description": "CHARTS-PLUS UX §7 #36",
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsThinLeft": "فاضل {what}",
+  "@insightsThinLeft": {
+    "description": "CHARTS-PLUS UX §7 #37",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsChartsTxnsCount": "{count, plural, other{{n} حركة} few{{n} حركات} two{حركتين} one{حركة}}",
+  "@insightsChartsTxnsCount": {
+    "description": "CHARTS-PLUS UX §7 #38",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsChartsPlacesCount": "{count, plural, other{{n} مكان} few{{n} أماكن} two{مكانين} one{مكان}}",
+  "@insightsChartsPlacesCount": {
+    "description": "CHARTS-PLUS UX §7 #39",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsThinProgressA11y": "{progress}، {left}",
+  "@insightsThinProgressA11y": {
+    "description": "CHARTS-PLUS UX §7 #40",
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "chatAnswerGoalLeft": "{goal}: فاضلك {left} عشان توصل لـ{target} (حوّشت {percent}).",
   "@chatAnswerGoalLeft": {
     "description": "E · goal,left,target,percent · FR-CHAT-06; amounts per the goal's own unit (money or grams)",
@@ -15926,5 +16326,133 @@
   "chatAnswerGoalNotFound": "مش لاقي هدف بالاسم ده.",
   "@chatAnswerGoalNotFound": {
     "description": "E · the named goal does not exist"
+  },
+  "chatChartChipsLabel": "اسأل زغلول عن الرسم ده",
+  "@chatChartChipsLabel": {
+    "description": "CHARTS-PLUS UX §7 #41",
+    "placeholders": {}
+  },
+  "chatChartChipPaceFaster": "ليه ماشي أسرع الشهر ده؟",
+  "@chatChartChipPaceFaster": {
+    "description": "CHARTS-PLUS UX §7 #42",
+    "placeholders": {}
+  },
+  "chatChartChipPaceHow": "ماشي إزاي الشهر ده؟",
+  "@chatChartChipPaceHow": {
+    "description": "CHARTS-PLUS UX §7 #43",
+    "placeholders": {}
+  },
+  "chatChartChipMonthEnd": "هيفضل معايا كام آخر الشهر؟",
+  "@chatChartChipMonthEnd": {
+    "description": "CHARTS-PLUS UX §7 #44",
+    "placeholders": {}
+  },
+  "chatChartChipTopDay": "إيه أكتر يوم صرفت فيه؟",
+  "@chatChartChipTopDay": {
+    "description": "CHARTS-PLUS UX §7 #45",
+    "placeholders": {}
+  },
+  "chatChartChipCompare": "قارن {period} باللي قبله",
+  "@chatChartChipCompare": {
+    "description": "CHARTS-PLUS UX §7 #46",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChartChipSavings": "حوشت كام في {period}؟",
+  "@chatChartChipSavings": {
+    "description": "CHARTS-PLUS UX §7 #47",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChartChipHint": "بيفتح اسأل زغلول ويجاوب من على موبايلك",
+  "@chatChartChipHint": {
+    "description": "CHARTS-PLUS UX §7 #48",
+    "placeholders": {}
+  },
+  "chatAnswerPace": "{trend, select, up{لحد يوم {day} صرفت {spent}، أسرع من الميزانية بحوالي {pct} (المفروض {ideal}).} down{لحد يوم {day} صرفت {spent}، أبطأ من الميزانية بحوالي {pct}. ماشي كويس.} other{لحد يوم {day} صرفت {spent}، ماشي على قد الميزانية تقريباً.}}",
+  "@chatAnswerPace": {
+    "description": "CHARTS-PLUS UX §7 #49",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "ideal": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerPaceNoBudget": "{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{…أقل بـ {delta}.} other{…زيه تقريباً.}}",
+  "@chatAnswerPaceNoBudget": {
+    "description": "CHARTS-PLUS UX §7 #50",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerPaceDrivers": "أكتر حاجات زادت عن نفس الأيام من الشهر اللي فات: {list}.",
+  "@chatAnswerPaceDrivers": {
+    "description": "CHARTS-PLUS UX §7 #51",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerPaceDriverItem": "{category} (+{delta})",
+  "@chatAnswerPaceDriverItem": {
+    "description": "CHARTS-PLUS UX §7 #52",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerPaceNoDrivers": "مفيش تصنيف واحد زاد أوي، الزيادة متوزعة.",
+  "@chatAnswerPaceNoDrivers": {
+    "description": "CHARTS-PLUS UX §7 #53",
+    "placeholders": {}
+  },
+  "chatAnswerTopSpendDay": "أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأكبر جزء منه على {category}.",
+  "@chatAnswerTopSpendDay": {
+    "description": "CHARTS-PLUS UX §7 #55",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
   }
 }
