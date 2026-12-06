@@ -542,11 +542,11 @@ Plan, lanes, batches and the departures from the tech spec's suggested split: [`
 | [T-409](tasks/T-409.md) | Chart repository: places in a category, in-category value rule, no-place sum, currencies with activity; `ChartsPlusGate` (+ FU-522) | D-110, D-111 | C3 | Sonnet | flutter-core-engineer | — | A | M11-1 | DONE (batch M11-1) |
 | [T-410](tasks/T-410.md) | ARB strings for CHARTS-PLUS (55 keys from UX §7) | D-110…D-113 | C1 | Haiku | boilerplate-engineer | — | U | M11-1 | DONE (batch M11-1) |
 | [T-411](tasks/T-411.md) | Redraw the three CHARTS-PLUS mockups (Arabic light, True Black, English) | D-110…D-113 | Docs | Sonnet | ux-designer | — | Doc | M11-1 | DONE (batch M11-1) |
-| [T-412](tasks/T-412.md) | Chart drills list exactly the rows the chart counts (`chartScope`) | FR-CHT-19 | C3 | Sonnet | flutter-core-engineer | T-409 | A | M11-2 | TODO |
-| [T-413](tasks/T-413.md) | Compare read model: compared periods, providers, remembered choice, currency list | D-110 | C3 | Sonnet | flutter-core-engineer | T-407, T-409 | A | M11-2 | TODO |
-| [T-414](tasks/T-414.md) | Category page (S-29) read model, tip rule and one source for "left of budget" | D-111 | C3 | Sonnet | flutter-core-engineer | T-407, T-409 | A | M11-2 | TODO |
-| [T-415](tasks/T-415.md) | Ask engine: bound requests (`askResolved`) and answers for pace, month end and top spend day | FR-CHAT-08…10 | C3 | Sonnet | flutter-core-engineer | T-407, T-408, T-409, T-410 | A | M11-2 | TODO |
-| [T-416](tasks/T-416.md) | Better empty state (C-45): preview shape and progress; inflation "have" and "places" fixes | D-113 | C2 | Sonnet | flutter-ui-engineer | T-409, T-410, T-411 | U | M11-2 | TODO |
+| [T-412](tasks/T-412.md) | Chart drills list exactly the rows the chart counts (`chartScope`) | FR-CHT-19 | C3 | Sonnet | flutter-core-engineer | T-409 | A | M11-2 | DONE (batch M11-2) |
+| [T-413](tasks/T-413.md) | Compare read model: compared periods, providers, remembered choice, currency list | D-110 | C3 | Sonnet | flutter-core-engineer | T-407, T-409 | A | M11-2 | DONE (batch M11-2) |
+| [T-414](tasks/T-414.md) | Category page (S-29) read model, tip rule and one source for "left of budget" | D-111 | C3 | Sonnet | flutter-core-engineer | T-407, T-409 | A | M11-2 | DONE (batch M11-2) |
+| [T-415](tasks/T-415.md) | Ask engine: bound requests (`askResolved`) and answers for pace, month end and top spend day | FR-CHAT-08…10 | C3 | Sonnet | flutter-core-engineer | T-407, T-408, T-409, T-410 | A | M11-2 | DONE (batch M11-2) |
+| [T-416](tasks/T-416.md) | Better empty state (C-45): preview shape and progress; inflation "have" and "places" fixes | D-113 | C2 | Sonnet | flutter-ui-engineer | T-409, T-410, T-411 | U | M11-2 | DONE (batch M11-2) |
 | [T-417](tasks/T-417.md) | Ask from a chart: bound chips that never reach the online helper, Ask pushed over S-21, chip row C-44 (+ FU-529 m-1) | D-112, FR-CHAT-07 | C4 | Sonnet | flutter-core-engineer | T-415, T-410, T-411 | A | M11-3 | TODO |
 | [T-418](tasks/T-418.md) | Category page S-29, its entry points and the shared Zaghlol note (C-43) | D-111 | C2 | Sonnet | flutter-ui-engineer | T-414, T-412, T-410, T-411 | U | M11-3 | TODO |
 | [T-419](tasks/T-419.md) | CHARTS-PLUS docs: SRS pointer rows, copy deck Part 6, design pointers | D-110…D-114 | Docs | Sonnet | ux-designer | T-410 | Doc | M11-3 | TODO |

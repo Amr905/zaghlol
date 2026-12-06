@@ -118,3 +118,11 @@ No blocker or major, so under sprint rules no fix round is needed. Small follow-
 - **Lane A (Ask), about 60 lines:** `askPaceProvider` -> `autoDispose` (1 line); add `{range}` to `chatAnswerPaceDrivers` and `chatAnswerPaceNoBudget` in both ARBs and use `_span(f.comparedRange)` in `_pace` (about 25 lines incl. one payday test); add «محتاج كام للسفر» / «فاضل كام اجمع للسفر» rows to the utterance fixture (2 lines). Optional: answer the category case of `budgetRemaining` from `budgetProgressFor` (about 40 lines + 3 tests).
 - **Lane C (charts/insights), about 40 lines:** one test for `last6Cycles` on the category page; widget test for `_isThin` (3 cases); `Semantics.value` digits; update the T-416 text to «١ من شهرين».
 - **Lane B (db/transactions), about 20 lines:** move `counted_spend_sql.dart` to `core/db/` and update importers; test "drill with the period chip removed".
+
+## Lead note (2026-12-06)
+
+- No blocker or major: no fix round. Minors and nits: FU-545…FU-552 in `docs/implementation-status.md`.
+- The batch was assembled on top of the M11-1 batch head and `main` was merged in after M11-1 landed (PR #174); merges were clean.
+- Gate-on goldens for the not-enough card were generated on GitHub from the merged tree.
+
+**Batch verdict: APPROVED** (T-412, T-413, T-414, T-415, T-416).
