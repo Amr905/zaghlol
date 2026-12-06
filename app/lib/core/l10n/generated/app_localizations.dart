@@ -16641,6 +16641,23 @@ abstract class AppLocalizations {
   /// **'{item} · {amount}'**
   String insightsCompareTipNow(String item, String amount);
 
+  /// CHARTS-PLUS UX §7 #7. trend: up | down | newItem | gone | other (= no change). 'new' is a Dart keyword, so the case is newItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'{trend, select, up{زادت {pct}} down{قلّت {pct}} newItem{جديدة} gone{قلّت {pct}، مفيش في {now}} other{زي ما هي}}'**
+  String insightsCompareChange(String trend, String pct, String now);
+
+  /// CHARTS-PLUS UX §7 #10. trend: up | other (= down).
+  ///
+  /// In ar, this message translates to:
+  /// **'{trend, select, up{أكبر فرق كان في {item}: زاد {delta} عن {compared}.} other{أكبر فرق كان في {item}: قلّ {delta} عن {compared}.}}'**
+  String insightsCompareLineMain(
+    String trend,
+    String item,
+    String delta,
+    String compared,
+  );
+
   /// CHARTS-PLUS UX §7 #6
   ///
   /// In ar, this message translates to:
@@ -16997,6 +17014,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مفيش تصنيف واحد زاد أوي، الزيادة متوزعة.'**
   String get chatAnswerPaceNoDrivers;
+
+  /// CHARTS-PLUS UX §7 #54. trend: left | other (= short).
+  ///
+  /// In ar, this message translates to:
+  /// **'{trend, select, left{آخر الشهر ({date}) هيفضل معاك ≈ {amount}.} other{آخر الشهر ({date}) ممكن تبقى ناقص ≈ {amount}.}}'**
+  String chatAnswerMonthEnd(String trend, String date, String amount);
 
   /// CHARTS-PLUS UX §7 #55
   ///

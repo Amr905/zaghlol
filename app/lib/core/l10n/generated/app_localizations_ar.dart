@@ -11619,6 +11619,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String insightsCompareChange(String trend, String pct, String now) {
+    String _temp0 = intl.Intl.selectLogic(trend, {
+      'up': 'زادت $pct',
+      'down': 'قلّت $pct',
+      'newItem': 'جديدة',
+      'gone': 'قلّت $pct، مفيش في $now',
+      'other': 'زي ما هي',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String insightsCompareLineMain(
+    String trend,
+    String item,
+    String delta,
+    String compared,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(trend, {
+      'up': 'أكبر فرق كان في $item: زاد $delta عن $compared.',
+      'other': 'أكبر فرق كان في $item: قلّ $delta عن $compared.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String insightsCompareTipThen(String name, String amount, String change) {
     return '$name $amount · $change';
   }
@@ -11963,6 +11989,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatAnswerPaceNoDrivers =>
       'مفيش تصنيف واحد زاد أوي، الزيادة متوزعة.';
+
+  @override
+  String chatAnswerMonthEnd(String trend, String date, String amount) {
+    String _temp0 = intl.Intl.selectLogic(trend, {
+      'left': 'آخر الشهر ($date) هيفضل معاك ≈ $amount.',
+      'other': 'آخر الشهر ($date) ممكن تبقى ناقص ≈ $amount.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String chatAnswerTopSpendDay(

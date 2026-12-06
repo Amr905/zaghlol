@@ -11404,6 +11404,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String insightsCompareChange(String trend, String pct, String now) {
+    String _temp0 = intl.Intl.selectLogic(trend, {
+      'up': 'up $pct',
+      'down': 'down $pct',
+      'newItem': 'new',
+      'gone': 'down $pct, none in $now',
+      'other': 'no change',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String insightsCompareLineMain(
+    String trend,
+    String item,
+    String delta,
+    String compared,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(trend, {
+      'up': 'The biggest change was $item: up $delta on $compared.',
+      'other': 'The biggest change was $item: down $delta on $compared.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String insightsCompareTipThen(String name, String amount, String change) {
     return '$name $amount · $change';
   }
@@ -11721,6 +11747,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatAnswerPaceNoDrivers =>
       'No single category jumped; it\'s spread out.';
+
+  @override
+  String chatAnswerMonthEnd(String trend, String date, String amount) {
+    String _temp0 = intl.Intl.selectLogic(trend, {
+      'left': 'At month end ($date) you\'ll have ≈ $amount left.',
+      'other': 'At month end ($date) you may be short by ≈ $amount.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String chatAnswerTopSpendDay(

@@ -15875,6 +15875,39 @@
       }
     }
   },
+  "insightsCompareChange": "{trend, select, up{زادت {pct}} down{قلّت {pct}} newItem{جديدة} gone{قلّت {pct}، مفيش في {now}} other{زي ما هي}}",
+  "@insightsCompareChange": {
+    "description": "CHARTS-PLUS UX §7 #7. trend: up | down | newItem | gone | other (= no change). 'new' is a Dart keyword, so the case is newItem.",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineMain": "{trend, select, up{أكبر فرق كان في {item}: زاد {delta} عن {compared}.} other{أكبر فرق كان في {item}: قلّ {delta} عن {compared}.}}",
+  "@insightsCompareLineMain": {
+    "description": "CHARTS-PLUS UX §7 #10. trend: up | other (= down).",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
   "insightsCompareTipThen": "{name} {amount} · {change}",
   "@insightsCompareTipThen": {
     "description": "CHARTS-PLUS UX §7 #6",
@@ -16436,6 +16469,21 @@
   "@chatAnswerPaceNoDrivers": {
     "description": "CHARTS-PLUS UX §7 #53",
     "placeholders": {}
+  },
+  "chatAnswerMonthEnd": "{trend, select, left{آخر الشهر ({date}) هيفضل معاك ≈ {amount}.} other{آخر الشهر ({date}) ممكن تبقى ناقص ≈ {amount}.}}",
+  "@chatAnswerMonthEnd": {
+    "description": "CHARTS-PLUS UX §7 #54. trend: left | other (= short).",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "chatAnswerTopSpendDay": "أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأكبر جزء منه على {category}.",
   "@chatAnswerTopSpendDay": {
