@@ -8,13 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/db/app_database.dart' hide Settings;
 import 'package:zaghlol/core/db/app_database_providers.dart';
 import 'package:zaghlol/features/budget/application/budget_providers.dart';
-import 'package:zaghlol/features/budget/application/cycle_app_wiring.dart'
-    show cycleDataVersionProvider;
+import 'package:zaghlol/features/budget/domain/budget_progress.dart';
 import 'package:zaghlol/features/budget/presentation/budget_providers_ui.dart';
 import 'package:zaghlol/features/ingestion/data/device_local_zone.dart';
-import 'package:zaghlol/features/insights/data/chart_providers.dart';
-import 'package:zaghlol/features/insights/data/chart_repository.dart';
-import 'package:zaghlol/features/insights/domain/chart_models.dart';
+import 'package:zaghlol/features/insights/domain/chart_period_selection.dart';
+import 'package:zaghlol/features/insights/presentation/v2/category_page_providers.dart';
 import 'package:zaghlol/features/transactions/data/transactions_providers.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
@@ -27,7 +25,6 @@ void main() {
   late EncryptedDb edb;
   late AppDatabase db;
   late ProviderContainer container;
-  final egp = Currency.of('EGP');
 
   Future<void> add(
     String id, {
@@ -162,4 +159,36 @@ void main() {
       expect(c.notBudgeted.minor, 70000);
     },
   );
+
+  test('FU-540: budgetProgressFor, S-22 and the category page agree for a '
+      'category with a cash-covered payment, rollover on', () async {
+    final data = await container.read(budgetScreenDataProvider.future);
+    final screen = data.currencies.single.rows
+        .firstWhere((r) => r.categoryId == 'dining')
+        .progress;
+    final map = await container.read(_progressProvider(data.cycle).future);
+    final p = map[('dining', Currency.of('EGP'))]!;
+    expect(p.spent.minor, screen.spent.minor);
+    expect(p.effectiveLimit.minor, screen.effectiveLimit.minor);
+    expect(p.remaining.minor, screen.remaining.minor);
+
+    const key = CategoryPageKey(
+      'EGP',
+      'dining',
+      ChartPeriodSelection.thisCycle,
+    );
+    final sub = container.listen(categoryPageFiguresProvider(key), (_, _) {});
+    addTearDown(sub.close);
+    final page = await container.read(categoryPageFiguresProvider(key).future);
+    // 300.00 paid from cash counts in Dining on both screens.
+    expect(page.amount.minor, 85000);
+    expect(page.amount.minor, screen.spent.minor);
+    expect(page.leftOfBudget!.minor, screen.remaining.minor);
+    expect(page.leftOfBudget!.minor, 315000);
+  });
 }
+
+final _progressProvider =
+    FutureProvider.family<Map<(String, Currency), BudgetProgress>, Cycle>(
+      (ref, cycle) => budgetProgressFor(ref, cycle),
+    );
