@@ -681,11 +681,12 @@ void main() {
           tapped++;
           await _back(t);
         }
+        // The spy first: this is the FR-CHAT-07 check.
+        expect(spy.requests, isEmpty, reason: chart.name);
+        expect(spy.clients, 0, reason: chart.name);
         expect(engine.bound.length, keys.length);
       }
       expect(tapped, 12);
-      expect(spy.requests, isEmpty);
-      expect(spy.clients, 0);
     });
 
     testWidgets('control: the same flow does reach the spy for typed text', (
