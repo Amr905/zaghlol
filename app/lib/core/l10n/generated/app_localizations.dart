@@ -16611,6 +16611,271 @@ abstract class AppLocalizations {
   /// **'شوف فلوسك يوم بيوم'**
   String get insightsForecastLinkRow;
 
+  /// CHARTS-PLUS UX §7 #1
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن بـ'**
+  String get insightsCompareWith;
+
+  /// CHARTS-PLUS UX §7 #2
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط {months}'**
+  String insightsCompareAverage(String months);
+
+  /// CHARTS-PLUS UX §7 #3
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, month{نفس الشهر من سنة} other{نفس الفترة من سنة}}'**
+  String insightsCompareSameLastYear(String kind);
+
+  /// CHARTS-PLUS UX §7 #4
+  ///
+  /// In ar, this message translates to:
+  /// **'{now} لسه ماخلصش، فبقارن بنفس عدد الأيام.'**
+  String insightsCompareOpenNote(String now);
+
+  /// CHARTS-PLUS UX §7 #5
+  ///
+  /// In ar, this message translates to:
+  /// **'{item} · {amount}'**
+  String insightsCompareTipNow(String item, String amount);
+
+  /// CHARTS-PLUS UX §7 #7. trend: up | down | newItem | gone | other (= no change). 'new' is a Dart keyword, so the case is newItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'{trend, select, up{زادت {pct}} down{قلّت {pct}} newItem{جديدة} gone{قلّت {pct}، مفيش في {now}} other{زي ما هي}}'**
+  String insightsCompareChange(String trend, String pct, String now);
+
+  /// CHARTS-PLUS UX §7 #10. trend: up | other (= down).
+  ///
+  /// In ar, this message translates to:
+  /// **'{trend, select, up{أكبر فرق كان في {item}: زاد {delta} عن {compared}.} other{أكبر فرق كان في {item}: قلّ {delta} عن {compared}.}}'**
+  String insightsCompareLineMain(
+    String trend,
+    String item,
+    String delta,
+    String compared,
+  );
+
+  /// CHARTS-PLUS UX §7 #6
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} {amount} · {change}'**
+  String insightsCompareTipThen(String name, String amount, String change);
+
+  /// CHARTS-PLUS UX §7 #8
+  ///
+  /// In ar, this message translates to:
+  /// **'رسم بيقارن {now} بـ{compared}. دوس على أي عمود تسمع الفرق.'**
+  String insightsCompareChartA11y(String now, String compared);
+
+  /// CHARTS-PLUS UX §7 #9
+  ///
+  /// In ar, this message translates to:
+  /// **'{item}: {now} {amount}، {compared} {amount2}، {change}'**
+  String insightsCompareGroupA11y(
+    String item,
+    String now,
+    String amount,
+    String compared,
+    String amount2,
+    String change,
+  );
+
+  /// CHARTS-PLUS UX §7 #11
+  ///
+  /// In ar, this message translates to:
+  /// **'{trend, select, up{والباقي زاد شوية كمان.} down{والباقي قلّ عن {compared}.} other{الباقي قريب من {compared}.}}'**
+  String insightsCompareLineRest(String trend, String compared);
+
+  /// CHARTS-PLUS UX §7 #12
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفك في {now} قريب من {compared}، مفيش حاجة اتغيرت أوي.'**
+  String insightsCompareLineFlat(String now, String compared);
+
+  /// CHARTS-PLUS UX §7 #13
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف {item} في {period}'**
+  String insightsCompareOpenCategory(String item, String period);
+
+  /// CHARTS-PLUS UX §7 #14
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف حركات {place}'**
+  String insightsCompareOpenPlace(String place);
+
+  /// CHARTS-PLUS UX §7 #15
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح {card}'**
+  String insightsCompareOpenCard(String card);
+
+  /// CHARTS-PLUS UX §7 #16
+  ///
+  /// In ar, this message translates to:
+  /// **'{period} · {share} من صرفك'**
+  String insightsCatPageSubtitle(String period, String share);
+
+  /// CHARTS-PLUS UX §7 #17
+  ///
+  /// In ar, this message translates to:
+  /// **'كمان {amount} في نفس التصنيف'**
+  String insightsCatPageOtherCurrency(String amount);
+
+  /// CHARTS-PLUS UX §7 #18
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط الحركة'**
+  String get insightsCatPageAvg;
+
+  /// CHARTS-PLUS UX §7 #19
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الحركات'**
+  String get insightsCatPageCount;
+
+  /// CHARTS-PLUS UX §7 #20
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّيت الميزانية بـ'**
+  String get insightsCatPageOver;
+
+  /// CHARTS-PLUS UX §7 #21
+  ///
+  /// In ar, this message translates to:
+  /// **'الخط المتقطّع هو ميزانية {name} النهارده، مرسوم على كل الشهور.'**
+  String insightsCatPageBudgetNote(String name);
+
+  /// CHARTS-PLUS UX §7 #22
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية النهارده {amount}'**
+  String insightsCatPageTrendBudgetA11y(String amount);
+
+  /// CHARTS-PLUS UX §7 #23
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتصرف فين'**
+  String get insightsCatPagePlacesTitle;
+
+  /// CHARTS-PLUS UX §7 #24
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير اسم مكان'**
+  String get insightsCatPageNoPlace;
+
+  /// CHARTS-PLUS UX §7 #25
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{شوف حركة {category}} other{شوف كل حركات {category} ({n})}}'**
+  String insightsCatPageAllTxns(String category, int count, String n);
+
+  /// CHARTS-PLUS UX §7 #26
+  ///
+  /// In ar, this message translates to:
+  /// **'{place} لوحده {amount}، يعني {share} من {category}.'**
+  String insightsCatPageTipBigPlace(
+    String place,
+    String amount,
+    String share,
+    String category,
+  );
+
+  /// CHARTS-PLUS UX §7 #27
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت لـ{place} {times} في {period}.'**
+  String insightsCatPageTipPlaceCount(
+    String place,
+    String times,
+    String period,
+  );
+
+  /// CHARTS-PLUS UX §7 #28
+  ///
+  /// In ar, this message translates to:
+  /// **'لو قلّلت مرتين في الأسبوع، توفّر ≈ {saving} في الشهر.'**
+  String insightsCatPageTipSaving(String saving);
+
+  /// CHARTS-PLUS UX §7 #29
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركات دي من غير تصنيف. صنّفها وأنا أقدر أساعدك أكتر.'**
+  String get insightsCatPageTipUncategorised;
+
+  /// CHARTS-PLUS UX §7 #30
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صرف على {category} في {period}.'**
+  String insightsCatPageEmpty(String category, String period);
+
+  /// CHARTS-PLUS UX §7 #31
+  ///
+  /// In ar, this message translates to:
+  /// **'بيفتح صفحة التصنيف'**
+  String get insightsCatPageOpenHint;
+
+  /// CHARTS-PLUS UX §7 #32
+  ///
+  /// In ar, this message translates to:
+  /// **'{category}: {amount}، {percent}. اضغط تفتح صفحته'**
+  String insightsChartDetailLegendRowPageA11y(
+    String category,
+    String amount,
+    String percent,
+  );
+
+  /// CHARTS-PLUS UX §7 #33
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{محتاج أسعار من مكان كمان عشان الرسم ده يبان.} two{محتاج أسعار من مكانين كمان عشان الرسم ده يبان.} few{محتاج أسعار من {n} أماكن كمان عشان الرسم ده يبان.} other{محتاج أسعار من {n} مكان كمان عشان الرسم ده يبان.}}'**
+  String insightsThinNeedPlaces(int count, String n);
+
+  /// CHARTS-PLUS UX §7 #34
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, two{{have} من حركتين} few{{have} من {need} حركات} other{{have} من {need} حركة}}'**
+  String insightsThinProgressTxns(int count, String have, String need);
+
+  /// CHARTS-PLUS UX §7 #35
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, two{{have} من شهرين} few{{have} من {need} شهور} other{{have} من {need} شهر}}'**
+  String insightsThinProgressMonths(int count, String have, String need);
+
+  /// CHARTS-PLUS UX §7 #36
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, two{{have} من مكانين} few{{have} من {need} أماكن} other{{have} من {need} مكان}}'**
+  String insightsThinProgressPlaces(int count, String have, String need);
+
+  /// CHARTS-PLUS UX §7 #37
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {what}'**
+  String insightsThinLeft(String what);
+
+  /// CHARTS-PLUS UX §7 #38
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{حركة} two{حركتين} few{{n} حركات} other{{n} حركة}}'**
+  String insightsChartsTxnsCount(int count, String n);
+
+  /// CHARTS-PLUS UX §7 #39
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مكان} two{مكانين} few{{n} أماكن} other{{n} مكان}}'**
+  String insightsChartsPlacesCount(int count, String n);
+
+  /// CHARTS-PLUS UX §7 #40
+  ///
+  /// In ar, this message translates to:
+  /// **'{progress}، {left}'**
+  String insightsThinProgressA11y(String progress, String left);
+
   /// E · goal,left,target,percent · FR-CHAT-06; amounts per the goal's own unit (money or grams)
   ///
   /// In ar, this message translates to:
@@ -16669,6 +16934,107 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مش لاقي هدف بالاسم ده.'**
   String get chatAnswerGoalNotFound;
+
+  /// CHARTS-PLUS UX §7 #41
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل زغلول عن الرسم ده'**
+  String get chatChartChipsLabel;
+
+  /// CHARTS-PLUS UX §7 #42
+  ///
+  /// In ar, this message translates to:
+  /// **'ليه ماشي أسرع الشهر ده؟'**
+  String get chatChartChipPaceFaster;
+
+  /// CHARTS-PLUS UX §7 #43
+  ///
+  /// In ar, this message translates to:
+  /// **'ماشي إزاي الشهر ده؟'**
+  String get chatChartChipPaceHow;
+
+  /// CHARTS-PLUS UX §7 #44
+  ///
+  /// In ar, this message translates to:
+  /// **'هيفضل معايا كام آخر الشهر؟'**
+  String get chatChartChipMonthEnd;
+
+  /// CHARTS-PLUS UX §7 #45
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه أكتر يوم صرفت فيه؟'**
+  String get chatChartChipTopDay;
+
+  /// CHARTS-PLUS UX §7 #46
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن {period} باللي قبله'**
+  String chatChartChipCompare(String period);
+
+  /// CHARTS-PLUS UX §7 #47
+  ///
+  /// In ar, this message translates to:
+  /// **'حوشت كام في {period}؟'**
+  String chatChartChipSavings(String period);
+
+  /// CHARTS-PLUS UX §7 #48
+  ///
+  /// In ar, this message translates to:
+  /// **'بيفتح اسأل زغلول ويجاوب من على موبايلك'**
+  String get chatChartChipHint;
+
+  /// CHARTS-PLUS UX §7 #49
+  ///
+  /// In ar, this message translates to:
+  /// **'{trend, select, up{لحد يوم {day} صرفت {spent}، أسرع من الميزانية بحوالي {pct} (المفروض {ideal}).} down{لحد يوم {day} صرفت {spent}، أبطأ من الميزانية بحوالي {pct}. ماشي كويس.} other{لحد يوم {day} صرفت {spent}، ماشي على قد الميزانية تقريباً.}}'**
+  String chatAnswerPace(
+    String trend,
+    String day,
+    String spent,
+    String pct,
+    String ideal,
+  );
+
+  /// CHARTS-PLUS UX §7 #50
+  ///
+  /// In ar, this message translates to:
+  /// **'{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، زيه تقريباً.}}'**
+  String chatAnswerPaceNoBudget(String trend, String spent, String delta);
+
+  /// CHARTS-PLUS UX §7 #51
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر حاجات زادت عن نفس الأيام من الشهر اللي فات: {list}.'**
+  String chatAnswerPaceDrivers(String list);
+
+  /// CHARTS-PLUS UX §7 #52
+  ///
+  /// In ar, this message translates to:
+  /// **'{category} (+{delta})'**
+  String chatAnswerPaceDriverItem(String category, String delta);
+
+  /// CHARTS-PLUS UX §7 #53
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش تصنيف واحد زاد أوي، الزيادة متوزعة.'**
+  String get chatAnswerPaceNoDrivers;
+
+  /// CHARTS-PLUS UX §7 #54. trend: left | other (= short).
+  ///
+  /// In ar, this message translates to:
+  /// **'{trend, select, left{آخر الشهر ({date}) هيفضل معاك ≈ {amount}.} other{آخر الشهر ({date}) ممكن تبقى ناقص ≈ {amount}.}}'**
+  String chatAnswerMonthEnd(String trend, String date, String amount);
+
+  /// CHARTS-PLUS UX §7 #55
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأكبر جزء منه على {category}.'**
+  String chatAnswerTopSpendDay(
+    String span,
+    String day,
+    String amount,
+    String category,
+  );
 }
 
 class _AppLocalizationsDelegate

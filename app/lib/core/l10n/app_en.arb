@@ -11207,6 +11207,404 @@
   "insightsForecastEmptyNoStart": "I need a card balance or a budget to start from before I can show the days ahead.",
   "insightsForecastEmptyNothing": "Nothing is coming up before the month ends.",
   "insightsForecastLinkRow": "See your money day by day",
+  "insightsCompareWith": "Compare with",
+  "@insightsCompareWith": {
+    "description": "CHARTS-PLUS UX §7 #1",
+    "placeholders": {}
+  },
+  "insightsCompareAverage": "Average of {months}",
+  "@insightsCompareAverage": {
+    "description": "CHARTS-PLUS UX §7 #2",
+    "placeholders": {
+      "months": {"type": "String"}
+    }
+  },
+  "insightsCompareSameLastYear": "{kind, select, month{Same month last year} other{Same time last year}}",
+  "@insightsCompareSameLastYear": {
+    "description": "CHARTS-PLUS UX §7 #3",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareOpenNote": "{now} isn't over yet, so I compare the same number of days.",
+  "@insightsCompareOpenNote": {
+    "description": "CHARTS-PLUS UX §7 #4",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareTipNow": "{item} · {amount}",
+  "@insightsCompareTipNow": {
+    "description": "CHARTS-PLUS UX §7 #5",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareChange": "{trend, select, up{up {pct}} down{down {pct}} newItem{new} gone{down {pct}, none in {now}} other{no change}}",
+  "@insightsCompareChange": {
+    "description": "CHARTS-PLUS UX §7 #7. trend: up | down | newItem | gone | other (= no change). 'new' is a Dart keyword, so the case is newItem.",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineMain": "{trend, select, up{The biggest change was {item}: up {delta} on {compared}.} other{The biggest change was {item}: down {delta} on {compared}.}}",
+  "@insightsCompareLineMain": {
+    "description": "CHARTS-PLUS UX §7 #10. trend: up | other (= down).",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareTipThen": "{name} {amount} · {change}",
+  "@insightsCompareTipThen": {
+    "description": "CHARTS-PLUS UX §7 #6",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareChartA11y": "Chart comparing {now} with {compared}. Tap a column to hear the difference.",
+  "@insightsCompareChartA11y": {
+    "description": "CHARTS-PLUS UX §7 #8",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareGroupA11y": "{item}: {now} {amount}, {compared} {amount2}, {change}",
+  "@insightsCompareGroupA11y": {
+    "description": "CHARTS-PLUS UX §7 #9",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      },
+      "amount2": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineRest": "{trend, select, up{The rest went up a little too.} down{The rest came down from {compared}.} other{The rest is close to {compared}.}}",
+  "@insightsCompareLineRest": {
+    "description": "CHARTS-PLUS UX §7 #11",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineFlat": "{now} looks a lot like {compared}. Nothing changed much.",
+  "@insightsCompareLineFlat": {
+    "description": "CHARTS-PLUS UX §7 #12",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareOpenCategory": "See {item} for {period}",
+  "@insightsCompareOpenCategory": {
+    "description": "CHARTS-PLUS UX §7 #13",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareOpenPlace": "See {place} transactions",
+  "@insightsCompareOpenPlace": {
+    "description": "CHARTS-PLUS UX §7 #14",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareOpenCard": "Open {card}",
+  "@insightsCompareOpenCard": {
+    "description": "CHARTS-PLUS UX §7 #15",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageSubtitle": "{period} · {share} of your spending",
+  "@insightsCatPageSubtitle": {
+    "description": "CHARTS-PLUS UX §7 #16",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageOtherCurrency": "Plus {amount} in this category",
+  "@insightsCatPageOtherCurrency": {
+    "description": "CHARTS-PLUS UX §7 #17",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageAvg": "Average transaction",
+  "@insightsCatPageAvg": {
+    "description": "CHARTS-PLUS UX §7 #18",
+    "placeholders": {}
+  },
+  "insightsCatPageCount": "Transactions",
+  "@insightsCatPageCount": {
+    "description": "CHARTS-PLUS UX §7 #19",
+    "placeholders": {}
+  },
+  "insightsCatPageOver": "Over budget by",
+  "@insightsCatPageOver": {
+    "description": "CHARTS-PLUS UX §7 #20",
+    "placeholders": {}
+  },
+  "insightsCatPageBudgetNote": "Dashed line: today's {name} budget, drawn across every month.",
+  "@insightsCatPageBudgetNote": {
+    "description": "CHARTS-PLUS UX §7 #21",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageTrendBudgetA11y": "Today's budget {amount}",
+  "@insightsCatPageTrendBudgetA11y": {
+    "description": "CHARTS-PLUS UX §7 #22",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPagePlacesTitle": "Where it goes",
+  "@insightsCatPagePlacesTitle": {
+    "description": "CHARTS-PLUS UX §7 #23",
+    "placeholders": {}
+  },
+  "insightsCatPageNoPlace": "No place name",
+  "@insightsCatPageNoPlace": {
+    "description": "CHARTS-PLUS UX §7 #24",
+    "placeholders": {}
+  },
+  "insightsCatPageAllTxns": "{count, plural, one{See the {category} transaction} other{See all {category} transactions ({n})}}",
+  "@insightsCatPageAllTxns": {
+    "description": "CHARTS-PLUS UX §7 #25",
+    "placeholders": {
+      "category": {"type": "String"},
+      "count": {"type": "int"},
+      "n": {"type": "String"}
+    }
+  },
+  "insightsCatPageTipBigPlace": "{place} alone is {amount}, {share} of your {category}.",
+  "@insightsCatPageTipBigPlace": {
+    "description": "CHARTS-PLUS UX §7 #26",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageTipPlaceCount": "You paid {place} {times} in {period}.",
+  "@insightsCatPageTipPlaceCount": {
+    "description": "CHARTS-PLUS UX §7 #27",
+    "placeholders": {
+      "place": {"type": "String"},
+      "times": {"type": "String"},
+      "period": {"type": "String"}
+    }
+  },
+  "insightsCatPageTipSaving": "Two fewer a week saves ≈ {saving} a month.",
+  "@insightsCatPageTipSaving": {
+    "description": "CHARTS-PLUS UX §7 #28",
+    "placeholders": {
+      "saving": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageTipUncategorised": "These have no category yet. Sort them and I can help more.",
+  "@insightsCatPageTipUncategorised": {
+    "description": "CHARTS-PLUS UX §7 #29",
+    "placeholders": {}
+  },
+  "insightsCatPageEmpty": "No {category} spending in {period}.",
+  "@insightsCatPageEmpty": {
+    "description": "CHARTS-PLUS UX §7 #30",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCatPageOpenHint": "Opens the category page",
+  "@insightsCatPageOpenHint": {
+    "description": "CHARTS-PLUS UX §7 #31",
+    "placeholders": {}
+  },
+  "insightsChartDetailLegendRowPageA11y": "{category}: {amount}, {percent}. Tap to open its page",
+  "@insightsChartDetailLegendRowPageA11y": {
+    "description": "CHARTS-PLUS UX §7 #32",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsThinNeedPlaces": "{count, plural, one{I need prices from 1 more place for this chart to show.} other{I need prices from {n} more places for this chart to show.}}",
+  "@insightsThinNeedPlaces": {
+    "description": "CHARTS-PLUS UX §7 #33",
+    "placeholders": {
+      "count": {"type": "int"},
+      "n": {"type": "String"}
+    }
+  },
+  "insightsThinProgressTxns": "{count, plural, one{{have} of {need} transaction} other{{have} of {need} transactions}}",
+  "@insightsThinProgressTxns": {
+    "description": "CHARTS-PLUS UX §7 #34",
+    "placeholders": {
+      "count": {"type": "int"},
+      "have": {"type": "String"},
+      "need": {"type": "String"}
+    }
+  },
+  "insightsThinProgressMonths": "{count, plural, one{{have} of {need} month} other{{have} of {need} months}}",
+  "@insightsThinProgressMonths": {
+    "description": "CHARTS-PLUS UX §7 #35",
+    "placeholders": {
+      "count": {"type": "int"},
+      "have": {"type": "String"},
+      "need": {"type": "String"}
+    }
+  },
+  "insightsThinProgressPlaces": "{count, plural, one{{have} of {need} place} other{{have} of {need} places}}",
+  "@insightsThinProgressPlaces": {
+    "description": "CHARTS-PLUS UX §7 #36",
+    "placeholders": {
+      "count": {"type": "int"},
+      "have": {"type": "String"},
+      "need": {"type": "String"}
+    }
+  },
+  "insightsThinLeft": "{what} to go",
+  "@insightsThinLeft": {
+    "description": "CHARTS-PLUS UX §7 #37",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsChartsTxnsCount": "{count, plural, one{1 transaction} other{{n} transactions}}",
+  "@insightsChartsTxnsCount": {
+    "description": "CHARTS-PLUS UX §7 #38",
+    "placeholders": {
+      "count": {"type": "int"},
+      "n": {"type": "String"}
+    }
+  },
+  "insightsChartsPlacesCount": "{count, plural, one{1 place} other{{n} places}}",
+  "@insightsChartsPlacesCount": {
+    "description": "CHARTS-PLUS UX §7 #39",
+    "placeholders": {
+      "count": {"type": "int"},
+      "n": {"type": "String"}
+    }
+  },
+  "insightsThinProgressA11y": "{progress}, {left}",
+  "@insightsThinProgressA11y": {
+    "description": "CHARTS-PLUS UX §7 #40",
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "chatAnswerGoalLeft": "{goal}: {left} to go to reach {target} ({percent} saved).",
   "@chatAnswerGoalLeft": {
     "description": "E · goal,left,target,percent · FR-CHAT-06; amounts per the goal's own unit (money or grams)",
@@ -11302,5 +11700,134 @@
   "chatAnswerGoalNotFound": "I can't find a goal with that name.",
   "@chatAnswerGoalNotFound": {
     "description": "E · the named goal does not exist"
+  },
+  "chatChartChipsLabel": "Ask Zaghlol about this chart",
+  "@chatChartChipsLabel": {
+    "description": "CHARTS-PLUS UX §7 #41",
+    "placeholders": {}
+  },
+  "chatChartChipPaceFaster": "Why am I spending faster this month?",
+  "@chatChartChipPaceFaster": {
+    "description": "CHARTS-PLUS UX §7 #42",
+    "placeholders": {}
+  },
+  "chatChartChipPaceHow": "How's my pace this month?",
+  "@chatChartChipPaceHow": {
+    "description": "CHARTS-PLUS UX §7 #43",
+    "placeholders": {}
+  },
+  "chatChartChipMonthEnd": "How much will I have left at month end?",
+  "@chatChartChipMonthEnd": {
+    "description": "CHARTS-PLUS UX §7 #44",
+    "placeholders": {}
+  },
+  "chatChartChipTopDay": "Which day did I spend the most?",
+  "@chatChartChipTopDay": {
+    "description": "CHARTS-PLUS UX §7 #45",
+    "placeholders": {}
+  },
+  "chatChartChipCompare": "Compare {period} with the one before",
+  "@chatChartChipCompare": {
+    "description": "CHARTS-PLUS UX §7 #46",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChartChipSavings": "How much did I save in {period}?",
+  "@chatChartChipSavings": {
+    "description": "CHARTS-PLUS UX §7 #47",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChartChipHint": "Opens Ask Zaghlol, answered on your phone",
+  "@chatChartChipHint": {
+    "description": "CHARTS-PLUS UX §7 #48",
+    "placeholders": {}
+  },
+  "chatAnswerPace": "{trend, select, up{By day {day} you've spent {spent}, about {pct} ahead of your budget's even pace ({ideal}).} down{By day {day} you've spent {spent}, about {pct} under your budget's even pace. Nice and steady.} other{By day {day} you've spent {spent}, right about on pace.}}",
+  "@chatAnswerPace": {
+    "description": "CHARTS-PLUS UX §7 #49",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "ideal": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerPaceNoBudget": "{trend, select, up{No budget set, so I compared with the same days last month: {spent}, {delta} more.} down{No budget set, so I compared with the same days last month: {spent}, {delta} less.} other{No budget set, so I compared with the same days last month: {spent}, about the same.}}",
+  "@chatAnswerPaceNoBudget": {
+    "description": "CHARTS-PLUS UX §7 #50",
+    "placeholders": {
+      "trend": {"type": "String"},
+      "spent": {"type": "String"},
+      "delta": {"type": "String"}
+    }
+  },
+  "chatAnswerPaceDrivers": "What rose most against the same days last month: {list}.",
+  "@chatAnswerPaceDrivers": {
+    "description": "CHARTS-PLUS UX §7 #51",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerPaceDriverItem": "{category} (+{delta})",
+  "@chatAnswerPaceDriverItem": {
+    "description": "CHARTS-PLUS UX §7 #52",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerPaceNoDrivers": "No single category jumped; it's spread out.",
+  "@chatAnswerPaceNoDrivers": {
+    "description": "CHARTS-PLUS UX §7 #53",
+    "placeholders": {}
+  },
+  "chatAnswerMonthEnd": "{trend, select, left{At month end ({date}) you'll have ≈ {amount} left.} other{At month end ({date}) you may be short by ≈ {amount}.}}",
+  "@chatAnswerMonthEnd": {
+    "description": "CHARTS-PLUS UX §7 #54. trend: left | other (= short).",
+    "placeholders": {
+      "trend": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerTopSpendDay": "Your biggest day {span} was {day}: {amount}, the biggest share on {category}.",
+  "@chatAnswerTopSpendDay": {
+    "description": "CHARTS-PLUS UX §7 #55",
+    "placeholders": {
+      "span": {"type": "String"},
+      "day": {"type": "String"},
+      "amount": {"type": "String"},
+      "category": {"type": "String"}
+    }
   }
 }
