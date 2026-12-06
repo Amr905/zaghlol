@@ -31,6 +31,7 @@ Tier: F = Free, G = Gold, F/G = both with limits. Flag = hidden unless remote fe
 | S-26 | Days ahead (forecast) | الأيام الجاية | Screen | F | FR-FCST-01…06 (`plan-ahead.md`) | — |
 | S-27 | Fees radar | رادار الرسوم | Screen | F | FR-FEE-01…08 (`plan-ahead.md`) | — |
 | S-28 | Monthly recap | حصاد الشهر | Overlay (story) | F | FR-RCP-01…06 (`plan-ahead.md`) | — |
+| S-29 | Category page | صفحة التصنيف | Screen | F | FR-CHT-14…20 (`charts-plus.md`) | — |
 | **Quick add (FAB)** ||||||| 
 | S-30 | Quick add | سجل بسرعة | Sheet | F | FR-HOME-04 | 13-10 |
 | S-31 | Voice logger | قول لزغلول | Overlay | F/G | FR-VOI-01…05 | 13-10 / 5-6 |
@@ -71,6 +72,8 @@ Tier: F = Free, G = Gold, F/G = both with limits. Flag = hidden unless remote fe
 **Total:** 46 screens/sheets + 2 widgets (S-06 added in 07-flows-onboarding-cards-import.md). Flagged: S-46, S-51.
 
 **PLAN-AHEAD (D-102…D-107) adds 6 screens:** S-26, S-27, S-28, S-47, S-48, S-49. Their layouts, states, entry points and the changes to S-10, S-12, S-20, S-24, S-40, S-50, S-60, S-70 and S-72 are in `plan-ahead-ux.md` (§11 overrides where it differs); copy is in `copy-deck.md` Part 5. They are not behind remote flags (ADR-028).
+
+**CHARTS-PLUS (D-110…D-113) adds 1 screen:** S-29. It also changes S-20, S-21 and S-50 (compare, chips, empty state). Layouts, states, entry points and decisions UX-D-15…UX-D-28 are in `charts-plus-ux.md`; copy is in `copy-deck.md` Part 6. Not behind a remote flag.
 
 ## Spec screens → this inventory
 | Spec §13 | → |

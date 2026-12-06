@@ -28,6 +28,18 @@ IDs used here: **FR-CHT-09…FR-CHT-24**, **FR-CHAT-07…FR-CHAT-11**, **BR-CHT-
 
 Where the text below still says "PO to confirm" or "recommended", read it as decided as above.
 
+## Changes from Phase 3 (accepted by the PO 2026-12-06 02:39)
+
+The FR rows below are **not rewritten**; where a row and this list differ, this list wins. Full text and reasons: `docs/03-technical/charts-plus.md` §9 #1–#8.
+1. No card filter on compare or on S-29 (FR-CHT-09 and FR-CHT-14 mention one; Charts have none as built).
+2. FR-CHT-19 needs a drill change: chart drills list only the rows the chart counts.
+3. BR-CHT-11: chips carry a resolved chart period, not an Ask period.
+4. `topSpendDay` copy says «وأكبر جزء منه على» ("the biggest share on"), not «وأغلبه على».
+5. "On pace" band is ±3 % for `paceDrivers` and the pace chip label.
+6. A-82 base = max(this total, compared total); changes of 1,000 % or more show as "new".
+7. EC-90 is covered for "previous" only.
+8. Inside a category the drill header uses the donut's value, so header = slice = places.
+
 ## 0. What already exists — read first
 
 The app is almost fully built. This addendum asks only for what is new. Checked against `main` on 2026-12-06.

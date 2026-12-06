@@ -27,6 +27,7 @@ Changes from spec §10, all to stay inside approved requirements:
 - Tab 5 shows **no badge**: the spec's badge counted Smart ROI opportunities, which is flagged off (D-10). When the flag is on, the badge shows the count of new ROI tips.
 - **Settings** is reached from the Home app bar (gear icon), not a tab.
 - **PLAN-AHEAD (D-102…D-107):** adds S-26 Days ahead, S-27 Fees radar and S-28 Monthly recap under Insights, and S-47 Savings goals, S-48 Goal detail and S-49 Add / edit goal under Money. No new tab and no new Insights segment. Hierarchy additions, deep links and rule N-09: `plan-ahead-ux.md` §6 and §11.2–§11.3 (§11 overrides where it differs).
+- **CHARTS-PLUS (D-110…D-113):** adds S-29 Category page under Insights (from a category slice or row on Overview, the Categories tab and S-21; its button opens the S-11 drill), and chart chips on S-21 that push S-50 Ask with a back button. No new tab and no new Insights segment. Navigation tree: `charts-plus-ux.md` §9.
 
 ## 2. Hierarchy
 ```
