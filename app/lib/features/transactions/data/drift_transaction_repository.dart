@@ -384,6 +384,9 @@ class DriftTransactionRepository implements TransactionRepository {
       statuses: {for (final s in f.statuses) s.code},
       text: text,
       merchantNorm: f.merchantNorm,
+      countedSpendOnly: f.chartScope,
+      fromDay: f.fromDay,
+      toDay: f.toDay,
     );
   }
 

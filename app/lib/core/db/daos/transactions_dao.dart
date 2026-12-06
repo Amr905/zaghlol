@@ -5,12 +5,19 @@
 
 import 'package:drift/drift.dart';
 
+import '../../../features/insights/data/counted_spend_sql.dart';
 import '../app_database.dart';
+import '../excluded_accounts_sql.dart';
 import '../fee_mark_sql.dart';
 import 'write_errors.dart';
 
 /// Longest search text used, in Unicode code points; longer input is cut.
 const int maxSearchQueryRunes = 64;
+
+const int _dayMs = 86400000;
+
+/// The widest UTC offset, as in the chart queries.
+const int _maxOffsetMs = 18 * 3600000;
 
 /// Largest page [TransactionsDao.search] returns.
 const int maxSearchLimit = 500;
@@ -34,6 +41,9 @@ final class TxnQuery {
     this.statuses = const {},
     this.text,
     this.merchantNorm,
+    this.countedSpendOnly = false,
+    this.fromDay,
+    this.toDay,
   });
 
   /// Inclusive lower bound of `occurred_at`.
@@ -54,6 +64,14 @@ final class TxnQuery {
 
   /// T-189: only rows of this normalized merchant (chart drill-down).
   final String? merchantNorm;
+
+  /// T-412: only the rows a chart counts (visible account, external,
+  /// spend direction, posted/pending); [directions] and [statuses] are
+  /// ignored. [fromDay]..[toDay] (inclusive local epoch days) replace
+  /// [from]/[to] when both are set.
+  final bool countedSpendOnly;
+  final int? fromDay;
+  final int? toDay;
 }
 
 final class _Built {
@@ -307,6 +325,23 @@ class TransactionsDao {
       }
     }
 
+    if (q.countedSpendOnly) {
+      where
+        ..add(accountCountsSql('t'))
+        ..add(countedExternalSql('t'))
+        ..add(countedSpendDirectionsSql)
+        ..add(countedStatusSql);
+      final a = q.fromDay;
+      final b = q.toDay;
+      if (a != null && b != null) {
+        where.add(countedDayBoundsSql);
+        args
+          ..add(Variable.withInt(a * _dayMs - _maxOffsetMs))
+          ..add(Variable.withInt((b + 1) * _dayMs + _maxOffsetMs))
+          ..add(Variable.withInt(a))
+          ..add(Variable.withInt(b));
+      }
+    }
     if (q.from != null) {
       where.add('t.occurred_at >= ?');
       args.add(Variable.withInt(q.from!));
@@ -331,10 +366,10 @@ class TransactionsDao {
     } else {
       inList('t.category_id', q.categoryIds);
     }
-    inList('t.direction', q.directions);
+    if (!q.countedSpendOnly) inList('t.direction', q.directions);
     inList('t.source', q.sources);
     inList('t.currency', q.currencies);
-    inList('t.status', q.statuses);
+    if (!q.countedSpendOnly) inList('t.status', q.statuses);
     if (q.merchantNorm != null) {
       where.add('t.merchant_norm = ?');
       args.add(Variable.withString(q.merchantNorm!));

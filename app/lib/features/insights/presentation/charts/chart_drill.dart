@@ -41,6 +41,7 @@ TxnListFilter drillFilter({
   currency: Currency.of(code),
   merchantNorm: merchantNorm,
   merchantName: merchantName,
+  chartScope: true,
 );
 
 class _DrillFilterNotifier extends TxnListFilterNotifier {
