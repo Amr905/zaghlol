@@ -391,6 +391,17 @@ void main() {
       });
     });
 
+    test('weak monthEndLeft cues do not defeat the unknown-target guard', () {
+      for (final q in [
+        'معايا كام لحد القبض',
+        'how much do i have until payday',
+        'كام معايا لحد القبض',
+      ]) {
+        expect(parseAskQuestion(q), isA<AskUnrecognized>(), reason: q);
+      }
+      expectIntent({'هيفضل معايا كام آخر الشهر؟': AskIntent.monthEndLeft});
+    });
+
     test('topSpendDay and its period', () {
       expectIntent({
         'إيه أكتر يوم صرفت فيه؟': AskIntent.topSpendDay,
