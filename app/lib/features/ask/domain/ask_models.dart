@@ -467,4 +467,7 @@ List<AskChip> followUpChips(AskIntent intent) => switch (intent) {
   AskIntent.goalLeft => const [AskChip.budgetLeft, AskChip.savings],
   AskIntent.feesPaid => const [AskChip.spendThisMonth, AskChip.topMerchants],
   AskIntent.tightestDay => const [AskChip.upcomingDues, AskChip.budgetLeft],
+  AskIntent.paceDrivers ||
+  AskIntent.monthEndLeft ||
+  AskIntent.topSpendDay => const [AskChip.spendThisMonth, AskChip.budgetLeft],
 };

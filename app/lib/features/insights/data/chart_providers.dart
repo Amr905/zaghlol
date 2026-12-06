@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/app_database_providers.dart';
 import '../../budget/application/cycle_app_wiring.dart';
+import '../domain/charts_plus_gate.dart';
 import 'chart_repository.dart';
 
 final chartRepositoryProvider = FutureProvider<ChartRepository>((ref) async {
@@ -16,3 +17,10 @@ final chartRepositoryProvider = FutureProvider<ChartRepository>((ref) async {
   ref.onDispose(sub.cancel);
   return repo;
 }, name: 'chartRepositoryProvider');
+
+/// T-409: the local switch of the charts-plus UI ([ChartsPlusGate]); tests
+/// override it.
+final chartsPlusEnabledProvider = Provider<bool>(
+  (ref) => ChartsPlusGate.enabled,
+  name: 'chartsPlusEnabledProvider',
+);

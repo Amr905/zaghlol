@@ -132,11 +132,32 @@ AskParse _parse(String input, AskEntities entities) {
 
   // T-398: the user's goal names (matched here, on the phone, and nowhere
   // else). A goal name alone never makes a goal question.
-  final goal = _best(entities.goals, vars, usable, minScore: 500);
+  var goal = _best(entities.goals, vars, usable, minScore: 500);
+  // FU-529 m-3 (PO 2026-12-06): a name that is both a goal and a category /
+  // merchant reads as the goal only when the question has a goal word.
+  if (goal != null &&
+      goal.tokens.any(entityTok.contains) &&
+      !intentCues[AskIntent.goalLeft]!.any(
+        (c) => c.weight >= 90 && _find(vars, c.words) >= 0,
+      )) {
+    goal = null;
+  }
   if (goal != null) matchedTok.addAll(goal.tokens);
   var goalLeftWord = false;
   for (var k = 0; k < n; k++) {
     if (vars[k].any(goalLeftWords.contains)) goalLeftWord = true;
+  }
+
+  // FU-529 m-2: "lowest day I spent" (least-spend day) is not supported.
+  for (final ph in leastSpendDayPhrases) {
+    final at = _find(vars, foldKey(ph).split(' '));
+    if (at < 0) continue;
+    final from = at + ph.split(' ').length;
+    for (var k = from; k < n && k <= from + 3; k++) {
+      if (vars[k].any(leastSpendDayVerbs.contains)) {
+        return const AskUnrecognized(AskUnrecognizedReason.noIntent);
+      }
+    }
   }
 
   // ----------------------------------------------------------- cues
@@ -147,6 +168,9 @@ AskParse _parse(String input, AskEntities entities) {
     AskIntent.spend,
     ...AskIntent.values.where((x) => x != AskIntent.spend),
   ];
+  // Tokens each intent's cues newly consumed: a losing intent's cues must not
+  // count as consumed for the unknown-target guards.
+  final cueTokens = <AskIntent, Set<int>>{};
   for (final intent in order) {
     var s = 0;
     for (final cue in intentCues[intent]!) {
@@ -164,6 +188,7 @@ AskParse _parse(String input, AskEntities entities) {
       }
       s += cue.weight;
       for (var k = 0; k < cue.words.length; k++) {
+        if (!consumed[at + k]) (cueTokens[intent] ??= {}).add(at + k);
         consumed[at + k] = true;
       }
       if (intent == AskIntent.comparePeriods && _isThan(cue.words)) {
@@ -195,6 +220,14 @@ AskParse _parse(String input, AskEntities entities) {
   if (thanCue.isNotEmpty && spend > 0 && periods.isNotEmpty) {
     scores[AskIntent.comparePeriods] = spend + compare;
   }
+  // T-408: a strong intent zeroes the intents it suppresses (data map).
+  for (final e in intentSuppresses.entries) {
+    if ((scores[e.key] ?? 0) >= suppressMinScore) {
+      for (final loser in e.value) {
+        scores.remove(loser);
+      }
+    }
+  }
   final ranked = scores.entries.toList()
     ..sort((a, b) {
       final c = b.value.compareTo(a.value);
@@ -208,6 +241,13 @@ AskParse _parse(String input, AskEntities entities) {
     return const AskUnrecognized(AskUnrecognizedReason.ambiguous);
   }
   final intent = ranked.first.key;
+  for (final e in cueTokens.entries) {
+    // Only intents too weak to answer (below the floor) are un-consumed.
+    if (e.key == intent || (scores[e.key] ?? 0) >= minIntentScore) continue;
+    for (final k in e.value) {
+      if (!(cueTokens[intent]?.contains(k) ?? false)) consumed[k] = false;
+    }
+  }
   final permille = ranked.first.value * 7 > 1000
       ? 1000
       : ranked.first.value * 7;
@@ -282,7 +322,19 @@ AskParse _parse(String input, AskEntities entities) {
     case AskIntent.upcomingDues:
     case AskIntent.goalLeft:
     case AskIntent.tightestDay:
+    case AskIntent.paceDrivers:
+    case AskIntent.monthEndLeft:
       period = null;
+    case AskIntent.topSpendDay:
+      // A day period from the cue word («اليوم اللي صرفت فيه») is dropped.
+      period = periods
+          .where((p) => p.kind != AskPeriodKind.day)
+          .cast<AskPeriod?>()
+          .firstWhere((_) => true, orElse: () => null);
+      if (period == null) {
+        period = monthNow;
+        defaulted = true;
+      }
     case AskIntent.budgetRemaining:
       period = const AskPeriod(AskPeriodKind.cycle);
     case AskIntent.comparePeriods:

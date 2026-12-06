@@ -537,11 +537,11 @@ Plan, lanes, batches and the departures from the tech spec's suggested split: [`
 
 | ID | Title | Story | Cx | Model | Agent | Depends on | Lane | Wave | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-407](tasks/T-407.md) | Charts-plus domain rules: compare maths, pace and top-day rules, public `cycleNamed` | D-110, D-112 | C3 | Sonnet | flutter-core-engineer | — | Q | M11-1 | TODO |
-| [T-408](tasks/T-408.md) | Ask grammar: `paceDrivers`, `monthEndLeft`, `topSpendDay`, intent suppression, regression phrases (+ FU-529 m-2, m-3) | FR-CHAT-11 | C3 | Sonnet | parsing-engine-engineer | — | P | M11-1 | TODO |
-| [T-409](tasks/T-409.md) | Chart repository: places in a category, in-category value rule, no-place sum, currencies with activity; `ChartsPlusGate` (+ FU-522) | D-110, D-111 | C3 | Sonnet | flutter-core-engineer | — | A | M11-1 | TODO |
-| [T-410](tasks/T-410.md) | ARB strings for CHARTS-PLUS (55 keys from UX §7) | D-110…D-113 | C1 | Haiku | boilerplate-engineer | — | U | M11-1 | TODO |
-| [T-411](tasks/T-411.md) | Redraw the three CHARTS-PLUS mockups (Arabic light, True Black, English) | D-110…D-113 | Docs | Sonnet | ux-designer | — | Doc | M11-1 | TODO |
+| [T-407](tasks/T-407.md) | Charts-plus domain rules: compare maths, pace and top-day rules, public `cycleNamed` | D-110, D-112 | C3 | Sonnet | flutter-core-engineer | — | Q | M11-1 | DONE (batch M11-1) |
+| [T-408](tasks/T-408.md) | Ask grammar: `paceDrivers`, `monthEndLeft`, `topSpendDay`, intent suppression, regression phrases (+ FU-529 m-2, m-3) | FR-CHAT-11 | C3 | Sonnet | parsing-engine-engineer | — | P | M11-1 | DONE (batch M11-1) |
+| [T-409](tasks/T-409.md) | Chart repository: places in a category, in-category value rule, no-place sum, currencies with activity; `ChartsPlusGate` (+ FU-522) | D-110, D-111 | C3 | Sonnet | flutter-core-engineer | — | A | M11-1 | DONE (batch M11-1) |
+| [T-410](tasks/T-410.md) | ARB strings for CHARTS-PLUS (55 keys from UX §7) | D-110…D-113 | C1 | Haiku | boilerplate-engineer | — | U | M11-1 | DONE (batch M11-1) |
+| [T-411](tasks/T-411.md) | Redraw the three CHARTS-PLUS mockups (Arabic light, True Black, English) | D-110…D-113 | Docs | Sonnet | ux-designer | — | Doc | M11-1 | DONE (batch M11-1) |
 | [T-412](tasks/T-412.md) | Chart drills list exactly the rows the chart counts (`chartScope`) | FR-CHT-19 | C3 | Sonnet | flutter-core-engineer | T-409 | A | M11-2 | TODO |
 | [T-413](tasks/T-413.md) | Compare read model: compared periods, providers, remembered choice, currency list | D-110 | C3 | Sonnet | flutter-core-engineer | T-407, T-409 | A | M11-2 | TODO |
 | [T-414](tasks/T-414.md) | Category page (S-29) read model, tip rule and one source for "left of budget" | D-111 | C3 | Sonnet | flutter-core-engineer | T-407, T-409 | A | M11-2 | TODO |

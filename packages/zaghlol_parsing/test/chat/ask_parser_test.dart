@@ -330,4 +330,141 @@ void main() {
       expect(r.toString(), isNot(contains('g_umrah')));
     });
   });
+
+  group('T-408 paceDrivers, monthEndLeft, topSpendDay', () {
+    const e = AskEntities(
+      categories: [
+        AskEntity('sys:travel', ['سفر', 'Travel']),
+        AskEntity('sys:dining', ['اكل', 'مطاعم']),
+      ],
+      merchants: [
+        AskEntity('carrefour', ['Carrefour', 'كارفور'], partial: true),
+      ],
+      accounts: [
+        AskEntity('a_cib', ['CIB'], partial: true),
+      ],
+      goals: [
+        AskEntity('g_travel', ['سفر', 'Travel'], partial: true),
+      ],
+    );
+    AskUnderstood? u(String q) {
+      final r = parseAskQuestion(q, entities: e);
+      return r is AskUnderstood ? r : null;
+    }
+
+    void expectIntent(Map<String, AskIntent> m) {
+      for (final x in m.entries) {
+        expect(u(x.key)?.intent, x.value, reason: x.key);
+      }
+    }
+
+    test('regression phrases keep their intent', () {
+      expectIntent({
+        'معايا كام في حسابي؟': AskIntent.accountBalance,
+        'رصيدي كام': AskIntent.accountBalance,
+        'عندي كام في CIB': AskIntent.accountBalance,
+        'how much do I have': AskIntent.accountBalance,
+        'فاضل كام في الميزانية': AskIntent.budgetRemaining,
+        'اقدر اصرف كام النهارده': AskIntent.budgetRemaining,
+        'how much is left in my budget': AskIntent.budgetRemaining,
+        'صرفت كام النهارده': AskIntent.spend,
+        'صرفت كام امبارح': AskIntent.spend,
+        'أكتر محل صرفت فيه': AskIntent.topMerchants,
+        'top merchants this month': AskIntent.topMerchants,
+        'إيه أكبر حاجة صرفتها': AskIntent.biggestExpense,
+        'أضيق يوم': AskIntent.tightestDay,
+        'إيه أصعب يوم جاي': AskIntent.tightestDay,
+        'صرفت أكتر من الشهر اللي فات؟': AskIntent.comparePeriods,
+        'فاضل كام للهدف': AskIntent.goalLeft,
+      });
+      expect(u('صرفت كام النهارده')!.slots.period!.kind, AskPeriodKind.day);
+      expect(u('صرفت كام امبارح')!.slots.period!.offset, -1);
+    });
+
+    test('monthEndLeft', () {
+      expectIntent({
+        'هيفضل معايا كام آخر الشهر؟': AskIntent.monthEndLeft,
+        'هيفضل معايا كام اخر الشهر': AskIntent.monthEndLeft,
+        'سيتبقى معي كم في نهاية الشهر': AskIntent.monthEndLeft,
+        'how much will i have at month end': AskIntent.monthEndLeft,
+        'what will be left at the end of the month': AskIntent.monthEndLeft,
+      });
+    });
+
+    test('weak monthEndLeft cues do not defeat the unknown-target guard', () {
+      for (final q in [
+        'معايا كام لحد القبض',
+        'how much do i have until payday',
+        'كام معايا لحد القبض',
+      ]) {
+        expect(parseAskQuestion(q), isA<AskUnrecognized>(), reason: q);
+      }
+      expectIntent({'هيفضل معايا كام آخر الشهر؟': AskIntent.monthEndLeft});
+    });
+
+    test('topSpendDay and its period', () {
+      expectIntent({
+        'إيه أكتر يوم صرفت فيه؟': AskIntent.topSpendDay,
+        'ايه اكثر يوم صرفت فيه': AskIntent.topSpendDay,
+        'ما هو اغلى يوم': AskIntent.topSpendDay,
+        'what was my biggest day': AskIntent.topSpendDay,
+        'which day did I spend the most': AskIntent.topSpendDay,
+      });
+      var r = u('which day did I spend the most last month')!;
+      expect(r.intent, AskIntent.topSpendDay);
+      expect(period(r.slots.period), 'month:-1');
+      r = u('إيه أكتر يوم صرفت فيه في أكتوبر')!;
+      expect(r.intent, AskIntent.topSpendDay);
+      expect(r.slots.period!.kind, AskPeriodKind.monthOfYear);
+      expect(r.slots.period!.month, 10);
+      r = u('اكتر يوم صرفت فيه في ٢٠٢٥ اكتوبر')!;
+      expect(r.intent, AskIntent.topSpendDay);
+      // A day period from a cue word is dropped; default is the month.
+      r = u('اليوم اللي صرفت فيه اكتر النهارده')!;
+      expect(r.intent, AskIntent.topSpendDay);
+      expect(r.slots.period!.kind, AskPeriodKind.month);
+    });
+
+    test('paceDrivers', () {
+      expectIntent({
+        'ليه ماشي أسرع الشهر ده؟': AskIntent.paceDrivers,
+        'ماشي إزاي الشهر ده': AskIntent.paceDrivers,
+        'why am I spending faster': AskIntent.paceDrivers,
+        'what is my burn rate': AskIntent.paceDrivers,
+        'ما هو معدل الصرف': AskIntent.paceDrivers,
+        'ليه ماشي اسرع ٣ ايام': AskIntent.paceDrivers,
+      });
+      expect(u('ماشي إزاي الشهر ده')!.slots.period, isNull);
+    });
+
+    test('FU-529 m-2: least-spend day is neither tightest nor top', () {
+      for (final q in [
+        'اقل يوم صرفت فيه',
+        'أقل يوم صرفت فيه',
+        'lowest day I spent',
+      ]) {
+        final r = parseAskQuestion(q, entities: e);
+        expect(r, isA<AskUnrecognized>(), reason: q);
+      }
+      expect(u('اقل يوم')?.intent, AskIntent.tightestDay);
+      expect(u('lowest day')?.intent, AskIntent.tightestDay);
+    });
+
+    test('FU-529 m-3: goal and category with the same name', () {
+      final a = u('فاضل كام لهدف السفر');
+      expect(a?.intent, AskIntent.goalLeft);
+      expect(a?.slots.goalIds, {'g_travel'});
+      final b = u('فاضل كام للسفر');
+      expect(b?.intent, isNot(AskIntent.goalLeft));
+      expect(b?.slots.goalIds ?? const <String>{}, isEmpty);
+      expect(
+        u('how much is left for my travel goal')?.intent,
+        AskIntent.goalLeft,
+      );
+      expect(
+        u('how much is left for travel')?.intent,
+        isNot(AskIntent.goalLeft),
+      );
+    });
+  });
 }

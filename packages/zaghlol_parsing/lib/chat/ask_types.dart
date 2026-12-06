@@ -46,6 +46,16 @@ enum AskIntent {
 
   /// T-398: the tightest day before payday (the forecast's lowest day).
   tightestDay,
+
+  /// T-408 (D-112, FR-CHAT-11): why spending is running faster or slower
+  /// than the pace. Appended: the parser's tie-break uses the index.
+  paceDrivers,
+
+  /// T-408: what will be left at the end of the month (the forecast).
+  monthEndLeft,
+
+  /// T-408: the day with the most spend in a period.
+  topSpendDay,
 }
 
 enum AskPeriodKind {
