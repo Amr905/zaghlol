@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/db/app_database.dart' hide Settings;
 import 'package:zaghlol/core/db/excluded_accounts_sql.dart';
 import 'package:zaghlol/features/insights/data/chart_providers.dart';
-import 'package:zaghlol/features/insights/data/counted_spend_sql.dart';
+import 'package:zaghlol/core/db/counted_spend_sql.dart';
 import 'package:zaghlol/features/insights/data/chart_repository.dart';
 import 'package:zaghlol/features/insights/domain/chart_models.dart';
 import 'package:zaghlol/features/insights/domain/charts_plus_gate.dart';

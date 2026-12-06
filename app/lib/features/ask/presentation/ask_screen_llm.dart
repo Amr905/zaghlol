@@ -83,7 +83,7 @@ class _LlmMessageView extends ConsumerWidget {
 
     switch (s) {
       case AskLlmClarify(:final unresolved):
-        final text = _clarifyText(l, unresolved, message.retry?.question);
+        final text = _clarifyText(l, unresolved, _retryQuestion(message.retry));
         return plain(
           text,
           mood: ZaghlolMoment.detective,
@@ -99,7 +99,8 @@ class _LlmMessageView extends ConsumerWidget {
                   child: ActionChip(
                     key: ValueKey('ask-clarify-${a.id}'),
                     label: Text(a.label),
-                    onPressed: () => onPick(a.label, message.retry?.question),
+                    onPressed: () =>
+                        onPick(a.label, _retryQuestion(message.retry)),
                   ),
                 ),
             ],
@@ -267,3 +268,9 @@ class _QuotaCounter extends ConsumerWidget {
     );
   }
 }
+
+/// The typed question behind a retry request (null for a chip).
+String? _retryQuestion(AskRequest? r) => switch (r) {
+  AskTextRequest(:final question) => question,
+  _ => null,
+};

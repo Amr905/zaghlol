@@ -39,3 +39,16 @@ FR-WLT-03 allows a manual price override; it is unclear whether the user may als
 | OQ-ASK-09 | PL-SUGGEST S1 "3-period average": does it include the latest period or is it the previous 3? (FU-401, batch 90 m11) | Keep the current wording: the average of the last 3 full periods including the latest (the SRS fixture holds). | OPEN, default implemented in T-342 |
 | OQ-ASK-10 | Reopens OQ-ASK-07 (FU-409/FU-433/FU-438): may model-written sentences be shown at launch? Implementation showed that number words in Egyptian Arabic can't be filtered completely and a valid model sentence can still carry an unfounded claim ("call your bank"). | **(A)** No model-written text at launch: the phone always uses its own templates per plan; the model is no longer asked for `t` (FR-LLM-05/35, BR-LLM-04 change). Alternative (B): a whitelist grammar. Details and tasks: `docs/03-technical/m9-spec-gap-decisions.md` §2. Blocks T-365. | OPEN, needs PO |
 | OQ-ASK-11 | FU-423: person names typed in a question (transfer payees, split participants) go to the backend and the provider as typed, together with the fact of the transfer. | **P1**: a question naming a person the phone knows from its transfers or splits is not sent; it gets a local answer with a chip to that person's transactions. Unknown names, and category, budget and goal names, still go as typed, and the consent copy says so. Options P0/P1/P2 and costs: `m9-spec-gap-decisions.md` §3. | OPEN, needs PO |
+
+## CHARTS-PLUS (D-110…D-114, M11) — all six ANSWERED (PO, 2026-12-06 01:58 Cairo)
+
+The recommended default was taken for every question. Full question text and options: `charts-plus.md` §10; the SRS carries the same rows in §15.
+
+| ID | Question | PO answer | Status |
+|----|----------|-----------|--------|
+| OQ-22 | Which charts get "compare" in v1? | Categories «راحت فين», Top places, Cards & wallets. | ANSWERED (PO 2026-12-06) |
+| OQ-23 | "Same month last year" when data does not go back that far? | Hide the option. | ANSWERED (PO 2026-12-06) |
+| OQ-24 | Category page and today's drill (tap a category → its transactions)? | The page opens first; its button opens the transactions. Places, cash-flow bars and card rows keep opening their lists directly. | ANSWERED (PO 2026-12-06) |
+| OQ-25 | Is the better empty state (D-113) in scope? | Yes. | ANSWERED (PO 2026-12-06) |
+| OQ-26 | Free or Gold? | Everything in CHARTS-PLUS is Free (A-79). | ANSWERED (PO 2026-12-06) |
+| OQ-27 | Build the three new local intents for the pace chart's chips, or drop the chips? | Build `paceDrivers`, `monthEndLeft`, `topSpendDay` with their grammar changes; never routed to the online helper. | ANSWERED (PO 2026-12-06) |

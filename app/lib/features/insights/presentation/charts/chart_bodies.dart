@@ -26,6 +26,8 @@ import '../../../categorization/presentation/category_tile.dart';
 import '../../../../core/db/app_database.dart' show CategoryRow;
 import '../../../../core/ui/z_card.dart';
 import 'chart_card.dart';
+import '../../data/chart_providers.dart' show chartsPlusEnabledProvider;
+import '../category_page/category_page_screen.dart';
 import 'chart_format.dart';
 import 'chart_overview.dart';
 import 'chart_palette.dart';
@@ -480,6 +482,7 @@ class _DonutBodyState extends ConsumerState<DonutBody> {
     final l = AppLocalizations.of(context);
     final large = widget.large;
     final donut = widget.donut;
+    final plus = ref.watch(chartsPlusEnabledProvider);
     final entries = topCategoriesPlusOther(donut, previous: widget.previous);
     String nameOf(DonutEntry e) => e.isOther || e.categoryId == null
         ? l.insightsChartsOtherSlice
@@ -507,6 +510,22 @@ class _DonutBodyState extends ConsumerState<DonutBody> {
                   touchCallback: (event, response) {
                     if (event is! FlTapUpEvent) return;
                     final i = response?.touchedSection?.touchedSectionIndex;
+                    // T-418: on S-21 a slice opens its category page ("Other"
+                    // opens nothing).
+                    if (large && plus) {
+                      if (i != null && i >= 0 && i < entries.length) {
+                        final e = entries[i];
+                        if (!e.isOther) {
+                          openCategoryPageFromCharts(
+                            context,
+                            ref,
+                            categoryId: e.categoryId,
+                            code: donut.total.currency.code,
+                          );
+                        }
+                      }
+                      return;
+                    }
                     setState(
                       () => _selected = i == null || i < 0 || i == selected
                           ? null
@@ -672,7 +691,13 @@ class _DonutBodyState extends ConsumerState<DonutBody> {
               Expanded(child: legend),
             ],
           );
-    final canOpen = selected != null && widget.onOpenEntry != null;
+    // T-418: with charts plus on, the bubble's action is "See details" and
+    // opens the category page; "Other" has no page, so no action.
+    final toPage = plus && widget.onOpenEntry != null;
+    final canOpen =
+        selected != null &&
+        widget.onOpenEntry != null &&
+        !(toPage && entries[selected].isOther);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -703,19 +728,27 @@ class _DonutBodyState extends ConsumerState<DonutBody> {
                           alignment: AlignmentDirectional.centerStart,
                           child: TextButton(
                             key: const Key('donut-open'),
-                            onPressed: () =>
-                                widget.onOpenEntry!(entries[selected]),
+                            onPressed: toPage
+                                ? () => openCategoryPageFromCharts(
+                                    context,
+                                    ref,
+                                    categoryId: entries[selected].categoryId,
+                                    code: donut.total.currency.code,
+                                  )
+                                : () => widget.onOpenEntry!(entries[selected]),
                             child: Text(
-                              l.insightsChartsSeeTransactions(
-                                ref
-                                    .watch(
-                                      digitsModeProvider(
-                                        Localizations.localeOf(context)
-                                            .languageCode,
-                                      ),
-                                    )
-                                    .render('${entries[selected].count}'),
-                              ),
+                              toPage
+                                  ? l.insightsThinSeeDetails
+                                  : l.insightsChartsSeeTransactions(
+                                      ref
+                                          .watch(
+                                            digitsModeProvider(
+                                              Localizations.localeOf(context)
+                                                  .languageCode,
+                                            ),
+                                          )
+                                          .render('${entries[selected].count}'),
+                                    ),
                               style: ZType.titleSmall.copyWith(
                                 color: c.primary,
                               ),
@@ -792,6 +825,35 @@ class DonutRows extends ConsumerWidget {
       return null;
     }
 
+    // T-418: with charts plus on, a row opens its category page.
+    final plus = ref.watch(chartsPlusEnabledProvider);
+    final l = AppLocalizations.of(context);
+    Widget wrap(CategorySlice slice, Widget child) {
+      if (!plus) return Semantics(container: true, child: child);
+      return Semantics(
+        button: true,
+        label: a11yAmounts(
+          l,
+          l.insightsChartDetailLegendRowPageA11y(
+            nameOf(slice.categoryId),
+            chartMoney(ref, context, slice.amount),
+            chartPercentBp(ref, context, slice.shareBp),
+          ),
+        ),
+        excludeSemantics: true,
+        child: InkWell(
+          key: Key('donut-page-row-${slice.categoryId ?? '_none'}'),
+          onTap: () => openCategoryPageFromCharts(
+            context,
+            ref,
+            categoryId: slice.categoryId,
+            code: donut.total.currency.code,
+          ),
+          child: child,
+        ),
+      );
+    }
+
     return ZCard(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: ZSpacing.lg,
@@ -801,9 +863,9 @@ class DonutRows extends ConsumerWidget {
         children: [
           for (var i = 0; i < sorted.length; i++) ...[
             if (i > 0) Divider(height: 1, thickness: 1, color: c.outline),
-            Semantics(
-              container: true,
-              child: ConstrainedBox(
+            wrap(
+              sorted[i],
+              ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 72),
                 child: Padding(
                   padding: const EdgeInsetsDirectional.symmetric(

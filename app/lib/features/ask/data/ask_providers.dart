@@ -103,13 +103,14 @@ final askEngineProvider = FutureProvider<AskEngine>((ref) async {
 /// T-415: the pace of the current budget month in a currency (code). The
 /// answer to «ليه ماشي أسرع» and the pace chip label (T-417) both read this,
 /// so they can't disagree. Null when nothing was spent yet in that currency.
-final askPaceProvider = FutureProvider.family<AskPaceFigure?, String>((
-  ref,
-  code,
-) async {
-  final engine = await ref.watch(askEngineProvider.future);
-  return engine.paceFor(Currency.of(code));
-}, name: 'askPaceProvider');
+final askPaceProvider = FutureProvider.autoDispose
+    .family<AskPaceFigure?, String>((ref, code) async {
+      // FU-551: an unknown code is "no figure", not an error state.
+      final currency = Currency.tryOf(code);
+      if (currency == null) return null;
+      final engine = await ref.watch(askEngineProvider.future);
+      return engine.paceFor(currency);
+    }, name: 'askPaceProvider');
 
 /// The goal the "How much is left for {goal}?" chip names: the first active
 /// or reached goal. Null when there is none or goals are switched off (no

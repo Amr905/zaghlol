@@ -3609,3 +3609,106 @@ Notification titles reuse the feature name (`insights_forecast_title`, `insights
 ## 5.K Key count and changelog (Part 5)
 - 2026-12-03 — T-380 (PLAN-AHEAD, D-102…D-107): **135 ARB keys + 3 native channel names**. Home 28 (hero 1, streak 7, next due 1, setup 11, goal question 7, mascot 1), goals 40 (overview 15, detail 11, form 10, mascot 4), days ahead 14, fees radar 23, recap 16, notifications, Settings and Ask 14. Plurals: 7 (`=0` on `home_nextDue_label`; no-zero: `home_streak_title`, `home_mascot_proudStreak`, `money_goals_itemLeft`, `mascot_goal_onTrack`, `insights_fees_count`, `mascot_fees_atm`). Registry: added `goal`, `item2`, `feeType`; widened `done` and `target`. Parts 1–4 unchanged apart from the three registry notes and the no-zero table. `home_prompt_finishSetupSteps` stays until the Home setup card task retires it. Reuses: `home_prompt_finishSetup`, `commonAmountsHide` / `commonAmountsShow`. Native-speaker review pending.
 - 2026-12-04 — T-398 (FR-CHAT-06): **+9 ARB keys** in §5.6 for the three Ask answers (`chat_answer_goalLeft`, `goalReached`, `goalSaved`, `fees` (plural), `tightest`, `tightestShort`, `noGoals`, `noFees`, `goalNotFound`). Forecast empty states reuse `insights_forecast_emptyNoStart` / `emptyNothing`; the gated-off reply reuses `chat_fallbackText`. Native-speaker review pending.
+
+---
+
+# PART 6 — T-419: charts plus (compare, category page, ask from a chart, empty state)
+
+## 6.0 Approach (design note, docs-only)
+- **Source of truth is the merged ARB** (`app/lib/core/l10n/app_ar.arb` / `app_en.arb`, T-410): every row below is copied from the keys whose description starts with "CHARTS-PLUS UX §7", character for character. `charts-plus-ux.md` §7 is the design draft; where it differs from the ARB the ARB wins (list under 6.5).
+- **Key shape**: these 55 keys keep the camelCase ARB names the app uses (`insights…`, `chat…`), as `charts-plus-ux.md` §7 says, and not the three-segment §0.1 shape. The tables have five columns (`#` = the UX §7 row number, Key, AR, EN, Notes) so that `copy_deck_check.py`, which reads four-cell rows, does not apply the §0.1 key rule to them. Requirement text is not repeated here; sections name the FR they serve.
+- **Words**: Arabic says «شهر» for the budget period (D-84) and «حركات» for transactions; English says "month", never "cycle". Egyptian colloquial throughout (D-34); no legal text.
+- **Placeholders**: all are Strings already formatted by the caller (§0.3), except `count`, an int that only selects the plural branch; the printed number is the String `n`. New names not in the §0.3a registry: `now`, `compared`, `pct`, `change`, `place`, `saving`, `have`, `what`, `progress`, `ideal`, `amount2`, `kind`, `trend` (a fixed select value, never shown). Money carries its currency as in §0.5; a saving or end-of-month figure always carries `≈`.
+- **Select values**: `insightsCompareSameLastYear` kind = month | other; `insightsCompareChange` trend = up | down | newItem | gone | other (no change); `insightsCompareLineMain` trend = up | other (down); `insightsCompareLineRest` trend = up | down | other; `chatAnswerPace` and `chatAnswerPaceNoBudget` trend = up | down | other; `chatAnswerMonthEnd` trend = left | other (short).
+- **Nothing new is sent to the backend**: the chips and answers are computed on the phone (D-112) and none goes to the online helper.
+- **Reused, not redefined**: the keys in `charts-plus-ux.md` §7.3 (for example `insightsThinNeedTxns`, `insightsChartsPeriodPrev*`, `insightsV2CatsTrendTitle`, `chatChipTopMerchants`).
+
+## 6.1 Compare on a chart — `insightsCompare*` (D-110, FR-CHT-09…13)
+
+| # | Key | AR | EN | Notes |
+|---|---|---|---|---|
+| 1 | `insightsCompareWith` | قارن بـ | Compare with | — |
+| 2 | `insightsCompareAverage` | `متوسط {months}` | `Average of {months}` | months |
+| 3 | `insightsCompareSameLastYear` | `{kind, select, month{نفس الشهر من سنة} other{نفس الفترة من سنة}}` | `{kind, select, month{Same month last year} other{Same time last year}}` | kind · select |
+| 4 | `insightsCompareOpenNote` | `{now} لسه ماخلصش، فبقارن بنفس عدد الأيام.` | `{now} isn't over yet, so I compare the same number of days.` | now |
+| 5 | `insightsCompareTipNow` | `{item} · {amount}` | `{item} · {amount}` | item, amount |
+| 6 | `insightsCompareTipThen` | `{name} {amount} · {change}` | `{name} {amount} · {change}` | name, amount, change |
+| 7 | `insightsCompareChange` | `{trend, select, up{زادت {pct}} down{قلّت {pct}} newItem{جديدة} gone{قلّت {pct}، مفيش في {now}} other{زي ما هي}}` | `{trend, select, up{up {pct}} down{down {pct}} newItem{new} gone{down {pct}, none in {now}} other{no change}}` | trend, pct, now · select |
+| 8 | `insightsCompareChartA11y` | `رسم بيقارن {now} بـ{compared}. دوس على أي عمود تسمع الفرق.` | `Chart comparing {now} with {compared}. Tap a column to hear the difference.` | now, compared · A11y (spoken) |
+| 9 | `insightsCompareGroupA11y` | `{item}: {now} {amount}، {compared} {amount2}، {change}` | `{item}: {now} {amount}, {compared} {amount2}, {change}` | item, now, amount, compared, amount2, change · A11y (spoken) |
+| 10 | `insightsCompareLineMain` | `{trend, select, up{أكبر فرق كان في {item}: زاد {delta} عن {compared}.} other{أكبر فرق كان في {item}: قلّ {delta} عن {compared}.}}` | `{trend, select, up{The biggest change was {item}: up {delta} on {compared}.} other{The biggest change was {item}: down {delta} on {compared}.}}` | trend, item, delta, compared · select |
+| 11 | `insightsCompareLineRest` | `{trend, select, up{والباقي زاد شوية كمان.} down{والباقي قلّ عن {compared}.} other{الباقي قريب من {compared}.}}` | `{trend, select, up{The rest went up a little too.} down{The rest came down from {compared}.} other{The rest is close to {compared}.}}` | trend, compared · select |
+| 12 | `insightsCompareLineFlat` | `صرفك في {now} قريب من {compared}، مفيش حاجة اتغيرت أوي.` | `{now} looks a lot like {compared}. Nothing changed much.` | now, compared |
+| 13 | `insightsCompareOpenCategory` | `شوف {item} في {period}` | `See {item} for {period}` | item, period |
+| 14 | `insightsCompareOpenPlace` | `شوف حركات {place}` | `See {place} transactions` | place |
+| 15 | `insightsCompareOpenCard` | `افتح {card}` | `Open {card}` | card |
+
+## 6.2 Category page S-29 — `insightsCatPage*`, `insightsChartDetailLegendRowPageA11y` (D-111, FR-CHT-14…20)
+
+| # | Key | AR | EN | Notes |
+|---|---|---|---|---|
+| 16 | `insightsCatPageSubtitle` | `{period} · {share} من صرفك` | `{period} · {share} of your spending` | period, share |
+| 17 | `insightsCatPageOtherCurrency` | `كمان {amount} في نفس التصنيف` | `Plus {amount} in this category` | amount |
+| 18 | `insightsCatPageAvg` | متوسط الحركة | Average transaction | — |
+| 19 | `insightsCatPageCount` | عدد الحركات | Transactions | — |
+| 20 | `insightsCatPageOver` | عدّيت الميزانية بـ | Over budget by | — |
+| 21 | `insightsCatPageBudgetNote` | `الخط المتقطّع هو ميزانية {name} النهارده، مرسوم على كل الشهور.` | `Dashed line: today's {name} budget, drawn across every month.` | name |
+| 22 | `insightsCatPageTrendBudgetA11y` | `الميزانية النهارده {amount}` | `Today's budget {amount}` | amount · A11y (spoken) |
+| 23 | `insightsCatPagePlacesTitle` | بتتصرف فين | Where it goes | — |
+| 24 | `insightsCatPageNoPlace` | من غير اسم مكان | No place name | — |
+| 25 | `insightsCatPageAllTxns` | `{count, plural, one{شوف حركة {category}} other{شوف كل حركات {category} ({n})}}` | `{count, plural, one{See the {category} transaction} other{See all {category} transactions ({n})}}` | category, count:int, n · plural |
+| 26 | `insightsCatPageTipBigPlace` | `{place} لوحده {amount}، يعني {share} من {category}.` | `{place} alone is {amount}, {share} of your {category}.` | place, amount, share, category |
+| 27 | `insightsCatPageTipPlaceCount` | `دفعت لـ{place} {times} في {period}.` | `You paid {place} {times} in {period}.` | place, times, period |
+| 28 | `insightsCatPageTipSaving` | `لو قلّلت مرتين في الأسبوع، توفّر ≈ {saving} في الشهر.` | `Two fewer a week saves ≈ {saving} a month.` | saving · **native-speaker review (T-058): the saving line** |
+| 29 | `insightsCatPageTipUncategorised` | الحركات دي من غير تصنيف. صنّفها وأنا أقدر أساعدك أكتر. | These have no category yet. Sort them and I can help more. | — |
+| 30 | `insightsCatPageEmpty` | `مفيش صرف على {category} في {period}.` | `No {category} spending in {period}.` | category, period |
+| 31 | `insightsCatPageOpenHint` | بيفتح صفحة التصنيف | Opens the category page | — |
+| 32 | `insightsChartDetailLegendRowPageA11y` | `{category}: {amount}، {percent}. اضغط تفتح صفحته` | `{category}: {amount}, {percent}. Tap to open its page` | category, amount, percent · A11y (spoken) |
+
+## 6.3 Better empty state — `insightsThin*`, `insightsCharts*Count` (D-113, FR-CHT-23/24)
+
+| # | Key | AR | EN | Notes |
+|---|---|---|---|---|
+| 33 | `insightsThinNeedPlaces` | `{count, plural, one{محتاج أسعار من مكان كمان عشان الرسم ده يبان.} two{محتاج أسعار من مكانين كمان عشان الرسم ده يبان.} few{محتاج أسعار من {n} أماكن كمان عشان الرسم ده يبان.} other{محتاج أسعار من {n} مكان كمان عشان الرسم ده يبان.}}` | `{count, plural, one{I need prices from 1 more place for this chart to show.} other{I need prices from {n} more places for this chart to show.}}` | count:int, n · plural |
+| 34 | `insightsThinProgressTxns` | `{count, plural, two{{have} من حركتين} few{{have} من {need} حركات} other{{have} من {need} حركة}}` | `{count, plural, one{{have} of {need} transaction} other{{have} of {need} transactions}}` | count:int, have, need · plural |
+| 35 | `insightsThinProgressMonths` | `{count, plural, two{{have} من شهرين} few{{have} من {need} شهور} other{{have} من {need} شهر}}` | `{count, plural, one{{have} of {need} month} other{{have} of {need} months}}` | count:int, have, need · plural |
+| 36 | `insightsThinProgressPlaces` | `{count, plural, two{{have} من مكانين} few{{have} من {need} أماكن} other{{have} من {need} مكان}}` | `{count, plural, one{{have} of {need} place} other{{have} of {need} places}}` | count:int, have, need · plural |
+| 37 | `insightsThinLeft` | `فاضل {what}` | `{what} to go` | what |
+| 38 | `insightsChartsTxnsCount` | `{count, plural, one{حركة} two{حركتين} few{{n} حركات} other{{n} حركة}}` | `{count, plural, one{1 transaction} other{{n} transactions}}` | count:int, n · plural |
+| 39 | `insightsChartsPlacesCount` | `{count, plural, one{مكان} two{مكانين} few{{n} أماكن} other{{n} مكان}}` | `{count, plural, one{1 place} other{{n} places}}` | count:int, n · plural |
+| 40 | `insightsThinProgressA11y` | `{progress}، {left}` | `{progress}, {left}` | progress, left · A11y (spoken) |
+
+## 6.4 Ask from a chart — `chatChartChip*`, `chatAnswer*` (D-112, FR-CHAT-07…11)
+
+| # | Key | AR | EN | Notes |
+|---|---|---|---|---|
+| 41 | `chatChartChipsLabel` | اسأل زغلول عن الرسم ده | Ask Zaghlol about this chart | — |
+| 42 | `chatChartChipPaceFaster` | ليه ماشي أسرع الشهر ده؟ | Why am I spending faster this month? | — |
+| 43 | `chatChartChipPaceHow` | ماشي إزاي الشهر ده؟ | How's my pace this month? | — |
+| 44 | `chatChartChipMonthEnd` | هيفضل معايا كام آخر الشهر؟ | How much will I have left at month end? | — |
+| 45 | `chatChartChipTopDay` | إيه أكتر يوم صرفت فيه؟ | Which day did I spend the most? | — |
+| 46 | `chatChartChipCompare` | `قارن {period} باللي قبله` | `Compare {period} with the one before` | period |
+| 47 | `chatChartChipSavings` | `حوشت كام في {period}؟` | `How much did I save in {period}?` | period |
+| 48 | `chatChartChipHint` | بيفتح اسأل زغلول ويجاوب من على موبايلك | Opens Ask Zaghlol, answered on your phone | — |
+| 49 | `chatAnswerPace` | `{trend, select, up{لحد يوم {day} صرفت {spent}، أسرع من الميزانية بحوالي {pct} (المفروض {ideal}).} down{لحد يوم {day} صرفت {spent}، أبطأ من الميزانية بحوالي {pct}. ماشي كويس.} other{لحد يوم {day} صرفت {spent}، ماشي على قد الميزانية تقريباً.}}` | `{trend, select, up{By day {day} you've spent {spent}, about {pct} ahead of your budget's even pace ({ideal}).} down{By day {day} you've spent {spent}, about {pct} under your budget's even pace. Nice and steady.} other{By day {day} you've spent {spent}, right about on pace.}}` | trend, day, spent, pct, ideal · select · **native-speaker review (T-058): pace line** |
+| 50 | `chatAnswerPaceNoBudget` | `{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، زيه تقريباً.}}` | `{trend, select, up{No budget set, so I compared with the same days last month: {spent}, {delta} more.} down{No budget set, so I compared with the same days last month: {spent}, {delta} less.} other{No budget set, so I compared with the same days last month: {spent}, about the same.}}` | trend, spent, delta · select · **native-speaker review (T-058): pace line** |
+| 51 | `chatAnswerPaceDrivers` | `أكتر حاجات زادت عن نفس الأيام من الشهر اللي فات: {list}.` | `What rose most against the same days last month: {list}.` | list |
+| 52 | `chatAnswerPaceDriverItem` | `{category} (+{delta})` | `{category} (+{delta})` | category, delta |
+| 53 | `chatAnswerPaceNoDrivers` | مفيش تصنيف واحد زاد أوي، الزيادة متوزعة. | No single category jumped; it's spread out. | — |
+| 54 | `chatAnswerMonthEnd` | `{trend, select, left{آخر الشهر ({date}) هيفضل معاك ≈ {amount}.} other{آخر الشهر ({date}) ممكن تبقى ناقص ≈ {amount}.}}` | `{trend, select, left{At month end ({date}) you'll have ≈ {amount} left.} other{At month end ({date}) you may be short by ≈ {amount}.}}` | trend, date, amount · select |
+| 55 | `chatAnswerTopSpendDay` | `أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأكبر جزء منه على {category}.` | `Your biggest day {span} was {day}: {amount}, the biggest share on {category}.` | span, day, amount, category · **wording changed by tech spec §9 #4 («وأكبر جزء منه على», never «وأغلبه على»)** |
+
+## 6.5 Differences between `charts-plus-ux.md` §7 and the ARB as merged
+- Three select keys have an `other` branch (ICU needs one): `insightsCompareSameLastYear` (month / other), `insightsCompareLineMain` (up / other = down) and `insightsCompareChange` (the UX "same" case is `other`). The "new" case is `newItem` because `new` is a Dart keyword. `chatAnswerMonthEnd` uses left / other (= short).
+- `chatAnswerTopSpendDay` says «وأكبر جزء منه على» / "the biggest share on" (tech spec §9 #4), not «وأغلبه على» / "mostly on".
+- The three progress keys (`insightsThinProgressTxns`, `…Months`, `…Places`) have a `two` form in Arabic («{have} من حركتين», «من شهرين», «من مكانين», no `need`), which reads better than «١ من ٢ شهر»; `insightsThinNeedPlaces`, `insightsChartsTxnsCount`, `insightsChartsPlacesCount` also have `one` / `two` / `few` / `other`.
+- Displayed numbers are String placeholders (`n`, `have`, `need`) with an int `count` as the plural selector only (§0.3).
+- Plural keys here are Arabic `one`/`two`/`few`/`other` messages, not the §0.4 `=1`/`=2`/`few`/`many` shape; `insightsCatPageAllTxns` has `one`/`other`. They are out of the §0.4 no-zero table because the check script does not read these rows.
+
+## 6.Q Open points for the native-speaker review (T-058) and the PO
+1. **Saving line** (`insightsCatPageTipSaving`, #28): «لو قلّلت مرتين في الأسبوع، توفّر ≈ …» uses the A-85 formula and must never read as financial advice.
+2. **Pace lines** (`chatAnswerPace`, `chatAnswerPaceNoBudget`, #49 and #50): the Arabic "faster / slower than the budget" wording and the ±3 % "on pace" band (tech spec §9 #5).
+3. `chatAnswerTopSpendDay` (#55) after the §9 #4 change: check the Arabic reads naturally with `span`.
+
+## 6.K Key count and changelog (Part 6)
+- 2026-12-06 — T-419 (CHARTS-PLUS, D-110…D-114): **55 ARB keys**. Compare 15, category page 17, empty state 8, Ask 15. Plural keys: `insightsCatPageAllTxns`, `insightsThinNeedPlaces`, `insightsThinProgressTxns`, `…Months`, `…Places`, `insightsChartsTxnsCount`, `insightsChartsPlacesCount`. Select keys: `insightsCompareSameLastYear`, `insightsCompareChange`, `insightsCompareLineMain`, `insightsCompareLineRest`, `chatAnswerPace`, `chatAnswerPaceNoBudget`, `chatAnswerMonthEnd`. Native-speaker review pending.

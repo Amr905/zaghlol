@@ -1,5 +1,7 @@
 // T-107 test support: synthetic chart data and provider overrides.
 
+import 'dart:async' show Completer;
+
 import 'package:flutter/widgets.dart' show Key;
 import 'package:zaghlol/core/db/app_database.dart' show CategoryRow;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
@@ -159,7 +161,9 @@ List<Override> chartOverrides({
       (ref, code) async => ChartReady([CashFlowPoint.total(cashFlowPoints())]),
     ),
     donutChartProvider.overrideWith(
-      (ref, code) async => donut ?? ChartReady(donutData()),
+      (ref, code) => loading
+          ? Completer<ChartResult<CategoryDonut>>().future
+          : Future.value(donut ?? ChartReady(donutData())),
     ),
     chartSummaryProvider.overrideWith((ref, code) async {
       onSummary?.call(code);

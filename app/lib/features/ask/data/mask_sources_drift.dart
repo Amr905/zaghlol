@@ -173,6 +173,44 @@ final class MaskSourcesDrift implements MaskSources {
       if (id.isEmpty) continue;
       names.putIfAbsent(id, () => {id}).add(name);
     }
+    // FU-530: a goal's name is the user's own word too (any status, archived
+    // included). It joins the merchants as `goal:<id>`: the masker, its leak
+    // check and the plan validator already handle that list, and the sent
+    // text gets an ordinary merchant placeholder (no new kind on the wire).
+    final goals = await db
+        .customSelect(
+          'SELECT id, name FROM goals',
+          variables: const <Variable>[],
+          readsFrom: {db.goals},
+        )
+        .get();
+    // One entry per folded name: two goals with the same name, or a goal named
+    // like a merchant, would otherwise make the masker's match ambiguous.
+    final taken = {
+      for (final set in names.values)
+        for (final n in set) foldKey(n),
+    };
+    final byFolded = <String, ({String id, Set<String> raws})>{};
+    for (final r in goals) {
+      final name = r.read<String>('name');
+      final folded = foldKey(name);
+      if (name.trim().isEmpty || folded.isEmpty || taken.contains(folded)) {
+        continue;
+      }
+      final id = r.read<String>('id');
+      final cur = byFolded[folded];
+      if (cur == null) {
+        byFolded[folded] = (id: id, raws: {name});
+      } else {
+        cur.raws.add(name);
+        if (id.compareTo(cur.id) < 0) {
+          byFolded[folded] = (id: id, raws: cur.raws);
+        }
+      }
+    }
+    for (final g in byFolded.values) {
+      names['goal:${g.id}'] = g.raws;
+    }
     final all = await accounts();
     return MaskSourcesDrift._(
       [

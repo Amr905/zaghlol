@@ -2,7 +2,7 @@
 // moved, character for character.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zaghlol/features/insights/data/counted_spend_sql.dart';
+import 'package:zaghlol/core/db/counted_spend_sql.dart';
 
 void main() {
   test('fragments keep their original text', () {

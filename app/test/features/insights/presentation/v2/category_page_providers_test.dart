@@ -282,6 +282,22 @@ void main() {
       expect(p.budgetLine!.minor, 250000);
     });
 
+    // FU-549: the six bars of "last 6 cycles" are cycles too, so the page
+    // draws today's budget across them like it does for one cycle.
+    test('the "last 6 cycles" preset draws the budget line', () async {
+      final p = await read(
+        categoryPagePeriodsProvider(
+          const CategoryPageKey(
+            'EGP',
+            'dining',
+            ChartPeriodSelection(ChartPreset.last6Cycles),
+          ),
+        ),
+      );
+      expect(p.budgetLine!.minor, 250000);
+      expect(p.bars, hasLength(6));
+    });
+
     test(
       'slots before the first data day are no data; no line in month mode',
       () async {

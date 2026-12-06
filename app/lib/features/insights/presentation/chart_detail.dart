@@ -24,6 +24,7 @@ import 'chart_explain_l10n.dart';
 import 'chart_explain_providers.dart';
 import 'charts/chart_bodies.dart';
 import '../data/chart_providers.dart' show chartsPlusEnabledProvider;
+import 'charts/chart_ask_row.dart';
 import 'charts/chart_card.dart';
 import 'charts/chart_thin.dart';
 import 'charts/chart_format.dart';
@@ -140,6 +141,7 @@ class ChartDetailScreen extends ConsumerWidget {
             _LockedDetail(title: title)
           else ...[
             _ChartSection(chart: chart, code: code, title: title),
+            if (!unsupported) ChartAskRow(chart: chart, code: code),
             if (!unsupported && !_isThin(ref))
               _Explainer(chart: chart, code: code, startOpen: openExplainer),
           ],

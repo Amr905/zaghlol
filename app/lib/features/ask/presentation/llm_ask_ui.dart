@@ -49,12 +49,45 @@ ZaghlolMoment llmAnswerMood(LlmAnswer a) => switch (a) {
   _ => ZaghlolMoment.tourGuide,
 };
 
-/// The mounted S-50 registers itself here so the consent sheet (asked by the
+/// The mounted S-50 screens register here so the consent sheet (asked by the
 /// flow, which has no context) opens over the chat. Not state: nothing
 /// rebuilds from it.
+///
+/// T-417: two screens can be mounted at once (the Zaghlol tab and the one
+/// pushed over a chart). Each attaches in `initState` and detaches in
+/// `dispose`; neither takes the other's place. The sheet opens over the most
+/// recently attached screen that is mounted, visible (tickers on) and on a
+/// current route; with none visible it declines.
 final class AskConsentHost {
-  BuildContext? context;
-  WidgetRef? ref;
+  final List<({Object owner, BuildContext context, WidgetRef ref})> _screens =
+      [];
+
+  void attach(Object owner, BuildContext context, WidgetRef ref) {
+    detach(owner);
+    _screens.add((owner: owner, context: context, ref: ref));
+  }
+
+  void detach(Object owner) =>
+      _screens.removeWhere((s) => identical(s.owner, owner));
+
+  /// Number of attached screens (tests).
+  int get attachedCount => _screens.length;
+
+  /// Only a VISIBLE screen hosts the sheet: the tab shell keeps inactive
+  /// branches mounted but offstage with tickers off, and a route under another
+  /// is not current. None visible: null, so the request is declined.
+  ({BuildContext context, WidgetRef ref})? get _target {
+    for (final s in _screens.reversed) {
+      if (!s.context.mounted) continue;
+      if (!TickerMode.valuesOf(s.context).enabled) continue;
+      if (!(ModalRoute.of(s.context)?.isCurrent ?? true)) continue;
+      return (context: s.context, ref: s.ref);
+    }
+    return null;
+  }
+
+  BuildContext? get context => _target?.context;
+  WidgetRef? get ref => _target?.ref;
 }
 
 final askConsentHostProvider = Provider<AskConsentHost>(

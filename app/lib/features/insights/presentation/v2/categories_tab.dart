@@ -21,9 +21,11 @@ import '../../../budget/presentation/budget_providers_ui.dart'
     show categoryRowsProvider;
 import '../../../gold/application/gating.dart';
 import '../../application/chart_gate.dart';
+import '../../data/chart_providers.dart' show chartsPlusEnabledProvider;
 import '../../domain/category_tab_models.dart';
 import '../../domain/chart_models.dart';
 import '../../domain/overview_models.dart';
+import '../category_page/category_page_screen.dart';
 import '../charts/chart_card.dart';
 import '../charts/chart_drill.dart';
 import '../charts/chart_format.dart';
@@ -163,6 +165,9 @@ class _CategoriesTabState extends ConsumerState<CategoriesTab> {
     for (final r in rows) {
       scale = math.max(scale, math.max(r.amount.minor, r.previousMinor));
     }
+    // T-418: with charts plus on a row opens the category page, and the tip
+    // strip and trend card below move into that page.
+    final plus = ref.watch(chartsPlusEnabledProvider);
     final sel = rows.firstWhere(
       (r) => _key(r.categoryId) == _selected,
       orElse: () => rows.first,
@@ -232,12 +237,20 @@ class _CategoriesTabState extends ConsumerState<CategoriesTab> {
             for (final r in rows)
               _SelectableRow(
                 key: Key('cats-row-${_key(r.categoryId)}'),
-                selected: identical(r, sel),
+                selected: !plus && identical(r, sel),
                 child: CategoryBarRow(
                   row: r,
                   currency: cur,
                   scaleMinor: scale,
-                  onTap: () => setState(() => _selected = _key(r.categoryId)),
+                  hint: plus ? l.insightsCatPageOpenHint : null,
+                  onTap: plus
+                      ? () => openCategoryPageFromCharts(
+                          context,
+                          ref,
+                          categoryId: r.categoryId,
+                          code: code,
+                        )
+                      : () => setState(() => _selected = _key(r.categoryId)),
                 ),
               ),
             // Rows add up to more than the title total by exactly this.
@@ -255,73 +268,75 @@ class _CategoriesTabState extends ConsumerState<CategoriesTab> {
           ],
         ),
       ),
-      DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.zaghlolBg,
-          borderRadius: BorderRadius.circular(ZRadius.md),
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: ZSpacing.md,
-            vertical: ZSpacing.xs,
+      if (!plus) ...[
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.zaghlolBg,
+            borderRadius: BorderRadius.circular(ZRadius.md),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  liveRegion: true,
-                  label: a11yAmounts(l, tip),
-                  excludeSemantics: true,
-                  child: Text(
-                    tip,
-                    key: const Key('cats-tip'),
-                    style: ZType.bodySmall.copyWith(
-                      color: c.zaghlolText,
-                      fontWeight: FontWeight.w600,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: ZSpacing.md,
+              vertical: ZSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    label: a11yAmounts(l, tip),
+                    excludeSemantics: true,
+                    child: Text(
+                      tip,
+                      key: const Key('cats-tip'),
+                      style: ZType.bodySmall.copyWith(
+                        color: c.zaghlolText,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Semantics(
-                button: true,
-                label: l.insightsV2CatsOpenTxns,
-                excludeSemantics: true,
-                child: InkWell(
-                  key: const Key('cats-open-txns'),
-                  onTap: resolved == null ? null : () => openDrill(sel),
-                  borderRadius: BorderRadius.circular(ZRadius.sm),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: ZSpacing.minTarget,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: ZSpacing.sm,
+                Semantics(
+                  button: true,
+                  label: l.insightsV2CatsOpenTxns,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    key: const Key('cats-open-txns'),
+                    onTap: resolved == null ? null : () => openDrill(sel),
+                    borderRadius: BorderRadius.circular(ZRadius.sm),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: ZSpacing.minTarget,
                       ),
-                      child: Center(
-                        child: Text(
-                          l.insightsV2CatsOpenTxns,
-                          style: ZType.label.copyWith(
-                            color: c.zaghlolText,
-                            fontWeight: FontWeight.w700,
-                            decoration: TextDecoration.underline,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: ZSpacing.sm,
+                        ),
+                        child: Center(
+                          child: Text(
+                            l.insightsV2CatsOpenTxns,
+                            style: ZType.label.copyWith(
+                              color: c.zaghlolText,
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-      const SizedBox(height: ZSpacing.md),
-      _TrendCard(
-        code: code,
-        categoryId: sel.categoryId,
-        name: nameOf(sel.categoryId),
-      ),
+        const SizedBox(height: ZSpacing.md),
+        _TrendCard(
+          code: code,
+          categoryId: sel.categoryId,
+          name: nameOf(sel.categoryId),
+        ),
+      ],
     ];
   }
 }
