@@ -15840,9 +15840,7 @@
   "@insightsCompareAverage": {
     "description": "CHARTS-PLUS UX §7 #2",
     "placeholders": {
-      "months": {
-        "type": "int"
-      }
+      "months": {"type": "String"}
     }
   },
   "insightsCompareSameLastYear": "{kind, select, month{نفس الشهر من سنة} other{نفس الفترة من سنة}}",
@@ -16077,19 +16075,13 @@
     "description": "CHARTS-PLUS UX §7 #24",
     "placeholders": {}
   },
-  "insightsCatPageAllTxns": "{count, plural, other{شوف كل حركات {category} ({n})} one{شوف حركة {category}}}",
+  "insightsCatPageAllTxns": "{count, plural, one{شوف حركة {category}} other{شوف كل حركات {category} ({n})}}",
   "@insightsCatPageAllTxns": {
     "description": "CHARTS-PLUS UX §7 #25",
     "placeholders": {
-      "category": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "n": {
-        "type": "int"
-      }
+      "category": {"type": "String"},
+      "count": {"type": "int"},
+      "n": {"type": "String"}
     }
   },
   "insightsCatPageTipBigPlace": "{place} لوحده {amount}، يعني {share} من {category}.",
@@ -16114,15 +16106,9 @@
   "@insightsCatPageTipPlaceCount": {
     "description": "CHARTS-PLUS UX §7 #27",
     "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "times": {
-        "type": "int"
-      },
-      "period": {
-        "type": "String"
-      }
+      "place": {"type": "String"},
+      "times": {"type": "String"},
+      "period": {"type": "String"}
     }
   },
   "insightsCatPageTipSaving": "لو قلّلت مرتين في الأسبوع، توفّر ≈ {saving} في الشهر.",
@@ -16175,48 +16161,35 @@
   "@insightsThinNeedPlaces": {
     "description": "CHARTS-PLUS UX §7 #33",
     "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "n": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "n": {"type": "String"}
     }
   },
-  "insightsThinProgressTxns": "{need, plural, few{{have} من {need} حركات} other{{have} من {need} حركة}}",
+  "insightsThinProgressTxns": "{count, plural, two{{have} من حركتين} few{{have} من {need} حركات} other{{have} من {need} حركة}}",
   "@insightsThinProgressTxns": {
     "description": "CHARTS-PLUS UX §7 #34",
     "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "need": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "have": {"type": "String"},
+      "need": {"type": "String"}
     }
   },
-  "insightsThinProgressMonths": "{need, plural, few{{have} من {need} شهور} other{{have} من {need} شهر}}",
+  "insightsThinProgressMonths": "{count, plural, two{{have} من شهرين} few{{have} من {need} شهور} other{{have} من {need} شهر}}",
   "@insightsThinProgressMonths": {
     "description": "CHARTS-PLUS UX §7 #35",
     "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "need": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "have": {"type": "String"},
+      "need": {"type": "String"}
     }
   },
-  "insightsThinProgressPlaces": "{need, plural, few{{have} من {need} أماكن} other{{have} من {need} مكان}}",
+  "insightsThinProgressPlaces": "{count, plural, two{{have} من مكانين} few{{have} من {need} أماكن} other{{have} من {need} مكان}}",
   "@insightsThinProgressPlaces": {
     "description": "CHARTS-PLUS UX §7 #36",
     "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "need": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "have": {"type": "String"},
+      "need": {"type": "String"}
     }
   },
   "insightsThinLeft": "فاضل {what}",
@@ -16228,28 +16201,20 @@
       }
     }
   },
-  "insightsChartsTxnsCount": "{count, plural, other{{n} حركة} few{{n} حركات} two{حركتين} one{حركة}}",
+  "insightsChartsTxnsCount": "{count, plural, one{حركة} two{حركتين} few{{n} حركات} other{{n} حركة}}",
   "@insightsChartsTxnsCount": {
     "description": "CHARTS-PLUS UX §7 #38",
     "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "n": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "n": {"type": "String"}
     }
   },
-  "insightsChartsPlacesCount": "{count, plural, other{{n} مكان} few{{n} أماكن} two{مكانين} one{مكان}}",
+  "insightsChartsPlacesCount": "{count, plural, one{مكان} two{مكانين} few{{n} أماكن} other{{n} مكان}}",
   "@insightsChartsPlacesCount": {
     "description": "CHARTS-PLUS UX §7 #39",
     "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "n": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "n": {"type": "String"}
     }
   },
   "insightsThinProgressA11y": "{progress}، {left}",
@@ -16429,19 +16394,13 @@
       }
     }
   },
-  "chatAnswerPaceNoBudget": "{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{…أقل بـ {delta}.} other{…زيه تقريباً.}}",
+  "chatAnswerPaceNoBudget": "{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، زيه تقريباً.}}",
   "@chatAnswerPaceNoBudget": {
     "description": "CHARTS-PLUS UX §7 #50",
     "placeholders": {
-      "trend": {
-        "type": "String"
-      },
-      "spent": {
-        "type": "String"
-      },
-      "delta": {
-        "type": "String"
-      }
+      "trend": {"type": "String"},
+      "spent": {"type": "String"},
+      "delta": {"type": "String"}
     }
   },
   "chatAnswerPaceDrivers": "أكتر حاجات زادت عن نفس الأيام من الشهر اللي فات: {list}.",
@@ -16485,22 +16444,14 @@
       }
     }
   },
-  "chatAnswerTopSpendDay": "أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأكبر جزء منه على {category}.",
+  "chatAnswerTopSpendDay": "أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأغلبه على {category}.",
   "@chatAnswerTopSpendDay": {
     "description": "CHARTS-PLUS UX §7 #55",
     "placeholders": {
-      "span": {
-        "type": "String"
-      },
-      "day": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
+      "span": {"type": "String"},
+      "day": {"type": "String"},
+      "amount": {"type": "String"},
+      "category": {"type": "String"}
     }
   }
 }

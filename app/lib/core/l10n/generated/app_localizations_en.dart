@@ -11380,7 +11380,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsCompareWith => 'Compare with';
 
   @override
-  String insightsCompareAverage(int months) {
+  String insightsCompareAverage(String months) {
     return 'Average of $months';
   }
 
@@ -11517,12 +11517,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsCatPageNoPlace => 'No place name';
 
   @override
-  String insightsCatPageAllTxns(String category, int count, int n) {
+  String insightsCatPageAllTxns(String category, int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      one: 'See the $category transaction',
       other: 'See all $category transactions ($n)',
+      one: 'See the $category transaction',
     );
     return '$_temp0';
   }
@@ -11538,7 +11538,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String insightsCatPageTipPlaceCount(String place, int times, String period) {
+  String insightsCatPageTipPlaceCount(
+    String place,
+    String times,
+    String period,
+  ) {
     return 'You paid $place $times in $period.';
   }
 
@@ -11569,7 +11573,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String insightsThinNeedPlaces(int count, int n) {
+  String insightsThinNeedPlaces(int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -11580,18 +11584,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String insightsThinProgressTxns(int have, int need) {
-    return '$have of $need transactions';
+  String insightsThinProgressTxns(int count, String have, String need) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$have of $need transactions',
+      one: '$have of $need transaction',
+    );
+    return '$_temp0';
   }
 
   @override
-  String insightsThinProgressMonths(int have, int need) {
-    return '$have of $need months';
+  String insightsThinProgressMonths(int count, String have, String need) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$have of $need months',
+      one: '$have of $need month',
+    );
+    return '$_temp0';
   }
 
   @override
-  String insightsThinProgressPlaces(int have, int need) {
-    return '$have of $need places';
+  String insightsThinProgressPlaces(int count, String have, String need) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$have of $need places',
+      one: '$have of $need place',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -11600,23 +11622,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String insightsChartsTxnsCount(int count, int n) {
+  String insightsChartsTxnsCount(int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      one: '1 transaction',
       other: '$n transactions',
+      one: '1 transaction',
     );
     return '$_temp0';
   }
 
   @override
-  String insightsChartsPlacesCount(int count, int n) {
+  String insightsChartsPlacesCount(int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      one: '1 place',
       other: '$n places',
+      one: '1 place',
     );
     return '$_temp0';
   }
@@ -11728,8 +11750,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(trend, {
       'up':
           'No budget set, so I compared with the same days last month: $spent, $delta more.',
-      'down': '…$delta less.',
-      'other': '…about the same.',
+      'down':
+          'No budget set, so I compared with the same days last month: $spent, $delta less.',
+      'other':
+          'No budget set, so I compared with the same days last month: $spent, about the same.',
     });
     return '$_temp0';
   }
@@ -11764,6 +11788,6 @@ class AppLocalizationsEn extends AppLocalizations {
     String amount,
     String category,
   ) {
-    return 'Your biggest day $span was $day: $amount, the biggest share on $category.';
+    return 'Your biggest day $span was $day: $amount, mostly on $category.';
   }
 }

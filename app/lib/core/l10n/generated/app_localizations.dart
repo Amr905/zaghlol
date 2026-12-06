@@ -16621,7 +16621,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'متوسط {months}'**
-  String insightsCompareAverage(int months);
+  String insightsCompareAverage(String months);
 
   /// CHARTS-PLUS UX §7 #3
   ///
@@ -16770,8 +16770,8 @@ abstract class AppLocalizations {
   /// CHARTS-PLUS UX §7 #25
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, other{شوف كل حركات {category} ({n})} one{شوف حركة {category}}}'**
-  String insightsCatPageAllTxns(String category, int count, int n);
+  /// **'{count, plural, one{شوف حركة {category}} other{شوف كل حركات {category} ({n})}}'**
+  String insightsCatPageAllTxns(String category, int count, String n);
 
   /// CHARTS-PLUS UX §7 #26
   ///
@@ -16788,7 +16788,11 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'دفعت لـ{place} {times} في {period}.'**
-  String insightsCatPageTipPlaceCount(String place, int times, String period);
+  String insightsCatPageTipPlaceCount(
+    String place,
+    String times,
+    String period,
+  );
 
   /// CHARTS-PLUS UX §7 #28
   ///
@@ -16828,25 +16832,25 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{count, plural, one{محتاج أسعار من مكان كمان عشان الرسم ده يبان.} two{محتاج أسعار من مكانين كمان عشان الرسم ده يبان.} few{محتاج أسعار من {n} أماكن كمان عشان الرسم ده يبان.} other{محتاج أسعار من {n} مكان كمان عشان الرسم ده يبان.}}'**
-  String insightsThinNeedPlaces(int count, int n);
+  String insightsThinNeedPlaces(int count, String n);
 
   /// CHARTS-PLUS UX §7 #34
   ///
   /// In ar, this message translates to:
-  /// **'{need, plural, few{{have} من {need} حركات} other{{have} من {need} حركة}}'**
-  String insightsThinProgressTxns(int have, int need);
+  /// **'{count, plural, two{{have} من حركتين} few{{have} من {need} حركات} other{{have} من {need} حركة}}'**
+  String insightsThinProgressTxns(int count, String have, String need);
 
   /// CHARTS-PLUS UX §7 #35
   ///
   /// In ar, this message translates to:
-  /// **'{need, plural, few{{have} من {need} شهور} other{{have} من {need} شهر}}'**
-  String insightsThinProgressMonths(int have, int need);
+  /// **'{count, plural, two{{have} من شهرين} few{{have} من {need} شهور} other{{have} من {need} شهر}}'**
+  String insightsThinProgressMonths(int count, String have, String need);
 
   /// CHARTS-PLUS UX §7 #36
   ///
   /// In ar, this message translates to:
-  /// **'{need, plural, few{{have} من {need} أماكن} other{{have} من {need} مكان}}'**
-  String insightsThinProgressPlaces(int have, int need);
+  /// **'{count, plural, two{{have} من مكانين} few{{have} من {need} أماكن} other{{have} من {need} مكان}}'**
+  String insightsThinProgressPlaces(int count, String have, String need);
 
   /// CHARTS-PLUS UX §7 #37
   ///
@@ -16857,14 +16861,14 @@ abstract class AppLocalizations {
   /// CHARTS-PLUS UX §7 #38
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, other{{n} حركة} few{{n} حركات} two{حركتين} one{حركة}}'**
-  String insightsChartsTxnsCount(int count, int n);
+  /// **'{count, plural, one{حركة} two{حركتين} few{{n} حركات} other{{n} حركة}}'**
+  String insightsChartsTxnsCount(int count, String n);
 
   /// CHARTS-PLUS UX §7 #39
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, other{{n} مكان} few{{n} أماكن} two{مكانين} one{مكان}}'**
-  String insightsChartsPlacesCount(int count, int n);
+  /// **'{count, plural, one{مكان} two{مكانين} few{{n} أماكن} other{{n} مكان}}'**
+  String insightsChartsPlacesCount(int count, String n);
 
   /// CHARTS-PLUS UX §7 #40
   ///
@@ -16994,7 +16998,7 @@ abstract class AppLocalizations {
   /// CHARTS-PLUS UX §7 #50
   ///
   /// In ar, this message translates to:
-  /// **'{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{…أقل بـ {delta}.} other{…زيه تقريباً.}}'**
+  /// **'{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، زيه تقريباً.}}'**
   String chatAnswerPaceNoBudget(String trend, String spent, String delta);
 
   /// CHARTS-PLUS UX §7 #51
@@ -17024,7 +17028,7 @@ abstract class AppLocalizations {
   /// CHARTS-PLUS UX §7 #55
   ///
   /// In ar, this message translates to:
-  /// **'أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأكبر جزء منه على {category}.'**
+  /// **'أكتر يوم صرفت فيه {span} كان {day}: {amount}، وأغلبه على {category}.'**
   String chatAnswerTopSpendDay(
     String span,
     String day,

@@ -11595,7 +11595,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insightsCompareWith => 'قارن بـ';
 
   @override
-  String insightsCompareAverage(int months) {
+  String insightsCompareAverage(String months) {
     return 'متوسط $months';
   }
 
@@ -11732,12 +11732,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insightsCatPageNoPlace => 'من غير اسم مكان';
 
   @override
-  String insightsCatPageAllTxns(String category, int count, int n) {
+  String insightsCatPageAllTxns(String category, int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      one: 'شوف حركة $category',
       other: 'شوف كل حركات $category ($n)',
+      one: 'شوف حركة $category',
     );
     return '$_temp0';
   }
@@ -11753,7 +11753,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String insightsCatPageTipPlaceCount(String place, int times, String period) {
+  String insightsCatPageTipPlaceCount(
+    String place,
+    String times,
+    String period,
+  ) {
     return 'دفعت لـ$place $times في $period.';
   }
 
@@ -11784,7 +11788,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String insightsThinNeedPlaces(int count, int n) {
+  String insightsThinNeedPlaces(int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -11797,34 +11801,37 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String insightsThinProgressTxns(int have, int need) {
+  String insightsThinProgressTxns(int count, String have, String need) {
     String _temp0 = intl.Intl.pluralLogic(
-      need,
+      count,
       locale: localeName,
       other: '$have من $need حركة',
       few: '$have من $need حركات',
+      two: '$have من حركتين',
     );
     return '$_temp0';
   }
 
   @override
-  String insightsThinProgressMonths(int have, int need) {
+  String insightsThinProgressMonths(int count, String have, String need) {
     String _temp0 = intl.Intl.pluralLogic(
-      need,
+      count,
       locale: localeName,
       other: '$have من $need شهر',
       few: '$have من $need شهور',
+      two: '$have من شهرين',
     );
     return '$_temp0';
   }
 
   @override
-  String insightsThinProgressPlaces(int have, int need) {
+  String insightsThinProgressPlaces(int count, String have, String need) {
     String _temp0 = intl.Intl.pluralLogic(
-      need,
+      count,
       locale: localeName,
       other: '$have من $need مكان',
       few: '$have من $need أماكن',
+      two: '$have من مكانين',
     );
     return '$_temp0';
   }
@@ -11835,27 +11842,27 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String insightsChartsTxnsCount(int count, int n) {
+  String insightsChartsTxnsCount(int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      one: 'حركة',
-      two: 'حركتين',
-      few: '$n حركات',
       other: '$n حركة',
+      few: '$n حركات',
+      two: 'حركتين',
+      one: 'حركة',
     );
     return '$_temp0';
   }
 
   @override
-  String insightsChartsPlacesCount(int count, int n) {
+  String insightsChartsPlacesCount(int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      one: 'مكان',
-      two: 'مكانين',
-      few: '$n أماكن',
       other: '$n مكان',
+      few: '$n أماكن',
+      two: 'مكانين',
+      one: 'مكان',
     );
     return '$_temp0';
   }
@@ -11970,8 +11977,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(trend, {
       'up':
           'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت $spent، أكتر بـ $delta.',
-      'down': '…أقل بـ $delta.',
-      'other': '…زيه تقريباً.',
+      'down':
+          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت $spent، أقل بـ $delta.',
+      'other':
+          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت $spent، زيه تقريباً.',
     });
     return '$_temp0';
   }
@@ -12006,6 +12015,6 @@ class AppLocalizationsAr extends AppLocalizations {
     String amount,
     String category,
   ) {
-    return 'أكتر يوم صرفت فيه $span كان $day: $amount، وأكبر جزء منه على $category.';
+    return 'أكتر يوم صرفت فيه $span كان $day: $amount، وأغلبه على $category.';
   }
 }

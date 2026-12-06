@@ -11216,9 +11216,7 @@
   "@insightsCompareAverage": {
     "description": "CHARTS-PLUS UX §7 #2",
     "placeholders": {
-      "months": {
-        "type": "int"
-      }
+      "months": {"type": "String"}
     }
   },
   "insightsCompareSameLastYear": "{kind, select, month{Same month last year} other{Same time last year}}",
@@ -11453,19 +11451,13 @@
     "description": "CHARTS-PLUS UX §7 #24",
     "placeholders": {}
   },
-  "insightsCatPageAllTxns": "{count, plural, other{See all {category} transactions ({n})} one{See the {category} transaction}}",
+  "insightsCatPageAllTxns": "{count, plural, one{See the {category} transaction} other{See all {category} transactions ({n})}}",
   "@insightsCatPageAllTxns": {
     "description": "CHARTS-PLUS UX §7 #25",
     "placeholders": {
-      "category": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "n": {
-        "type": "int"
-      }
+      "category": {"type": "String"},
+      "count": {"type": "int"},
+      "n": {"type": "String"}
     }
   },
   "insightsCatPageTipBigPlace": "{place} alone is {amount}, {share} of your {category}.",
@@ -11490,15 +11482,9 @@
   "@insightsCatPageTipPlaceCount": {
     "description": "CHARTS-PLUS UX §7 #27",
     "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "times": {
-        "type": "int"
-      },
-      "period": {
-        "type": "String"
-      }
+      "place": {"type": "String"},
+      "times": {"type": "String"},
+      "period": {"type": "String"}
     }
   },
   "insightsCatPageTipSaving": "Two fewer a week saves ≈ {saving} a month.",
@@ -11551,48 +11537,35 @@
   "@insightsThinNeedPlaces": {
     "description": "CHARTS-PLUS UX §7 #33",
     "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "n": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "n": {"type": "String"}
     }
   },
-  "insightsThinProgressTxns": "{have} of {need} transactions",
+  "insightsThinProgressTxns": "{count, plural, one{{have} of {need} transaction} other{{have} of {need} transactions}}",
   "@insightsThinProgressTxns": {
     "description": "CHARTS-PLUS UX §7 #34",
     "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "need": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "have": {"type": "String"},
+      "need": {"type": "String"}
     }
   },
-  "insightsThinProgressMonths": "{have} of {need} months",
+  "insightsThinProgressMonths": "{count, plural, one{{have} of {need} month} other{{have} of {need} months}}",
   "@insightsThinProgressMonths": {
     "description": "CHARTS-PLUS UX §7 #35",
     "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "need": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "have": {"type": "String"},
+      "need": {"type": "String"}
     }
   },
-  "insightsThinProgressPlaces": "{have} of {need} places",
+  "insightsThinProgressPlaces": "{count, plural, one{{have} of {need} place} other{{have} of {need} places}}",
   "@insightsThinProgressPlaces": {
     "description": "CHARTS-PLUS UX §7 #36",
     "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "need": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "have": {"type": "String"},
+      "need": {"type": "String"}
     }
   },
   "insightsThinLeft": "{what} to go",
@@ -11604,28 +11577,20 @@
       }
     }
   },
-  "insightsChartsTxnsCount": "{count, plural, other{{n} transactions} one{1 transaction}}",
+  "insightsChartsTxnsCount": "{count, plural, one{1 transaction} other{{n} transactions}}",
   "@insightsChartsTxnsCount": {
     "description": "CHARTS-PLUS UX §7 #38",
     "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "n": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "n": {"type": "String"}
     }
   },
-  "insightsChartsPlacesCount": "{count, plural, other{{n} places} one{1 place}}",
+  "insightsChartsPlacesCount": "{count, plural, one{1 place} other{{n} places}}",
   "@insightsChartsPlacesCount": {
     "description": "CHARTS-PLUS UX §7 #39",
     "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "n": {
-        "type": "int"
-      }
+      "count": {"type": "int"},
+      "n": {"type": "String"}
     }
   },
   "insightsThinProgressA11y": "{progress}, {left}",
@@ -11805,19 +11770,13 @@
       }
     }
   },
-  "chatAnswerPaceNoBudget": "{trend, select, up{No budget set, so I compared with the same days last month: {spent}, {delta} more.} down{…{delta} less.} other{…about the same.}}",
+  "chatAnswerPaceNoBudget": "{trend, select, up{No budget set, so I compared with the same days last month: {spent}, {delta} more.} down{No budget set, so I compared with the same days last month: {spent}, {delta} less.} other{No budget set, so I compared with the same days last month: {spent}, about the same.}}",
   "@chatAnswerPaceNoBudget": {
     "description": "CHARTS-PLUS UX §7 #50",
     "placeholders": {
-      "trend": {
-        "type": "String"
-      },
-      "spent": {
-        "type": "String"
-      },
-      "delta": {
-        "type": "String"
-      }
+      "trend": {"type": "String"},
+      "spent": {"type": "String"},
+      "delta": {"type": "String"}
     }
   },
   "chatAnswerPaceDrivers": "What rose most against the same days last month: {list}.",
@@ -11861,22 +11820,14 @@
       }
     }
   },
-  "chatAnswerTopSpendDay": "Your biggest day {span} was {day}: {amount}, the biggest share on {category}.",
+  "chatAnswerTopSpendDay": "Your biggest day {span} was {day}: {amount}, mostly on {category}.",
   "@chatAnswerTopSpendDay": {
     "description": "CHARTS-PLUS UX §7 #55",
     "placeholders": {
-      "span": {
-        "type": "String"
-      },
-      "day": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
+      "span": {"type": "String"},
+      "day": {"type": "String"},
+      "amount": {"type": "String"},
+      "category": {"type": "String"}
     }
   }
 }
