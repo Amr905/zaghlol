@@ -112,3 +112,12 @@ Reviewer: code-reviewer (Opus), delta only (`cada1fb0`, `8c46e2ca` and the T-421
 | 5 `groupWithin` tests | four tests: `maxGroups - 1` regroup, both sides' sums equal the totals, `maxNamed` cap 5 at 320 dp, fits-without-Other unchanged. Closed. |
 
 No new findings from the fix round. Lead delta check not needed.
+
+## Lead note (2026-12-06)
+
+- T-420 fix round (`fix/m11-4-compare` 8c46e2ca, 38 lib lines) and T-421 (`task/T-421-verification` 92ce5c7a) both added `onTap` to the segment `Semantics`; the merge kept one copy. One T-421 a11y expectation was updated by the Lead to follow FU-556 (the "compare" chip is hidden while compare shows); the affected suites pass (395).
+- Goldens were regenerated on GitHub from the merged tree with the gate on: modified `chart_detail` (4), `insights_v2_categories` (4), `insights_v2_categories_hidden` (2) — exactly the files T-421 predicted; new `chart_compare_*` (26).
+- The reviewer's answer on switching on: safe; FU-553 concerns the remote `ask_llm` flag, not `ChartsPlusGate`.
+- Minors and nits: FU-562…FU-569 in `docs/implementation-status.md`.
+
+**Batch verdict: APPROVED** (T-420, T-421). Milestone M11: 15 of 15.
