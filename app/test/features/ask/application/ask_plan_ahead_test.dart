@@ -331,6 +331,23 @@ void main() {
     });
   });
 
+  group('T-408 stop-gap for the three chart intents', () {
+    test('answered on the phone as "unavailable", never a fallback', () async {
+      for (final q in [
+        'ليه ماشي أسرع الشهر ده؟',
+        'why am I spending faster',
+        'هيفضل معايا كام آخر الشهر؟',
+        'إيه أكتر يوم صرفت فيه؟',
+        'which day did I spend the most last month',
+      ]) {
+        final a = await ask(q);
+        expect(a, isNot(isA<AskFallbackAnswer>()), reason: q);
+        expect(a, isA<AskNoDataAnswer>(), reason: q);
+        expect((a as AskNoDataAnswer).reason, AskNoDataReason.unavailable);
+      }
+    });
+  });
+
   group('gates (GoalsGate, ForecastGate)', () {
     test(
       'feature off: the normal "can\'t answer yet", never a number',
