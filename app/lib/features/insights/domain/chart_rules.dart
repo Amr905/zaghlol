@@ -20,7 +20,7 @@ int mulDivRound(int a, int b, int c) {
 /// (current - base) / base in basis points, rounded half away from zero;
 /// null when [base] is zero.
 int? deltaBp(int current, int base) =>
-    base == 0 ? null : mulDivRound(current - base, 10000, base.abs());
+    base == 0 ? null : changeBp(current, base);
 
 /// Basis-point shares of [amounts] that add up to exactly 10000 (largest
 /// remainder; ties go to the earlier entry). All zero when the total is

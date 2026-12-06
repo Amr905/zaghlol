@@ -68,15 +68,9 @@ ChartPeriod resolveAskPeriod(
   }
 }
 
-/// The cycle named after [month] of [year] (D-82), or null when none of the
-/// cycles around the middle of that month is (an odd payday history).
 ChartPeriod? _cycleNamed(PaydaySchedule schedule, int year, int month) {
-  final mid = schedule.cycleOn(CivilDate(year, month, 15));
-  for (final c in [mid, schedule.before(mid), schedule.after(mid)]) {
-    final m = cycleLabelMonth(c.start);
-    if (m.year == year && m.month == month) return ChartPeriod.cycle(c);
-  }
-  return null;
+  final c = cycleNamed(schedule, year, month);
+  return c == null ? null : ChartPeriod.cycle(c);
 }
 
 /// FU-307: the nearest cycle named [month] that is not in the future (the
