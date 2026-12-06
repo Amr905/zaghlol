@@ -8,6 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/app_database_providers.dart';
 import '../../../core/db/daos/goals_dao.dart' show GoalStatus;
+
+import 'package:zaghlol_domain/zaghlol_domain.dart' show Currency;
+
+import '../../../core/settings/settings_providers.dart'
+    show primaryCurrencyProvider;
 import '../../accounts/data/accounts_providers.dart';
 import '../../budget/application/budget_providers.dart';
 import '../../fees/data/fees_providers.dart';
@@ -78,6 +83,7 @@ final askEngineProvider = FutureProvider<AskEngine>((ref) async {
     goals: () => askGoalFigures(ref),
     goalsEnabled: () => ref.read(goalsEnabledProvider),
     forecastEnabled: () => ref.read(askForecastEnabledProvider),
+    primaryCurrency: () => ref.read(primaryCurrencyProvider).value,
     fees: (p, asked) async {
       final repo = await ref.read(feesRepositoryProvider.future);
       final currencies = asked != null
@@ -93,6 +99,17 @@ final askEngineProvider = FutureProvider<AskEngine>((ref) async {
     forecast: (c) => ref.read(forecastProvider(ForecastKey(c.code)).future),
   );
 }, name: 'askEngineProvider');
+
+/// T-415: the pace of the current budget month in a currency (code). The
+/// answer to «ليه ماشي أسرع» and the pace chip label (T-417) both read this,
+/// so they can't disagree. Null when nothing was spent yet in that currency.
+final askPaceProvider = FutureProvider.family<AskPaceFigure?, String>((
+  ref,
+  code,
+) async {
+  final engine = await ref.watch(askEngineProvider.future);
+  return engine.paceFor(Currency.of(code));
+}, name: 'askPaceProvider');
 
 /// The goal the "How much is left for {goal}?" chip names: the first active
 /// or reached goal. Null when there is none or goals are switched off (no

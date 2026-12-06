@@ -9,7 +9,9 @@ import '../../../core/l10n/date_format.dart';
 import '../../../core/l10n/digits_mode.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/money_format.dart';
+import '../../forecast/domain/forecast_view.dart' show ForecastStartSource;
 import '../../goals/presentation/goal_view.dart' show gramsText;
+import '../../mascot/presentation/zaghlol_avatar.dart' show ZaghlolMoment;
 import '../../insights/domain/chart_models.dart';
 import '../domain/ask_models.dart';
 
@@ -34,6 +36,40 @@ final class AskBubbleContent {
   final List<String> lines;
   final List<AskMiniChart> charts;
 }
+
+/// FU-544: the case strings of the select-style ARB messages the new answers
+/// use. One place, so a misspelt case can't silently fall to `other`.
+/// [name] is the exact string the message branches on.
+enum AskCase {
+  up,
+  down,
+  left,
+  other;
+
+  /// The case string passed to the generated message.
+  String get key => name;
+}
+
+/// The pace verdict as a select case: faster = up, slower = down.
+AskCase paceCase(PaceState s) => switch (s) {
+  PaceState.faster => AskCase.up,
+  PaceState.slower => AskCase.down,
+  PaceState.onPace => AskCase.other,
+};
+
+/// The month-end estimate as a select case: money left = left, short = other.
+AskCase monthEndCase(Money left) =>
+    left.isNegative ? AskCase.other : AskCase.left;
+
+/// The avatar pose of an answer (UX §3.3): pace explains (professor), month
+/// end guides (tourGuide), roast shocked, everything else proud. Never
+/// shocked for the three new intents.
+ZaghlolMoment askAnswerMood(AskAnswer a) => switch (a) {
+  AskRoastAnswer() => ZaghlolMoment.shocked,
+  AskPaceAnswer() => ZaghlolMoment.professor,
+  AskMonthEndAnswer() => ZaghlolMoment.tourGuide,
+  _ => ZaghlolMoment.proud,
+};
 
 class AskAnswerTextBuilder {
   AskAnswerTextBuilder({
@@ -85,12 +121,17 @@ class AskAnswerTextBuilder {
         return l.chatPeriodLastMonth;
       }
     }
-    final m = ChartPeriod.month(today.year, today.month);
-    if (p == m) return l.chatPeriodThisMonth;
-    final prev = today.month == 1
-        ? ChartPeriod.month(today.year - 1, 12)
-        : ChartPeriod.month(today.year, today.month - 1);
-    if (p == prev) return l.chatPeriodLastMonth;
+    // With a payday schedule "this month" is the cycle (D-82): a calendar
+    // month is then just a range and is named as one (T-415).
+    if (sched == null) {
+      final m = ChartPeriod.month(today.year, today.month);
+      if (p == m) return l.chatPeriodThisMonth;
+      final prev = today.month == 1
+          ? ChartPeriod.month(today.year - 1, 12)
+          : ChartPeriod.month(today.year, today.month - 1);
+      if (p == prev) return l.chatPeriodLastMonth;
+    }
+    if (p.from == p.to) return _date(p.from);
     return l.chatPeriodRange(_date(p.from), _date(p.to));
   }
 
@@ -201,6 +242,30 @@ class AskAnswerTextBuilder {
           ),
       ]),
     ),
+    AskPaceAnswer() => AskBubbleContent(
+      _perCurrency([
+        for (final f in a.figures) (f.spent.currency.code, _pace(f)),
+      ]),
+    ),
+    AskMonthEndAnswer() => AskBubbleContent(
+      _perCurrency([
+        for (final f in a.figures) (f.left.currency.code, _monthEnd(f)),
+      ]),
+    ),
+    AskTopSpendDayAnswer() => AskBubbleContent(
+      _perCurrency([
+        for (final f in a.figures)
+          (
+            f.amount.currency.code,
+            l.chatAnswerTopSpendDay(
+              _span(a.period),
+              _dayName(f.day),
+              _money(f.amount),
+              _categoryName(f.categoryId),
+            ),
+          ),
+      ]),
+    ),
     AskNoDataAnswer(:final reason) => AskBubbleContent([_noData(reason)]),
     AskFallbackAnswer() => AskBubbleContent([l.chatFallbackText]),
     AskUnavailableAnswer() => AskBubbleContent([l.chatAnswerError]),
@@ -222,6 +287,63 @@ class AskAnswerTextBuilder {
     AskNoDataReason.unavailable => l.chatFallbackText,
     _ => l.chatAnswerNoDataGeneric,
   };
+
+  String _categoryName(String? id) => id == null
+      ? l.transactionsListFilterUncategorized
+      : categoryNames[id] ?? l.budgetEditOverall;
+
+  /// "Friday 13 Nov 2026" in the locale.
+  String _dayName(CivilDate d) =>
+      '${DateFormat.EEEE(languageCode).format(DateTime(d.year, d.month, d.day))}'
+      ' ${_date(d)}';
+
+  /// Whole percent of [bp], rounded half up.
+  String _pct(int? bp) => '${_n(((bp ?? 0).abs() + 50) ~/ 100)}%';
+
+  String _pace(AskPaceFigure f) {
+    final String head;
+    if (f.ideal != null) {
+      head = l.chatAnswerPace(
+        paceCase(f.state).key,
+        _n(f.day),
+        _money(f.spent),
+        _pct(f.bp),
+        _money(f.ideal!),
+      );
+    } else {
+      head = l.chatAnswerPaceNoBudget(
+        paceCase(f.state).key,
+        _money(f.spent),
+        _money((f.spent - f.compared).abs()),
+      );
+    }
+    if (f.state != PaceState.faster) return head;
+    final tail = f.drivers.isEmpty
+        ? l.chatAnswerPaceNoDrivers
+        : l.chatAnswerPaceDrivers(
+            f.drivers
+                .map(
+                  (d) => l.chatAnswerPaceDriverItem(
+                    _categoryName(d.categoryId),
+                    _money(d.delta),
+                  ),
+                )
+                .join(_sep),
+          );
+    return '$head $tail';
+  }
+
+  String _monthEnd(AskMonthEndFigure f) {
+    final main = l.chatAnswerMonthEnd(
+      monthEndCase(f.left).key,
+      _date(f.date),
+      _money(f.left.abs()),
+    );
+    final start = f.startSource == ForecastStartSource.balances
+        ? l.insightsForecastStartBalance(_date(f.asOf))
+        : l.insightsForecastStartBudget;
+    return '$main $start';
+  }
 
   /// A goal's amount in its own unit: money, or grams for a gold goal.
   String _goalAmount(AskGoalFigure g, int units) {
