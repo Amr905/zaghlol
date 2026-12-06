@@ -138,11 +138,10 @@ void main() {
             ),
             reason: 'changed-most button',
           );
-          for (final chip in const [
-            'topMerchants',
-            'compare',
-            'biggestExpense',
-          ]) {
+          // The "compare" chip is hidden while the compare block shows
+          // (FU-556, T-420 fix round).
+          expect(find.byKey(const ValueKey('chart-ask-compare')), findsNothing);
+          for (final chip in const ['topMerchants', 'biggestExpense']) {
             expectTarget(
               t,
               find.byKey(ValueKey('chart-ask-$chip')),
