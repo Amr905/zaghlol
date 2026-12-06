@@ -134,3 +134,11 @@ New findings:
 - nit, `ask_route.dart:22-25`: if `nav.push` throws synchronously, the flag stays true and chips on that navigator stay dead. Practically unreachable. Optional: set it inside a try/catch.
 
 **T-417 verdict: APPROVED.** No blocker or major.
+
+## Lead note (2026-12-06)
+
+- Fix round (`fix/m11-3-ask` ddc5caac, ~95 lib lines) closed M-1, M-2, m-1 and m-3; covered by the delta re-review above (too large for a Lead delta check). The builder showed all seven new tests red with the lib change stashed.
+- Gate-on goldens (category page, chip row, pushed Ask header) were generated on GitHub from the merged tree; no existing golden changed.
+- Minors and nits: FU-553…FU-561 in `docs/implementation-status.md`. FU-553 is a device check for the PO before the gate is turned on.
+
+**Batch verdict: APPROVED** (T-417, T-418, T-419).
