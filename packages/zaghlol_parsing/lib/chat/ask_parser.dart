@@ -168,6 +168,9 @@ AskParse _parse(String input, AskEntities entities) {
     AskIntent.spend,
     ...AskIntent.values.where((x) => x != AskIntent.spend),
   ];
+  // Tokens each intent's cues newly consumed: a losing intent's cues must not
+  // count as consumed for the unknown-target guards.
+  final cueTokens = <AskIntent, Set<int>>{};
   for (final intent in order) {
     var s = 0;
     for (final cue in intentCues[intent]!) {
@@ -185,6 +188,7 @@ AskParse _parse(String input, AskEntities entities) {
       }
       s += cue.weight;
       for (var k = 0; k < cue.words.length; k++) {
+        if (!consumed[at + k]) (cueTokens[intent] ??= {}).add(at + k);
         consumed[at + k] = true;
       }
       if (intent == AskIntent.comparePeriods && _isThan(cue.words)) {
@@ -237,6 +241,13 @@ AskParse _parse(String input, AskEntities entities) {
     return const AskUnrecognized(AskUnrecognizedReason.ambiguous);
   }
   final intent = ranked.first.key;
+  for (final e in cueTokens.entries) {
+    // Only intents too weak to answer (below the floor) are un-consumed.
+    if (e.key == intent || (scores[e.key] ?? 0) >= minIntentScore) continue;
+    for (final k in e.value) {
+      if (!(cueTokens[intent]?.contains(k) ?? false)) consumed[k] = false;
+    }
+  }
   final permille = ranked.first.value * 7 > 1000
       ? 1000
       : ranked.first.value * 7;
