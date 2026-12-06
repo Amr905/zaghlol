@@ -9,6 +9,13 @@
 | Written against | `main` at `91b09f1` (schema v9, Insights v2, PLAN-AHEAD built). Every rule below names the code it builds on ("as built" pass from the start) |
 | ADR | **None needed.** The one switch follows ADR-028 as is (§6). Nothing else is a new architectural choice |
 
+
+## PO answers (2026-12-06 02:39 Cairo) — technical spec approved
+
+- The proposed changes in §9 are **accepted as written** (no card filter; drill `chartScope` so the button count equals the list; «وأكبر جزء منه على»; ±3 % "on pace" band; currency list adds the previous period's currencies only; drill header and place rows aligned on the donut slice; chips carry a `ChartPeriod`; A-82 threshold on the larger total).
+- `ChartsPlusGate.enabled` stays **false on `main`** until the verification task turns it on.
+- The two inflation-chart fixes (the `have` count; "places" not "months") are in scope.
+
 ## 0. In one paragraph
 
 Everything runs on the phone from data the app already reads. **No schema change (stays v9, no migration), no backend change, nothing new leaves the phone.** The privacy contract test needs no new allowance. New pure maths goes in `packages/zaghlol_domain/lib/charts/`. Period algebra stays next to `ChartPeriodSelection` in `app/lib/features/insights/domain/`, which is already pure Dart. Every new query reuses `ChartRepository`'s `_spend` / `_base` conditions, so hidden accounts, internal transfers, links and cash cover follow the charts exactly. Chart chips carry an already-resolved period and can't reach the online helper by construction (§4.4). This spec changes 6 things in the approved documents (§9).

@@ -54,6 +54,8 @@ The Lead updates this file at every gate. Newest entry at the bottom.
 | 2026-12-06 | 1 → 2 — Change (CHARTS-PLUS, M11) | **Gate approved by the PO 2026-12-06 01:58 Cairo** ("approve") with the recommended answer to OQ-22…OQ-27. | Design pass (ux-designer, Opus): `docs/02-design/charts-plus-ux.md`. |
 | 2026-12-06 | 2 — Design (CHARTS-PLUS, M11) | `docs/02-design/charts-plus-ux.md`: S-29 category page, C-42…C-45, UX-D-15…UX-D-28, 55 new strings; ux-designer on Opus, designed against the app as built. | PO review. |
 | 2026-12-06 | 2 → 3 — Change (CHARTS-PLUS, M11) | **Gate approved by the PO 2026-12-06 02:29 Cairo** ("approve") with the recommended answer to the six design questions (PO answers table in the design doc). | Technical spec (solution-architect, Opus): `docs/03-technical/charts-plus.md`. |
+| 2026-12-06 | 3 — Technical (CHARTS-PLUS, M11) | `docs/03-technical/charts-plus.md`: no schema change (v9), no ADR, `ChartsPlusGate`, compare / category page / ask-from-chart rules, 14 suggested tasks; solution-architect on Opus. | PO review. |
+| 2026-12-06 | 3 → 4 — Change (CHARTS-PLUS, M11) | **Gate approved by the PO 2026-12-06 02:39 Cairo** ("approve"): §9 changes accepted, gate off on `main` until verification. | Task board (task-planner, Opus): M11 in `TASKS.md`, `m11-charts-plus-plan.md`, task files from T-407. |
 
 ## Current phase
 **Phase 5 — Implementation: RUNNING (CI on GitHub Actions)**
