@@ -132,11 +132,32 @@ AskParse _parse(String input, AskEntities entities) {
 
   // T-398: the user's goal names (matched here, on the phone, and nowhere
   // else). A goal name alone never makes a goal question.
-  final goal = _best(entities.goals, vars, usable, minScore: 500);
+  var goal = _best(entities.goals, vars, usable, minScore: 500);
+  // FU-529 m-3 (PO 2026-12-06): a name that is both a goal and a category /
+  // merchant reads as the goal only when the question has a goal word.
+  if (goal != null &&
+      goal.tokens.any(entityTok.contains) &&
+      !intentCues[AskIntent.goalLeft]!.any(
+        (c) => c.weight >= 90 && _find(vars, c.words) >= 0,
+      )) {
+    goal = null;
+  }
   if (goal != null) matchedTok.addAll(goal.tokens);
   var goalLeftWord = false;
   for (var k = 0; k < n; k++) {
     if (vars[k].any(goalLeftWords.contains)) goalLeftWord = true;
+  }
+
+  // FU-529 m-2: "lowest day I spent" (least-spend day) is not supported.
+  for (final ph in leastSpendDayPhrases) {
+    final at = _find(vars, foldKey(ph).split(' '));
+    if (at < 0) continue;
+    final from = at + ph.split(' ').length;
+    for (var k = from; k < n && k <= from + 3; k++) {
+      if (vars[k].any(leastSpendDayVerbs.contains)) {
+        return const AskUnrecognized(AskUnrecognizedReason.noIntent);
+      }
+    }
   }
 
   // ----------------------------------------------------------- cues
@@ -194,6 +215,14 @@ AskParse _parse(String input, AskEntities entities) {
   // "صرفت اكتر من الشهر اللي فات": a than-cue on a spend question compares.
   if (thanCue.isNotEmpty && spend > 0 && periods.isNotEmpty) {
     scores[AskIntent.comparePeriods] = spend + compare;
+  }
+  // T-408: a strong intent zeroes the intents it suppresses (data map).
+  for (final e in intentSuppresses.entries) {
+    if ((scores[e.key] ?? 0) >= suppressMinScore) {
+      for (final loser in e.value) {
+        scores.remove(loser);
+      }
+    }
   }
   final ranked = scores.entries.toList()
     ..sort((a, b) {
@@ -282,7 +311,19 @@ AskParse _parse(String input, AskEntities entities) {
     case AskIntent.upcomingDues:
     case AskIntent.goalLeft:
     case AskIntent.tightestDay:
+    case AskIntent.paceDrivers:
+    case AskIntent.monthEndLeft:
       period = null;
+    case AskIntent.topSpendDay:
+      // A day period from the cue word («اليوم اللي صرفت فيه») is dropped.
+      period = periods
+          .where((p) => p.kind != AskPeriodKind.day)
+          .cast<AskPeriod?>()
+          .firstWhere((_) => true, orElse: () => null);
+      if (period == null) {
+        period = monthNow;
+        defaulted = true;
+      }
     case AskIntent.budgetRemaining:
       period = const AskPeriod(AskPeriodKind.cycle);
     case AskIntent.comparePeriods:

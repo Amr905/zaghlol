@@ -238,6 +238,49 @@ const Map<AskIntent, List<Cue>> _rawCues = {
     Cue('be broke', 90),
     Cue('run out', 60),
   ],
+  // T-408 (charts-plus §4.6).
+  AskIntent.paceDrivers: [
+    Cue('ماشي اسرع', 150),
+    Cue('اسرع', 100),
+    Cue('ماشي ازاي', 110),
+    Cue('سرعه الصرف', 130),
+    Cue('معدل الصرف', 130),
+    Cue('وتيره', 110),
+    Cue('pace', 110),
+    Cue('faster', 100),
+    Cue('spending faster', 150),
+    Cue('burn rate', 130),
+    Cue('ليه', 15),
+    Cue('why', 15),
+  ],
+  AskIntent.monthEndLeft: [
+    Cue('هيفضل', 110),
+    Cue('هيفضلي', 110),
+    Cue('هيتبقى', 110),
+    Cue('هيبقى معايا', 110),
+    Cue('سيتبقى', 110),
+    Cue('اخر الشهر', 40),
+    Cue('نهايه الشهر', 40),
+    Cue('لحد القبض', 40),
+    Cue('will i have', 110),
+    Cue('will be left', 110),
+    Cue('end of the month', 60),
+    Cue('month end', 60),
+  ],
+  AskIntent.topSpendDay: [
+    Cue('اكتر يوم', 150),
+    Cue('اكثر يوم', 150),
+    Cue('اغلي يوم', 150),
+    Cue('اعلي يوم', 140),
+    Cue('صرفت فيه اكتر', 120),
+    Cue('اليوم اللي صرفت فيه', 120),
+    Cue('اليوم الذي', 80),
+    Cue('which day', 110),
+    Cue('what day', 100),
+    Cue('biggest day', 150),
+    Cue('most expensive day', 150),
+    Cue('highest spending day', 150),
+  ],
   AskIntent.roast: [
     Cue('اقصف', 110),
     Cue('اقصفني', 110),
@@ -250,6 +293,31 @@ const Map<AskIntent, List<Cue>> _rawCues = {
     Cue('اسخر', 80),
     Cue('roast me', 130),
   ],
+};
+
+/// T-408 (charts-plus §4.6): after scoring, an intent whose score is at
+/// least [suppressMinScore] zeroes the intents listed here; then the margin
+/// rule runs. Data only; the parser step is generic.
+const Map<AskIntent, Set<AskIntent>> intentSuppresses = {
+  AskIntent.monthEndLeft: {AskIntent.accountBalance, AskIntent.spend},
+  AskIntent.topSpendDay: {
+    AskIntent.spend,
+    AskIntent.topMerchants,
+    AskIntent.biggestExpense,
+  },
+  AskIntent.paceDrivers: {AskIntent.spend, AskIntent.comparePeriods},
+};
+
+const int suppressMinScore = 100;
+
+/// FU-529 m-2: "the day I spent the least" is not a question the app
+/// answers. These phrases followed by a spend verb are unrecognized (they
+/// must not read as the tightest day).
+const List<String> leastSpendDayPhrases = ['اقل يوم', 'lowest day'];
+
+/// Spend verbs (folded) that follow a [leastSpendDayPhrases] phrase.
+final Set<String> leastSpendDayVerbs = {
+  for (final w in ['صرفت', 'انفقت', 'دفعت', 'spent', 'spend']) foldKey(w),
 };
 
 /// [_rawCues] with phrases folded and split into words.

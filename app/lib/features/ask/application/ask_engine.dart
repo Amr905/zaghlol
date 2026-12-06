@@ -192,6 +192,11 @@ class AskEngine {
       AskIntent.goalLeft => _goalLeft(s),
       AskIntent.feesPaid => _fees(s, period),
       AskIntent.tightestDay => _tightest(s, now),
+      // T-408 stop-gap: answered on the phone with the "can't answer that
+      // yet" text, never by the online helper. T-415 replaces these.
+      AskIntent.paceDrivers ||
+      AskIntent.monthEndLeft ||
+      AskIntent.topSpendDay => _off(intent),
     };
   }
 
