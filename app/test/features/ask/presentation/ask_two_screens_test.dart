@@ -193,6 +193,40 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('m-3: a double tap pushes one Ask screen', (tester) async {
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      h.app(
+        const AskScreen(),
+        overrides: [
+          askEngineProvider.overrideWith((ref) async => _Engine()),
+          askGoalChipProvider.overrideWith((ref) async => null),
+          askCategoryNamesProvider.overrideWith((ref) async => {}),
+          todayProvider.overrideWith(FixedToday.new),
+        ],
+      ),
+    );
+    await tester.pump();
+    final tab = tester.element(find.byType(AskScreen));
+    final b = ChartAskBinding(
+      intent: AskIntent.topSpendDay,
+      currencyCode: 'EGP',
+    );
+    unawaited(openAskFromChart(tab, b, 'q'));
+    unawaited(openAskFromChart(tab, b, 'q'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final host = ProviderScope.containerOf(
+      tester.element(find.byType(AskScreen)),
+    ).read(askConsentHostProvider);
+    expect(host.attachedCount, 2, reason: 'tab + ONE pushed screen');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   testWidgets('the tab alone: attach on mount, detach on dispose', (
     tester,
   ) async {
