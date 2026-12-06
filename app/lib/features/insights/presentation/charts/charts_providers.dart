@@ -33,7 +33,17 @@ const ChartNotEnoughData<Never> _needsCycle = ChartNotEnoughData<Never>(
 final chartsCurrenciesProvider = FutureProvider<List<Currency>>((ref) async {
   final resolved = await ref.watch(chartsResolvedPeriodProvider.future);
   final repo = await ref.watch(chartRepositoryProvider.future);
-  return repo.currenciesWithActivity(resolved.period);
+  final now = await repo.currenciesWithActivity(resolved.period);
+  // T-413 (EC-90): with charts plus on, a currency spent only in the
+  // previous period is offered too (its groups have "then" only).
+  if (!ref.watch(chartsPlusEnabledProvider)) return now;
+  final before = await repo.currenciesWithActivity(resolved.previous);
+  final codes = {for (final c in now) c.code};
+  return [
+    ...now,
+    for (final c in before)
+      if (codes.add(c.code)) c,
+  ]..sort((a, b) => a.code.compareTo(b.code));
 }, name: 'chartsCurrenciesProvider');
 
 /// C-09: the primary currency first, the rest in their given order. Other
