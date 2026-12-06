@@ -173,6 +173,22 @@ final class MaskSourcesDrift implements MaskSources {
       if (id.isEmpty) continue;
       names.putIfAbsent(id, () => {id}).add(name);
     }
+    // FU-530: a goal's name is the user's own word too (any status, archived
+    // included). It joins the merchants as `goal:<id>`: the masker, its leak
+    // check and the plan validator already handle that list, and the sent
+    // text gets an ordinary merchant placeholder (no new kind on the wire).
+    final goals = await db
+        .customSelect(
+          'SELECT id, name FROM goals',
+          variables: const <Variable>[],
+          readsFrom: {db.goals},
+        )
+        .get();
+    for (final r in goals) {
+      final name = r.read<String>('name');
+      if (name.trim().isEmpty) continue;
+      names['goal:${r.read<String>('id')}'] = {name};
+    }
     final all = await accounts();
     return MaskSourcesDrift._(
       [
