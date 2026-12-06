@@ -77,9 +77,16 @@ T-410 ────────────────────────�
 | FU-529 m-2 | «اقل يوم صرفت فيه» parses as tightest day | T-408 (same cue tables; must resolve to neither `tightestDay` nor `topSpendDay`) |
 | FU-529 m-3 | A goal named like a category takes over "left for travel" | T-408, with a stated rule (goal word present → `goalLeft`, else the category reading). **Lead assumption**, recorded in T-408's design note; the reviewer confirms |
 | FU-494 (renderer part) | The shared mockup renderer needs `playwright-core` | T-411 documents it next to the renderer |
-| FU-530 | Goal names into `MaskSources` (Low privacy). **Not decided by the PO** | Optional rider on T-417 only; not in any required scope or criterion |
+| FU-530 | Goal names into `MaskSources` (Low privacy). **Approved by the PO 2026-12-06 03:27** | In T-417's required scope, with its own acceptance criterion |
 
 Not folded: the rest of FU-529 ("Open fees radar" / "Open days ahead" buttons, the not-counted line's ARB key) — different files and would need new strings.
 
 ## Not in this plan
 OOS-25…OOS-30 (pin to Home, share, custom compare period, budget history, subcategory roll-up, chips outside S-21). Deleting the old Categories tab strip / trend card and the keys listed as "no longer used" in UX §7.3: a follow-up after the gate flip (T-421 files it).
+
+
+## PO answers (2026-12-06 03:27 Cairo) — task board approved
+
+- Board T-407…T-421 in four batches M11-1…M11-4: approved.
+- FU-529 m-3 rule (T-408) confirmed: a word that matches both a goal and a category reads as the goal when the question has a goal word, otherwise as the category.
+- FU-530 (goal names masked in Ask) is added to T-417.
