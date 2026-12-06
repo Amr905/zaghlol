@@ -251,7 +251,8 @@ class AskChatController extends Notifier<AskChatState> {
         ),
         AskBoundRequest(:final binding) => await engine.askResolved(binding),
       };
-    } on Exception {
+    } catch (_) {
+      // Object, not only Exception: an Error must not leave `thinking` stuck.
       answer = const AskUnavailableAnswer();
     }
     if (answer is AskRoastAnswer) _recentRoasts.add(answer.fact.kind);

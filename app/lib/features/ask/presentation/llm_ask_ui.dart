@@ -56,9 +56,8 @@ ZaghlolMoment llmAnswerMood(LlmAnswer a) => switch (a) {
 /// T-417: two screens can be mounted at once (the Zaghlol tab and the one
 /// pushed over a chart). Each attaches in `initState` and detaches in
 /// `dispose`; neither takes the other's place. The sheet opens over the most
-/// recently attached screen that is mounted and on a current route, falling
-/// back to the latest mounted one, so the pushed screen has it while open and
-/// the tab gets it back when it pops.
+/// recently attached screen that is mounted, visible (tickers on) and on a
+/// current route; with none visible it declines.
 final class AskConsentHost {
   final List<({Object owner, BuildContext context, WidgetRef ref})> _screens =
       [];
@@ -74,16 +73,17 @@ final class AskConsentHost {
   /// Number of attached screens (tests).
   int get attachedCount => _screens.length;
 
+  /// Only a VISIBLE screen hosts the sheet: the tab shell keeps inactive
+  /// branches mounted but offstage with tickers off, and a route under another
+  /// is not current. None visible: null, so the request is declined.
   ({BuildContext context, WidgetRef ref})? get _target {
-    ({BuildContext context, WidgetRef ref})? fallback;
     for (final s in _screens.reversed) {
       if (!s.context.mounted) continue;
-      fallback ??= (context: s.context, ref: s.ref);
-      if (ModalRoute.of(s.context)?.isCurrent ?? true) {
-        return (context: s.context, ref: s.ref);
-      }
+      if (!TickerMode.valuesOf(s.context).enabled) continue;
+      if (!(ModalRoute.of(s.context)?.isCurrent ?? true)) continue;
+      return (context: s.context, ref: s.ref);
     }
-    return fallback;
+    return null;
   }
 
   BuildContext? get context => _target?.context;

@@ -16,11 +16,23 @@ Future<void> openAskFromChart(
   BuildContext context,
   ChartAskBinding binding,
   String label,
-) => Navigator.of(context).push(
-  MaterialPageRoute<void>(
-    builder: (_) => _AskFromChart(binding: binding, label: label),
-  ),
-);
+) {
+  // m-3: a second tap while the first push is open (or the chat is thinking)
+  // is ignored.
+  final nav = Navigator.of(context);
+  if (_pushing[nav] ?? false) return Future<void>.value();
+  _pushing[nav] = true;
+  return nav
+      .push(
+        MaterialPageRoute<void>(
+          builder: (_) => _AskFromChart(binding: binding, label: label),
+        ),
+      )
+      .whenComplete(() => _pushing[nav] = false);
+}
+
+// Per navigator, so a test or tab that never pops can't block another.
+final _pushing = Expando<bool>('askFromChartPushing');
 
 class _AskFromChart extends ConsumerStatefulWidget {
   const _AskFromChart({required this.binding, required this.label});

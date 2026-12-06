@@ -274,6 +274,18 @@ void main() {
       expect(find.textContaining('USD'), findsOneWidget);
     });
 
+    testWidgets('m-1: an Error from the engine leaves thinking ($lang)', (
+      tester,
+    ) async {
+      final e = FakeEngine((_, _) async => throw StateError('boom'));
+      // StateError is an Error, not an Exception.
+      await pump(tester, e, locale: locale);
+      await tester.tap(find.byType(ActionChip).first);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('ask-typing')), findsNothing);
+      expect(find.text(l10n(tester).chatAnswerError), findsOneWidget);
+    });
+
     testWidgets('roast toggle posts a note; clear empties ($lang)', (
       tester,
     ) async {

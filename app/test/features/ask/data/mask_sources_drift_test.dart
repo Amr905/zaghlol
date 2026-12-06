@@ -183,6 +183,56 @@ void main() {
       expect(o.sentText, contains('MERCHANT'));
     });
 
+    test('M-2: same-named goals and a goal named like a merchant give one '
+        'entry each, never an ambiguous mask', () async {
+      final db = edb.db;
+      Future<void> goal(String id, String name, {String status = 'active'}) =>
+          db
+              .into(db.goals)
+              .insert(
+                GoalsCompanion.insert(
+                  id: id,
+                  name: name,
+                  icon: 'flag',
+                  unit: 'money',
+                  currency: const Value('EGP'),
+                  targetMinor: const Value(1000),
+                  status: status,
+                  createdAt: 1,
+                  updatedAt: 1,
+                ),
+              );
+      await goal('g1', 'Travel');
+      await goal('g2', 'travel', status: 'archived');
+      await goal('g3', 'IKEA');
+      await db
+          .into(db.recurringItems)
+          .insert(
+            RecurringItemsCompanion.insert(
+              id: 'r9',
+              kind: 'bill',
+              status: 'active',
+              name: 'IKEA',
+              amountMinor: 1,
+              currency: 'EGP',
+              cadence: 'monthly',
+              createdAt: 1,
+            ),
+          );
+      final s = await MaskSourcesDrift.load(
+        db,
+        accounts: () async => const [],
+        registry: const [],
+      );
+      expect(s.merchants.where((m) => m.id.startsWith('goal:')), hasLength(1));
+      final t = ReferenceMasker.mask('travel insurance', s);
+      expect(t, isA<MaskResult>());
+      expect((t as MaskResult).sentText, isNot(contains('travel')));
+      final i = ReferenceMasker.mask('how much did IKEA cost', s);
+      expect(i, isA<MaskResult>());
+      expect((i as MaskResult).sentText, isNot(contains('IKEA')));
+    });
+
     test('B94-M2: 5,000 transactions over 50 merchants load fast '
         '(deduped in SQL)', () async {
       final db = edb.db;
