@@ -11,6 +11,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/db/app_database.dart' show AppDatabase;
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/digits_mode.dart';
 import 'package:zaghlol/core/settings/settings_keys.dart' show DigitsPref;
@@ -71,7 +72,7 @@ void expectTarget(WidgetTester t, Finder f, {String? reason}) {
 Future<void> pumpA11y(
   WidgetTester t,
   Widget child,
-  dynamic db, {
+  AppDatabase db, {
   required Locale locale,
   double scale = 1.0,
   bool hidden = false,
