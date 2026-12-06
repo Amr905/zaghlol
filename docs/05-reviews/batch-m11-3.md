@@ -120,3 +120,17 @@ Spot-check: a script compared every Part 6 row (`docs/02-design/copy-deck.md`) w
 Size: about 25-30 production lines plus tests, so a Lead delta check is enough if each fix has a test that fails without it.
 
 **Lane U:** no fix needed. Follow-ups: T-418 m-1…m-4; T-417 m-2…m-5, n-1.
+
+## Delta re-review (fix round)
+
+Delta `fb7a2803..58ff08a7` (app/lib ~95 lines + tests). `flutter test --exclude-tags golden,benchmark test/features/ask test/features/insights/presentation/charts test/privacy test/app`: 622 passed, 0 failed (includes the privacy negative proofs).
+
+- **M-1: CLOSED.** `AskConsentHost._target` now requires mounted, `TickerMode` enabled and a current route; otherwise null and `SheetConsentPrompter.prompt` returns false (declined, same path as before for "no S-50 on screen"). The real shell is `StatefulShellRoute.indexedStack` (`app_router.dart:98`), which keeps inactive branches offstage with tickers off, so the signal matches. Other ticker-disablers (`app_lock_gate.dart:174` when locked, `db_open_gate.dart:38` on failure) hide the screen anyway, so declining there is correct; a dialog over the Ask route makes it non-current and declines, which is acceptable. The new `ask_consent_host_tabs_test.dart` mirrors the shell (Offstage + TickerMode + one Navigator per tab) and covers tab A visible, tab B visible, and none visible (null); it fails against the old fallback.
+- **M-2: CLOSED.** One entry per folded goal name (raw spellings merged, lowest id wins); a goal whose folded name matches a merchant/recurring/transaction name is skipped, since the other entry already masks that word, with the same `foldKey` on both sides so case/spelling variants are covered. The allow-list is unchanged. The test covers same-name goals (case differs), a goal named like a recurring item, and asserts neither word is in the sent text.
+- **m-1: CLOSED.** `catch (_)` in `_answerLocal` maps to `AskUnavailableAnswer`, so thinking is always cleared. Nothing is logged or rethrown, and there is still no path to `_answerOnline`. `ask_screen_test` covers a thrown `StateError` (an `Error`, not an `Exception`) in both locales.
+- **m-3: CLOSED.** An `Expando<bool>` on the `NavigatorState` ignores a second tap while the first push is open. `whenComplete` clears it on any pop (button or back gesture). The double-tap test shows one pushed screen (attachedCount 2).
+
+New findings:
+- nit, `ask_route.dart:22-25`: if `nav.push` throws synchronously, the flag stays true and chips on that navigator stay dead. Practically unreachable. Optional: set it inside a try/catch.
+
+**T-417 verdict: APPROVED.** No blocker or major.
