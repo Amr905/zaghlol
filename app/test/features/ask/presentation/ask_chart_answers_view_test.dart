@@ -10,7 +10,6 @@ import 'package:zaghlol/features/mascot/presentation/zaghlol_avatar.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../support/hide_amounts_support.dart';
-import '../../budget/presentation/budget_test_support.dart';
 import 'ask_screen_test.dart' show FakeEngine, pump;
 
 final _egp = Currency.of('EGP');

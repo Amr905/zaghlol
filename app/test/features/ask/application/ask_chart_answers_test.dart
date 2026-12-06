@@ -18,7 +18,9 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart' show Locale;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/features/ask/data/ask_providers.dart';
 import 'package:zaghlol/core/backend/backend_client.dart'
     show AbortSignal, AskPlanResponse;
 import 'package:zaghlol/core/db/app_database.dart' hide Settings;
@@ -320,7 +322,7 @@ void main() {
         expect(f.drivers, isNotEmpty);
         final en = text(a, 'en');
         expect(en, contains('No budget set'));
-        expect(en, contains('830.00⁩ more'));
+        expect(en, contains('830.00\u2069 more'));
       },
     );
 
@@ -393,6 +395,25 @@ void main() {
       expect(fromChip.bp, a.figures.single.bp);
       expect(await e.paceFor(usd), isNull);
     });
+
+    test(
+      'askPaceProvider (the chip label) reads the answer\'s function',
+      () async {
+        charts.budgets['EGP'] = 1200000;
+        await seedPace();
+        final container = ProviderContainer(
+          overrides: [askEngineProvider.overrideWith((ref) async => engine())],
+        );
+        addTearDown(container.dispose);
+        final fromProvider = await container.read(
+          askPaceProvider('EGP').future,
+        );
+        final a = await engine().ask('pace') as AskPaceAnswer;
+        expect(fromProvider!.state, a.figures.single.state);
+        expect(fromProvider.state, PaceState.faster);
+        expect(await container.read(askPaceProvider('USD').future), isNull);
+      },
+    );
 
     test(
       'FU-539: "am I spending faster than last month" is answered',
@@ -860,6 +881,11 @@ void main() {
         final a = await ask(q);
         expect(a, isNot(isA<AskFallbackAnswer>()), reason: q);
         expect(a, isA<AskNoDataAnswer>(), reason: q);
+        expect(
+          (a as AskNoDataAnswer).reason,
+          AskNoDataReason.unavailable,
+          reason: q,
+        );
         expect(text(a, 'en'), isNotEmpty);
       }
     });
