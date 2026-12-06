@@ -457,6 +457,10 @@ void main() {
       final b = u('فاضل كام للسفر');
       expect(b?.intent, isNot(AskIntent.goalLeft));
       expect(b?.slots.goalIds ?? const <String>{}, isEmpty);
+      // FU-538: understood (never unrecognised, so never online), carrying
+      // the category reading.
+      expect(b?.intent, AskIntent.budgetRemaining);
+      expect(b?.slots.categoryId, isNotNull);
       expect(
         u('how much is left for my travel goal')?.intent,
         AskIntent.goalLeft,

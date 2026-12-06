@@ -392,9 +392,7 @@ class _MessageView extends ConsumerWidget {
     return _Bubble(
       fromUser: false,
       tag: answer is AskRoastAnswer ? l.chatMainRoastTag : null,
-      mood: answer is AskRoastAnswer
-          ? ZaghlolMoment.shocked
-          : ZaghlolMoment.proud,
+      mood: askAnswerMood(answer),
       semanticsLabel: a11yAmounts(
         l,
         l.chatMainZaghlolA11y(content.lines.join(' ')),
@@ -608,6 +606,9 @@ List<AskChip> _baseChips(AskChatState chat) {
     AskGoalLeftAnswer() => followUpChips(AskIntent.goalLeft),
     AskFeesAnswer() => followUpChips(AskIntent.feesPaid),
     AskTightestDayAnswer() => followUpChips(AskIntent.tightestDay),
+    AskPaceAnswer() => followUpChips(AskIntent.paceDrivers),
+    AskMonthEndAnswer() => followUpChips(AskIntent.monthEndLeft),
+    AskTopSpendDayAnswer() => followUpChips(AskIntent.topSpendDay),
     _ => const [AskChip.spendThisMonth, AskChip.topMerchants, AskChip.roast],
   };
 }

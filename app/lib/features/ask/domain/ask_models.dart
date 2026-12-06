@@ -8,6 +8,7 @@
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 import 'package:zaghlol_parsing/zaghlol_parsing.dart';
 
+import '../../forecast/domain/forecast_view.dart' show ForecastStartSource;
 import '../../insights/domain/chart_models.dart';
 
 /// What a spend answer is about.
@@ -407,6 +408,111 @@ final class AskTightestFigure {
 final class AskTightestDayAnswer extends AskAnswer {
   const AskTightestDayAnswer(this.figures);
   final List<AskTightestFigure> figures;
+}
+
+/// T-415: one currency's pace of the current budget month.
+final class AskPaceDriver {
+  const AskPaceDriver({required this.categoryId, required this.delta});
+
+  /// Null: the uncategorised rows.
+  final String? categoryId;
+
+  /// How much more than the same days of the cycle before (positive).
+  final Money delta;
+}
+
+final class AskPaceFigure {
+  const AskPaceFigure({
+    required this.state,
+    required this.bp,
+    required this.day,
+    required this.spent,
+    required this.compared,
+    required this.comparedRange,
+    required this.drivers,
+    this.ideal,
+  });
+
+  /// The one pace verdict: the answer and the chip label both read it.
+  final PaceState state;
+
+  /// Percentage change against the base in basis points; null when the base
+  /// is zero.
+  final int? bp;
+
+  /// Elapsed days of the cycle (1-based day of today).
+  final int day;
+  final Money spent;
+
+  /// The budget's even pace for [day] days; null without a budget.
+  final Money? ideal;
+
+  /// What the cycle before had spent by the same day.
+  final Money compared;
+
+  /// The same days of the cycle before (for example 25 Oct - 5 Nov).
+  final ChartPeriod comparedRange;
+
+  /// Up to two, only when [state] is faster.
+  final List<AskPaceDriver> drivers;
+  bool get hasBudget => ideal != null;
+}
+
+/// T-415 (FR-CHAT-08): always about the current budget month.
+final class AskPaceAnswer extends AskAnswer {
+  const AskPaceAnswer({required this.cycle, required this.figures});
+  final ChartPeriod cycle;
+  final List<AskPaceFigure> figures;
+}
+
+final class AskMonthEndFigure {
+  const AskMonthEndFigure({
+    required this.date,
+    required this.left,
+    required this.startSource,
+    required this.asOf,
+  });
+
+  /// The forecast's last day (the day before the next payday).
+  final CivilDate date;
+
+  /// Estimated money left at the end of [date]; may be negative.
+  final Money left;
+  final ForecastStartSource startSource;
+
+  /// The day the starting point was read.
+  final CivilDate asOf;
+}
+
+/// T-415 (FR-CHAT-09): the forecast's month-end estimate, always "≈".
+final class AskMonthEndAnswer extends AskAnswer {
+  const AskMonthEndAnswer(this.figures);
+  final List<AskMonthEndFigure> figures;
+}
+
+final class AskTopDayFigure {
+  const AskTopDayFigure({
+    required this.day,
+    required this.amount,
+    required this.categoryId,
+  });
+  final CivilDate day;
+  final Money amount;
+
+  /// Null: the day's biggest share is uncategorised.
+  final String? categoryId;
+}
+
+/// T-415 (FR-CHAT-10): the day with the most net spend, per currency.
+final class AskTopSpendDayAnswer extends AskAnswer {
+  const AskTopSpendDayAnswer({
+    required this.period,
+    required this.periodDefaulted,
+    required this.figures,
+  });
+  final ChartPeriod period;
+  final bool periodDefaulted;
+  final List<AskTopDayFigure> figures;
 }
 
 /// The question was understood and there is nothing to report.

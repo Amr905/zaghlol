@@ -133,6 +133,7 @@ AskParse _parse(String input, AskEntities entities) {
   // T-398: the user's goal names (matched here, on the phone, and nowhere
   // else). A goal name alone never makes a goal question.
   var goal = _best(entities.goals, vars, usable, minScore: 500);
+  var goalNameIsTarget = false;
   // FU-529 m-3 (PO 2026-12-06): a name that is both a goal and a category /
   // merchant reads as the goal only when the question has a goal word.
   if (goal != null &&
@@ -141,6 +142,7 @@ AskParse _parse(String input, AskEntities entities) {
         (c) => c.weight >= 90 && _find(vars, c.words) >= 0,
       )) {
     goal = null;
+    goalNameIsTarget = true;
   }
   if (goal != null) matchedTok.addAll(goal.tokens);
   var goalLeftWord = false;
@@ -234,6 +236,23 @@ AskParse _parse(String input, AskEntities entities) {
       return c != 0 ? c : a.key.index.compareTo(b.key.index);
     });
   if (ranked.isEmpty || ranked.first.value < minIntentScore) {
+    // FU-538: "فاضل كام للسفر" where السفر is both a goal and a category and
+    // there is no goal word. It must not fall to the online helper: it is a
+    // "what is left" question about a category / merchant (the slots carry
+    // it); the engine answers it on the phone.
+    if (goalNameIsTarget &&
+        goalLeftWord &&
+        (categoryId != null || merchantIds.isNotEmpty)) {
+      return AskUnderstood(
+        AskIntent.budgetRemaining,
+        AskSlots(
+          categoryId: categoryId,
+          merchantIds: merchantIds,
+          currencyCode: currency,
+        ),
+        500,
+      );
+    }
     return const AskUnrecognized(AskUnrecognizedReason.noIntent);
   }
   if (ranked.length > 1 &&
