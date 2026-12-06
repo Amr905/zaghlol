@@ -382,16 +382,16 @@ void main() {
   });
 
   group('ChartsPlusGate', () {
-    test('is off; the provider can be overridden to on', () {
-      expect(ChartsPlusGate.enabled, isFalse);
-      final off = ProviderContainer();
-      addTearDown(off.dispose);
-      expect(off.read(chartsPlusEnabledProvider), isFalse);
-      final on = ProviderContainer(
-        overrides: [chartsPlusEnabledProvider.overrideWithValue(true)],
-      );
+    test('is on (T-421); the provider can be overridden to off', () {
+      expect(ChartsPlusGate.enabled, isTrue);
+      final on = ProviderContainer();
       addTearDown(on.dispose);
       expect(on.read(chartsPlusEnabledProvider), isTrue);
+      final off = ProviderContainer(
+        overrides: [chartsPlusEnabledProvider.overrideWithValue(false)],
+      );
+      addTearDown(off.dispose);
+      expect(off.read(chartsPlusEnabledProvider), isFalse);
     });
   });
 }
