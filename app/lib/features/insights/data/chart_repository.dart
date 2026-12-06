@@ -32,13 +32,14 @@ import '../../../core/db/excluded_accounts_sql.dart';
 import '../domain/chart_models.dart';
 import '../domain/chart_rules.dart';
 import '../domain/overview_models.dart';
+import 'counted_spend_sql.dart';
 
 const int _dayMs = 86400000;
 const int _maxOffsetMs = 18 * 3600000;
 
 /// Local epoch day of row `t`, from its own offset.
-const String _localMs = '(t.occurred_at + t.occurred_tz_offset_min * 60000)';
-const String _localDay = '($_localMs / 86400000)';
+const String _localMs = countedLocalMsSql;
+const String _localDay = countedLocalDaySql;
 
 /// The active offset links of expense `t`.
 final String _linked =
@@ -62,8 +63,13 @@ final String _netIncome =
     'FROM offset_links l JOIN transactions e ON e.id = l.expense_txn_id '
     "WHERE l.source_txn_id = t.id AND e.deleted_at IS NULL AND ${accountCountsSql('e')}), 0)";
 
-const String _spendCond = "t.direction IN ('expense', 'fee', 'transfer_out')";
-const String _incomeCond = "t.direction IN ('income', 'transfer_in', 'refund')";
+const String _spendCond = countedSpendDirectionsSql;
+const String _incomeCond = countedIncomeDirectionsSql;
+
+/// An expense's amount net of its active offset links only: inside one
+/// category this is the donut's value (the cash cover is added back to the
+/// payment's own category), so places, drill header and slice agree.
+final String _catValue = '(t.amount_minor - $_linked)';
 
 final class _Sql {
   _Sql(this.where, this.args);
@@ -124,8 +130,7 @@ class ChartRepository {
     return _Sql(
       't.deleted_at IS NULL AND ${accountCountsSql('t')} '
       'AND t.currency = ? '
-      'AND t.occurred_at >= ? AND t.occurred_at < ? '
-      'AND $_localDay BETWEEN ? AND ?'
+      'AND $countedDayBoundsSql'
       '${ids.isEmpty ? '' : ' AND t.account_id IN (${List.filled(ids.length, '?').join(',')})'}',
       [
         Variable.withString(f.currency.code),
@@ -141,7 +146,7 @@ class ChartRepository {
   _Sql _spend(ChartPeriod p, ChartFilter f) {
     final b = _base(p, f);
     return _Sql(
-      "${b.where} AND ${isExternalSql('t')} AND t.status IN ('posted', 'pending') "
+      '${b.where} AND ${countedExternalSql('t')} AND $countedStatusSql '
       'AND $_spendCond',
       b.args,
     );
@@ -150,7 +155,7 @@ class ChartRepository {
   _Sql _income(ChartPeriod p, ChartFilter f) {
     final b = _base(p, f);
     return _Sql(
-      "${b.where} AND ${isExternalSql('t')} AND t.status IN ('posted', 'pending') "
+      '${b.where} AND ${countedExternalSql('t')} AND $countedStatusSql '
       'AND $_incomeCond',
       b.args,
     );
@@ -237,9 +242,8 @@ class ChartRepository {
         "AND (${isExternalSql('t')} OR EXISTS (SELECT 1 FROM transfer_pairs tp "
         'WHERE tp.id = t.transfer_pair_id AND tp.in_txn_id IS NOT NULL '
         "AND tp.kind IN ('fx_conversion', 'cross_currency'))) "
-        "AND t.status IN ('posted', 'pending') "
-        'AND t.occurred_at >= ? AND t.occurred_at < ? '
-        'AND $_localDay BETWEEN ? AND ?'
+        'AND $countedStatusSql '
+        'AND $countedDayBoundsSql'
         '${ids.isEmpty ? '' : ' AND t.account_id IN (${List.filled(ids.length, '?').join(',')})'} '
         'ORDER BY c',
         [
@@ -332,7 +336,13 @@ class ChartRepository {
         'SELECT $_localDay AS d, sum($net) AS s FROM transactions t '
         'WHERE ${s.where} '
         'AND NOT EXISTS (SELECT 1 FROM recurring_occurrences o WHERE o.txn_id = t.id) '
-        'AND NOT EXISTS (SELECT 1 FROM goal_entries g WHERE g.txn_id = t.id) '
+        // FU-522: only a goal entry that still counts (the transaction is
+        // still in Savings and in the goal's currency, as in
+        // `GoalsRepository.countedTxnIds`) takes its transaction out.
+        'AND NOT EXISTS (SELECT 1 FROM goal_entries g '
+        'JOIN goals gl ON gl.id = g.goal_id '
+        "WHERE g.txn_id = t.id AND t.category_id = 'sys:savings' "
+        'AND t.currency = gl.currency) '
         'GROUP BY d';
     final Set<ResultSetImplementation<dynamic, dynamic>> reads = {
       _db.transactions,
@@ -340,6 +350,7 @@ class ChartRepository {
       _db.accounts,
       _db.recurringOccurrences,
       _db.goalEntries,
+      _db.goals,
     };
     final rows = withCash
         ? await _select(sql, s.args, reads: reads)
@@ -1023,6 +1034,67 @@ class ChartRepository {
 
   // ------------------------------------------------------ 6 top merchants
 
+  /// T-409 (FR-CHT-13, FR-CHT-17): every merchant with net spend > 0, best
+  /// first (key, name, sum, count), counted by the charts' own rules. With
+  /// [categoryId] (or [uncategorised]) the scope is one category and the
+  /// value is the donut's (`_catValue`), so places + [noPlaceTotal] + the
+  /// rest equal the category's slice. `sys:cash` has no places (EC-94).
+  Future<List<({String key, String name, int sum, int count})>> merchantTotals(
+    ChartPeriod p,
+    ChartFilter f, {
+    String? categoryId,
+    bool uncategorised = false,
+  }) => _memoized(
+    _key('merchTotals', p, f, _catScopeKey(categoryId, uncategorised)),
+    () async {
+      if (categoryId == 'sys:cash') return const [];
+      final scoped = categoryId != null || uncategorised;
+      return _rankedMerchants(
+        _spend(p, f),
+        value: scoped ? _catValue : null,
+        extraWhere: _catScopeWhere(categoryId, uncategorised),
+        extraArgs: [if (categoryId != null) Variable.withString(categoryId)],
+      );
+    },
+  );
+
+  /// T-409: the value of the rows in one category that have no place at all
+  /// (`merchant_norm` and `merchant_raw` both NULL), on the same scope and
+  /// value rule as [merchantTotals] (FR-CHT-17). May be negative or zero;
+  /// the caller shows it only when > 0.
+  Future<({Money amount, int count})> noPlaceTotal(
+    ChartPeriod p,
+    ChartFilter f, {
+    String? categoryId,
+    bool uncategorised = false,
+  }) => _memoized(
+    _key('noPlace', p, f, _catScopeKey(categoryId, uncategorised)),
+    () async {
+      if (categoryId == 'sys:cash') return (amount: _m(0, f), count: 0);
+      final s = _spend(p, f);
+      final scoped = categoryId != null || uncategorised;
+      final rows = await _select(
+        'SELECT coalesce(sum(${scoped ? _catValue : _netSpend}), 0) AS s, '
+        'count(*) AS n FROM transactions t WHERE ${s.where}'
+        '${_catScopeWhere(categoryId, uncategorised)} '
+        'AND t.merchant_norm IS NULL AND t.merchant_raw IS NULL',
+        [...s.args, if (categoryId != null) Variable.withString(categoryId)],
+      );
+      return (
+        amount: _m(rows.single.read<int>('s'), f),
+        count: rows.single.read<int>('n'),
+      );
+    },
+  );
+
+  String _catScopeKey(String? categoryId, bool uncategorised) =>
+      categoryId ?? (uncategorised ? '~uncat' : '~all');
+
+  String _catScopeWhere(String? categoryId, bool uncategorised) =>
+      categoryId != null
+      ? ' AND t.category_id = ?'
+      : (uncategorised ? ' AND t.category_id IS NULL' : '');
+
   /// The [limit] merchants with the most net spend. Free users get
   /// [ChartThresholds.freeTopMerchants] (the caller passes it).
   Future<ChartResult<List<MerchantSpend>>> topMerchants(
@@ -1032,7 +1104,7 @@ class ChartRepository {
   }) {
     final n = limit < 1 ? 1 : (limit > 50 ? 50 : limit);
     return _memoized(_key('merchants', p, f, '$n'), () async {
-      final all = await _rankedMerchants(_spend(p, f));
+      final all = await merchantTotals(p, f);
       final rows = all.take(n).toList();
       if (rows.isEmpty) {
         return const ChartNotEnoughData<List<MerchantSpend>>(
@@ -1059,16 +1131,21 @@ class ChartRepository {
   /// same fallback as [_merchantMatch]); the name shown is the greatest
   /// `coalesce(merchant_raw, merchant_norm)` of the group.
   Future<List<({String key, String name, int sum, int count})>>
-  _rankedMerchants(_Sql s) async {
+  _rankedMerchants(
+    _Sql s, {
+    String? value,
+    String extraWhere = '',
+    List<Variable> extraArgs = const [],
+  }) async {
     final rows = await _select(
       'SELECT t.merchant_norm AS m, '
       'CASE WHEN t.merchant_norm IS NULL THEN t.merchant_raw END AS g, '
       'max(coalesce(t.merchant_raw, t.merchant_norm)) AS name, '
-      'sum($_netSpend) AS s, count(*) AS n FROM transactions t '
-      'WHERE ${s.where} AND (t.merchant_norm IS NOT NULL '
+      'sum(${value ?? _netSpend}) AS s, count(*) AS n FROM transactions t '
+      'WHERE ${s.where}$extraWhere AND (t.merchant_norm IS NOT NULL '
       'OR t.merchant_raw IS NOT NULL) '
       'GROUP BY t.merchant_norm, g',
-      s.args,
+      [...s.args, ...extraArgs],
     );
     final by = <String, ({String name, int sum, int count})>{};
     for (final r in rows) {
@@ -1106,7 +1183,7 @@ class ChartRepository {
   }) {
     final n = shown < 1 ? 1 : (shown > 50 ? 50 : shown);
     return _memoized(_key('merchantsOther', p, f, '$n'), () async {
-      final rest = (await _rankedMerchants(_spend(p, f))).skip(n).toList();
+      final rest = (await merchantTotals(p, f)).skip(n).toList();
       final minor = rest.fold<int>(0, (a, r) => a + r.sum);
       if (minor <= 0) return null;
       return (
@@ -1133,8 +1210,13 @@ class ChartRepository {
     ),
     () async {
       final s = _spend(p, f);
+      // T-409: inside a category (not cash) the drill header uses the
+      // donut's value, so header = slice = places (FR-CHT-17).
+      final value = categoryId != null && categoryId != 'sys:cash'
+          ? _catValue
+          : _netSpend;
       final rows = await _select(
-        'SELECT coalesce(sum($_netSpend), 0) AS s, count(*) AS n '
+        'SELECT coalesce(sum($value), 0) AS s, count(*) AS n '
         'FROM transactions t WHERE ${s.where} '
         '${includeUncategorized ? (categoryId == null ? 'AND t.category_id IS NULL ' : 'AND (t.category_id IS NULL OR t.category_id = ?) ') : (categoryId == null ? '' : 'AND t.category_id = ? ')}'
         '${merchantNorm == null ? '' : 'AND t.merchant_norm = ? '}',
