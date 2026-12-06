@@ -79,6 +79,8 @@ class _Segment extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
+      // FU-560: the InkWell's own node is excluded below, so the tap action
+      // has to be on this one or a screen reader cannot activate a segment.
       onTap: onTap,
       excludeSemantics: true,
       child: AnimatedContainer(

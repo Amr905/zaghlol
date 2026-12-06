@@ -17,6 +17,8 @@ import 'package:zaghlol/features/insights/presentation/charts/chart_bodies.dart'
 import 'package:zaghlol/features/insights/presentation/charts/chart_thin.dart';
 import 'package:zaghlol/features/insights/presentation/charts/charts_screen.dart';
 import 'package:zaghlol/features/insights/presentation/charts/gold_chart_card.dart';
+import 'package:zaghlol/features/insights/data/chart_providers.dart'
+    show chartsPlusEnabledProvider;
 import 'package:zaghlol/features/transactions/data/transactions_providers.dart';
 import 'package:zaghlol/features/transactions/presentation/list/transactions_list_screen.dart';
 import 'package:zaghlol/features/transactions/presentation/list/txn_list_providers.dart';
@@ -388,6 +390,11 @@ void main() {
               ),
             ),
           ),
+          // T-421: these pin the pre-CHARTS-PLUS donut (selection bubble, "see the
+          // transactions" link). With the gate on a row opens S-29 instead (covered by
+          // category_page/entry_points_test.dart and the T-421 flows); the old path
+          // stays until the follow-up that deletes it.
+          chartsPlusEnabledProvider.overrideWithValue(false),
           ..._drillOverrides(repo),
         ],
       );
@@ -457,6 +464,11 @@ void main() {
                   ),
                 ),
               ),
+              // T-421: these pin the pre-CHARTS-PLUS donut (selection bubble, "see the
+              // transactions" link). With the gate on a row opens S-29 instead (covered by
+              // category_page/entry_points_test.dart and the T-421 flows); the old path
+              // stays until the follow-up that deletes it.
+              chartsPlusEnabledProvider.overrideWithValue(false),
               ..._drillOverrides(repo),
             ],
           );
@@ -522,6 +534,11 @@ void main() {
               ),
             ),
           ),
+          // T-421: these pin the pre-CHARTS-PLUS donut (selection bubble, "see the
+          // transactions" link). With the gate on a row opens S-29 instead (covered by
+          // category_page/entry_points_test.dart and the T-421 flows); the old path
+          // stays until the follow-up that deletes it.
+          chartsPlusEnabledProvider.overrideWithValue(false),
           ..._drillOverrides(repo),
         ],
       );
@@ -788,7 +805,14 @@ void main() {
           ),
         ],
       );
-      expect(find.textContaining('شهرين'), findsOneWidget);
+      final l = AppLocalizations.of(tester.element(find.byType(GoldChartCard)));
+      // The line itself (T-421: the progress under it names the months too).
+      expect(
+        find.text(
+          l.insightsThinNeedMonths(l.insightsChartsMonthsCount(2, '٢')),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('donut below its minimum shows the missing transactions', (

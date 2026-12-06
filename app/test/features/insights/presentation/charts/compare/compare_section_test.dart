@@ -137,6 +137,7 @@ void main() {
             isButton: true,
             isSelected: true,
             hasSelectedState: true,
+            // FU-560 (T-421): a screen reader can activate a segment.
             hasTapAction: true,
           ),
         );
@@ -161,6 +162,7 @@ void main() {
             isButton: true,
             isSelected: true,
             hasSelectedState: true,
+            // FU-560 (T-421): a screen reader can activate a segment.
             hasTapAction: true,
           ),
         );
