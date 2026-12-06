@@ -248,3 +248,7 @@ Future<void> pumpCompareNoSettle(
   await tester.pump();
   await tester.pump();
 }
+
+/// [s] inside the bidi isolates the UI puts around place and card names.
+String iso(String s) =>
+    '${String.fromCharCode(0x2068)}$s${String.fromCharCode(0x2069)}';

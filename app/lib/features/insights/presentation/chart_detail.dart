@@ -333,7 +333,10 @@ class _ChartSection extends ConsumerWidget {
                         ),
                   // T-420: compare replaces the large donut (PO answer 1).
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    // Gate off: exactly the layout of before.
+                    crossAxisAlignment: gate == CompareGateState.off
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.stretch,
                     children: [
                       if (gate == CompareGateState.off) ...[
                         DonutBody(donut: data, nameOf: nameOf, large: true),

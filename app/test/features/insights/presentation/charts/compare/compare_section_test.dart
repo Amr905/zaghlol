@@ -505,7 +505,6 @@ void main() {
           final name = i.invocation.memberName;
           final args = i.invocation.positionalArguments;
           if (name == #drawRRect) {
-            final paint = args[1] as Paint;
             final rr = args[0] as RRect;
             // The solid bar of this period (not the selected column).
             if (rr.width < 30) solidLeft = rr.left;
