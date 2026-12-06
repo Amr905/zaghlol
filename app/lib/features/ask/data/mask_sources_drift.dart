@@ -203,8 +203,9 @@ final class MaskSourcesDrift implements MaskSources {
         byFolded[folded] = (id: id, raws: {name});
       } else {
         cur.raws.add(name);
-        if (id.compareTo(cur.id) < 0)
+        if (id.compareTo(cur.id) < 0) {
           byFolded[folded] = (id: id, raws: cur.raws);
+        }
       }
     }
     for (final g in byFolded.values) {
