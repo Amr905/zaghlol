@@ -34,7 +34,8 @@ import 'package:zaghlol/features/gold/application/gating.dart';
 import 'package:zaghlol/features/ingestion/data/device_local_zone.dart';
 import 'package:zaghlol/features/insights/data/chart_providers.dart';
 import 'package:zaghlol/features/mascot/presentation/zaghlol_avatar.dart';
-import 'package:zaghlol/features/transactions/data/transactions_providers.dart' show clockProvider;
+import 'package:zaghlol/features/transactions/data/transactions_providers.dart'
+    show clockProvider;
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -118,33 +119,194 @@ Future<void> seedStory(AppDatabase db) async {
   await addCategory(db, 'bills', 'Bills', 'فواتير', bucket: 'obligations');
   await addCategory(db, 'groc', 'Groceries', 'السوبر ماركت', bucket: 'needs');
   // Shown cycle (25 Nov - 6 Dec 2026).
-  await addTxn(db, 'd1', 30000, at(2026, 11, 26), category: 'dining', merchant: 'Talabat');
-  await addTxn(db, 'd2', 30000, at(2026, 11, 30), category: 'dining', merchant: 'Talabat');
-  await addTxn(db, 'd3', 20000, at(2026, 12, 2), category: 'dining', merchant: 'Cilantro');
-  await addTxn(db, 'b1', 130000, at(2026, 12, 1), category: 'bills', merchant: 'Telecom');
-  await addTxn(db, 'g1', 50000, at(2026, 12, 3), category: 'groc', merchant: 'Carrefour');
-  await addTxn(db, 'g2', 10000, at(2026, 12, 4), category: 'groc', merchant: 'Carrefour');
+  await addTxn(
+    db,
+    'd1',
+    30000,
+    at(2026, 11, 26),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
+  await addTxn(
+    db,
+    'd2',
+    30000,
+    at(2026, 11, 30),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
+  await addTxn(
+    db,
+    'd3',
+    20000,
+    at(2026, 12, 2),
+    category: 'dining',
+    merchant: 'Cilantro',
+  );
+  await addTxn(
+    db,
+    'b1',
+    130000,
+    at(2026, 12, 1),
+    category: 'bills',
+    merchant: 'Telecom',
+  );
+  await addTxn(
+    db,
+    'g1',
+    50000,
+    at(2026, 12, 3),
+    category: 'groc',
+    merchant: 'Carrefour',
+  );
+  await addTxn(
+    db,
+    'g2',
+    10000,
+    at(2026, 12, 4),
+    category: 'groc',
+    merchant: 'Carrefour',
+  );
   // Previous cycle: 25 Oct - 5 Nov (the same 12 days) and the rest of it.
-  await addTxn(db, 'p1', 25000, at(2026, 10, 27), category: 'dining', merchant: 'Talabat');
-  await addTxn(db, 'p2', 25000, at(2026, 11, 2), category: 'dining', merchant: 'Talabat');
-  await addTxn(db, 'p3', 90000, at(2026, 11, 5), category: 'bills', merchant: 'Telecom');
-  await addTxn(db, 'p4', 40000, at(2026, 10, 30), category: 'groc', merchant: 'Carrefour');
-  await addTxn(db, 'p5', 30000, at(2026, 11, 10), category: 'dining', merchant: 'Talabat');
-  await addTxn(db, 'p6', 10000, at(2026, 11, 20), category: 'dining', merchant: 'Cilantro');
-  await addTxn(db, 'p7', 20000, at(2026, 11, 15), category: 'groc', merchant: 'Carrefour');
+  await addTxn(
+    db,
+    'p1',
+    25000,
+    at(2026, 10, 27),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
+  await addTxn(
+    db,
+    'p2',
+    25000,
+    at(2026, 11, 2),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
+  await addTxn(
+    db,
+    'p3',
+    90000,
+    at(2026, 11, 5),
+    category: 'bills',
+    merchant: 'Telecom',
+  );
+  await addTxn(
+    db,
+    'p4',
+    40000,
+    at(2026, 10, 30),
+    category: 'groc',
+    merchant: 'Carrefour',
+  );
+  await addTxn(
+    db,
+    'p5',
+    30000,
+    at(2026, 11, 10),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
+  await addTxn(
+    db,
+    'p6',
+    10000,
+    at(2026, 11, 20),
+    category: 'dining',
+    merchant: 'Cilantro',
+  );
+  await addTxn(
+    db,
+    'p7',
+    20000,
+    at(2026, 11, 15),
+    category: 'groc',
+    merchant: 'Carrefour',
+  );
   // October cycle: 25 Sep - 6 Oct counts (cut), 15 Oct does not.
-  await addTxn(db, 'o1', 40000, at(2026, 9, 28), category: 'dining', merchant: 'Talabat');
-  await addTxn(db, 'o2', 100000, at(2026, 10, 3), category: 'bills', merchant: 'Telecom');
-  await addTxn(db, 'o3', 20000, at(2026, 9, 30), category: 'groc', merchant: 'Carrefour');
-  await addTxn(db, 'o4', 10000, at(2026, 10, 15), category: 'dining', merchant: 'Talabat');
+  await addTxn(
+    db,
+    'o1',
+    40000,
+    at(2026, 9, 28),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
+  await addTxn(
+    db,
+    'o2',
+    100000,
+    at(2026, 10, 3),
+    category: 'bills',
+    merchant: 'Telecom',
+  );
+  await addTxn(
+    db,
+    'o3',
+    20000,
+    at(2026, 9, 30),
+    category: 'groc',
+    merchant: 'Carrefour',
+  );
+  await addTxn(
+    db,
+    'o4',
+    10000,
+    at(2026, 10, 15),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
   // September cycle: 25 Aug - 5 Sep counts, 15 Sep does not.
-  await addTxn(db, 's1', 30000, at(2026, 8, 28), category: 'dining', merchant: 'Talabat');
-  await addTxn(db, 's2', 110000, at(2026, 9, 2), category: 'bills', merchant: 'Telecom');
-  await addTxn(db, 's3', 60000, at(2026, 9, 1), category: 'groc', merchant: 'Carrefour');
-  await addTxn(db, 's4', 5000, at(2026, 9, 15), category: 'dining', merchant: 'Talabat');
+  await addTxn(
+    db,
+    's1',
+    30000,
+    at(2026, 8, 28),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
+  await addTxn(
+    db,
+    's2',
+    110000,
+    at(2026, 9, 2),
+    category: 'bills',
+    merchant: 'Telecom',
+  );
+  await addTxn(
+    db,
+    's3',
+    60000,
+    at(2026, 9, 1),
+    category: 'groc',
+    merchant: 'Carrefour',
+  );
+  await addTxn(
+    db,
+    's4',
+    5000,
+    at(2026, 9, 15),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
   // Last year: the first row (20 Nov 2025) and one in the compared days.
-  await addTxn(db, 'y0', 5000, at(2025, 11, 20), category: 'groc', merchant: 'Carrefour');
-  await addTxn(db, 'y1', 15000, at(2025, 11, 28), category: 'dining', merchant: 'Talabat');
+  await addTxn(
+    db,
+    'y0',
+    5000,
+    at(2025, 11, 20),
+    category: 'groc',
+    merchant: 'Carrefour',
+  );
+  await addTxn(
+    db,
+    'y1',
+    15000,
+    at(2025, 11, 28),
+    category: 'dining',
+    merchant: 'Talabat',
+  );
 }
 
 /// Providers for the real screens on [db]: the clock, the payday, the gate and
@@ -156,14 +318,10 @@ List<Override> realOverrides(
   List<Override> extra = const [],
 }) => [
   appDatabaseProvider.overrideWith((ref) async => db),
-  clockProvider.overrideWithValue(
-    () => DateTime.utc(2026, 12, 6, 10),
-  ),
+  clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 6, 10)),
   localZoneProvider.overrideWithValue(const FixedLocalZone(120)),
   todayProvider.overrideWith(FixedToday.new),
-  paydayScheduleProvider.overrideWith(
-    (ref) async => PaydaySchedule.single(25),
-  ),
+  paydayScheduleProvider.overrideWith((ref) async => PaydaySchedule.single(25)),
   chartsPlusEnabledProvider.overrideWithValue(gate),
   chartsOpenToFreeProvider.overrideWithValue(true),
   reduceMotionProvider.overrideWith(StillMascotNotifier.new),
@@ -199,7 +357,8 @@ Widget realHarness(
     darkTheme: ZaghlolTheme.dark,
     themeMode: dark ? ThemeMode.dark : ThemeMode.light,
     builder: (context, app) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(scale)),
       child: app!,
     ),
     home: Scaffold(body: child),
@@ -210,7 +369,9 @@ Widget realHarness(
 /// database is in this isolate, so a short real delay is enough.
 Future<void> settleDb(WidgetTester t, {int rounds = 12}) async {
   for (var i = 0; i < rounds; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 15)),
+    );
     await t.pump(const Duration(milliseconds: 100));
   }
 }
