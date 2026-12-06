@@ -76,3 +76,11 @@ No findings.
 Nothing is blocking or major, so a fix round is optional. If the Lead wants one before merge:
 - **Parsing lane (T-408), about 15 lines + 1 test:** stop low-weight (< `suppressMinScore`) non-winning cues of `monthEndLeft` from marking tokens consumed, or require a "left"/"will have" word for «لحد القبض» / «اخر الشهر». Test: «معايا كام لحد القبض» stays unrecognized (or goes to the intended intent) on the batch.
 - **Follow-ups (no fix agent):** FU for a `categoryLeft` answer or a local hint for «فاضل كام للسفر» (T-415 or later); FU: EXPLAIN on executed SQL in the verification task; FU: check plan_executor category budget-left against the Budget screen (T-413); FU: align the uncategorised value rule in T-413; T-412 to handle P total 0 (UI state, not the flat line).
+
+## Lead delta check (2026-12-06)
+
+- Optional parsing fix taken (`fix/m11-1-grammar` 5328fb49, 11 lib lines + 11 test lines): cues of an intent that loses below the floor (`minIntentScore`) no longer count as consumed for the unknown-target guard, so «معايا كام لحد القبض» is unrecognised again as on `main`. Lead read the delta; the builder showed the new test red with the lib change stashed; whole parsing suite 2351 passed.
+- T-410 (C1) history: the Haiku builder left out three select keys and typed displayed numbers as `int`; a Sonnet builder restored the convention and added `charts_plus_strings_test.dart`; the Lead added the three select keys with `other` branches and set `chatAnswerTopSpendDay` to the PO-approved wording (tech spec §9 #4).
+- Minors: FU-538…FU-544 in `docs/implementation-status.md`.
+
+**Batch verdict: APPROVED** (T-407, T-408, T-409, T-410, T-411).
