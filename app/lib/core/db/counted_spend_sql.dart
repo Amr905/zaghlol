@@ -4,7 +4,7 @@
 // same, character for character (pinned by `counted_spend_sql_test.dart`).
 // Hidden accounts (`accountCountsSql`) stay in `core/db/excluded_accounts_sql`.
 
-import '../../../core/db/excluded_accounts_sql.dart';
+import 'excluded_accounts_sql.dart';
 
 /// Milliseconds of the local clock of row `t`, from its own stored offset.
 const String countedLocalMsSql =

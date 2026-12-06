@@ -17,6 +17,7 @@ import '../../../budget/presentation/budget_providers_ui.dart'
 import '../../../categorization/presentation/category_visuals.dart';
 import '../../domain/chart_models.dart';
 import '../../domain/overview_models.dart';
+import '../category_page/category_page_screen.dart';
 import '../charts/chart_card.dart';
 import '../charts/chart_drill.dart';
 import '../charts/chart_format.dart';
@@ -35,6 +36,7 @@ class CategoryBarRow extends ConsumerWidget {
     required this.currency,
     required this.scaleMinor,
     required this.onTap,
+    this.hint,
   });
 
   final CategoryRowData row;
@@ -43,6 +45,9 @@ class CategoryBarRow extends ConsumerWidget {
   /// The amount a full-width bar stands for (the largest of the list).
   final int scaleMinor;
   final VoidCallback? onTap;
+
+  /// Spoken after the label (T-418: "opens the category page").
+  final String? hint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,6 +72,7 @@ class CategoryBarRow extends ConsumerWidget {
     double frac(int v) => (v / scale).clamp(0.0, 1.0);
     return Semantics(
       button: onTap != null,
+      hint: onTap == null ? null : hint,
       label: a11yAmounts(l, l.insightsV2CatRowA11y(name, amount, status)),
       excludeSemantics: true,
       child: InkWell(
@@ -251,6 +257,10 @@ class _Rows extends ConsumerWidget {
     final resolved = ref.watch(chartsResolvedPeriodProvider).value;
     final previous = ref.watch(previousDonutProvider(code)).value;
     final rows = rankedCategories(donut, previous: previous, limit: limit);
+    final plus = ref.watch(chartsPlusEnabledProvider);
+    final hint = plus
+        ? AppLocalizations.of(context).insightsCatPageOpenHint
+        : null;
     var scale = 0;
     for (final r in rows) {
       if (r.amount.minor > scale) scale = r.amount.minor;
@@ -263,7 +273,16 @@ class _Rows extends ConsumerWidget {
             row: r,
             currency: Currency.of(code),
             scaleMinor: scale,
-            onTap: resolved == null
+            hint: hint,
+            // T-418: with charts plus on, a row opens the category page.
+            onTap: plus
+                ? () => openCategoryPageFromCharts(
+                    context,
+                    ref,
+                    categoryId: r.categoryId,
+                    code: code,
+                  )
+                : resolved == null
                 ? null
                 : () => openChartDrill(
                     context,

@@ -32,7 +32,7 @@ import '../../../core/db/excluded_accounts_sql.dart';
 import '../domain/chart_models.dart';
 import '../domain/chart_rules.dart';
 import '../domain/overview_models.dart';
-import 'counted_spend_sql.dart';
+import '../../../core/db/counted_spend_sql.dart';
 
 const int _dayMs = 86400000;
 const int _maxOffsetMs = 18 * 3600000;

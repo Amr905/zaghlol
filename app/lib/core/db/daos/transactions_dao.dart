@@ -5,7 +5,7 @@
 
 import 'package:drift/drift.dart';
 
-import '../../../features/insights/data/counted_spend_sql.dart';
+import '../counted_spend_sql.dart';
 import '../app_database.dart';
 import '../excluded_accounts_sql.dart';
 import '../fee_mark_sql.dart';
