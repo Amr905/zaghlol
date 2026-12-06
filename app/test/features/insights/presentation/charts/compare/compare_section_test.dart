@@ -137,6 +137,7 @@ void main() {
             isButton: true,
             isSelected: true,
             hasSelectedState: true,
+            hasTapAction: true,
           ),
         );
       });
@@ -160,6 +161,7 @@ void main() {
             isButton: true,
             isSelected: true,
             hasSelectedState: true,
+            hasTapAction: true,
           ),
         );
         expect(FakeCompareSetting.writes, isEmpty);
