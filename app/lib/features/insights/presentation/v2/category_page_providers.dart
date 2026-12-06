@@ -253,3 +253,18 @@ final categoryPageTipProvider = FutureProvider.autoDispose
         previousMinor: previous,
       );
     }, name: 'categoryPageTipProvider');
+
+/// T-418: the same category's slice in the period before (null when it had
+/// none). The "change" tip names the difference in money, which the pure tip
+/// (basis points only) cannot.
+final categoryPagePreviousProvider = FutureProvider.autoDispose
+    .family<Money?, CategoryPageKey>((ref, key) async {
+      final resolved = await ref.watch(
+        categoryPageResolvedProvider(key).future,
+      );
+      final repo = await ref.watch(chartRepositoryProvider.future);
+      return _sliceIn(
+        await repo.categoryDonut(resolved.previous, _filter(key.code)),
+        key.categoryId,
+      )?.amount;
+    }, name: 'categoryPagePreviousProvider');
