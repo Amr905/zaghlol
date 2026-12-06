@@ -484,6 +484,24 @@ void main() {
       await threePeriods(perDay: 100);
       await spend('paid-bill', CivilDate(2026, 9, 3), 40000);
       await spend('goal-save', CivilDate(2026, 9, 4), 70000);
+      // FU-522: an entry excludes its transaction only while it counts, so
+      // the saved row sits in Savings, as a goal assignment leaves it.
+      await db
+          .into(db.categories)
+          .insert(
+            CategoriesCompanion.insert(
+              id: 'sys:savings',
+              nameAr: 's',
+              nameEn: 's',
+              icon: 'x',
+              color: '#000000',
+              bucket: 'savings',
+              sort: 0,
+            ),
+          );
+      await db.customStatement(
+        "UPDATE transactions SET category_id = 'sys:savings' WHERE id = 'goal-save'",
+      );
       await item('b', next: '2026-12-01');
       await db
           .into(db.recurringOccurrences)
