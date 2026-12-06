@@ -17,17 +17,15 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show Variable;
+import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zaghlol/core/db/app_database.dart' hide Settings;
-import 'package:zaghlol/core/db/app_database_providers.dart';
 import 'package:zaghlol/core/flags/flags_providers.dart';
 import 'package:zaghlol/core/flags/flags_service.dart';
-import 'package:zaghlol/core/llm/llm_consent.dart';
 import 'package:zaghlol/core/llm/llm_feature.dart';
 import 'package:zaghlol/core/llm/llm_gateway_client.dart';
 import 'package:zaghlol/core/llm/llm_quota_snapshot.dart';
@@ -50,12 +48,24 @@ import '../insights/presentation/charts/chart_ask_row_test.dart' show HttpSpy;
 
 import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/digits_mode.dart';
-import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/core/settings/settings_keys.dart' show DigitsPref;
 import 'package:zaghlol/core/ui/z_button.dart';
 import 'package:zaghlol/core/ui/z_money_text.dart';
 import 'package:zaghlol/features/insights/application/chart_compare_providers.dart';
+import 'package:zaghlol/features/budget/application/cycle_app_wiring.dart'
+    show cycleDataVersionProvider;
+import 'package:zaghlol/features/ask/data/ask_providers.dart'
+    show askEngineProvider, askForecastEnabledProvider;
+import 'package:zaghlol/features/ask/domain/ask_models.dart'
+    show AskMonthEndAnswer, AskPaceAnswer, AskTopSpendDayAnswer;
+import 'package:fl_chart/fl_chart.dart' show PieChart;
 import 'package:zaghlol/features/insights/domain/chart_compare_periods.dart';
+import 'package:zaghlol/features/insights/presentation/charts/chart_drill.dart'
+    show drillFilter;
+import 'package:zaghlol/features/insights/presentation/charts/charts_providers.dart'
+    show donutChartProvider, drillTotalsProvider;
+import 'package:zaghlol/features/insights/presentation/v2/category_page_providers.dart';
+import 'package:zaghlol/features/insights/presentation/charts/chart_preview_shapes.dart';
 import 'package:zaghlol/features/insights/domain/chart_models.dart';
 import 'package:zaghlol/features/insights/presentation/category_page/category_page_screen.dart';
 import 'package:zaghlol/features/insights/presentation/chart_detail.dart';
@@ -141,11 +151,12 @@ Future<({int count, int sum})> rowsOf(
 }) async {
   final row = await db
       .customSelect(
-        "SELECT count(*) AS n, coalesce(sum(amount_minor), 0) AS s "
+        'SELECT count(*) AS n, coalesce(sum(amount_minor), 0) AS s '
         "FROM transactions WHERE category_id = ? AND currency = 'EGP' "
         "AND direction = 'expense' AND deleted_at IS NULL "
-        "AND date((occurred_at + 120 * 60000) / 1000, 'unixepoch') BETWEEN ? AND ? "
-        "${merchant == null ? '' : "AND merchant_norm = '$merchant'"}",
+        "AND date((occurred_at + 120 * 60000) / 1000, 'unixepoch') "
+        'BETWEEN ? AND ? '
+        '${merchant == null ? '' : "AND merchant_norm = '$merchant'"}',
         variables: [
           Variable.withString(category),
           Variable.withString(from),
@@ -166,6 +177,8 @@ final class _MemFlagStore implements FlagSnapshotStore {
 }
 
 void main() {
+  // flow e holds three databases of three files, each with its own executor.
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   setUpAll(initDateFormatting);
 
   group(
@@ -507,10 +520,349 @@ void main() {
         );
         expect(after.pixels, greaterThan(offsetBefore - 16));
         // The online flow (gateway, client, transport) was never even built.
+        // ignore: deprecated_member_use
         expect(c.exists(llmAskFlowProvider), isFalse);
         // Unmount, then stop the flags service's 14-day expiry timer.
         await t.pumpWidget(const SizedBox());
         flagsInUse!.dispose();
+      });
+    }
+  });
+
+  group('flow e: one hidden-account row (مش بتاعي) is in no CHARTS-PLUS figure', () {
+    // Three databases of the same story: A is the story alone; B adds a
+    // second account with rows in every compared period (it is marked
+    // hidden); C is B with the account counted again (the control: the rows
+    // would change the figures).
+    Future<EncryptedDb> world({required bool extra, required bool hide}) async {
+      final edb = await EncryptedDb.open(background: false);
+      await seedStory(edb.db);
+      // A 12,000.00 cycle budget: the forecast has a start (budget left).
+      await edb.db
+          .into(edb.db.budgets)
+          .insert(
+            BudgetsCompanion.insert(
+              id: 'b1',
+              currency: 'EGP',
+              limitMinor: 1200000,
+              period: 'cycle',
+              createdAt: 0,
+            ),
+          );
+      if (extra) {
+        final db = edb.db;
+        await db.into(db.accounts).insert(account('nm', last4: '9999'));
+        Future<void> row(String id, int minor, int y, int m, int d) => addTxn(
+          db,
+          id,
+          minor,
+          at(y, m, d),
+          account: 'nm',
+          category: 'dining',
+          merchant: 'HiddenCafe',
+        );
+        await row('h1', 500000, 2026, 12, 5); // shown cycle: the top day
+        await row('h2', 200000, 2026, 10, 29); // previous
+        await row('h3', 150000, 2026, 10, 1); // October (cut)
+        await row('h4', 150000, 2026, 9, 1); // September (cut)
+        await row('h5', 100000, 2025, 11, 27); // last year
+        await row('h6', 70000, 2026, 11, 28); // the cycle of the page, 2nd
+        if (hide) {
+          await db.customStatement(
+            "UPDATE accounts SET is_hidden = 1 WHERE id = 'nm'",
+          );
+        }
+      }
+      return edb;
+    }
+
+    Future<Map<String, Object?>> snapshot(AppDatabase db) async {
+      final c = ProviderContainer(
+        overrides: [
+          ...realOverrides(db),
+          askForecastEnabledProvider.overrideWithValue(true),
+        ],
+      );
+      addTearDown(c.dispose);
+      final out = <String, Object?>{};
+      final resolved = ChartPeriodSelection.thisCycle.resolveAll(
+        today,
+        PaydaySchedule.single(25),
+      );
+      // The shown period (P): the donut and the cash-flow bars.
+      final donut = await c.read(donutChartProvider('EGP').future);
+      out['P donut'] = switch (donut) {
+        ChartReady<CategoryDonut>(:final data) => [
+          for (final s in data.slices)
+            '${s.categoryId}:${s.amount.minor}:${s.count}',
+        ],
+        _ => 'not ready',
+      };
+      // Every basis of every compare chart.
+      for (final chart in const [
+        ChartId.categoryDonut,
+        ChartId.topMerchants,
+        ChartId.cardsSplit,
+      ]) {
+        final options = await c.read(
+          compareOptionsProvider((chart, 'EGP')).future,
+        );
+        out['options ${chart.name}'] = [for (final o in options) o.name];
+        for (final b in CompareBasis.values) {
+          final d = await c.read(
+            chartCompareProvider((chart, 'EGP', b)).future,
+          );
+          out['compare ${chart.name} ${b.name}'] = d == null
+              ? null
+              : [
+                  for (final k in (d.now.keys.toList()..sort()))
+                    'now $k ${d.now[k]}',
+                  for (final k in (d.then.keys.toList()..sort()))
+                    'then $k ${d.then[k]}',
+                  'names ${(d.names.values.toList()..sort())}',
+                ];
+        }
+      }
+      // S-29 for Dining: figures, bars, places, count.
+      final key = CategoryPageKey(
+        'EGP',
+        'dining',
+        ChartPeriodSelection.thisCycle,
+      );
+      final f = await c.read(categoryPageFiguresProvider(key).future);
+      out['S-29 figures'] =
+          '${f.exists} ${f.amount.minor} ${f.count} ${f.shareBp} ${f.average?.minor} ${f.leftOfBudget?.minor}';
+      out['S-29 count'] = await c.read(categoryPageCountProvider(key).future);
+      final per = await c.read(categoryPagePeriodsProvider(key).future);
+      out['S-29 bars'] = [for (final b in per.bars) '${b.minor}:${b.hasData}'];
+      final pl = await c.read(categoryPagePlacesProvider(key).future);
+      out['S-29 places'] = [
+        for (final p in pl.top)
+          '${p.key}:${p.name}:${p.amount.minor}:${p.count}',
+        'noPlace ${pl.noPlace?.minor} ${pl.noPlaceCount} other ${pl.other?.minor}',
+      ];
+      // The drill list (chartScope) for the page and for a place.
+      for (final (label, ids, merchant) in const [
+        ('dining', {'dining'}, null),
+        ('talabat', <String>{}, 'talabat'),
+      ]) {
+        final filter = drillFilter(
+          code: 'EGP',
+          period: resolved.period,
+          categoryIds: ids,
+          merchantNorm: merchant,
+        );
+        final lc = ProviderContainer(
+          overrides: [
+            ...realOverrides(db),
+            txnListFilterProvider.overrideWith(() => _Seeded(filter)),
+          ],
+        );
+        addTearDown(lc.dispose);
+        lc.listen(txnListProvider, (_, _) {});
+        final list = await lc.read(txnListProvider.future);
+        out['drill $label'] = [for (final r in list.items) r.id];
+        final totals = await lc.read(
+          drillTotalsProvider((
+            code: 'EGP',
+            period: resolved.period,
+            categoryId: ids.isEmpty ? null : ids.first,
+            includeUncategorized: false,
+            merchantNorm: merchant,
+          )).future,
+        );
+        out['drill total $label'] = '${totals.amount.minor}/${totals.count}';
+      }
+      // The three new answers.
+      final engine = await c.read(askEngineProvider.future);
+      for (final chip in const [
+        ChartAskChip.paceDrivers,
+        ChartAskChip.topSpendDay,
+        ChartAskChip.monthEndLeft,
+      ]) {
+        final a = await engine.askResolved(
+          bindChartAskChip(chip, resolved, 'EGP'),
+        );
+        out['ask ${chip.name}'] = switch (a) {
+          AskPaceAnswer(:final figures) => [
+            for (final g in figures)
+              '${g.state.name} ${g.bp} ${g.day} ${g.spent.minor} ${g.compared.minor} '
+                  '${g.comparedRange} ${[for (final d in g.drivers) '${d.categoryId}:${d.delta.minor}']}',
+          ],
+          AskTopSpendDayAnswer(:final figures, :final period) => [
+            '$period',
+            for (final g in figures)
+              '${g.day} ${g.amount.minor} ${g.categoryId}',
+          ],
+          AskMonthEndAnswer(:final figures) => [
+            for (final g in figures)
+              '${g.date} ${g.left.minor} ${g.startSource}',
+          ],
+          _ => a.runtimeType.toString(),
+        };
+      }
+      return out;
+    }
+
+    test('hidden-account rows change nothing; counted again they do', () async {
+      final a = await world(extra: false, hide: false);
+      final b = await world(extra: true, hide: true);
+      final counted = await world(extra: true, hide: false);
+      addTearDown(a.close);
+      addTearDown(b.close);
+      addTearDown(counted.close);
+
+      final base = await snapshot(a.db);
+      final hidden = await snapshot(b.db);
+      final control = await snapshot(counted.db);
+
+      // The story really exercised every surface (nothing is "no data").
+      expect(base['ask paceDrivers'], isA<List<Object?>>());
+      expect(base['ask topSpendDay'], isA<List<Object?>>());
+      expect(base['ask monthEndLeft'], isA<List<Object?>>());
+      expect(base['S-29 count'], 3);
+      expect((base['drill dining'] as List).length, 3);
+      expect(base['compare categoryDonut previous'], isNotNull);
+      expect(base['compare topMerchants average'], isNotNull);
+
+      for (final k in base.keys) {
+        expect(hidden[k], base[k], reason: 'hidden account leaks into: $k');
+      }
+      expect(hidden.toString(), isNot(contains('HiddenCafe')));
+      expect(hidden.toString(), isNot(contains('hiddencafe')));
+
+      // Control: with the account counted, the figures move on every
+      // surface the rows touch.
+      for (final k in [
+        'P donut',
+        'compare categoryDonut previous',
+        'compare categoryDonut average',
+        'compare categoryDonut lastYear',
+        'compare topMerchants previous',
+        'S-29 figures',
+        'S-29 places',
+        'drill dining',
+        'drill total dining',
+        'ask paceDrivers',
+        'ask topSpendDay',
+        'ask monthEndLeft',
+      ]) {
+        expect(control[k], isNot(base[k]), reason: 'control did not move: $k');
+      }
+    });
+  });
+
+  // FU-555: the large donut is what S-21 draws when no compare option
+  // exists (a first cycle, nothing before it): a slice tap opens S-29.
+  group('donut: a slice of the large ring opens its category page', () {
+    late EncryptedDb edb;
+    setUp(() async {
+      edb = await EncryptedDb.open(background: false);
+      final db = edb.db;
+      await db.into(db.accounts).insert(account('acc1'));
+      await addCategory(db, 'bills', 'Bills', 'فواتير', bucket: 'obligations');
+      await addCategory(db, 'dining', 'Dining out', 'الأكل بره');
+      // This cycle only: bills 1,300 (48 %), dining 800, groceries-like rest.
+      await addTxn(db, 'b1', 130000, at(2026, 12, 1), category: 'bills');
+      await addTxn(db, 'd1', 30000, at(2026, 11, 26), category: 'dining');
+      await addTxn(db, 'd2', 30000, at(2026, 11, 30), category: 'dining');
+      await addTxn(db, 'd3', 20000, at(2026, 12, 2), category: 'dining');
+      await addTxn(db, 'd4', 20000, at(2026, 12, 3), category: 'dining');
+    });
+    tearDown(() => edb.close());
+
+    for (final locale in const [enLocale, arLocale]) {
+      testWidgets('donut slice tap (${locale.languageCode})', (t) async {
+        await pumpScreen(
+          t,
+          const ChartDetailScreen(chart: ChartId.categoryDonut, code: 'EGP'),
+          edb.db,
+          locale: locale,
+        );
+        // No compare option exists, so the ring itself is on the page.
+        expect(find.byType(ZSegmentedControl<CompareBasis>), findsNothing);
+        final ring = find.byType(PieChart);
+        expect(ring, findsOneWidget);
+        // The largest slice (Bills, 1,300 of 2,300) starts at 12 o'clock and
+        // runs clockwise (a ring is not mirrored in RTL), so 3 o'clock is in
+        // it: 100 px right of the centre is on the ring (inner radius 79,
+        // outer 120).
+        await t.tapAt(t.getCenter(ring) + const Offset(100, 0));
+        await settleDb(t, rounds: 14);
+        expect(find.byType(CategoryPageScreen), findsOneWidget);
+        expect(
+          t
+              .widget<CategoryPageScreen>(find.byType(CategoryPageScreen))
+              .pageKey
+              .categoryId,
+          'bills',
+        );
+      });
+    }
+  });
+
+  group('flow d: thin chart -> progress -> enough data -> the real chart', () {
+    late EncryptedDb edb;
+    setUp(() async {
+      edb = await EncryptedDb.open(background: false);
+      await edb.db.into(edb.db.accounts).insert(account('acc1'));
+      // Six counted expenses in the cycle: the week pattern needs 10.
+      for (var i = 0; i < 6; i++) {
+        await addTxn(edb.db, 'w$i', 12000 + i, at(2026, 11, 26 + i));
+      }
+    });
+    tearDown(() => edb.close());
+
+    for (final locale in const [enLocale, arLocale]) {
+      final lang = locale.languageCode;
+      testWidgets('flow d ($lang)', (t) async {
+        final handle = t.ensureSemantics();
+        await pumpScreen(
+          t,
+          const ChartDetailScreen(chart: ChartId.dayHourPattern, code: 'EGP'),
+          edb.db,
+          locale: locale,
+        );
+        final l = l10n(t);
+        final digits = DigitsMode.resolve(DigitsPref.auto, lang);
+        // Thin: the preview shape, "6 of 10", the bar at 60 %, the line.
+        expect(find.byType(ChartPreviewShapeView), findsOneWidget);
+        final progress = find.byKey(const Key('thin-progress'));
+        expect(progress, findsOneWidget);
+        expect(
+          allTextUnder(t, progress),
+          contains(
+            l.insightsThinProgressTxns(
+              10,
+              digits.render('6'),
+              digits.render('10'),
+            ),
+          ),
+        );
+        final bar = t.widget<FractionallySizedBox>(
+          find.descendant(
+            of: find.byKey(const Key('thin-progress-bar')),
+            matching: find.byType(FractionallySizedBox),
+          ),
+        );
+        expect(bar.widthFactor, closeTo(0.6, 1e-9));
+        // FU-550: S-21 hides the explainer while the chart is not enough.
+        expect(find.text(l.insightsChartsExplain), findsNothing);
+
+        // Four more rows, as the app writes them, then the version bump the
+        // app does after TransactionsChanged.
+        await t.runAsync(() async {
+          for (var i = 6; i < 10; i++) {
+            await addTxn(edb.db, 'w$i', 12000 + i, at(2026, 12, 1 + i - 6));
+          }
+        });
+        containerOf(t).read(cycleDataVersionProvider.notifier).bump();
+        await settleDb(t);
+        expect(find.byKey(const Key('thin-progress')), findsNothing);
+        expect(find.byType(ChartPreviewShapeView), findsNothing);
+        // The real chart shows, and the explainer is back.
+        expect(find.text(l.insightsChartsExplain), findsOneWidget);
+        handle.dispose();
       });
     }
   });
@@ -609,15 +961,24 @@ void main() {
         expect(answers.where((m) => m.answer is AskUnavailableAnswer), isEmpty);
         expect(spy.requests, isEmpty);
         expect(spy.clients, 0);
+        // ignore: deprecated_member_use
         expect(c.exists(llmAskFlowProvider), isFalse);
         expect(await quota.current(LlmFeature.ask, now), quotaBefore);
 
         // CONTROL: the same container, a typed question no local intent
         // understands, does go through the real flow to the real transport.
         await chat.sendText('blah blah zzz qqq');
+        // ignore: deprecated_member_use
         expect(c.exists(llmAskFlowProvider), isTrue);
         expect(spy.requests, isNotEmpty);
       },
     );
   });
+}
+
+class _Seeded extends TxnListFilterNotifier {
+  _Seeded(this._f);
+  final TxnListFilter _f;
+  @override
+  TxnListFilter build() => _f;
 }
