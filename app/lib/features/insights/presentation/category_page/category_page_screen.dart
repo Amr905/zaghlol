@@ -314,7 +314,7 @@ class _Tiles extends ConsumerWidget {
         String money(Money m) => chartMoney(ref, context, m);
         final tiles = <Widget>[
           _Tile(
-            tileKey: 'spent',
+            tileKey: _TileId.spent,
             label: l.insightsSummarySpent,
             value: money(f.amount),
           ),
@@ -324,7 +324,7 @@ class _Tiles extends ConsumerWidget {
           final over = left.minor < 0;
           tiles.add(
             _Tile(
-              tileKey: 'left',
+              tileKey: _TileId.left,
               label: over ? l.insightsCatPageOver : l.insightsV2StatLeft,
               value: money(over ? Money(left.currency, -left.minor) : left),
               valueColor: over ? c.dangerText : null,
@@ -335,7 +335,7 @@ class _Tiles extends ConsumerWidget {
             pageKey.categoryId != null) {
           tiles.add(
             _Tile(
-              tileKey: 'no-budget',
+              tileKey: _TileId.noBudget,
               label: l.budgetOverviewNotBudgeted,
               actionLabel: l.budgetOverviewEmptyAction,
               onAction: () => Navigator.of(context).push<void>(
@@ -350,7 +350,7 @@ class _Tiles extends ConsumerWidget {
         } else {
           tiles.add(
             _Tile(
-              tileKey: 'count',
+              tileKey: _TileId.count,
               label: l.insightsCatPageCount,
               value: v2Digits(ref, context, f.count),
             ),
@@ -359,7 +359,7 @@ class _Tiles extends ConsumerWidget {
         if (f.count > 0 && f.average != null) {
           tiles.add(
             _Tile(
-              tileKey: 'avg',
+              tileKey: _TileId.avg,
               label: l.insightsCatPageAvg,
               value: money(f.average!),
             ),
@@ -388,6 +388,12 @@ class _Tiles extends ConsumerWidget {
   }
 }
 
+/// Which tile (its key); not user-facing text.
+enum _TileId { spent, left, noBudget, count, avg }
+
+/// ICU select keys of the change tip (not user-facing text).
+enum _Trend { up, down, other }
+
 class _Tile extends StatelessWidget {
   const _Tile({
     required this.tileKey,
@@ -397,7 +403,7 @@ class _Tile extends StatelessWidget {
     this.actionLabel,
     this.onAction,
   });
-  final String tileKey;
+  final _TileId tileKey;
   final String label;
   final String? value;
   final Color? valueColor;
@@ -409,7 +415,7 @@ class _Tile extends StatelessWidget {
     final c = ZColors.of(context);
     final l = AppLocalizations.of(context);
     return DecoratedBox(
-      key: Key('cat-page-tile-$tileKey'),
+      key: Key('cat-page-tile-${tileKey.name}'),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(ZRadius.lg),
@@ -445,7 +451,7 @@ class _Tile extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
                         isolate(value!),
-                        key: Key('cat-page-value-$tileKey'),
+                        key: Key('cat-page-value-${tileKey.name}'),
                         style: ZType.titleSmall.copyWith(
                           color: valueColor ?? c.text,
                           fontWeight: FontWeight.w700,
@@ -890,7 +896,8 @@ class _Tip extends ConsumerWidget {
         if (now != null && before != null) {
           final diff = now.amount.minor - before.minor;
           text = l.insightsExplainCategoriesDeep(
-            diff > 0 ? 'up' : (diff < 0 ? 'down' : 'other'),
+            (diff > 0 ? _Trend.up : (diff < 0 ? _Trend.down : _Trend.other))
+                .name,
             name,
             money(diff.abs()),
             ChartPeriodText.of(context, ref).prevName(resolved),

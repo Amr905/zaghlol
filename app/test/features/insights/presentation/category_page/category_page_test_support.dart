@@ -6,7 +6,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:zaghlol/core/db/app_database.dart' show CategoryRow;
 import 'package:zaghlol/features/insights/data/chart_providers.dart';
-import 'package:zaghlol/features/insights/domain/category_page_models.dart';
 import 'package:zaghlol/features/insights/domain/chart_models.dart';
 import 'package:zaghlol/features/insights/domain/chart_period_selection.dart';
 import 'package:zaghlol/features/insights/presentation/v2/category_page_providers.dart';
