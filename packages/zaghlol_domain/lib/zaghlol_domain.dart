@@ -12,6 +12,7 @@ export 'budget/cycle_totals.dart';
 export 'budget/payday_schedule.dart';
 export 'budget/safe_to_spend.dart';
 export 'charts/ask_insight_rules.dart';
+export 'charts/category_page_rules.dart';
 export 'charts/compare_rules.dart';
 export 'core/domain_event.dart';
 export 'forecast/forecast.dart';

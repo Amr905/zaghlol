@@ -185,6 +185,9 @@ final class TransactionFilter {
     this.currencies = const {},
     this.statuses = const {},
     this.merchantNorm,
+    this.chartScope = false,
+    this.fromDay,
+    this.toDay,
   });
 
   final DateTime? from;
@@ -203,6 +206,15 @@ final class TransactionFilter {
 
   /// T-189: only rows of this normalized merchant (chart drill-down).
   final String? merchantNorm;
+
+  /// T-412 (D-111): list only what a chart counts (drill-only; the
+  /// Transactions tab never sets it). Overrides [directions] and [statuses].
+  final bool chartScope;
+
+  /// With [chartScope]: inclusive local-day bounds (epoch days) that replace
+  /// the UTC [from]/[to] range.
+  final int? fromDay;
+  final int? toDay;
 }
 
 /// A page request. [limit] is capped by the repository (500).

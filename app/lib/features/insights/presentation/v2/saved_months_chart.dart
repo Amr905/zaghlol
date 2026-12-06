@@ -3,6 +3,9 @@
 // the average as a dashed line with a label. [SavedMonthsChart] and
 // [SavedMonthsCard] are reused by the Trends tab (T-211).
 
+import '../../data/chart_providers.dart' show chartsPlusEnabledProvider;
+import '../charts/chart_preview_shapes.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -260,6 +263,9 @@ class SavedMonthsCard extends ConsumerWidget {
         subtitle: l.insightsV2SavedSub,
         child: switch (r) {
           ChartNotEnoughData<SavedMonths>() => ChartThinState(
+            shape: ref.watch(chartsPlusEnabledProvider)
+                ? ChartPreviewShape.columns
+                : null,
             message: l.insightsChartsEmptyCycle,
           ),
           ChartReady<SavedMonths>(:final data) => _Body(

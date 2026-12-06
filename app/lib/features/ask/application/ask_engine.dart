@@ -16,6 +16,7 @@ import '../../insights/domain/chart_models.dart';
 import '../../insights/domain/chart_rules.dart';
 import '../domain/ask_models.dart';
 import '../domain/ask_period.dart';
+import '../domain/chart_ask_binding.dart';
 import '../domain/roast_picker.dart';
 
 /// Reads what the answers need besides the chart queries.
@@ -55,7 +56,12 @@ class AskEngine {
     this.forecast,
     this.goalsEnabled = _on,
     this.forecastEnabled = _on,
+    this.primaryCurrency,
   });
+
+  /// BR-CHT-13: the user's primary currency, listed first by the T-415
+  /// answers. Null: by code.
+  final Currency? Function()? primaryCurrency;
 
   static bool _on() => true;
 
@@ -158,8 +164,50 @@ class AskEngine {
     }
   }
 
+  /// T-415: answers a chart chip. The periods are given (already resolved by
+  /// the chart), so no text is parsed and nothing can reach the online
+  /// helper: this method has no path to [AskFallbackAnswer]. Never throws.
+  Future<AskAnswer> askResolved(ChartAskBinding b) async {
+    try {
+      final sched = await schedule();
+      final now = today();
+      final first = await charts.firstDataDay();
+      final period =
+          b.period ??
+          resolveAskPeriod(
+            const AskPeriod(AskPeriodKind.month),
+            now,
+            sched,
+            firstDay: first,
+          );
+      final compare = b.compareWith ?? _before(period, sched);
+      return await _dispatch(
+        b.intent,
+        AskSlots(currencyCode: b.currencyCode, categoryId: b.categoryId),
+        period,
+        compare,
+        AskEntities.none,
+        0,
+        const {},
+        now,
+      );
+    } on Object {
+      return const AskUnavailableAnswer();
+    }
+  }
+
+  /// The period just before [p]: the cycle before when [p] is a cycle, else
+  /// the same number of days ending the day before.
+  ChartPeriod _before(ChartPeriod p, PaydaySchedule sched) {
+    final c = sched.cycleOn(p.from);
+    if (ChartPeriod.cycle(c) == p) return ChartPeriod.cycle(sched.before(c));
+    return ChartPeriod(p.from.plusDays(-p.lengthDays), p.from.plusDays(-1));
+  }
+
   // ------------------------------------------------------------ routing
 
+  /// Resolution: the slots' periods become [ChartPeriod]s on the phone's
+  /// clock and schedule. Everything after that is [_dispatch].
   Future<AskAnswer> _answer(
     AskIntent intent,
     AskSlots s,
@@ -172,15 +220,49 @@ class AskEngine {
     final first = await charts.firstDataDay();
     ChartPeriod res(AskPeriod p) =>
         resolveAskPeriod(p, now, sched, firstDay: first);
-    final period = res(s.period ?? const AskPeriod(AskPeriodKind.month));
+    // A day-kind period parsed from the cue word of "top spend day" ("which
+    // day...") is not a period the user asked for: default month.
+    final asked = s.period;
+    final dropped =
+        intent == AskIntent.topSpendDay && asked?.kind == AskPeriodKind.day;
+    final slots = dropped
+        ? AskSlots(
+            period: const AskPeriod(AskPeriodKind.month),
+            periodDefaulted: true,
+            currencyCode: s.currencyCode,
+            accountIds: s.accountIds,
+            merchantIds: s.merchantIds,
+            categoryId: s.categoryId,
+          )
+        : s;
+    return _dispatch(
+      intent,
+      slots,
+      res(slots.period ?? const AskPeriod(AskPeriodKind.month)),
+      res(
+        slots.compareWith ?? const AskPeriod(AskPeriodKind.month, offset: -1),
+      ),
+      ents,
+      seed,
+      recent,
+      now,
+    );
+  }
+
+  /// One intent logic for text, chips and chart bindings.
+  Future<AskAnswer> _dispatch(
+    AskIntent intent,
+    AskSlots s,
+    ChartPeriod period,
+    ChartPeriod compareWith,
+    AskEntities ents,
+    int seed,
+    Set<RoastKind> recent,
+    CivilDate now,
+  ) async {
     return switch (intent) {
       AskIntent.spend => _spend(s, period, ents),
-      AskIntent.comparePeriods => _compare(
-        s,
-        period,
-        res(s.compareWith ?? const AskPeriod(AskPeriodKind.month, offset: -1)),
-        ents,
-      ),
+      AskIntent.comparePeriods => _compare(s, period, compareWith, ents),
       AskIntent.topMerchants => _top(s, period),
       AskIntent.accountBalance => _balance(s, ents),
       AskIntent.budgetRemaining => _budget(s, period),
@@ -192,11 +274,12 @@ class AskEngine {
       AskIntent.goalLeft => _goalLeft(s),
       AskIntent.feesPaid => _fees(s, period),
       AskIntent.tightestDay => _tightest(s, now),
-      // T-408 stop-gap: answered on the phone with the "can't answer that
-      // yet" text, never by the online helper. T-415 replaces these.
-      AskIntent.paceDrivers ||
-      AskIntent.monthEndLeft ||
-      AskIntent.topSpendDay => _off(intent),
+      // T-415: all three answer on the phone, whatever the data or gates
+      // say; none returns AskFallbackAnswer (the only type LlmAskFlow sends
+      // online).
+      AskIntent.paceDrivers => _pace(s),
+      AskIntent.monthEndLeft => _monthEnd(s, now),
+      AskIntent.topSpendDay => _topDay(s, period),
     };
   }
 
@@ -398,6 +481,12 @@ class AskEngine {
   // ------------------------------------------------------------- budget
 
   Future<AskAnswer> _budget(AskSlots s, ChartPeriod cycle) async {
+    // FU-538: "what is left for travel" where travel is a category (and a
+    // goal) with no goal word. There is no per-category budget answer: say so
+    // on the phone, never online.
+    if (s.categoryId != null || s.merchantIds.isNotEmpty) {
+      return _off(AskIntent.budgetRemaining);
+    }
     final asked = _slotCurrency(s);
     final budgets = await cycleBudgets();
     final codes = [
@@ -621,11 +710,10 @@ class AskEngine {
     );
   }
 
-  /// One tightest day per currency. A currency with no forecast is left out;
-  /// when none has one, the calmest matching reason is the answer.
-  Future<AskAnswer> _tightest(AskSlots s, CivilDate now) async {
-    final src = forecast;
-    if (src == null || !forecastEnabled()) return _off(AskIntent.tightestDay);
+  /// The forecasts of every currency Ask can ask about (the one named, else
+  /// those with activity in the last year, plus EGP), in code order.
+  Future<({List<ForecastView> views, bool nothingComing, bool disabled})>
+  _forecasts(AskSlots s, CivilDate now, ForecastSource src) async {
     final asked = _slotCurrency(s);
     final currencies =
         asked != null
@@ -637,19 +725,14 @@ class AskEngine {
                   Currency.of('EGP'),
                 }.toList()
           ..sort((x, y) => x.code.compareTo(y.code));
-    final figures = <AskTightestFigure>[];
+    final views = <ForecastView>[];
     var nothingComing = false;
     var disabled = false;
     for (final c in currencies) {
       final o = await src(c);
       switch (o) {
         case ForecastReady(:final view):
-          figures.add(
-            AskTightestFigure(
-              date: view.result.tightest.date,
-              left: view.result.tightest.left,
-            ),
-          );
+          views.add(view);
         case ForecastEmpty(:final reason):
           switch (reason) {
             case ForecastEmptyReason.nothingComing:
@@ -661,13 +744,199 @@ class AskEngine {
           }
       }
     }
-    if (figures.isNotEmpty) return AskTightestDayAnswer(figures);
-    if (disabled && !nothingComing) return _off(AskIntent.tightestDay);
+    return (views: views, nothingComing: nothingComing, disabled: disabled);
+  }
+
+  /// One tightest day per currency. A currency with no forecast is left out;
+  /// when none has one, the calmest matching reason is the answer.
+  Future<AskAnswer> _tightest(AskSlots s, CivilDate now) async {
+    final src = forecast;
+    if (src == null || !forecastEnabled()) return _off(AskIntent.tightestDay);
+    final r = await _forecasts(s, now, src);
+    if (r.views.isNotEmpty) {
+      return AskTightestDayAnswer([
+        for (final v in r.views)
+          AskTightestFigure(
+            date: v.result.tightest.date,
+            left: v.result.tightest.left,
+          ),
+      ]);
+    }
+    if (r.disabled && !r.nothingComing) return _off(AskIntent.tightestDay);
     return AskNoDataAnswer(
       AskIntent.tightestDay,
-      nothingComing
+      r.nothingComing
           ? AskNoDataReason.forecastNothingComing
           : AskNoDataReason.forecastNoStart,
+    );
+  }
+
+  // ------------------------------------- charts plus: the three (T-415)
+
+  /// BR-CHT-13: the primary currency first, the rest by code.
+  List<T> _primaryFirst<T>(List<T> items, Currency Function(T) of) {
+    final primary = primaryCurrency?.call();
+    final out = [...items]
+      ..sort((a, b) {
+        final x = of(a), y = of(b);
+        if (primary != null && x != y) {
+          if (x == primary) return -1;
+          if (y == primary) return 1;
+        }
+        return x.code.compareTo(y.code);
+      });
+    return out;
+  }
+
+  /// The pace of the current budget month in [c]: the one function behind the
+  /// answer and the chip label (T-417 reads it through `askPaceProvider`).
+  /// Null when nothing was spent so far in [c]. Never reads outside the
+  /// counted spend SQL, so a hidden account's rows never count.
+  Future<AskPaceFigure?> paceFor(Currency c, {Set<String>? accountIds}) async {
+    final sched = await schedule();
+    final now = today();
+    final cycle = sched.cycleOn(now);
+    final f = ChartFilter(currency: c, accountIds: accountIds ?? const {});
+    final elapsed = now.difference(cycle.start) + 1;
+    final cut = ChartPeriod(cycle.start, now);
+    final prevCycle = sched.before(cycle);
+    final prevDays = prevCycle.end.difference(prevCycle.start) + 1;
+    final prevCut = ChartPeriod(
+      prevCycle.start,
+      prevCycle.start.plusDays((elapsed < prevDays ? elapsed : prevDays) - 1),
+    );
+    int sum(List<int> l) => l.fold<int>(0, (a, b) => a + b);
+    final spent = sum(await charts.dailySpend(cut, f));
+    if (spent <= 0) return null;
+    final prevSpent = sum(await charts.dailySpend(prevCut, f));
+    final budget = await charts.overallBudget(c);
+    final budgetMinor = budget != null && budget.minor > 0
+        ? budget.minor
+        : null;
+    final length = cycle.end.difference(cycle.start) + 1;
+    final r = paceState(
+      spent: spent,
+      elapsed: elapsed,
+      length: length,
+      budget: budgetMinor,
+      prevSpent: prevSpent,
+    );
+    final drivers = paceDrivers(
+      state: r.state,
+      now: await charts.categoryTotals(cut, f),
+      prev: await charts.categoryTotals(prevCut, f),
+      spent: spent,
+    );
+    return AskPaceFigure(
+      state: r.state,
+      bp: r.bp,
+      day: elapsed,
+      spent: Money(c, spent),
+      ideal: budgetMinor == null
+          ? null
+          : Money(
+              c,
+              roundDiv(
+                BigInt.from(budgetMinor) * BigInt.from(elapsed),
+                BigInt.from(length),
+                MoneyRounding.halfAwayFromZero,
+              ).toInt(),
+            ),
+      compared: Money(c, prevSpent),
+      comparedRange: prevCut,
+      drivers: [
+        for (final d in drivers)
+          AskPaceDriver(
+            categoryId: d.id.isEmpty ? null : d.id,
+            delta: Money(c, d.delta),
+          ),
+      ],
+    );
+  }
+
+  /// FR-CHAT-08: always the current budget month (BR-CHT-12); the period slot
+  /// is ignored. One figure per currency, primary first.
+  Future<AskAnswer> _pace(AskSlots s) async {
+    final sched = await schedule();
+    final cycle = sched.cycleOn(today());
+    final figures = <AskPaceFigure>[];
+    for (final c in await _currencies(ChartPeriod.cycle(cycle), s)) {
+      final f = await paceFor(c, accountIds: s.accountIds);
+      if (f != null) figures.add(f);
+    }
+    if (figures.isEmpty) {
+      return const AskNoDataAnswer(
+        AskIntent.paceDrivers,
+        AskNoDataReason.noTransactions,
+      );
+    }
+    return AskPaceAnswer(
+      cycle: ChartPeriod.cycle(cycle),
+      figures: _primaryFirst(figures, (f) => f.spent.currency),
+    );
+  }
+
+  /// FR-CHAT-09: the forecast's estimate for its last day, per currency.
+  Future<AskAnswer> _monthEnd(AskSlots s, CivilDate now) async {
+    final src = forecast;
+    if (src == null || !forecastEnabled()) {
+      return _off(AskIntent.monthEndLeft);
+    }
+    final r = await _forecasts(s, now, src);
+    if (r.views.isNotEmpty) {
+      return AskMonthEndAnswer(
+        _primaryFirst([
+          for (final v in r.views)
+            AskMonthEndFigure(
+              date: v.lastDay,
+              left: v.result.days.last.left,
+              startSource: v.startSource,
+              asOf: v.today,
+            ),
+        ], (f) => f.left.currency),
+      );
+    }
+    if (r.disabled && !r.nothingComing) return _off(AskIntent.monthEndLeft);
+    return AskNoDataAnswer(
+      AskIntent.monthEndLeft,
+      r.nothingComing
+          ? AskNoDataReason.forecastNothingComing
+          : AskNoDataReason.forecastNoStart,
+    );
+  }
+
+  /// FR-CHAT-10: the day with the most net spend in [p] (same counting as the
+  /// charts), its amount and its biggest category. Ties go to the later day.
+  Future<AskAnswer> _topDay(AskSlots s, ChartPeriod p) async {
+    final figures = <AskTopDayFigure>[];
+    for (final c in await _currencies(p, s)) {
+      final f = _filter(c, s);
+      final daily = await charts.dailySpend(p, f);
+      final day = topSpendDay([
+        for (var i = 0; i < daily.length; i++)
+          (day: p.from.plusDays(i), spent: daily[i]),
+      ]);
+      if (day == null) continue;
+      final totals = await charts.categoryTotals(ChartPeriod(day, day), f);
+      final cat = topCategoryOfDay(totals);
+      figures.add(
+        AskTopDayFigure(
+          day: day,
+          amount: Money(c, daily[day.difference(p.from)]),
+          categoryId: cat == null || cat.isEmpty ? null : cat,
+        ),
+      );
+    }
+    if (figures.isEmpty) {
+      return const AskNoDataAnswer(
+        AskIntent.topSpendDay,
+        AskNoDataReason.noTransactions,
+      );
+    }
+    return AskTopSpendDayAnswer(
+      period: p,
+      periodDefaulted: s.periodDefaulted,
+      figures: _primaryFirst(figures, (f) => f.amount.currency),
     );
   }
 

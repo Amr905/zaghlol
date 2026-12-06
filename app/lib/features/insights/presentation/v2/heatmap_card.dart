@@ -4,6 +4,9 @@
 // naming the priciest weekday. A day opens that day's transactions. The grid
 // is a Row per week, so RTL mirrors it with no branching.
 
+import '../../data/chart_providers.dart' show chartsPlusEnabledProvider;
+import '../charts/chart_preview_shapes.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -54,7 +57,12 @@ class HeatmapCard extends ConsumerWidget {
           subtitle: l.insightsV2TrendsDaySub,
           child: hasSpend
               ? _Body(code: code, data: d)
-              : ChartThinState(message: l.insightsChartsEmptyCycle),
+              : ChartThinState(
+                  shape: ref.watch(chartsPlusEnabledProvider)
+                      ? ChartPreviewShape.grid
+                      : null,
+                  message: l.insightsChartsEmptyCycle,
+                ),
         );
       },
     );

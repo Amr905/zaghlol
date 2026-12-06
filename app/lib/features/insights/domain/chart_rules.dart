@@ -100,6 +100,17 @@ final class PricePoint {
   final int amountMinor;
 }
 
+/// How many merchants of [points] were bought in at least two months (T-416:
+/// the merchants that count towards [ChartThresholds.inflationMinMerchants]).
+int inflationRepeatingMerchants(Iterable<PricePoint> points) {
+  final months = <String, Set<int>>{};
+  for (final p in points) {
+    if (p.amountMinor <= 0) continue;
+    (months[p.merchant] ??= <int>{}).add(p.monthIndex);
+  }
+  return months.values.where((m) => m.length >= 2).length;
+}
+
 /// The personal inflation index (chart 12): per repeated merchant (seen in
 /// at least two months), the median purchase of each month against the
 /// median of its first month; per month the median of those ratios, in basis
