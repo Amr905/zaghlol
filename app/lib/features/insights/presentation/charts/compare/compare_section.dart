@@ -65,6 +65,19 @@ CompareGateState compareGateOf(WidgetRef ref, ChartId chart, String code) {
 final String _fsi = String.fromCharCode(0x2068);
 final String _pdi = String.fromCharCode(0x2069);
 
+/// The groups for a plot that fits [maxGroups] columns *including* "Other"
+/// (UX-D-28: 6 on a 360 dp phone, 5 at 320 dp). `grouped` keeps [maxGroups]
+/// named items and adds Other, so when it folds something one more name is
+/// folded to leave room for Other.
+CompareGrouping groupWithin(CompareData data, int maxGroups) {
+  final g = data.grouped(maxGroups: maxGroups);
+  if (g.groups.length <= maxGroups) return g;
+  return data.grouped(maxGroups: maxGroups - 1);
+}
+
+String _sentenceStart(String s) =>
+    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
 /// Bidi-isolates a place or card name so it never reorders the sentence.
 String _isolate(String s) => '$_fsi$s$_pdi';
 
@@ -93,6 +106,10 @@ class _CompareSectionState extends ConsumerState<CompareSection> {
   bool _closed = false;
   String? _sel;
   final Object _tapGroup = Object();
+
+  // The last loaded data: shown while another option loads, so switching
+  // cross-fades instead of flashing the skeleton.
+  CompareData? _last;
 
   (ChartId, String) get _key => (widget.chart, widget.code);
 
@@ -147,12 +164,17 @@ class _CompareSectionState extends ConsumerState<CompareSection> {
         ? _control(l, options, basis, resolved, text)
         : null;
     final Widget content = dataAsync.when(
-      loading: () => _Skeleton(withControl: false),
+      loading: () => _last == null || resolved == null
+          ? _Skeleton(withControl: false)
+          : _loaded(context, l, _last!, resolved, text, c),
       error: (_, _) =>
           _ErrorBlock(onRetry: () => ref.invalidate(chartCompareProvider)),
-      data: (data) => data == null || resolved == null
-          ? const SizedBox.shrink()
-          : _loaded(context, l, data, resolved, text, c),
+      data: (data) {
+        _last = data;
+        return data == null || resolved == null
+            ? const SizedBox.shrink()
+            : _loaded(context, l, data, resolved, text, c);
+      },
     );
     final hideControl = dataAsync.hasError;
     return Column(
@@ -183,7 +205,8 @@ class _CompareSectionState extends ConsumerState<CompareSection> {
               ChartThresholds.averageMaxCycles
         : 0;
     String label(CompareBasis b) => switch (b) {
-      CompareBasis.previous => text.prevName(resolved),
+      // The phrase is lower case ("last month"); a label starts a line.
+      CompareBasis.previous => _sentenceStart(text.prevName(resolved)),
       CompareBasis.average => CompareNames.averageName(text, avgCount),
       CompareBasis.lastYear => l.insightsCompareSameLastYear(
         (CompareNames.isSingleMonth(resolved)
@@ -282,7 +305,7 @@ class _CompareSectionState extends ConsumerState<CompareSection> {
     return LayoutBuilder(
       builder: (context, cons) {
         final plotWidth = cons.maxWidth - 2 * ZSpacing.lg;
-        final grouping = data.grouped(maxGroups: compareMaxGroups(plotWidth));
+        final grouping = groupWithin(data, compareMaxGroups(plotWidth));
         final groups = grouping.groups;
         final sel = _selectedIndex(groups, grouping.headline);
         final columns = [
