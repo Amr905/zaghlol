@@ -211,7 +211,7 @@ dependencies {
     // DiagnosticsReceiver is removed in src/main/AndroidManifest.xml.
     implementation("androidx.work:work-runtime:2.12.0")
     // T-103: the unlock prompt (DeviceSecurityHost.authenticate), replacing local_auth.
-    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.biometric:biometric:1.4.0")
     // T-178: Play Integrity standard request (platform-channels §4a). 1.6.0 is
     // the latest on Google Maven (2025-11); minSdk 23 <= 26. Adds no permission.
     implementation("com.google.android.play:integrity:1.6.0")
@@ -231,7 +231,7 @@ dependencies {
     // runtime classpath; Gradle's consistent resolution rejects anything else.
     // T-175 L-3: junit 4.12 has CVE-2020-15250 (TemporaryFolder permissions; test APK only, never shipped). Not bumped to
     // 4.13.2: the line below must match the integration_test plugin's 4.12 (consistent resolution). Revisit when the plugin moves.
-    androidTestImplementation("junit:junit:4.12")
+    androidTestImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.3.0")
     androidTestImplementation("androidx.test.ext:junit:1.1.2")
 }
