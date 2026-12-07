@@ -192,6 +192,24 @@ class Tour {
     return best;
   }
 
+  /// The shell's bottom bar and Add button cover the last ~130 dp: scroll a
+  /// target out from under them before tapping it.
+  Future<void> clearOfBar(Finder f) async {
+    final y = t.getCenter(f).dy;
+    final limit = t.view.physicalSize.height / t.view.devicePixelRatio - 140;
+    if (y > limit) {
+      final sc = _mainScrollable();
+      if (sc != null) {
+        await t.drag(
+          find.byWidget(sc.widget),
+          Offset(0, -(y - limit + 60)),
+          warnIfMissed: false,
+        );
+        await settle(2);
+      }
+    }
+  }
+
   Future<void> tapText(String text, {bool last = false}) async {
     final f = find.text(text);
     await reveal(f);
@@ -202,6 +220,7 @@ class Tour {
     final target = last ? f.last : f.first;
     await t.ensureVisible(target);
     await t.pump();
+    await clearOfBar(target);
     await t.tap(target, warnIfMissed: false);
     await settle();
   }
@@ -215,6 +234,7 @@ class Tour {
     }
     await t.ensureVisible(f.first);
     await t.pump();
+    await clearOfBar(f.first);
     await t.tap(f.first, warnIfMissed: false);
     await settle();
     return true;
@@ -460,14 +480,19 @@ Future<void> openChart(Tour tour, String title) async {
     of: find.text(title),
     matching: find.byType(ChartCard),
   );
-  // Scroll until the card is built.
-  for (var i = 0; i < 30 && card.evaluate().isEmpty; i++) {
-    await tour.t.drag(
-      find.byType(Scrollable).last,
-      const Offset(0, -300),
-      warnIfMissed: false,
+  await tour.reveal(card);
+  if (card.evaluate().isEmpty) {
+    // The 12 classic charts sit one level deeper ("All charts (12)").
+    await tour.tapKey('charts-all', quiet: true);
+    final list = find.ancestor(
+      of: find.byKey(const Key('charts-all')),
+      matching: find.byType(Scrollable),
     );
-    await tour.settle(2);
+    for (var i = 0; i < 40 && card.evaluate().isEmpty; i++) {
+      if (list.evaluate().isEmpty) break;
+      await tour.t.drag(list.first, const Offset(0, -400), warnIfMissed: false);
+      await tour.settle(2);
+    }
   }
   if (card.evaluate().isEmpty) {
     tour.note('chart card "$title" not found on All charts');
@@ -767,7 +792,10 @@ Future<void> fullTour(Tour tour, Story story) async {
       await openInsightsTab(tour, l.insightsV2TabOverview);
       if (await tour.tapKey('cat-bar-${sys('groceries')}')) {
         await shotWith(tour, 'catpage-from-overview');
-        tour.expectAmount('S-29 dining spent', egpCycleDining.sum);
+        tour.expectAmount(
+          'S-29 groceries spent',
+          s.spend(sys('groceries'), cycleStart, storyToday).sum,
+        );
       }
     },
   );
