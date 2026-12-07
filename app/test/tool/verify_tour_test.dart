@@ -488,10 +488,16 @@ Future<void> openChart(Tour tour, String title) async {
       of: find.byKey(const Key('charts-all')),
       matching: find.byType(Scrollable),
     );
-    for (var i = 0; i < 40 && card.evaluate().isEmpty; i++) {
-      if (list.evaluate().isEmpty) break;
-      await tour.t.drag(list.first, const Offset(0, -400), warnIfMissed: false);
-      await tour.settle(2);
+    if (list.evaluate().isNotEmpty) {
+      final sc = tour.t.state<ScrollableState>(list.first);
+      for (var i = 0; i < 40 && card.evaluate().isEmpty; i++) {
+        await tour.t.drag(
+          find.byWidget(sc.widget),
+          const Offset(0, -400),
+          warnIfMissed: false,
+        );
+        await tour.settle(2);
+      }
     }
   }
   if (card.evaluate().isEmpty) {
