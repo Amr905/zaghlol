@@ -142,12 +142,25 @@ class TransactionsDao {
 
   /// T-391 (FR-FEE-04): the user marks a plain posted expense as a fee of
   /// [feeType] (rule: `feeMarkableWhere`). Same row, same amount; verified by
-  /// the user. Returns the rows changed: 0 means refused (not eligible).
+  /// the user. T-422 (FR-FEE-06): when the `sys:fees` category exists the
+  /// row moves to it (source `user`) and its category and source before the
+  /// mark are kept in `pre_fee_category_id` / `pre_fee_category_source`, for
+  /// [unmarkFee]; without `sys:fees` the category is left alone and nothing
+  /// is kept. One statement: every right-hand side reads the row as it was.
+  /// Returns the rows changed: 0 means refused (not eligible).
   Future<int> markAsFee(String id, String feeType, {required int at}) =>
       guardWrite(
         () => _db.customUpdate(
           "UPDATE transactions AS t SET direction = 'fee', fee_type = ?2, "
-          'is_user_verified = 1, updated_at = ?3 '
+          'is_user_verified = 1, updated_at = ?3, '
+          'pre_fee_category_source = CASE WHEN $_feesExists '
+          'THEN t.category_source ELSE NULL END, '
+          'pre_fee_category_id = CASE WHEN $_feesExists '
+          'THEN t.category_id ELSE NULL END, '
+          'category_id = CASE WHEN $_feesExists '
+          "THEN '$feesCategoryId' ELSE t.category_id END, "
+          'category_source = CASE WHEN $_feesExists '
+          "THEN 'user' ELSE t.category_source END "
           'WHERE t.id = ?1 AND $feeMarkableWhere',
           variables: [
             Variable.withString(id),
@@ -160,23 +173,26 @@ class TransactionsDao {
 
   /// T-391 (FR-FEE-04): "Not a fee": a live `fee` row becomes a plain
   /// `expense` again (same amount, same spend), type cleared, verified by
-  /// the user so a re-parse leaves it alone. Returns the rows changed.
+  /// the user so a re-parse leaves it alone. T-422 (FR-FEE-06): a row still
+  /// in `sys:fees` gets back exactly the category and source it had before
+  /// [markAsFee] (uncategorised and archived categories included); a row
+  /// nobody marked (a parser fee, or marked before v10), or whose kept
+  /// category no longer exists, becomes uncategorised (`NULL`, `none`). A row
+  /// the user moved out of `sys:fees` meanwhile keeps that later choice. The
+  /// kept values are cleared. Returns the rows changed.
   Future<int> unmarkFee(String id, {required int at}) => guardWrite(
-    () =>
-        (_db.update(_db.transactions)..where(
-              (t) =>
-                  t.id.equals(id) &
-                  t.direction.equals('fee') &
-                  t.deletedAt.isNull(),
-            ))
-            .write(
-              TransactionsCompanion(
-                direction: const Value('expense'),
-                feeType: const Value(null),
-                isUserVerified: const Value(1),
-                updatedAt: Value(at),
-              ),
-            ),
+    () => _db.customUpdate(
+      "UPDATE transactions AS t SET direction = 'expense', fee_type = NULL, "
+      'is_user_verified = 1, updated_at = ?2, '
+      'category_id = CASE WHEN $_notInFees THEN t.category_id '
+      'WHEN $_keptRestorable THEN t.pre_fee_category_id ELSE NULL END, '
+      'category_source = CASE WHEN $_notInFees THEN t.category_source '
+      "WHEN $_keptRestorable THEN t.pre_fee_category_source ELSE 'none' END, "
+      'pre_fee_category_source = NULL, pre_fee_category_id = NULL '
+      "WHERE t.id = ?1 AND t.direction = 'fee' AND t.deleted_at IS NULL",
+      variables: [Variable.withString(id), Variable.withInt(at)],
+      updates: {_db.transactions},
+    ),
   );
 
   /// Soft delete for Undo (FR-TXN-06). Only a live row changes: an already
@@ -500,3 +516,21 @@ class TransactionsDao {
     return String.fromCharCodes(runes.take(maxSearchQueryRunes)).trim();
   }
 }
+
+/// T-422: the id of the Fees system category (FR-FEE-06).
+const String feesCategoryId = 'sys:fees';
+
+/// T-422: the `sys:fees` category row exists (the FK target of a mark).
+const String _feesExists =
+    "EXISTS (SELECT 1 FROM categories c WHERE c.id = '$feesCategoryId')";
+
+/// T-422: row `t` is not in `sys:fees` (the user moved it after the mark).
+const String _notInFees = "coalesce(t.category_id, '') <> '$feesCategoryId'";
+
+/// T-422: row `t` keeps a category from a mark that can be put back: the
+/// mark was recorded (source set) and the kept category is uncategorised or
+/// still exists (archived counts).
+const String _keptRestorable =
+    't.pre_fee_category_source IS NOT NULL AND (t.pre_fee_category_id IS NULL '
+    'OR EXISTS (SELECT 1 FROM categories c '
+    'WHERE c.id = t.pre_fee_category_id))';
