@@ -18,15 +18,17 @@ void main() {
   setUpAll(initDateFormatting);
 
   test('durations are the PO values', () {
-    expect(voiceStartWindow, _s(8));
-    expect(voicePauseFor, _s(4));
+    expect(voiceStartWindow, _s(6));
+    expect(voicePauseFor, _s(3));
+    expect(voicePauseHintAfter, const Duration(milliseconds: 1500));
+    expect(voiceEnginePauseFor, _s(5));
     expect(voiceListenFor, _s(90));
   });
 
-  voiceTest('7 s of silence still listens, 9 s ends with no speech', (t) async {
+  voiceTest('5 s of silence still listens, 7 s ends with no speech', (t) async {
     final r = VoiceRig();
     await r.pump(t);
-    await t.pump(_s(7));
+    await t.pump(_s(5));
     expect(find.text('Tell me what you paid'), findsOneWidget);
     expect(find.text(_empty), findsNothing);
     await t.pump(_s(2));
@@ -34,13 +36,13 @@ void main() {
     expect(find.text(_empty), findsOneWidget);
   });
 
-  voiceTest('engine ends after 3 s of talking: restarted, parts joined', (
+  voiceTest('engine ends after 2 s of talking: restarted, parts joined', (
     t,
   ) async {
     final r = VoiceRig();
     await r.pump(t);
     r.speech.say('خضار ٥٠ جنيه');
-    await t.pump(_s(3));
+    await t.pump(_s(2));
     r.speech.end();
     await t.pump(const Duration(milliseconds: 300));
     expect(r.speech.onDeviceCalls.length, 2);
@@ -55,13 +57,13 @@ void main() {
     expect(r.speech.stops, 1);
   });
 
-  voiceTest('a 3 s pause keeps listening, then the hint shows', (t) async {
+  voiceTest('a 2.5 s pause keeps listening, then the hint shows', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     r.speech.say('خضار ٥٠ جنيه');
     await t.pump();
     expect(find.text('Listening…'), findsOneWidget);
-    await t.pump(_s(3));
+    await t.pump(const Duration(milliseconds: 2500));
     expect(find.text('Still listening, take your time'), findsOneWidget);
     expect(find.byKey(const ValueKey('voice-done')), findsOneWidget);
     r.speech.say('خضار ٥٠ جنيه ونص');
@@ -94,7 +96,7 @@ void main() {
     expect(find.textContaining('خضار ٥٠ جنيه'), findsOneWidget);
   });
 
-  voiceTest('the 8 s window starts after start() returns', (t) async {
+  voiceTest('the 6 s window starts after start() returns', (t) async {
     final gate = Completer<void>();
     final r = VoiceRig(speech: FakeSpeech()..startGate = gate);
     await r.pump(t);
@@ -102,20 +104,20 @@ void main() {
     expect(find.text(_empty), findsNothing);
     gate.complete();
     await t.pump();
-    await t.pump(_s(7));
+    await t.pump(_s(5));
     expect(find.text(_empty), findsNothing);
     await t.pump(_s(2));
     await t.pumpAndSettle();
     expect(find.text(_empty), findsOneWidget);
   });
 
-  voiceTest('a 5 s pause after talking ends and parses', (t) async {
+  voiceTest('a 3.5 s pause after talking ends and parses', (t) async {
     final r = VoiceRig();
     await r.pump(t);
     r.speech.say('خضار ٥٠ جنيه');
-    await t.pump(_s(3));
+    await t.pump(const Duration(milliseconds: 2500));
     expect(find.byKey(const ValueKey('voice-done')), findsOneWidget);
-    await t.pump(_s(2));
+    await t.pump(_s(1));
     await t.pumpAndSettle();
     expect(find.text('Groceries'), findsOneWidget);
     expect(r.speech.stops, 1);
@@ -124,18 +126,18 @@ void main() {
   voiceTest('90 s cap ends a session that keeps talking', (t) async {
     final r = VoiceRig();
     await r.pump(t);
-    for (var i = 0; i < 27; i++) {
+    for (var i = 0; i < 39; i++) {
       r.speech.say('خضار ٥٠ جنيه');
-      await t.pump(_s(3));
+      await t.pump(_s(2));
       r.speech.end();
       await t.pump(const Duration(milliseconds: 250));
       expect(find.byKey(const ValueKey('voice-done')), findsOneWidget);
     }
-    // 27 x 3.25 s = 87.75 s: still listening; the cap lands at 90 s.
+    // 39 x 2.25 s = 87.75 s: still listening; the cap lands at 90 s.
     await t.pump(_s(3));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('voice-done')), findsNothing);
-    expect(find.text('Groceries'), findsWidgets);
+    expect(find.textContaining('I understood 39 items'), findsOneWidget);
     expect(r.speech.stops, 1);
   });
 
@@ -209,7 +211,7 @@ void main() {
       final r = VoiceRig();
       await r.pump(t, locale: Locale(lang));
       r.speech.say(lang == 'ar' ? 'خضار ٥٠ جنيه' : 'veg 50');
-      await t.pump(_s(3));
+      await t.pump(_s(2));
       expect(find.byKey(const ValueKey('voice-done')), findsOneWidget);
       expect(find.text(lang == 'ar' ? 'خلصت' : 'Done'), findsOneWidget);
       expect(

@@ -156,7 +156,7 @@ void main() {
   ) async {
     final r = VoiceRig();
     await r.pump(t);
-    await t.pump(const Duration(seconds: 9));
+    await t.pump(const Duration(seconds: 7));
     await t.pumpAndSettle();
     expect(find.text("I didn't catch an amount"), findsOneWidget);
     expect(find.text('Type it instead'), findsOneWidget);
@@ -180,7 +180,7 @@ void main() {
     expect(r.editor.added, isEmpty);
   });
 
-  voiceTest('T-406 no-match errors keep restarting until the 8 s window', (
+  voiceTest('T-406 no-match errors keep restarting until the 6 s window', (
     t,
   ) async {
     final r = VoiceRig();
@@ -191,7 +191,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(r.speech.onDeviceCalls.length, 3);
     expect(find.text('Tell me what you paid'), findsOneWidget);
-    await t.pump(const Duration(seconds: 8));
+    await t.pump(const Duration(seconds: 6));
     await t.pumpAndSettle();
     expect(find.text("I didn't catch an amount"), findsOneWidget);
   });
