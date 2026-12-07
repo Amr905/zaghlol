@@ -1,0 +1,1137 @@
+Resolving dependencies in `/home/runner/work/zaghlol/zaghlol`...
+Downloading packages...
+  _fe_analyzer_shared 91.0.0 (111.0.0 available)
+  analyzer 8.4.0 (14.7.0 available)
+  android_file_picker 2.1.6 (2.3.0 available)
+  built_collection 5.1.2 (6.0.0 available)
+  built_value 8.13.0 (8.13.1 available)
+  convertlib 3.6.1 (4.0.0 available)
+  coverage 1.15.1 (1.16.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_ui 1.1.6 (1.1.8 available)
+  dart_style 3.1.3 (3.1.14 available)
+  dbus 0.8.0 (0.8.1 available)
+  drift 2.35.3 (2.35.4 available)
+  file_picker 13.3.3 (13.5.0 available)
+  file_picker_darwin 2.5.1 (2.6.0 available)
+  file_picker_linux 2.0.4 (2.0.6 available)
+  file_picker_platform_interface 4.2.0 (4.4.0 available)
+  file_picker_web 4.2.1 (4.2.3 available)
+  fl_chart 1.3.1 (1.3.2 available)
+  go_router 18.1.4 (18.2.0 available)
+  google_sign_in_android 7.2.19 (7.2.20 available)
+  hashlib 2.4.2 (4.0.0 available)
+  image_picker_ios 0.8.13+15 (0.8.13+16 available)
+  jni 1.1.2 (1.2.1 available)
+  jni_flutter 1.0.4+1 (1.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.11.0 (1.12.0 available)
+  objective_c 9.6.3 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  pdfium_dart 0.4.3 (0.4.4 available)
+  pdfium_flutter 0.4.3 (0.4.4 available)
+  pdfrx 3.0.0 (3.5.0 available)
+  pdfrx_engine 0.9.3 (0.10.5 available)
+  petitparser 7.1.0 (7.3.0 available)
+  pigeon 26.3.2 (30.0.4 available)
+  shelf_packages_handler 3.0.2 (3.0.3 available)
+  shelf_static 1.2.0 (1.2.1 available)
+  sqlite3 3.9.1 (3.9.3 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test 1.31.1 (1.33.0 available)
+  test_api 0.7.12 (0.7.15 available)
+  test_core 0.6.18 (0.6.21 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  windows_file_picker 2.0.2 (2.1.0 available)
+  xml 7.1.0 (7.2.0 available)
+Got dependencies in `/home/runner/work/zaghlol/zaghlol`!
+45 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/runner/work/zaghlol/zaghlol/app/integration_test/app_explorer_test.dart
+Running Gradle task 'assembleDevSmsDebug'...                    
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): cryptography_flutter, rive_native
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleDevSmsDebug'...                       36.7s
+✓ Built build/app/outputs/flutter-apk/app-devsms-debug.apk
+Installing build/app/outputs/flutter-apk/app-devsms-debug.apk...      1,618ms
+00:00 +0: explorer[ar]: taps every control of every screen
+EXPLORER_STAGE catalog ready
+EXPLORER_SEEDED accounts=5 txns=30 reviews=2
+EXPLORER_STAGE seeded; closing the seed database
+EXPLORER_STAGE starting the app
+EXPLORER_STAGE main() returned
+NOTIF_PROBE launch route=false
+EXPLORER_STAGE mode=ar textScale=1.0 shell shown: true
+EXPLORER_SCREEN 1 فلوسي (Scaffold, depth 0) rssMB=593
+EXPLORER_TAP 1 فلوسي / inkwell "ضيف"
+EXPLORER_SCREEN 2 تضيف إيه؟ (BottomSheet, depth 1) rssMB=598
+EXPLORER_TAP 2 تضيف إيه؟ / inkwell "كريدت كارد / الليميت وميعاد السداد"
+EXPLORER_SCREEN 3 من أنهي بنك؟ (Scaffold, depth 2) rssMB=623
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "AMAN / أمان للتقسيط"
+EXPLORER_SCREEN 4 كارت جديد (Scaffold, depth 3) rssMB=611
+EXPLORER_TAP 4 كارت جديد / gesture "EGP / USD / SAR"
+EXPLORER_TAP 4 كارت جديد / inkwell "EGP"
+EXPLORER_TAP 4 كارت جديد / inkwell "icon U+f647"
+EXPLORER_TAP 4 كارت جديد / listtile "الرسايل"
+EXPLORER_TAP 4 كارت جديد / switch "Switch"
+EXPLORER_TAP 4 كارت جديد / listtile "الإشعارات"
+EXPLORER_TAP 4 كارت جديد / switch "Switch"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "OC / أورنج كاش"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "INSTA / إنستاباي"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "E& / إي آند كاش"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "ABK / البنك الأهلي الكويتي مصر"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "NBE / البنك الأهلي المصري"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "CIB / البنك التجاري الدولي"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "ABE / البنك الزراعي المصري"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "AB / البنك العربي"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "AAIB / البنك العربي الأفريقي الدولي"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "EALB / البنك العقاري المصري العربي"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "EGB / البنك المصري الخليجي"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "EBank / البنك المصري لتنمية الصادرات"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "AWB / التجاري وفا بنك إيجيبت"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "AIB / المصرف العربي الدولي"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "UB / المصرف المتحد"
+EXPLORER_TAP 3 من أنهي بنك؟ / inkwell "TELDA / بطاقة تيلدا"
+EXPLORER_TAP 2 تضيف إيه؟ / inkwell "كارت ديبت / حساب بنك / مرتب ومصاريف"
+EXPLORER_TAP 2 تضيف إيه؟ / inkwell "محفظة / فودافون كاش، أورانج كاش، إي آند كاش"
+EXPLORER_TAP 2 تضيف إيه؟ / inkwell "حساب بأكتر من عملة / Wise، Revolut، Payoneer"
+EXPLORER_TAP 2 تضيف إيه؟ / inkwell "تقسيط / فاليو، سيمبل، كونتكت"
+EXPLORER_TAP 1 فلوسي / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 1 فلوسي / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 1 فلوسي / inkwell "راجعهم"
+EXPLORER_SCREEN 5 ١ من ٤ (Scaffold, depth 1) rssMB=622
+EXPLORER_TAP 5 ١ من ٤ / button "تخطي"
+EXPLORER_TAP 5 ١ من ٤ / button "بعدين"
+EXPLORER_TAP 5 ١ من ٤ / inkwell "ديبت"
+EXPLORER_TAP 5 ١ من ٤ / inkwell "كريدت"
+EXPLORER_TAP 5 ١ من ٤ / inkwell "حساب بنك"
+EXPLORER_TAP 5 ١ من ٤ / inkwell "جنيه"
+EXPLORER_TAP 5 ١ من ٤ / inkwell "دولار"
+EXPLORER_TAP 5 ١ من ٤ / inkwell "عملة تانية"
+EXPLORER_SCREEN 6 اختار العملة (BottomSheet, depth 2) rssMB=621
+EXPLORER_TAP 6 اختار العملة / listtile "EGP"
+EXPLORER_TAP 6 اختار العملة / listtile "USD"
+EXPLORER_TAP 6 اختار العملة / listtile "SAR"
+EXPLORER_STUCK اختار العملة want=4 have=3 extra=[]
+EXPLORER_TAP 5 ١ من ٤ / inkwell "تمام، اللي بعده"
+EXPLORER_TAP 5 ١ من ٤ / inkwell "ده مش بتاعي"
+EXPLORER_TAP 5 ١ من ٤ / inkwell "محفظة"
+EXPLORER_TAP 5 ١ من ٤ / button "تراجع"
+EXPLORER_TAP 1 فلوسي / inkwell "اللي حيلتك كله / ⁨⁨٣٬٥٤٠٫٥٠⁩⁩ ج.م / ⁨⁨١٬٢٥٠ USD⁩⁩"
+EXPLORER_SCREEN 7 صافي ثروتك جه منين؟ (Scaffold, depth 1) rssMB=627
+EXPLORER_TAP 7 صافي ثروتك جه منين؟ / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 7 صافي ثروتك جه منين؟ / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 7 صافي ثروتك جه منين؟ / inkwell "CIB ⁦•••• 1234⁩ / من رسالة البنك · ٧ ديسمبر ٢٠٢٦ / ديبت"
+EXPLORER_TAP 7 صافي ثروتك جه منين؟ / inkwell "NBE ⁦•••• 4455⁩ / محسوب من الحد والمتاح · ٧ ديسمبر ٢٠٢٦ / كريدت"
+EXPLORER_TAP 7 صافي ثروتك جه منين؟ / button "حط الرصيد"
+EXPLORER_SCREEN 8 رصيد Wallet (BottomSheet, depth 2) rssMB=632
+EXPLORER_TAP 8 رصيد Wallet / inkwell "احفظ"
+EXPLORER_TAP 8 رصيد Wallet / gesture "GestureDetector"
+EXPLORER_TAP 7 صافي ثروتك جه منين؟ / button "حط الرصيد"
+EXPLORER_SCREEN 9 رصيد Cash (BottomSheet, depth 2) rssMB=667
+EXPLORER_TAP 9 رصيد Cash / inkwell "احفظ"
+EXPLORER_TAP 9 رصيد Cash / gesture "GestureDetector"
+EXPLORER_TAP 7 صافي ثروتك جه منين؟ / inkwell "WISE ⁦•••• 9876⁩ / من رسالة البنك · ٧ ديسمبر ٢٠٢٦ / حساب بنك"
+EXPLORER_TAP 1 فلوسي / inkwell "بتحوّش لحاجة؟ ابدأ هدف"
+EXPLORER_SCREEN 10 هدف جديد (BottomSheet, depth 1) rssMB=622
+EXPLORER_TAP 10 هدف جديد / inkwell "icon U+f0128"
+EXPLORER_TAP 10 هدف جديد / inkwell "icon U+f772"
+EXPLORER_TAP 10 هدف جديد / inkwell "icon U+f019b"
+EXPLORER_TAP 10 هدف جديد / inkwell "icon U+f7f5"
+EXPLORER_TAP 10 هدف جديد / inkwell "icon U+f6b3"
+EXPLORER_TAP 10 هدف جديد / inkwell "icon U+f738"
+EXPLORER_TAP 10 هدف جديد / inkwell "icon U+f012e"
+EXPLORER_TAP 10 هدف جديد / inkwell "icon U+f7df"
+EXPLORER_TAP 10 هدف جديد / inkwell "icon U+f03c0"
+EXPLORER_TAP 10 هدف جديد / inkwell "مبلغ"
+EXPLORER_TAP 10 هدف جديد / inkwell "جرامات دهب · جولد"
+EXPLORER_SCREEN 11 استرجع مشترياتي (Scaffold, depth 2) rssMB=618
+EXPLORER_TAP 11 استرجع مشترياتي / inkwell "icon U+e16a"
+EXPLORER_TAP 11 استرجع مشترياتي / button "استرجع مشترياتي"
+EXPLORER_TAP 10 هدف جديد / gesture "ج.م / USD / EUR"
+EXPLORER_TAP 10 هدف جديد / inkwell "ج.م"
+EXPLORER_TAP 10 هدف جديد / inkwell "اختار الشهر"
+EXPLORER_SCREEN 12 اختيار التاريخ (Dialog, depth 2) rssMB=633
+EXPLORER_TAP 12 اختيار التاريخ / iconbutton "التبديل إلى الإدخال"
+EXPLORER_TAP 12 اختيار التاريخ / iconbutton "التبديل إلى التقويم"
+EXPLORER_TAP 12 اختيار التاريخ / iconbutton "الشهر السابق"
+EXPLORER_TAP 12 اختيار التاريخ / iconbutton "الشهر التالي"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "1"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "2"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "3"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "4"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "5"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "6"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "7"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "8"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "9"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "10"
+EXPLORER_TAP 12 اختيار التاريخ / inkwell "11"
+EXPLORER_TAP 10 هدف جديد / listtile "اخصمه من المسموح اليومي"
+EXPLORER_TAP 1 فلوسي / button "قارن"
+EXPLORER_SCREEN 13 مقارنة الكروت (Scaffold, depth 1) rssMB=652
+EXPLORER_TAP 13 مقارنة الكروت / inkwell "EGP"
+EXPLORER_TAP 13 مقارنة الكروت / inkwell "USD"
+EXPLORER_TAP 1 فلوسي / inkwell "رتّب حسب النوع"
+EXPLORER_TAP 1 فلوسي / inkwell "CIB / CIB ⁦•••• 1234⁩ / من رسالة البنك · ٧ ديسمبر ٢٠٢٦"
+EXPLORER_SCREEN 14 CIB (Scaffold, depth 1) rssMB=661
+EXPLORER_TAP 14 CIB / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 14 CIB / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 14 CIB / iconbutton "عرض القائمة"
+EXPLORER_TAP 14 CIB / inkwell "زغلول يقرا إيه من الكارت"
+EXPLORER_SCREEN 15 زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ (BottomSheet, depth 2) rssMB=687
+EXPLORER_TAP 15 زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ / listtile "رسايل البنك"
+EXPLORER_TAP 15 زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ / switch "Switch"
+EXPLORER_TAP 15 زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ / listtile "إشعارات التطبيقات"
+EXPLORER_TAP 15 زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ / switch "Switch"
+EXPLORER_TAP 15 زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ / inkwell "تمام"
+EXPLORER_STUCK زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ want=4 have=3 extra=[]
+EXPLORER_TAP 14 CIB / iconbutton "تفاصيل الكارت"
+EXPLORER_SCREEN 16 تفاصيل الكارت (Scaffold, depth 2) rssMB=697
+EXPLORER_TAP 16 تفاصيل الكارت / gesture "ديبت / كريدت / حساب بنك"
+EXPLORER_TAP 16 تفاصيل الكارت / inkwell "ديبت"
+EXPLORER_TAP 16 تفاصيل الكارت / inkwell "icon U+f647"
+EXPLORER_TAP 16 تفاصيل الكارت / button "احفظ"
+EXPLORER_TAP 16 تفاصيل الكارت / inkwell "ادمجه مع كارت تاني"
+EXPLORER_SCREEN 17 تدمجه مع أنهي كارت؟ (Scaffold, depth 3) rssMB=682
+EXPLORER_TAP 17 تدمجه مع أنهي كارت؟ / inkwell "Credit card ••4455 / ⁦•••• 4455⁩"
+EXPLORER_SCREEN 18 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Credit card ••4455 ⁦•••• 4455⁩؟ (Dialog, depth 4) rssMB=686
+EXPLORER_TAP 18 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Credit card ••4455 ⁦•••• 4455⁩؟ / button "إلغاء"
+EXPLORER_TAP 18 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Credit card ••4455 ⁦•••• 4455⁩؟ / button "أيوه، ادمج"
+EXPLORER_TAP 17 تدمجه مع أنهي كارت؟ / inkwell "Wallet"
+EXPLORER_SCREEN 19 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Wallet؟ (Dialog, depth 4) rssMB=686
+EXPLORER_TAP 19 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Wallet؟ / button "إلغاء"
+EXPLORER_TAP 19 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Wallet؟ / button "أيوه، ادمج"
+EXPLORER_TAP 17 تدمجه مع أنهي كارت؟ / inkwell "Cash"
+EXPLORER_SCREEN 20 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Cash؟ (Dialog, depth 4) rssMB=706
+EXPLORER_TAP 20 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Cash؟ / button "إلغاء"
+EXPLORER_TAP 20 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Cash؟ / button "أيوه، ادمج"
+EXPLORER_TAP 17 تدمجه مع أنهي كارت؟ / inkwell "Dollar account / ⁦•••• 9876⁩"
+EXPLORER_SCREEN 21 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Dollar account ⁦•••• 9876⁩؟ (Dialog, depth 4) rssMB=712
+EXPLORER_TAP 21 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Dollar account ⁦•••• 9876⁩؟ / button "إلغاء"
+EXPLORER_TAP 21 تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Dollar account ⁦•••• 9876⁩؟ / button "أيوه، ادمج"
+EXPLORER_TAP 17 تدمجه مع أنهي كارت؟ / inkwell "icon U+f647"
+EXPLORER_TAP 16 تفاصيل الكارت / listtile "اخفي الحساب ده / مش هيظهر في القوايم، وحركاته مش هتتحسب في الأرقام والميزانية والشارتات. اقفل الزرار ده وهترجع تتحسب."
+EXPLORER_TAP 16 تفاصيل الكارت / switch "Switch"
+EXPLORER_TAP 16 تفاصيل الكارت / inkwell "زغلول بيقرا إيه"
+EXPLORER_TAP 14 CIB / button "اربطه بحساب"
+EXPLORER_SCREEN 22 الكارت ده بيصرف من أنهي حساب؟ (BottomSheet, depth 2) rssMB=718
+EXPLORER_TAP 22 الكارت ده بيصرف من أنهي حساب؟ / listtile "Wallet"
+EXPLORER_STUCK الكارت ده بيصرف من أنهي حساب؟ want=4 have=3 extra=[]
+EXPLORER_STUCK CIB want=3 have=2 extra=[]
+EXPLORER_TAP 1 فلوسي / inkwell "Cash / بإيدك وبصوتك / مش معروف — حط الرصيد"
+EXPLORER_SCREEN 23 Cash (Scaffold, depth 1) rssMB=731
+EXPLORER_TAP 23 Cash / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 23 Cash / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 23 Cash / iconbutton "عرض القائمة"
+EXPLORER_TAP 23 Cash / inkwell "ادمجه مع كارت تاني"
+EXPLORER_TAP 23 Cash / iconbutton "تفاصيل الكارت"
+EXPLORER_TAP 23 Cash / button "حط الرصيد"
+EXPLORER_TAP 23 Cash / inkwell "اشتراكات وتطبيقات / ⁨⁨٢٣٨٫٤٩⁩⁩ / ٦٥%"
+EXPLORER_TAP 23 Cash / inkwell "تانية / ⁨⁨١٢٧٫٥٠⁩⁩ / ٣٥%"
+EXPLORER_TAP 23 Cash / inkwell "• / Talabat / Cash · ٧:٣٥ م · بإيدك"
+EXPLORER_SCREEN 24 • (Scaffold, depth 2) rssMB=733
+EXPLORER_TAP 24 • / inkwell "اختار"
+EXPLORER_SCREEN 25 التصنيف (BottomSheet, depth 3) rssMB=718
+EXPLORER_TAP 25 التصنيف / inkwell "🛒 / خزين البيت والسوبرماركت"
+EXPLORER_SCREEN 26 أستخدم خزين البيت والسوبرماركت دايماً لـ Talabat؟ (BottomSheet, depth 4) rssMB=725
+EXPLORER_TAP 26 أستخدم خزين البيت والسوبرماركت دايماً لـ Talabat؟ / inkwell "دايماً"
+EXPLORER_STUCK التصنيف want=5 have=4 extra=[]
+EXPLORER_STUCK أستخدم خزين البيت والسوبرماركت دايماً لـ Talabat؟ want=5 have=2 extra=[]
+EXPLORER_STUCK • want=4 have=2 extra=[]
+EXPLORER_STUCK التصنيف want=5 have=2 extra=[]
+EXPLORER_STUCK • want=4 have=2 extra=[]
+EXPLORER_TAP 23 Cash / button "تراجع"
+EXPLORER_TAP 23 Cash / inkwell "📺 / Cilantro / Cash · ١٠:٣٥ م · بإيدك"
+EXPLORER_SCREEN 27 📺 (Scaffold, depth 2) rssMB=747
+EXPLORER_TAP 27 📺 / inkwell "اشتراكات وتطبيقات"
+EXPLORER_TAP 27 📺 / inkwell "ملاحظة / ضيف ملاحظة"
+EXPLORER_SCREEN 28 ملاحظة (BottomSheet, depth 3) rssMB=774
+EXPLORER_TAP 28 ملاحظة / inkwell "احفظ"
+EXPLORER_TAP 28 ملاحظة / gesture "GestureDetector"
+EXPLORER_TAP 27 📺 / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 27 📺 / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 27 📺 / iconbutton "عدّل"
+EXPLORER_SCREEN 29 عدّل الحركة (Scaffold, depth 3) rssMB=757
+EXPLORER_TAP 29 عدّل الحركة / inkwell "مصروف"
+EXPLORER_TAP 29 عدّل الحركة / inkwell "دخل"
+EXPLORER_TAP 29 عدّل الحركة / inkwell "التصنيف / اشتراكات وتطبيقات"
+EXPLORER_TAP 29 عدّل الحركة / inkwell "الحساب / Cash"
+EXPLORER_SCREEN 30 الحساب (BottomSheet, depth 4) rssMB=764
+EXPLORER_TAP 30 الحساب / inkwell "Credit card ••4455 ⁦•••• 4455⁩ / كريدت · EGP"
+EXPLORER_STUCK الحساب want=6 have=5 extra=[]
+EXPLORER_TAP 29 عدّل الحركة / inkwell "إمتى / ٣٠ نوفمبر ٢٠٢٦"
+EXPLORER_TAP 29 عدّل الحركة / inkwell "icon U+e16a"
+EXPLORER_TAP 29 عدّل الحركة / inkwell "احفظ"
+EXPLORER_TAP 27 📺 / inkwell "icon U+e402"
+EXPLORER_TAP 27 📺 / inkwell "امسح"
+EXPLORER_SCREEN 31 تمسح الحركة دي؟ (Dialog, depth 3) rssMB=771
+EXPLORER_TAP 31 تمسح الحركة دي؟ / button "إلغاء"
+EXPLORER_STUCK تمسح الحركة دي؟ want=5 have=4 extra=[]
+EXPLORER_TAP 27 📺 / inkwell "تقسيم / فلوس راجعة من صحابك"
+EXPLORER_SCREEN 32 تقسيم العزومة (BottomSheet, depth 3) rssMB=775
+EXPLORER_TAP 32 تقسيم العزومة / iconbutton "شيل "
+EXPLORER_TAP 32 تقسيم العزومة / inkwell "ضيف حد"
+EXPLORER_TAP 32 تقسيم العزومة / inkwell "قسّم بالتساوي"
+EXPLORER_TAP 32 تقسيم العزومة / inkwell "احفظ"
+EXPLORER_TAP 27 📺 / inkwell "دي تحويلة لنفسي"
+EXPLORER_SCREEN 33 ربط تحويلة لنفسي (BottomSheet, depth 3) rssMB=786
+EXPLORER_TAP 33 ربط تحويلة لنفسي / inkwell "⁨٣٢٠٫٩٩ ج.م⁩ · Wallet / قبلها بـ ٣ أيام"
+EXPLORER_TAP 33 ربط تحويلة لنفسي / gesture "GestureDetector"
+EXPLORER_TAP 27 📺 / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 1 فلوسي / inkwell "NBE / NBE ⁦•••• 4455⁩ / محسوب من الحد والمتاح · ٧ ديسمبر ٢٠٢٦"
+EXPLORER_SCREEN 34 NBE (Scaffold, depth 1) rssMB=790
+EXPLORER_TAP 34 NBE / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 34 NBE / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 34 NBE / iconbutton "عرض القائمة"
+EXPLORER_TAP 34 NBE / inkwell "زغلول يقرا إيه من الكارت"
+EXPLORER_SCREEN 35 زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ (BottomSheet, depth 2) rssMB=785
+EXPLORER_TAP 35 زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ / listtile "رسايل البنك"
+EXPLORER_TAP 35 زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ / switch "Switch"
+EXPLORER_TAP 35 زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ / listtile "إشعارات التطبيقات"
+EXPLORER_TAP 35 زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ / switch "Switch"
+EXPLORER_TAP 35 زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ / inkwell "تمام"
+EXPLORER_STUCK زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ want=4 have=3 extra=[]
+EXPLORER_TAP 34 NBE / iconbutton "تفاصيل الكارت"
+EXPLORER_TAP 34 NBE / inkwell "لبس وشوبينج وإلكترونيات / ⁨⁨١٨٤٫٤٨⁩⁩ / ٦١%"
+EXPLORER_TAP 34 NBE / inkwell "أكل بره وكافيهات ودليفري / ⁨⁨٧٣٫٤٩⁩⁩ / ٢٤%"
+EXPLORER_TAP 34 NBE / inkwell "خزين البيت والسوبرماركت / ⁨⁨٤٥⁩⁩ / ١٥%"
+EXPLORER_TAP 34 NBE / inkwell "🛒 / Carrefour Maadi / NBE ⁦•••• 4455⁩ · ١٠:٣٥ م · بإيدك"
+EXPLORER_SCREEN 36 🛒 (Scaffold, depth 2) rssMB=803
+EXPLORER_TAP 36 🛒 / inkwell "خزين البيت والسوبرماركت"
+EXPLORER_TAP 36 🛒 / inkwell "ملاحظة / synthetic note"
+EXPLORER_TAP 36 🛒 / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 36 🛒 / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 36 🛒 / iconbutton "عدّل"
+EXPLORER_TAP 36 🛒 / inkwell "icon U+e402"
+EXPLORER_TAP 36 🛒 / inkwell "دي رسوم"
+EXPLORER_SCREEN 37 اختار نوع الرسوم (BottomSheet, depth 3) rssMB=795
+EXPLORER_TAP 37 اختار نوع الرسوم / inkwell "فرق عملة على مشتريات بره"
+EXPLORER_STUCK اختار نوع الرسوم want=5 have=4 extra=[]
+EXPLORER_TAP 36 🛒 / inkwell "تقسيم / فلوس راجعة من صحابك"
+EXPLORER_TAP 36 🛒 / inkwell "دي تحويلة لنفسي"
+EXPLORER_TAP 36 🛒 / inkwell "غيّر نوع الرسوم"
+EXPLORER_TAP 36 🛒 / inkwell "مش رسوم"
+EXPLORER_TAP 36 🛒 / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 1 فلوسي / inkwell "VFC / Wallet / مش معروف — حط الرصيد"
+EXPLORER_SCREEN 38 VFC (Scaffold, depth 1) rssMB=825
+EXPLORER_TAP 38 VFC / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 38 VFC / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 38 VFC / iconbutton "عرض القائمة"
+EXPLORER_TAP 38 VFC / inkwell "زغلول يقرا إيه من الكارت"
+EXPLORER_SCREEN 39 زغلول يقرا إيه من Wallet؟ (BottomSheet, depth 2) rssMB=833
+EXPLORER_TAP 39 زغلول يقرا إيه من Wallet؟ / listtile "رسايل البنك"
+EXPLORER_TAP 39 زغلول يقرا إيه من Wallet؟ / switch "Switch"
+EXPLORER_TAP 39 زغلول يقرا إيه من Wallet؟ / listtile "إشعارات التطبيقات"
+EXPLORER_TAP 39 زغلول يقرا إيه من Wallet؟ / switch "Switch"
+EXPLORER_TAP 39 زغلول يقرا إيه من Wallet؟ / inkwell "تمام"
+EXPLORER_STUCK زغلول يقرا إيه من Wallet؟ want=4 have=3 extra=[]
+EXPLORER_TAP 38 VFC / iconbutton "تفاصيل الكارت"
+EXPLORER_TAP 38 VFC / button "حط الرصيد"
+EXPLORER_TAP 38 VFC / button "حط المبلغ اللي في الحساب دلوقتي"
+EXPLORER_TAP 38 VFC / inkwell "أقساط وجمعيات وكريدت / ⁨⁨٢١٠⁩⁩ / ٦٧%"
+EXPLORER_TAP 38 VFC / inkwell "مواصلات وبنزين وعربية / ⁨⁨١٠١٫٩٨⁩⁩ / ٣٣%"
+EXPLORER_TAP 38 VFC / inkwell "🚗 / Vodafone / Wallet · ٨:٣٥ م · بإيدك"
+EXPLORER_SCREEN 40 🚗 (Scaffold, depth 2) rssMB=821
+EXPLORER_TAP 40 🚗 / inkwell "مواصلات وبنزين وعربية"
+EXPLORER_TAP 40 🚗 / inkwell "ملاحظة / ضيف ملاحظة"
+EXPLORER_TAP 40 🚗 / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 40 🚗 / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 40 🚗 / iconbutton "عدّل"
+EXPLORER_TAP 40 🚗 / inkwell "icon U+e402"
+EXPLORER_TAP 40 🚗 / inkwell "دي رسوم"
+EXPLORER_TAP 40 🚗 / inkwell "تقسيم / فلوس راجعة من صحابك"
+EXPLORER_TAP 40 🚗 / inkwell "دي تحويلة لنفسي"
+EXPLORER_TAP 40 🚗 / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 38 VFC / inkwell "💳 / Breadfast / Wallet · ٤:٣٥ م · بإيدك"
+EXPLORER_SCREEN 41 💳 (Scaffold, depth 2) rssMB=823
+EXPLORER_TAP 41 💳 / inkwell "أقساط وجمعيات وكريدت"
+EXPLORER_TAP 41 💳 / inkwell "ملاحظة / synthetic note"
+EXPLORER_TAP 41 💳 / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 41 💳 / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 41 💳 / iconbutton "عدّل"
+EXPLORER_TAP 41 💳 / inkwell "icon U+e402"
+EXPLORER_TAP 41 💳 / inkwell "دي رسوم"
+EXPLORER_TAP 41 💳 / inkwell "تقسيم / فلوس راجعة من صحابك"
+EXPLORER_TAP 41 💳 / inkwell "دي تحويلة لنفسي"
+EXPLORER_TAP 41 💳 / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 38 VFC / inkwell "🎬 / Salary / Wallet · ٧:٣٥ م · بإيدك"
+EXPLORER_SCREEN 42 🎬 (Scaffold, depth 2) rssMB=840
+EXPLORER_TAP 42 🎬 / inkwell "فسح وسفر وخروجات"
+EXPLORER_TAP 42 🎬 / inkwell "ملاحظة / ضيف ملاحظة"
+EXPLORER_TAP 42 🎬 / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 42 🎬 / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 42 🎬 / iconbutton "عدّل"
+EXPLORER_TAP 42 🎬 / inkwell "icon U+e402"
+EXPLORER_TAP 42 🎬 / inkwell "امسح"
+EXPLORER_TAP 42 🎬 / inkwell "دي تحويلة لنفسي"
+EXPLORER_TAP 42 🎬 / inkwell "دي فلوس راجعة عن…"
+EXPLORER_SCREEN 43 وزّعها على مصاريف (BottomSheet, depth 3) rssMB=855
+EXPLORER_TAP 43 وزّعها على مصاريف / inkwell "Carrefour Maadi / ٨ ديسمبر ٢٠٢٦ · ⁨-٤٥٫٠٠ ج.م⁩"
+EXPLORER_TAP 43 وزّعها على مصاريف / checkbox "Checkbox"
+EXPLORER_TAP 43 وزّعها على مصاريف / inkwell "Uber / ٦ ديسمبر ٢٠٢٦ · ⁨-٧٣٫٤٩ ج.م⁩"
+EXPLORER_TAP 43 وزّعها على مصاريف / checkbox "Checkbox"
+EXPLORER_TAP 43 وزّعها على مصاريف / inkwell "Vodafone / ٥ ديسمبر ٢٠٢٦ · ⁨-١٠١٫٩٨ ج.م⁩"
+EXPLORER_TAP 43 وزّعها على مصاريف / checkbox "Checkbox"
+EXPLORER_TAP 43 وزّعها على مصاريف / inkwell "Talabat / ٤ ديسمبر ٢٠٢٦ · ⁨-١٢٧٫٥٠ ج.م⁩"
+EXPLORER_TAP 43 وزّعها على مصاريف / checkbox "Checkbox"
+EXPLORER_TAP 43 وزّعها على مصاريف / inkwell "Careem / ٢ ديسمبر ٢٠٢٦ · ⁨-١٨٤٫٤٨ ج.م⁩"
+EXPLORER_TAP 43 وزّعها على مصاريف / checkbox "Checkbox"
+EXPLORER_TAP 43 وزّعها على مصاريف / inkwell "Breadfast / ١ ديسمبر ٢٠٢٦ · ⁨-٢١٠٫٠٠ ج.م⁩"
+EXPLORER_TAP 43 وزّعها على مصاريف / checkbox "Checkbox"
+EXPLORER_TAP 43 وزّعها على مصاريف / inkwell "Cilantro / ١ ديسمبر ٢٠٢٦ · ⁨-٢٣٨٫٤٩ ج.م⁩"
+EXPLORER_TAP 43 وزّعها على مصاريف / checkbox "Checkbox"
+EXPLORER_TAP 43 وزّعها على مصاريف / inkwell "احفظ"
+EXPLORER_TAP 42 🎬 / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 38 VFC / inkwell "🍔 / Fawry / Wallet · ٦:٣٥ م · بإيدك"
+EXPLORER_SCREEN 44 🍔 (Scaffold, depth 2) rssMB=845
+EXPLORER_TAP 44 🍔 / inkwell "أكل بره وكافيهات ودليفري"
+EXPLORER_TAP 44 🍔 / inkwell "ملاحظة / synthetic note"
+EXPLORER_TAP 44 🍔 / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 44 🍔 / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 44 🍔 / iconbutton "عدّل"
+EXPLORER_TAP 44 🍔 / inkwell "icon U+e402"
+EXPLORER_TAP 44 🍔 / inkwell "دي رسوم"
+EXPLORER_TAP 44 🍔 / inkwell "تقسيم / فلوس راجعة من صحابك"
+EXPLORER_TAP 44 🍔 / inkwell "دي تحويلة لنفسي"
+EXPLORER_TAP 44 🍔 / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 38 VFC / inkwell "🛍️ / Vodafone / Wallet · ٩:٣٥ م · بإيدك"
+EXPLORER_SCREEN 45 🛍️ (Scaffold, depth 2) rssMB=861
+EXPLORER_TAP 45 🛍️ / inkwell "لبس وشوبينج وإلكترونيات"
+EXPLORER_TAP 45 🛍️ / inkwell "ملاحظة / ضيف ملاحظة"
+EXPLORER_TAP 45 🛍️ / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 45 🛍️ / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 45 🛍️ / iconbutton "عدّل"
+EXPLORER_TAP 45 🛍️ / inkwell "icon U+e402"
+EXPLORER_TAP 45 🛍️ / inkwell "دي رسوم"
+EXPLORER_TAP 45 🛍️ / inkwell "تقسيم / فلوس راجعة من صحابك"
+EXPLORER_TAP 45 🛍️ / inkwell "دي تحويلة لنفسي"
+EXPLORER_TAP 45 🛍️ / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 38 VFC / inkwell "زغلول بيقرا إيه / الرسايل ✓ · الإشعارات ✓"
+EXPLORER_TAP 38 VFC / inkwell "كل حركات الكارت"
+EXPLORER_SCREEN 46 الصرف شهر بشهر (Scaffold, depth 2) rssMB=848
+EXPLORER_TAP 46 الصرف شهر بشهر / inkwell "🚗 / Vodafone / Wallet · ٨:٣٥ م · بإيدك"
+EXPLORER_TAP 46 الصرف شهر بشهر / inkwell "💳 / Breadfast / Wallet · ٤:٣٥ م · بإيدك"
+EXPLORER_TAP 46 الصرف شهر بشهر / inkwell "🎬 / Salary / Wallet · ٧:٣٥ م · بإيدك"
+EXPLORER_TAP 46 الصرف شهر بشهر / inkwell "🍔 / Fawry / Wallet · ٦:٣٥ م · بإيدك"
+EXPLORER_TAP 46 الصرف شهر بشهر / inkwell "🛍️ / Vodafone / Wallet · ٩:٣٥ م · بإيدك"
+EXPLORER_TAP 46 الصرف شهر بشهر / inkwell "زغلول بيقرا إيه / الرسايل ✓ · الإشعارات ✓"
+EXPLORER_TAP 46 الصرف شهر بشهر / inkwell "كل حركات الكارت"
+EXPLORER_TAP 1 فلوسي / inkwell "WISE / WISE ⁦•••• 9876⁩ / من رسالة البنك · ٧ ديسمبر ٢٠٢٦"
+EXPLORER_SCREEN 47 WISE (Scaffold, depth 1) rssMB=867
+EXPLORER_TAP 47 WISE / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 47 WISE / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 47 WISE / iconbutton "عرض القائمة"
+EXPLORER_TAP 47 WISE / inkwell "زغلول يقرا إيه من الكارت"
+EXPLORER_SCREEN 48 زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ (BottomSheet, depth 2) rssMB=863
+EXPLORER_TAP 48 زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ / listtile "رسايل البنك"
+EXPLORER_TAP 48 زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ / switch "Switch"
+EXPLORER_TAP 48 زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ / listtile "إشعارات التطبيقات"
+EXPLORER_TAP 48 زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ / switch "Switch"
+EXPLORER_TAP 48 زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ / inkwell "تمام"
+EXPLORER_STUCK زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ want=4 have=3 extra=[]
+EXPLORER_TAP 47 WISE / iconbutton "تفاصيل الكارت"
+EXPLORER_TAP 47 WISE / button "حط المبلغ اللي في الحساب دلوقتي"
+EXPLORER_SCREEN 49 رصيد Dollar account (BottomSheet, depth 2) rssMB=863
+EXPLORER_TAP 49 رصيد Dollar account / inkwell "احفظ"
+EXPLORER_TAP 47 WISE / inkwell "إيجار ومصاريف البيت / ⁨⁨١٧٫٩٨ ⁩⁩ / ١٠٠%"
+EXPLORER_TAP 47 WISE / inkwell "🏠 / Spinneys / WISE ⁦•••• 9876⁩ · ٦:٣٥ م · بإيدك"
+EXPLORER_SCREEN 50 🏠 (Scaffold, depth 2) rssMB=869
+EXPLORER_TAP 50 🏠 / inkwell "إيجار ومصاريف البيت"
+EXPLORER_TAP 50 🏠 / inkwell "ملاحظة / ضيف ملاحظة"
+EXPLORER_TAP 50 🏠 / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 50 🏠 / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 50 🏠 / iconbutton "عدّل"
+EXPLORER_TAP 50 🏠 / inkwell "icon U+e402"
+EXPLORER_TAP 50 🏠 / inkwell "دي رسوم"
+EXPLORER_TAP 50 🏠 / inkwell "تقسيم / فلوس راجعة من صحابك"
+EXPLORER_TAP 50 🏠 / inkwell "دي تحويلة لنفسي"
+EXPLORER_TAP 50 🏠 / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 47 WISE / inkwell "🎓 / Metro Market / WISE ⁦•••• 9876⁩ · ٨:٣٥ م · بإيدك"
+EXPLORER_SCREEN 51 🎓 (Scaffold, depth 2) rssMB=851
+EXPLORER_TAP 51 🎓 / inkwell "تعليم ومدارس وكورسات"
+EXPLORER_TAP 51 🎓 / inkwell "ملاحظة / ضيف ملاحظة"
+EXPLORER_TAP 51 🎓 / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 51 🎓 / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 51 🎓 / iconbutton "عدّل"
+EXPLORER_TAP 51 🎓 / inkwell "icon U+e402"
+EXPLORER_TAP 51 🎓 / inkwell "دي رسوم"
+EXPLORER_TAP 51 🎓 / inkwell "تقسيم / فلوس راجعة من صحابك"
+EXPLORER_TAP 51 🎓 / inkwell "دي تحويلة لنفسي"
+EXPLORER_TAP 51 🎓 / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 47 WISE / inkwell "💵 / Spinneys / WISE ⁦•••• 9876⁩ · ١٠:٣٥ م · بإيدك"
+EXPLORER_SCREEN 52 💵 (Scaffold, depth 2) rssMB=857
+EXPLORER_TAP 52 💵 / inkwell "كاش"
+EXPLORER_TAP 52 💵 / inkwell "ملاحظة / ضيف ملاحظة"
+EXPLORER_TAP 52 💵 / iconbutton "إخفاء المبالغ"
+EXPLORER_TAP 52 💵 / iconbutton "إظهار المبالغ"
+EXPLORER_TAP 52 💵 / iconbutton "عدّل"
+EXPLORER_TAP 52 💵 / inkwell "icon U+e402"
+EXPLORER_TAP 52 💵 / inkwell "امسح"
+EXPLORER_TAP 52 💵 / inkwell "تقسيم / فلوس راجعة من صحابك"
+EXPLORER_TAP 52 💵 / inkwell "دي تحويلة لنفسي"
+EXPLORER_TAP 52 💵 / listtile "إزاي زغلول قرا الرسالة"
+EXPLORER_TAP 47 WISE / inkwell "🚗 / Metro Market / WISE ⁦•••• 9876⁩ · ٥:٣٥ م · بإيدك"
+EXPLORER_TAP 47 WISE / inkwell "📺 / Spinneys / WISE ⁦•••• 9876⁩ · ٧:٣٥ م · بإيدك"
+EXPLORER_TAP 47 WISE / inkwell "زغلول بيقرا إيه / الرسايل ✓ · الإشعارات ✓"
+EXPLORER_TAP 47 WISE / inkwell "كل حركات الكارت"
+EXPLORER_TAP 1 فلوسي / button "ضيف حساب أو كارت بعملة تانية"
+EXPLORER_TAP 1 فلوسي / inkwell "تابع دهبك وشهاداتك وكل أصولك في مكان واحد"
+EXPLORER_DONE screens=52 taps=348 issues=13 deadTaps=8 minutes=11
+EXPLORER_REPORT # Explorer run 2026-12-07 (Android emulator, mode ar, synthetic data)
+EXPLORER_REPORT 
+EXPLORER_REPORT Screens: 52. Taps: 348. Issues: 13 (exceptions 0, overflows 0, dead taps 4, dead ends 0, not reopened 9, left app 0).
+EXPLORER_REPORT 
+EXPLORER_REPORT ## Issues
+EXPLORER_REPORT 
+EXPLORER_REPORT | Screen | Kind | Where | Detail |
+EXPLORER_REPORT |---|---|---|---|
+EXPLORER_REPORT | اختار العملة (x-06) | restore | اختار العملة | the screen could not be reopened after its state changed |
+EXPLORER_REPORT | رصيد Wallet (x-08) | dead-tap | gesture "GestureDetector" | no route, text or state change after the tap |
+EXPLORER_REPORT | رصيد Cash (x-09) | dead-tap | gesture "GestureDetector" | no route, text or state change after the tap |
+EXPLORER_REPORT | CIB (x-14) | restore | CIB | the screen could not be reopened after its state changed |
+EXPLORER_REPORT | زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ (x-15) | restore | زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ | the screen could not be reopened after its state changed |
+EXPLORER_REPORT | الكارت ده بيصرف من أنهي حساب؟ (x-22) | restore | الكارت ده بيصرف من أنهي حساب؟ | the screen could not be reopened after its state changed |
+EXPLORER_REPORT | أستخدم خزين البيت والسوبرماركت دايماً لـ Talabat؟ (x-26) | restore | أستخدم خزين البيت والسوبرماركت دايماً لـ Talabat؟ | the screen could not be reopened after its state changed |
+EXPLORER_REPORT | ملاحظة (x-28) | dead-tap | gesture "GestureDetector" | no route, text or state change after the tap |
+EXPLORER_REPORT | ربط تحويلة لنفسي (x-33) | dead-tap | gesture "GestureDetector" | no route, text or state change after the tap |
+EXPLORER_REPORT | زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ (x-35) | restore | زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ | the screen could not be reopened after its state changed |
+EXPLORER_REPORT | اختار نوع الرسوم (x-37) | restore | اختار نوع الرسوم | the screen could not be reopened after its state changed |
+EXPLORER_REPORT | زغلول يقرا إيه من Wallet؟ (x-39) | restore | زغلول يقرا إيه من Wallet؟ | the screen could not be reopened after its state changed |
+EXPLORER_REPORT | زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ (x-48) | restore | زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ | the screen could not be reopened after its state changed |
+EXPLORER_REPORT 
+EXPLORER_REPORT ## Allowed (expected, not counted)
+EXPLORER_REPORT 
+EXPLORER_REPORT | Screen | Kind | Where | Why it is expected |
+EXPLORER_REPORT |---|---|---|---|
+EXPLORER_REPORT | تفاصيل الكارت (x-16) | dead-tap | button "احفظ" | Save closes the editor (tested); the hide switch flips and shows a snackbar (tested) |
+EXPLORER_REPORT | تفاصيل الكارت (x-16) | dead-tap | listtile "اخفي الحساب ده / مش هيظهر في القوايم، وحركاته مش هتتحسب في الأرقام والميزانية والشارتات. اقفل الزرار ده وهترجع تتحسب." | Save closes the editor (tested); the hide switch flips and shows a snackbar (tested) |
+EXPLORER_REPORT | تفاصيل الكارت (x-16) | dead-tap | switch "Switch" | Save closes the editor (tested); the hide switch flips and shows a snackbar (tested) |
+EXPLORER_REPORT | • (x-24) | restore | • | the detail screen is titled by its category emoji, which a category change replaces |
+EXPLORER_REPORT | • (x-24) | restore | • | the detail screen is titled by its category emoji, which a category change replaces |
+EXPLORER_REPORT | التصنيف (x-25) | restore | التصنيف | a choice closes or changes this sheet or screen, so the control that opened it is gone (by design) |
+EXPLORER_REPORT | التصنيف (x-25) | restore | التصنيف | a choice closes or changes this sheet or screen, so the control that opened it is gone (by design) |
+EXPLORER_REPORT | الحساب (x-30) | restore | الحساب | a choice closes or changes this sheet or screen, so the control that opened it is gone (by design) |
+EXPLORER_REPORT | تمسح الحركة دي؟ (x-31) | restore | تمسح الحركة دي؟ | a choice closes or changes this sheet or screen, so the control that opened it is gone (by design) |
+EXPLORER_REPORT | ربط تحويلة لنفسي (x-33) | dead-tap | inkwell "⁨٣٢٠٫٩٩ ج.م⁩ · Wallet / قبلها بـ ٣ أيام" | the first candidate is preselected (the sheet keeps `_picked` null until a tap), so tapping it again changes nothing |
+EXPLORER_REPORT 
+EXPLORER_REPORT ## Screens
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 1. فلوسي (`x-01`, Scaffold, depth 0)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 15.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "ضيف" -> opens "تضيف إيه؟" (BottomSheet)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - inkwell "راجعهم" -> opens "١ من ٤" (Scaffold)
+EXPLORER_REPORT - inkwell "اللي حيلتك كله / ⁨⁨٣٬٥٤٠٫٥٠⁩⁩ ج.م / ⁨⁨١٬٢٥٠ USD⁩⁩" -> opens "صافي ثروتك جه منين؟" (Scaffold)
+EXPLORER_REPORT - inkwell "بتحوّش لحاجة؟ ابدأ هدف" -> opens "هدف جديد" (BottomSheet)
+EXPLORER_REPORT - button "قارن" -> opens "مقارنة الكروت" (Scaffold)
+EXPLORER_REPORT - inkwell "رتّب حسب النوع" -> changed the screen
+EXPLORER_REPORT - inkwell "CIB / CIB ⁦•••• 1234⁩ / من رسالة البنك · ٧ ديسمبر ٢٠٢٦" -> opens "CIB" (Scaffold)
+EXPLORER_REPORT - inkwell "Cash / بإيدك وبصوتك / مش معروف — حط الرصيد" -> opens "Cash" (Scaffold)
+EXPLORER_REPORT - inkwell "NBE / NBE ⁦•••• 4455⁩ / محسوب من الحد والمتاح · ٧ ديسمبر ٢٠٢٦" -> opens "NBE" (Scaffold)
+EXPLORER_REPORT - inkwell "VFC / Wallet / مش معروف — حط الرصيد" -> opens "VFC" (Scaffold)
+EXPLORER_REPORT - inkwell "WISE / WISE ⁦•••• 9876⁩ / من رسالة البنك · ٧ ديسمبر ٢٠٢٦" -> opens "WISE" (Scaffold)
+EXPLORER_REPORT - button "ضيف حساب أو كارت بعملة تانية" -> opens "تضيف إيه؟" (seen)
+EXPLORER_REPORT - inkwell "تابع دهبك وشهاداتك وكل أصولك في مكان واحد" -> opens "استرجع مشترياتي" (seen)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 2. تضيف إيه؟ (`x-02`, BottomSheet, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 5.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "كريدت كارد / الليميت وميعاد السداد" -> opens "من أنهي بنك؟" (Scaffold)
+EXPLORER_REPORT - inkwell "كارت ديبت / حساب بنك / مرتب ومصاريف" -> opens "من أنهي بنك؟" (seen)
+EXPLORER_REPORT - inkwell "محفظة / فودافون كاش، أورانج كاش، إي آند كاش" -> opens "من أنهي بنك؟" (seen)
+EXPLORER_REPORT - inkwell "حساب بأكتر من عملة / Wise، Revolut، Payoneer" -> opens "من أنهي بنك؟" (seen)
+EXPLORER_REPORT - inkwell "تقسيط / فاليو، سيمبل، كونتكت" -> opens "من أنهي بنك؟" (seen)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 3. من أنهي بنك؟ (`x-03`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 24. Tapped: 17.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "AMAN / أمان للتقسيط" -> opens "كارت جديد" (Scaffold)
+EXPLORER_REPORT - inkwell "OC / أورنج كاش" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "INSTA / إنستاباي" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "E& / إي آند كاش" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "ABK / البنك الأهلي الكويتي مصر" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "NBE / البنك الأهلي المصري" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "CIB / البنك التجاري الدولي" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "ABE / البنك الزراعي المصري" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "AB / البنك العربي" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "AAIB / البنك العربي الأفريقي الدولي" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "EALB / البنك العقاري المصري العربي" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "EGB / البنك المصري الخليجي" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "EBank / البنك المصري لتنمية الصادرات" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "AWB / التجاري وفا بنك إيجيبت" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "AIB / المصرف العربي الدولي" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "UB / المصرف المتحد" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT - inkwell "TELDA / بطاقة تيلدا" -> opens "كارت جديد" (seen)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 4. كارت جديد (`x-04`, Scaffold, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 10. Tapped: 7.
+EXPLORER_REPORT 
+EXPLORER_REPORT - gesture "EGP / USD / SAR" -> changed the screen
+EXPLORER_REPORT - inkwell "EGP" -> changed the screen
+EXPLORER_REPORT - inkwell "icon U+f647" -> closed Scaffold
+EXPLORER_REPORT - listtile "الرسايل" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT - listtile "الإشعارات" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 5. ١ من ٤ (`x-05`, Scaffold, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 11. Tapped: 12.
+EXPLORER_REPORT 
+EXPLORER_REPORT - button "تخطي" -> changed the screen
+EXPLORER_REPORT - button "بعدين" -> closed Scaffold
+EXPLORER_REPORT - inkwell "ديبت" -> no change (already selected)
+EXPLORER_REPORT - inkwell "كريدت" -> changed the screen
+EXPLORER_REPORT - inkwell "حساب بنك" -> changed the screen
+EXPLORER_REPORT - inkwell "جنيه" -> no change (already selected)
+EXPLORER_REPORT - inkwell "دولار" -> changed the screen
+EXPLORER_REPORT - inkwell "عملة تانية" -> opens "اختار العملة" (BottomSheet)
+EXPLORER_REPORT - inkwell "تمام، اللي بعده" -> changed the screen
+EXPLORER_REPORT - inkwell "ده مش بتاعي" -> changed the screen
+EXPLORER_REPORT - inkwell "محفظة" -> no change (already selected)
+EXPLORER_REPORT - button "تراجع" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 6. اختار العملة (`x-06`, BottomSheet, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 9. Tapped: 3.
+EXPLORER_REPORT 
+EXPLORER_REPORT - listtile "EGP" -> closed BottomSheet
+EXPLORER_REPORT - listtile "USD" -> closed BottomSheet
+EXPLORER_REPORT - listtile "SAR" -> closed BottomSheet
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 7. صافي ثروتك جه منين؟ (`x-07`, Scaffold, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 7.
+EXPLORER_REPORT 
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - inkwell "CIB ⁦•••• 1234⁩ / من رسالة البنك · ٧ ديسمبر ٢٠٢٦ / ديبت" -> opens "الحركات" (Scaffold)
+EXPLORER_REPORT - inkwell "NBE ⁦•••• 4455⁩ / محسوب من الحد والمتاح · ٧ ديسمبر ٢٠٢٦ / كريدت" -> opens "الحركات" (Scaffold)
+EXPLORER_REPORT - button "حط الرصيد" -> opens "رصيد Wallet" (BottomSheet)
+EXPLORER_REPORT - button "حط الرصيد" -> opens "رصيد Cash" (BottomSheet)
+EXPLORER_REPORT - inkwell "WISE ⁦•••• 9876⁩ / من رسالة البنك · ٧ ديسمبر ٢٠٢٦ / حساب بنك" -> opens "الحركات" (Scaffold)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 8. رصيد Wallet (`x-08`, BottomSheet, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "احفظ" -> changed the screen
+EXPLORER_REPORT - gesture "GestureDetector" -> NOTHING HAPPENED
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 9. رصيد Cash (`x-09`, BottomSheet, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "احفظ" -> changed the screen
+EXPLORER_REPORT - gesture "GestureDetector" -> NOTHING HAPPENED
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 10. هدف جديد (`x-10`, BottomSheet, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 13. Tapped: 15 (capped).
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "icon U+f0128" -> no change (already selected)
+EXPLORER_REPORT - inkwell "icon U+f772" -> changed the screen
+EXPLORER_REPORT - inkwell "icon U+f019b" -> changed the screen
+EXPLORER_REPORT - inkwell "icon U+f7f5" -> changed the screen
+EXPLORER_REPORT - inkwell "icon U+f6b3" -> changed the screen
+EXPLORER_REPORT - inkwell "icon U+f738" -> changed the screen
+EXPLORER_REPORT - inkwell "icon U+f012e" -> changed the screen
+EXPLORER_REPORT - inkwell "icon U+f7df" -> changed the screen
+EXPLORER_REPORT - inkwell "icon U+f03c0" -> changed the screen
+EXPLORER_REPORT - inkwell "مبلغ" -> no change (already selected)
+EXPLORER_REPORT - inkwell "جرامات دهب · جولد" -> opens "استرجع مشترياتي" (Scaffold)
+EXPLORER_REPORT - gesture "ج.م / USD / EUR" -> changed the screen
+EXPLORER_REPORT - inkwell "ج.م" -> changed the screen
+EXPLORER_REPORT - inkwell "اختار الشهر" -> opens "اختيار التاريخ" (Dialog)
+EXPLORER_REPORT - listtile "اخصمه من المسموح اليومي" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 11. استرجع مشترياتي (`x-11`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "icon U+e16a" -> closed Scaffold
+EXPLORER_REPORT - button "استرجع مشترياتي" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 12. اختيار التاريخ (`x-12`, Dialog, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 37. Tapped: 15 (capped).
+EXPLORER_REPORT 
+EXPLORER_REPORT - iconbutton "التبديل إلى الإدخال" -> changed the screen
+EXPLORER_REPORT - iconbutton "التبديل إلى التقويم" -> changed the screen
+EXPLORER_REPORT - iconbutton "الشهر السابق" -> changed the screen
+EXPLORER_REPORT - iconbutton "الشهر التالي" -> changed the screen
+EXPLORER_REPORT - inkwell "1" -> changed the screen
+EXPLORER_REPORT - inkwell "2" -> changed the screen
+EXPLORER_REPORT - inkwell "3" -> changed the screen
+EXPLORER_REPORT - inkwell "4" -> changed the screen
+EXPLORER_REPORT - inkwell "5" -> changed the screen
+EXPLORER_REPORT - inkwell "6" -> changed the screen
+EXPLORER_REPORT - inkwell "7" -> changed the screen
+EXPLORER_REPORT - inkwell "8" -> changed the screen
+EXPLORER_REPORT - inkwell "9" -> changed the screen
+EXPLORER_REPORT - inkwell "10" -> changed the screen
+EXPLORER_REPORT - inkwell "11" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 13. مقارنة الكروت (`x-13`, Scaffold, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 6. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "EGP" -> no change (already selected)
+EXPLORER_REPORT - inkwell "USD" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 14. CIB (`x-14`, Scaffold, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 4. Tapped: 6.
+EXPLORER_REPORT 
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عرض القائمة" -> changed the screen
+EXPLORER_REPORT - inkwell "زغلول يقرا إيه من الكارت" -> opens "زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟" (BottomSheet)
+EXPLORER_REPORT - iconbutton "تفاصيل الكارت" -> opens "تفاصيل الكارت" (Scaffold)
+EXPLORER_REPORT - button "اربطه بحساب" -> opens "الكارت ده بيصرف من أنهي حساب؟" (BottomSheet)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 15. زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟ (`x-15`, BottomSheet, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 5.
+EXPLORER_REPORT 
+EXPLORER_REPORT - listtile "رسايل البنك" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT - listtile "إشعارات التطبيقات" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT - inkwell "تمام" -> closed BottomSheet
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 16. تفاصيل الكارت (`x-16`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 8.
+EXPLORER_REPORT 
+EXPLORER_REPORT - gesture "ديبت / كريدت / حساب بنك" -> changed the screen
+EXPLORER_REPORT - inkwell "ديبت" -> changed the screen
+EXPLORER_REPORT - inkwell "icon U+f647" -> closed Scaffold
+EXPLORER_REPORT - button "احفظ" -> NOTHING HAPPENED
+EXPLORER_REPORT - inkwell "ادمجه مع كارت تاني" -> opens "تدمجه مع أنهي كارت؟" (Scaffold)
+EXPLORER_REPORT - listtile "اخفي الحساب ده / مش هيظهر في القوايم، وحركاته مش هتتحسب في الأرقام والميزانية والشارتات. اقفل الزرار ده وهترجع تتحسب." -> NOTHING HAPPENED
+EXPLORER_REPORT - switch "Switch" -> NOTHING HAPPENED
+EXPLORER_REPORT - inkwell "زغلول بيقرا إيه" -> opens "زغلول يقرا إيه من Debit ••1234 ⁦•••• 1234⁩؟" (seen)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 17. تدمجه مع أنهي كارت؟ (`x-17`, Scaffold, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 5.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "Credit card ••4455 / ⁦•••• 4455⁩" -> opens "تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Credit card ••4455 ⁦•••• 4455⁩؟" (Dialog)
+EXPLORER_REPORT - inkwell "Wallet" -> opens "تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Wallet؟" (Dialog)
+EXPLORER_REPORT - inkwell "Cash" -> opens "تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Cash؟" (Dialog)
+EXPLORER_REPORT - inkwell "Dollar account / ⁦•••• 9876⁩" -> opens "تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Dollar account ⁦•••• 9876⁩؟" (Dialog)
+EXPLORER_REPORT - inkwell "icon U+f647" -> closed Scaffold
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 18. تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Credit card ••4455 ⁦•••• 4455⁩؟ (`x-18`, Dialog, depth 4)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - button "إلغاء" -> closed Dialog
+EXPLORER_REPORT - button "أيوه، ادمج" -> closed Dialog
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 19. تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Wallet؟ (`x-19`, Dialog, depth 4)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - button "إلغاء" -> closed Dialog
+EXPLORER_REPORT - button "أيوه، ادمج" -> closed Dialog
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 20. تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Cash؟ (`x-20`, Dialog, depth 4)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - button "إلغاء" -> closed Dialog
+EXPLORER_REPORT - button "أيوه، ادمج" -> closed Dialog
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 21. تنقل ٦ حركات من Debit ••1234 ⁦•••• 1234⁩ لـ Dollar account ⁦•••• 9876⁩؟ (`x-21`, Dialog, depth 4)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - button "إلغاء" -> closed Dialog
+EXPLORER_REPORT - button "أيوه، ادمج" -> closed Dialog
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 22. الكارت ده بيصرف من أنهي حساب؟ (`x-22`, BottomSheet, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 1.
+EXPLORER_REPORT 
+EXPLORER_REPORT - listtile "Wallet" -> closed BottomSheet
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 23. Cash (`x-23`, Scaffold, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 6. Tapped: 11.
+EXPLORER_REPORT 
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عرض القائمة" -> changed the screen
+EXPLORER_REPORT - inkwell "ادمجه مع كارت تاني" -> opens "تدمجه مع أنهي كارت؟" (seen)
+EXPLORER_REPORT - iconbutton "تفاصيل الكارت" -> opens "تفاصيل الكارت" (seen)
+EXPLORER_REPORT - button "حط الرصيد" -> opens "رصيد Cash" (seen)
+EXPLORER_REPORT - inkwell "اشتراكات وتطبيقات / ⁨⁨٢٣٨٫٤٩⁩⁩ / ٦٥%" -> changed the screen
+EXPLORER_REPORT - inkwell "تانية / ⁨⁨١٢٧٫٥٠⁩⁩ / ٣٥%" -> changed the screen
+EXPLORER_REPORT - inkwell "• / Talabat / Cash · ٧:٣٥ م · بإيدك" -> opens "•" (Scaffold)
+EXPLORER_REPORT - button "تراجع" -> changed the screen
+EXPLORER_REPORT - inkwell "📺 / Cilantro / Cash · ١٠:٣٥ م · بإيدك" -> opens "📺" (Scaffold)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 24. • (`x-24`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 1.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "اختار" -> opens "التصنيف" (BottomSheet)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 25. التصنيف (`x-25`, BottomSheet, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 9. Tapped: 1.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "🛒 / خزين البيت والسوبرماركت" -> opens "أستخدم خزين البيت والسوبرماركت دايماً لـ Talabat؟" (BottomSheet)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 26. أستخدم خزين البيت والسوبرماركت دايماً لـ Talabat؟ (`x-26`, BottomSheet, depth 4)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 1.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "دايماً" -> closed BottomSheet
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 27. 📺 (`x-27`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 10.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "اشتراكات وتطبيقات" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (BottomSheet)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (Scaffold)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "امسح" -> opens "تمسح الحركة دي؟" (Dialog)
+EXPLORER_REPORT - inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (BottomSheet)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (BottomSheet)
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 28. ملاحظة (`x-28`, BottomSheet, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "احفظ" -> closed BottomSheet
+EXPLORER_REPORT - gesture "GestureDetector" -> NOTHING HAPPENED
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 29. عدّل الحركة (`x-29`, Scaffold, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 7.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "مصروف" -> no change (already selected)
+EXPLORER_REPORT - inkwell "دخل" -> changed the screen
+EXPLORER_REPORT - inkwell "التصنيف / اشتراكات وتطبيقات" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "الحساب / Cash" -> opens "الحساب" (BottomSheet)
+EXPLORER_REPORT - inkwell "إمتى / ٣٠ نوفمبر ٢٠٢٦" -> opens "اختيار التاريخ" (seen)
+EXPLORER_REPORT - inkwell "icon U+e16a" -> closed Scaffold
+EXPLORER_REPORT - inkwell "احفظ" -> closed Scaffold
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 30. الحساب (`x-30`, BottomSheet, depth 4)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 4. Tapped: 1.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "Credit card ••4455 ⁦•••• 4455⁩ / كريدت · EGP" -> closed BottomSheet
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 31. تمسح الحركة دي؟ (`x-31`, Dialog, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 1.
+EXPLORER_REPORT 
+EXPLORER_REPORT - button "إلغاء" -> closed Dialog
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 32. تقسيم العزومة (`x-32`, BottomSheet, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 4. Tapped: 4.
+EXPLORER_REPORT 
+EXPLORER_REPORT - iconbutton "شيل " -> changed the screen
+EXPLORER_REPORT - inkwell "ضيف حد" -> changed the screen
+EXPLORER_REPORT - inkwell "قسّم بالتساوي" -> changed the screen
+EXPLORER_REPORT - inkwell "احفظ" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 33. ربط تحويلة لنفسي (`x-33`, BottomSheet, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 2. Tapped: 2.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "⁨٣٢٠٫٩٩ ج.م⁩ · Wallet / قبلها بـ ٣ أيام" -> NOTHING HAPPENED
+EXPLORER_REPORT - gesture "GestureDetector" -> NOTHING HAPPENED
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 34. NBE (`x-34`, Scaffold, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 9.
+EXPLORER_REPORT 
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عرض القائمة" -> changed the screen
+EXPLORER_REPORT - inkwell "زغلول يقرا إيه من الكارت" -> opens "زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟" (BottomSheet)
+EXPLORER_REPORT - iconbutton "تفاصيل الكارت" -> opens "تفاصيل الكارت" (seen)
+EXPLORER_REPORT - inkwell "لبس وشوبينج وإلكترونيات / ⁨⁨١٨٤٫٤٨⁩⁩ / ٦١%" -> changed the screen
+EXPLORER_REPORT - inkwell "أكل بره وكافيهات ودليفري / ⁨⁨٧٣٫٤٩⁩⁩ / ٢٤%" -> changed the screen
+EXPLORER_REPORT - inkwell "خزين البيت والسوبرماركت / ⁨⁨٤٥⁩⁩ / ١٥%" -> changed the screen
+EXPLORER_REPORT - inkwell "🛒 / Carrefour Maadi / NBE ⁦•••• 4455⁩ · ١٠:٣٥ م · بإيدك" -> opens "🛒" (Scaffold)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 35. زغلول يقرا إيه من Credit card ••4455 ⁦•••• 4455⁩؟ (`x-35`, BottomSheet, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 5.
+EXPLORER_REPORT 
+EXPLORER_REPORT - listtile "رسايل البنك" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT - listtile "إشعارات التطبيقات" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT - inkwell "تمام" -> closed BottomSheet
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 36. 🛒 (`x-36`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 8. Tapped: 12.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "خزين البيت والسوبرماركت" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / synthetic note" -> opens "ملاحظة" (seen)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (seen)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "دي رسوم" -> opens "اختار نوع الرسوم" (BottomSheet)
+EXPLORER_REPORT - inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (seen)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (seen)
+EXPLORER_REPORT - inkwell "غيّر نوع الرسوم" -> opens "اختار نوع الرسوم" (seen)
+EXPLORER_REPORT - inkwell "مش رسوم" -> changed the screen
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 37. اختار نوع الرسوم (`x-37`, BottomSheet, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 1.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "فرق عملة على مشتريات بره" -> closed BottomSheet
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 38. VFC (`x-38`, Scaffold, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 16.
+EXPLORER_REPORT 
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عرض القائمة" -> changed the screen
+EXPLORER_REPORT - inkwell "زغلول يقرا إيه من الكارت" -> opens "زغلول يقرا إيه من Wallet؟" (BottomSheet)
+EXPLORER_REPORT - iconbutton "تفاصيل الكارت" -> opens "تفاصيل الكارت" (seen)
+EXPLORER_REPORT - button "حط الرصيد" -> opens "رصيد Wallet" (seen)
+EXPLORER_REPORT - button "حط المبلغ اللي في الحساب دلوقتي" -> opens "رصيد Wallet" (seen)
+EXPLORER_REPORT - inkwell "أقساط وجمعيات وكريدت / ⁨⁨٢١٠⁩⁩ / ٦٧%" -> changed the screen
+EXPLORER_REPORT - inkwell "مواصلات وبنزين وعربية / ⁨⁨١٠١٫٩٨⁩⁩ / ٣٣%" -> changed the screen
+EXPLORER_REPORT - inkwell "🚗 / Vodafone / Wallet · ٨:٣٥ م · بإيدك" -> opens "🚗" (Scaffold)
+EXPLORER_REPORT - inkwell "💳 / Breadfast / Wallet · ٤:٣٥ م · بإيدك" -> opens "💳" (Scaffold)
+EXPLORER_REPORT - inkwell "🎬 / Salary / Wallet · ٧:٣٥ م · بإيدك" -> opens "🎬" (Scaffold)
+EXPLORER_REPORT - inkwell "🍔 / Fawry / Wallet · ٦:٣٥ م · بإيدك" -> opens "🍔" (Scaffold)
+EXPLORER_REPORT - inkwell "🛍️ / Vodafone / Wallet · ٩:٣٥ م · بإيدك" -> opens "🛍️" (Scaffold)
+EXPLORER_REPORT - inkwell "زغلول بيقرا إيه / الرسايل ✓ · الإشعارات ✓" -> opens "زغلول يقرا إيه من Wallet؟" (seen)
+EXPLORER_REPORT - inkwell "كل حركات الكارت" -> opens "الحركات" (Scaffold)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 39. زغلول يقرا إيه من Wallet؟ (`x-39`, BottomSheet, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 5.
+EXPLORER_REPORT 
+EXPLORER_REPORT - listtile "رسايل البنك" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT - listtile "إشعارات التطبيقات" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT - inkwell "تمام" -> closed BottomSheet
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 40. 🚗 (`x-40`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 10.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "مواصلات وبنزين وعربية" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (seen)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (seen)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "دي رسوم" -> opens "اختار نوع الرسوم" (seen)
+EXPLORER_REPORT - inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (seen)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (seen)
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 41. 💳 (`x-41`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 10.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "أقساط وجمعيات وكريدت" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / synthetic note" -> opens "ملاحظة" (seen)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (seen)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "دي رسوم" -> opens "اختار نوع الرسوم" (seen)
+EXPLORER_REPORT - inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (seen)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (seen)
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 42. 🎬 (`x-42`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 10.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "فسح وسفر وخروجات" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (seen)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (seen)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "امسح" -> opens "تمسح الحركة دي؟" (seen)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (seen)
+EXPLORER_REPORT - inkwell "دي فلوس راجعة عن…" -> opens "وزّعها على مصاريف" (BottomSheet)
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 43. وزّعها على مصاريف (`x-43`, BottomSheet, depth 3)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 15. Tapped: 15 (capped).
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "Carrefour Maadi / ٨ ديسمبر ٢٠٢٦ · ⁨-٤٥٫٠٠ ج.م⁩" -> changed the screen
+EXPLORER_REPORT - checkbox "Checkbox" -> changed the screen
+EXPLORER_REPORT - inkwell "Uber / ٦ ديسمبر ٢٠٢٦ · ⁨-٧٣٫٤٩ ج.م⁩" -> changed the screen
+EXPLORER_REPORT - checkbox "Checkbox" -> changed the screen
+EXPLORER_REPORT - inkwell "Vodafone / ٥ ديسمبر ٢٠٢٦ · ⁨-١٠١٫٩٨ ج.م⁩" -> changed the screen
+EXPLORER_REPORT - checkbox "Checkbox" -> changed the screen
+EXPLORER_REPORT - inkwell "Talabat / ٤ ديسمبر ٢٠٢٦ · ⁨-١٢٧٫٥٠ ج.م⁩" -> changed the screen
+EXPLORER_REPORT - checkbox "Checkbox" -> changed the screen
+EXPLORER_REPORT - inkwell "Careem / ٢ ديسمبر ٢٠٢٦ · ⁨-١٨٤٫٤٨ ج.م⁩" -> changed the screen
+EXPLORER_REPORT - checkbox "Checkbox" -> changed the screen
+EXPLORER_REPORT - inkwell "Breadfast / ١ ديسمبر ٢٠٢٦ · ⁨-٢١٠٫٠٠ ج.م⁩" -> changed the screen
+EXPLORER_REPORT - checkbox "Checkbox" -> changed the screen
+EXPLORER_REPORT - inkwell "Cilantro / ١ ديسمبر ٢٠٢٦ · ⁨-٢٣٨٫٤٩ ج.م⁩" -> changed the screen
+EXPLORER_REPORT - checkbox "Checkbox" -> changed the screen
+EXPLORER_REPORT - inkwell "احفظ" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 44. 🍔 (`x-44`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 10.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "أكل بره وكافيهات ودليفري" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / synthetic note" -> opens "ملاحظة" (seen)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (seen)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "دي رسوم" -> opens "اختار نوع الرسوم" (seen)
+EXPLORER_REPORT - inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (seen)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (seen)
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 45. 🛍️ (`x-45`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 10.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "لبس وشوبينج وإلكترونيات" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (seen)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (seen)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "دي رسوم" -> opens "اختار نوع الرسوم" (seen)
+EXPLORER_REPORT - inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (seen)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (seen)
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 46. الصرف شهر بشهر (`x-46`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 7.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "🚗 / Vodafone / Wallet · ٨:٣٥ م · بإيدك" -> opens "🚗" (seen)
+EXPLORER_REPORT - inkwell "💳 / Breadfast / Wallet · ٤:٣٥ م · بإيدك" -> opens "💳" (seen)
+EXPLORER_REPORT - inkwell "🎬 / Salary / Wallet · ٧:٣٥ م · بإيدك" -> opens "🎬" (seen)
+EXPLORER_REPORT - inkwell "🍔 / Fawry / Wallet · ٦:٣٥ م · بإيدك" -> opens "🍔" (seen)
+EXPLORER_REPORT - inkwell "🛍️ / Vodafone / Wallet · ٩:٣٥ م · بإيدك" -> opens "🛍️" (seen)
+EXPLORER_REPORT - inkwell "زغلول بيقرا إيه / الرسايل ✓ · الإشعارات ✓" -> opens "زغلول يقرا إيه من Wallet؟" (seen)
+EXPLORER_REPORT - inkwell "كل حركات الكارت" -> opens "الحركات" (Scaffold)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 47. WISE (`x-47`, Scaffold, depth 1)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 14.
+EXPLORER_REPORT 
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عرض القائمة" -> changed the screen
+EXPLORER_REPORT - inkwell "زغلول يقرا إيه من الكارت" -> opens "زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟" (BottomSheet)
+EXPLORER_REPORT - iconbutton "تفاصيل الكارت" -> opens "تفاصيل الكارت" (seen)
+EXPLORER_REPORT - button "حط المبلغ اللي في الحساب دلوقتي" -> opens "رصيد Dollar account" (BottomSheet)
+EXPLORER_REPORT - inkwell "إيجار ومصاريف البيت / ⁨⁨١٧٫٩٨ ⁩⁩ / ١٠٠%" -> changed the screen
+EXPLORER_REPORT - inkwell "🏠 / Spinneys / WISE ⁦•••• 9876⁩ · ٦:٣٥ م · بإيدك" -> opens "🏠" (Scaffold)
+EXPLORER_REPORT - inkwell "🎓 / Metro Market / WISE ⁦•••• 9876⁩ · ٨:٣٥ م · بإيدك" -> opens "🎓" (Scaffold)
+EXPLORER_REPORT - inkwell "💵 / Spinneys / WISE ⁦•••• 9876⁩ · ١٠:٣٥ م · بإيدك" -> opens "💵" (Scaffold)
+EXPLORER_REPORT - inkwell "🚗 / Metro Market / WISE ⁦•••• 9876⁩ · ٥:٣٥ م · بإيدك" -> opens "🚗" (seen)
+EXPLORER_REPORT - inkwell "📺 / Spinneys / WISE ⁦•••• 9876⁩ · ٧:٣٥ م · بإيدك" -> opens "📺" (seen)
+EXPLORER_REPORT - inkwell "زغلول بيقرا إيه / الرسايل ✓ · الإشعارات ✓" -> opens "زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟" (seen)
+EXPLORER_REPORT - inkwell "كل حركات الكارت" -> opens "الحركات" (Scaffold)
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 48. زغلول يقرا إيه من Dollar account ⁦•••• 9876⁩؟ (`x-48`, BottomSheet, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 5. Tapped: 5.
+EXPLORER_REPORT 
+EXPLORER_REPORT - listtile "رسايل البنك" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT - listtile "إشعارات التطبيقات" -> changed the screen
+EXPLORER_REPORT - switch "Switch" -> changed the screen
+EXPLORER_REPORT - inkwell "تمام" -> closed BottomSheet
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 49. رصيد Dollar account (`x-49`, BottomSheet, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 1. Tapped: 1.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "احفظ" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 50. 🏠 (`x-50`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 10.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "إيجار ومصاريف البيت" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (seen)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (seen)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "دي رسوم" -> opens "اختار نوع الرسوم" (seen)
+EXPLORER_REPORT - inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (seen)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (seen)
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 51. 🎓 (`x-51`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 10.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "تعليم ومدارس وكورسات" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (seen)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (seen)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "دي رسوم" -> opens "اختار نوع الرسوم" (seen)
+EXPLORER_REPORT - inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (seen)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (seen)
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT ### 52. 💵 (`x-52`, Scaffold, depth 2)
+EXPLORER_REPORT 
+EXPLORER_REPORT Tappable: 7. Tapped: 10.
+EXPLORER_REPORT 
+EXPLORER_REPORT - inkwell "كاش" -> opens "التصنيف" (seen)
+EXPLORER_REPORT - inkwell "ملاحظة / ضيف ملاحظة" -> opens "ملاحظة" (seen)
+EXPLORER_REPORT - iconbutton "إخفاء المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "إظهار المبالغ" -> changed the screen
+EXPLORER_REPORT - iconbutton "عدّل" -> opens "عدّل الحركة" (seen)
+EXPLORER_REPORT - inkwell "icon U+e402" -> changed the screen
+EXPLORER_REPORT - inkwell "امسح" -> opens "تمسح الحركة دي؟" (seen)
+EXPLORER_REPORT - inkwell "تقسيم / فلوس راجعة من صحابك" -> opens "تقسيم العزومة" (seen)
+EXPLORER_REPORT - inkwell "دي تحويلة لنفسي" -> opens "ربط تحويلة لنفسي" (seen)
+EXPLORER_REPORT - listtile "إزاي زغلول قرا الرسالة" -> changed the screen
+EXPLORER_REPORT 
+EXPLORER_REPORT 
+11:49 +1: (tearDownAll)
+11:50 +1: All tests passed!
