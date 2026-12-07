@@ -38,7 +38,7 @@ void main() {
     await port.start(
       localeId: 'ar_EG',
       onDevice: false,
-      pauseFor: const Duration(seconds: 4),
+      pauseFor: const Duration(seconds: 3),
       listenFor: const Duration(seconds: 90),
       sink: SpeechSink(
         onText: (t, {required isFinal}) => events.add('text:$t'),
