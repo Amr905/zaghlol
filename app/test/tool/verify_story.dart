@@ -150,24 +150,61 @@ Future<Story> buildStory() async {
   final db = w.db;
   final c = ProviderContainer(overrides: realOverrides(db));
   try {
+    _log('1. The bundl');
     // 1. The bundled catalog (real system categories, ar + en names).
     await c.read(catalogSeedProvider.future);
 
+    _log('2. Accounts.');
     // 2. Accounts.
-    await _account(db, 'nbe', 'debit', 'NBE Visa', inst: 'NBE', last4: '4567');
-    await _account(db, 'cib', 'credit', 'CIB Platinum', inst: 'CIB', last4: '8812');
+    await _account(db, 'nbe', 'debit', 'NBE Visa', inst: 'nbe', last4: '4567');
+    await _account(
+      db,
+      'cib',
+      'credit',
+      'CIB Platinum',
+      inst: 'cib',
+      last4: '8812',
+    );
     await _account(db, 'cash', 'cash', 'Cash', defaultCash: true);
-    await _account(db, 'savacc', 'account', 'Savings account', inst: 'QNB', last4: '3301');
-    await _account(db, 'usd', 'account', 'USD account', inst: 'HSBC', last4: '7710', currency: 'USD');
-    await _account(db, 'hidden', 'wallet', 'Brother wallet', inst: 'VODAFONE', last4: '9090', hidden: true);
+    await _account(
+      db,
+      'savacc',
+      'account',
+      'Savings account',
+      inst: 'qnb',
+      last4: '3301',
+    );
+    await _account(
+      db,
+      'usd',
+      'account',
+      'USD account',
+      inst: 'hsbc',
+      last4: '7710',
+      currency: 'USD',
+    );
+    await _account(
+      db,
+      'hidden',
+      'wallet',
+      'Brother wallet',
+      inst: 'vodafone_cash',
+      last4: '9090',
+      hidden: true,
+    );
     await db.customStatement(
       'INSERT INTO account_balances (account_id, currency, balance_minor, '
       "as_of) VALUES ('nbe', 'EGP', 2450000, ?), ('savacc', 'EGP', 1200000, ?)",
       [noon(2026, 12, 6, 8), noon(2026, 12, 6, 8)],
     );
 
+    _log('3. Budgets');
     // 3. Budgets (created 1 Jun, so the streak may count every day).
-    Future<void> budget(String id, String? cat, int minor) => db.customStatement(
+    Future<void> budget(
+      String id,
+      String? cat,
+      int minor,
+    ) => db.customStatement(
       'INSERT INTO budgets (id, category_id, currency, limit_minor, period, '
       "created_at) VALUES (?, ?, 'EGP', ?, 'cycle', ?)",
       [id, cat, minor, noon(2026, 6, 1)],
@@ -178,44 +215,131 @@ Future<Story> buildStory() async {
     await budget('b-tra', sys('transport'), 150000); // 1,500.00
     // Shopping, entertainment: no budget.
 
+    _log('4. Six+');
     // 4. Six+ months of history, 1 Jun - 6 Dec 2026.
     var n = 0;
     String id() => 'x${(n++).toString().padLeft(4, '0')}';
     for (var d = CivilDate(2026, 6, 1); d <= storyToday; d = d.plusDays(1)) {
       final k = d.epochDay;
       if (d.day == 25) {
-        await _txn(s, SeedTxn(id(), 'nbe', 'income', 3000000, 'EGP', d,
-            category: sys('income'), merchant: 'Salary ACME'));
+        await _txn(
+          s,
+          SeedTxn(
+            id(),
+            'nbe',
+            'income',
+            3000000,
+            'EGP',
+            d,
+            category: sys('income'),
+            merchant: 'Salary ACME',
+          ),
+        );
       }
       if (k % 3 == 0) {
-        await _txn(s, SeedTxn(id(), 'nbe', 'expense', 35000 + (k % 5) * 4000,
-            'EGP', d,
+        await _txn(
+          s,
+          SeedTxn(
+            id(),
+            'nbe',
+            'expense',
+            35000 + (k % 5) * 4000,
+            'EGP',
+            d,
             category: sys('groceries'),
-            merchant: k % 2 == 0 ? 'Carrefour' : 'خير زمان'));
+            merchant: k % 2 == 0 ? 'Carrefour' : 'خير زمان',
+          ),
+        );
       }
       if (k % 4 == 0) {
-        await _txn(s, SeedTxn(id(), 'cib', 'expense', 18000 + (k % 3) * 3000,
-            'EGP', d, category: sys('dining'), merchant: 'Talabat'));
+        await _txn(
+          s,
+          SeedTxn(
+            id(),
+            'cib',
+            'expense',
+            18000 + (k % 3) * 3000,
+            'EGP',
+            d,
+            category: sys('dining'),
+            merchant: 'Talabat',
+          ),
+        );
       }
       if (k % 7 == 0) {
-        await _txn(s, SeedTxn(id(), 'cib', 'expense', 9500, 'EGP', d,
-            category: sys('dining'), merchant: 'كشري التحرير'));
+        await _txn(
+          s,
+          SeedTxn(
+            id(),
+            'cib',
+            'expense',
+            9500,
+            'EGP',
+            d,
+            category: sys('dining'),
+            merchant: 'كشري التحرير',
+          ),
+        );
       }
       if (k % 2 == 0) {
-        await _txn(s, SeedTxn(id(), 'nbe', 'expense', 7500, 'EGP', d,
-            category: sys('transport'), merchant: 'Uber'));
+        await _txn(
+          s,
+          SeedTxn(
+            id(),
+            'nbe',
+            'expense',
+            7500,
+            'EGP',
+            d,
+            category: sys('transport'),
+            merchant: 'Uber',
+          ),
+        );
       }
       if (k % 10 == 0) {
-        await _txn(s, SeedTxn(id(), 'cib', 'expense', 90000, 'EGP', d,
-            category: sys('shopping'), merchant: 'Zara'));
+        await _txn(
+          s,
+          SeedTxn(
+            id(),
+            'cib',
+            'expense',
+            90000,
+            'EGP',
+            d,
+            category: sys('shopping'),
+            merchant: 'Zara',
+          ),
+        );
       }
       if (d.day == 3) {
-        await _txn(s, SeedTxn(id(), 'nbe', 'expense', 65000, 'EGP', d,
-            category: sys('bills'), merchant: 'WE Internet'));
+        await _txn(
+          s,
+          SeedTxn(
+            id(),
+            'nbe',
+            'expense',
+            65000,
+            'EGP',
+            d,
+            category: sys('bills'),
+            merchant: 'WE Internet',
+          ),
+        );
       }
       if (d.day == 12) {
-        await _txn(s, SeedTxn(id(), 'nbe', 'expense', 48000, 'EGP', d,
-            category: sys('bills'), merchant: 'كهرباء القاهرة'));
+        await _txn(
+          s,
+          SeedTxn(
+            id(),
+            'nbe',
+            'expense',
+            48000,
+            'EGP',
+            d,
+            category: sys('bills'),
+            merchant: 'كهرباء القاهرة',
+          ),
+        );
       }
     }
     // A few USD rows (never summed with EGP).
@@ -224,37 +348,84 @@ Future<Story> buildStory() async {
       (CivilDate(2026, 12, 2), 4500, 'Amazon US'),
       (CivilDate(2026, 10, 20), 2000, 'Spotify'),
     ]) {
-      await _txn(s, SeedTxn(id(), 'usd', 'expense', minor, 'USD', day,
+      await _txn(
+        s,
+        SeedTxn(
+          id(),
+          'usd',
+          'expense',
+          minor,
+          'USD',
+          day,
           category: day.month == 12 ? sys('shopping') : sys('subscriptions'),
-          merchant: m));
+          merchant: m,
+        ),
+      );
     }
     // A hidden ("not mine") account with spend this month.
-    await _txn(s, SeedTxn('hid1', 'hidden', 'expense', 150000, 'EGP',
-        CivilDate(2026, 12, 1), category: sys('dining'), merchant: 'Talabat'));
+    await _txn(
+      s,
+      SeedTxn(
+        'hid1',
+        'hidden',
+        'expense',
+        150000,
+        'EGP',
+        CivilDate(2026, 12, 1),
+        category: sys('dining'),
+        merchant: 'Talabat',
+      ),
+    );
     // A cash-covered payment (after the ATM withdrawal below).
-    await _txn(s, SeedTxn('cash1', 'cash', 'expense', 30000, 'EGP',
-        CivilDate(2026, 12, 3), category: sys('groceries'),
-        merchant: 'فكهاني الحي'));
+    await _txn(
+      s,
+      SeedTxn(
+        'cash1',
+        'cash',
+        'expense',
+        30000,
+        'EGP',
+        CivilDate(2026, 12, 3),
+        category: sys('groceries'),
+        merchant: 'فكهاني الحي',
+      ),
+    );
     // Savings transfers (put towards the car goal below).
     for (final (i, day) in [
       (1, CivilDate(2026, 9, 26)),
       (2, CivilDate(2026, 10, 26)),
       (3, CivilDate(2026, 11, 26)),
     ]) {
-      await _txn(s, SeedTxn('sav$i', 'nbe', 'expense', 200000, 'EGP', day,
-          category: sys('savings'), merchant: 'Transfer to savings'));
+      await _txn(
+        s,
+        SeedTxn(
+          'sav$i',
+          'nbe',
+          'expense',
+          200000,
+          'EGP',
+          day,
+          category: sys('savings'),
+          merchant: 'Transfer to savings',
+        ),
+      );
     }
 
+    _log('5. Bank SMS');
     // 5. Bank SMS through the real ingestion (synthetic NBE bodies).
     final registry = await preloadBundledRegistry();
     Future<void> ingest(String id, String body, int rx) async {
       w.clockMs = rx + 500;
-      await w.useCase(registry: registry)([sms(id, body, source: 'NBE', rx: rx)]);
+      await w.useCase(registry: registry)([
+        sms(id, body, source: 'NBE', rx: rx),
+      ]);
     }
+
     const atm =
         'NBE: ATM withdrawal EGP 2005.00 incl. fee EGP 5.00 with card **4567. '
         'Avl Bal EGP 24500.00';
-    const fee = 'NBE: Transfer fee EGP 7.50 charged to card **4567. '
+    const fee =
+        'NBE: Transfer fee EGP 7.50 charged to card **4567. '
         'Avl Bal EGP 26505.00';
     const buy =
         'البنك الأهلي المصري: تم خصم 340.00 جم ببطاقة فيزا **4567 لدى AMAZON EG. '
@@ -279,22 +450,25 @@ Future<Story> buildStory() async {
         'acc=${d['account_id']}',
       );
       final at = d['occurred_at']! as int;
-      s.txns.add(SeedTxn(
-        d['id']! as String,
-        d['account_id']! as String,
-        d['direction']! as String,
-        d['amount_minor']! as int,
-        'EGP',
-        CivilDate.fromLocalMs(at, 120),
-        category: d['category_id'] as String?,
-        merchant: d['merchant_raw'] as String?,
-      ));
+      s.txns.add(
+        SeedTxn(
+          d['id']! as String,
+          d['account_id']! as String,
+          d['direction']! as String,
+          d['amount_minor']! as int,
+          'EGP',
+          CivilDate.fromLocalMs(at, 120),
+          category: d['category_id'] as String?,
+          merchant: d['merchant_raw'] as String?,
+        ),
+      );
     }
     final notes = await db.customSelect('SELECT * FROM fee_notes').get();
     for (final r in notes) {
       s.seedNotes.add('fee_note: ${r.data}');
     }
 
+    _log('6. Recurring');
     // 6. Recurring: one due in 3 days, one overdue, one later.
     for (final (rid, kind, name, minor, due) in [
       ('r-net', 'bill', 'WE Internet', 65000, '2026-12-09'),
@@ -309,16 +483,30 @@ Future<Story> buildStory() async {
       );
     }
 
+    _log('7. Settings');
     // 7. Settings: primary EGP, show streak on Home.
     final settings = await c.read(settingsRepositoryProvider.future);
     await settings.set(Settings.primaryCurrency, Currency.of('EGP'));
 
+    _log('8. Streak');
     // 8. Streak (the real close job) and the recap (the real builder).
-    await c.read(streakRunProvider)();
+    // The app keeps these alive under its widgets; a bare container must
+    // listen, or a stream-backed setting never completes.
+    c.listen(primaryCurrencyProvider, (_, _) {});
+    c.listen(streakShowProvider, (_, _) {});
+    c.listen(streakCloseJobProvider, (_, _) {});
+    c.listen(recapBuilderProvider, (_, _) {});
+    c.listen(goalsRepositoryProvider, (_, _) {});
+    await c.read(streakRunProvider)().timeout(const Duration(seconds: 30));
     s.streakRows =
-        (await db.customSelect('SELECT count(*) AS n FROM streak_days').getSingle())
+        (await db
+                .customSelect('SELECT count(*) AS n FROM streak_days')
+                .getSingle())
             .read<int>('n');
-    final recap = await (await c.read(recapBuilderProvider.future)).run();
+    _log('recap');
+    final recap = await (await c.read(recapBuilderProvider.future))
+        .run()
+        .timeout(const Duration(seconds: 30));
     s.seedNotes.add('recap built: ${recap.built}');
     final rp = await db.customSelect('SELECT period_start FROM recaps').get();
     s.recapPeriod = rp.isEmpty ? null : rp.first.read<String>('period_start');
@@ -331,6 +519,9 @@ Future<Story> buildStory() async {
 /// Phase 2: the three goals (after the "goal question" shot of Home).
 Future<void> addGoals(Story s) async {
   final c = ProviderContainer(overrides: realOverrides(s.db));
+  c.listen(primaryCurrencyProvider, (_, _) {});
+  c.listen(streakCloseJobProvider, (_, _) {});
+  c.listen(goalsRepositoryProvider, (_, _) {});
   try {
     final repo = await c.read(goalsRepositoryProvider.future);
     final egp = Currency.of('EGP');
@@ -358,7 +549,11 @@ Future<void> addGoals(Story s) async {
       target: Money(egp, 3000000),
       planned: Money(egp, 0),
     );
-    await repo.addManual(laptop, Money(egp, 500000), date: CivilDate(2026, 8, 1));
+    await repo.addManual(
+      laptop,
+      Money(egp, 500000),
+      date: CivilDate(2026, 8, 1),
+    );
     await repo.archive(laptop);
     s.goalIds.addAll({'car': car, 'gold': gold, 'laptop': laptop});
     // The goal changes what the streak's limit is from today on: re-run.
@@ -373,11 +568,17 @@ Future<List<Map<String, Object?>>> q(
   String sql, [
   List<Object> args = const [],
 ]) async => [
-  for (final r in await db
-      .customSelect(sql, variables: [for (final a in args) _v(a)])
-      .get())
+  for (final r
+      in await db
+          .customSelect(sql, variables: [for (final a in args) _v(a)])
+          .get())
     r.data,
 ];
 
 Variable<Object> _v(Object a) =>
     a is int ? Variable.withInt(a) : Variable.withString(a as String);
+
+void _log(String s) {
+  // ignore: avoid_print
+  print('STORY ${DateTime.now().toIso8601String()} $s');
+}
