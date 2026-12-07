@@ -553,3 +553,22 @@ Plan, lanes, batches and the departures from the tech spec's suggested split: [`
 | [T-419](tasks/T-419.md) | CHARTS-PLUS docs: SRS pointer rows, copy deck Part 6, design pointers | D-110…D-114 | Docs | Sonnet | ux-designer | T-410 | Doc | M11-3 | DONE (batch M11-3) |
 | [T-420](tasks/T-420.md) | Compare on the chart detail (C-42 columns with ghost bars, tooltip band, C-43 line, control) | D-110 | C3 | Sonnet | flutter-ui-engineer | T-413, T-417, T-418, T-410, T-411 | U | M11-4 | DONE (batch M11-4) |
 | [T-421](tasks/T-421.md) | CHARTS-PLUS verification: flows, accessibility, performance budgets; gate on | D-110…D-113 | C2 | Sonnet | test-engineer | T-407…T-420 | A | M11-4 (last) | DONE (batch M11-4) |
+
+## M12 — Fix-up after the real-screen tour (2026-12-08)
+
+The PO reported the new features were not right and delegated every pending decision to the Lead. Verification: `docs/05-reviews/verify-real-screens.md`.
+
+| Task | Title | Class | Model | Agent | Status |
+|---|---|---|---|---|---|
+| [T-422](tasks/T-422.md) | "Mark as a fee" moves to Fees and restores; fee rows from SMS get Fees | C4 | Opus | flutter-core-engineer | TODO |
+| [T-423](tasks/T-423.md) | Goal alerts: milestones and "a bit behind" | C3 | Sonnet | flutter-core-engineer | TODO |
+| [T-424](tasks/T-424.md) | Arabic percent sign «٪» app-wide | C2 | Sonnet | flutter-ui-engineer | TODO |
+| [T-425](tasks/T-425.md) | Charts: row bars, compare tooltip and labels, chips, zero-line, uncategorised label | C2 | Sonnet | flutter-ui-engineer | TODO |
+| [T-426](tasks/T-426.md) | Recaps under Trends, viewer above the tab bar, streak card tap | C2 | Sonnet | flutter-ui-engineer | TODO |
+| [T-427](tasks/T-427.md) | Dues: overdue bills, digits and money signs on the forecast | C3 | Sonnet | flutter-core-engineer | TODO |
+| [T-428](tasks/T-428.md) | Goals: gold wording, target year, edit sheet digits, archived badge | C2 | Sonnet | flutter-ui-engineer | TODO |
+| [T-429](tasks/T-429.md) | Ask answers: no-place biggest expense, currency names, compared dates, category left | C3 | Sonnet | flutter-core-engineer | TODO |
+| [T-430](tasks/T-430.md) | Category page and Home: budget link, other-currency budget, overlap, prompt cap, names | C2 | Sonnet | flutter-ui-engineer | TODO |
+| [T-431](tasks/T-431.md) | Transfers into savings are not a place | C3 | Sonnet | flutter-core-engineer | TODO |
+| [T-432](tasks/T-432.md) | CSV export = transactions only | C1 | Sonnet | flutter-core-engineer | TODO |
+| [T-433](tasks/T-433.md) | Emulator explorer covers every new screen | C2 | Sonnet | test-engineer | TODO |
