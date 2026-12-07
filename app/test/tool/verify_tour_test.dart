@@ -24,9 +24,14 @@ import 'package:zaghlol/core/theme/app_theme.dart';
 
 import '../features/charts_plus/charts_plus_support.dart' show realOverrides;
 
+import 'package:zaghlol/core/db/db_key_providers.dart';
 import 'package:zaghlol/core/ui/z_button.dart';
+import 'package:zaghlol/features/backup/application/schedule_providers.dart'
+    show backupExistsProvider;
 import 'package:zaghlol/core/ui/z_segmented.dart';
+import 'package:zaghlol/core/settings/settings_providers.dart';
 import 'package:zaghlol/features/home/application/home_cards.dart';
+import 'package:zaghlol/features/onboarding/application/setup_steps.dart';
 import 'package:zaghlol/features/home/presentation/home_widgets.dart';
 import 'package:zaghlol/features/insights/domain/chart_compare_periods.dart';
 import 'package:zaghlol/features/insights/presentation/charts/chart_card.dart';
@@ -152,8 +157,43 @@ class Tour {
     });
   }
 
+  /// Scrolls the biggest vertical scrollable on screen until [f] is built.
+  Future<bool> reveal(Finder f) async {
+    if (f.evaluate().isNotEmpty) return true;
+    for (final dir in [-350.0, 350.0]) {
+      for (var i = 0; i < 25 && f.evaluate().isEmpty; i++) {
+        final sc = _mainScrollable();
+        if (sc == null) return false;
+        final before = sc.position.pixels;
+        await t.drag(find.byWidget(sc.widget), Offset(0, dir),
+            warnIfMissed: false);
+        await settle(2);
+        if (sc.position.pixels == before) break;
+      }
+      if (f.evaluate().isNotEmpty) return true;
+    }
+    return f.evaluate().isNotEmpty;
+  }
+
+  ScrollableState? _mainScrollable() {
+    ScrollableState? best;
+    var bestH = 0.0;
+    for (final e in find.byType(Scrollable).hitTestable().evaluate()) {
+      final st = (e as StatefulElement).state as ScrollableState;
+      if (st.position.axis != Axis.vertical) continue;
+      final box = e.renderObject as RenderBox?;
+      final h = box?.size.height ?? 0;
+      if (h > bestH) {
+        bestH = h;
+        best = st;
+      }
+    }
+    return best;
+  }
+
   Future<void> tapText(String text, {bool last = false}) async {
     final f = find.text(text);
+    await reveal(f);
     if (f.evaluate().isEmpty) {
       note('tap target "$text" not found');
       return;
@@ -167,6 +207,7 @@ class Tour {
 
   Future<bool> tapKey(String key, {bool quiet = false}) async {
     final f = find.byKey(ValueKey(key));
+    await reveal(f);
     if (f.evaluate().isEmpty) {
       if (!quiet) note('tap target key "$key" not found');
       return false;
@@ -218,6 +259,12 @@ Future<Tour> pumpApp(
           tabRootsProvider.overrideWithValue(wiredTabRoots),
           ...navigationWiringOverrides(rootNavigatorKey),
           ...realOverrides(story.db, hidden: hidden),
+          // Infra seams only (no platform here): the database folder and the
+          // cloud backup state ("no backup yet").
+          dbDirectoryProvider.overrideWithValue(
+            Directory.systemTemp.createTempSync('verify_db_dir'),
+          ),
+          backupExistsProvider.overrideWith((ref) async => false),
         ],
         child: Consumer(
           builder: (context, ref, _) => MaterialApp.router(
@@ -1029,7 +1076,7 @@ void main() {
           'steps=${cards.steps} open=${cards.openSteps}',
         );
       } on Object catch (e) {
-        tour.note('homeCardsProvider failed: $e');
+        tour.note('homeCardsProvider failed: ${e.toString().split("\n").take(4).join(" ")}');
       }
     });
     if (await tour.tapKey('finish-setup-card', quiet: true)) {
