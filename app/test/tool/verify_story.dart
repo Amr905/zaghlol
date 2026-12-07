@@ -412,6 +412,21 @@ Future<Story> buildStory() async {
     }
 
     _log('5. Bank SMS');
+    // One more Savings transfer, not yet in any goal (S-12 "put towards").
+    await _txn(
+      s,
+      SeedTxn(
+        'sav4',
+        'nbe',
+        'expense',
+        100000,
+        'EGP',
+        CivilDate(2026, 12, 5),
+        category: sys('savings'),
+        merchant: 'Transfer to savings',
+      ),
+    );
+
     // 5. Bank SMS through the real ingestion (synthetic NBE bodies).
     final registry = await preloadBundledRegistry();
     Future<void> ingest(String id, String body, int rx) async {
@@ -529,7 +544,7 @@ Future<void> addGoals(Story s) async {
       name: 'عربية جديدة',
       icon: 'car',
       target: Money(egp, 10000000),
-      planned: Money(egp, 200000),
+      planned: Money(egp, 300000),
       targetDate: '2027-12-31',
     );
     for (final t in ['sav1', 'sav2', 'sav3']) {

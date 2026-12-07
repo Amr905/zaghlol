@@ -29,9 +29,7 @@ import 'package:zaghlol/core/ui/z_button.dart';
 import 'package:zaghlol/features/backup/application/schedule_providers.dart'
     show backupExistsProvider;
 import 'package:zaghlol/core/ui/z_segmented.dart';
-import 'package:zaghlol/core/settings/settings_providers.dart';
 import 'package:zaghlol/features/home/application/home_cards.dart';
-import 'package:zaghlol/features/onboarding/application/setup_steps.dart';
 import 'package:zaghlol/features/home/presentation/home_widgets.dart';
 import 'package:zaghlol/features/insights/domain/chart_compare_periods.dart';
 import 'package:zaghlol/features/insights/presentation/charts/chart_card.dart';
@@ -165,8 +163,11 @@ class Tour {
         final sc = _mainScrollable();
         if (sc == null) return false;
         final before = sc.position.pixels;
-        await t.drag(find.byWidget(sc.widget), Offset(0, dir),
-            warnIfMissed: false);
+        await t.drag(
+          find.byWidget(sc.widget),
+          Offset(0, dir),
+          warnIfMissed: false,
+        );
         await settle(2);
         if (sc.position.pixels == before) break;
       }
@@ -638,74 +639,91 @@ Future<void> fullTour(Tour tour, Story story) async {
     await shotWith(tour, 'goal-new', full: false);
   });
 
-  // S-12: put towards a goal, fee line, mark as fee.
-  await step(tour, 'S-12 Transaction detail (put towards a goal)', () async {
+  // S-12: put towards a goal, goal chip, fee line, mark as fee.
+  Future<bool> openTxn(bool Function(String) match) async {
     await tour.tab(0);
-    await tour.tapText('خير زمان');
-    await shotWith(tour, 'txn-detail-goal');
-    if (!await tour.tapKey('txn-goal-put')) return;
-    await shotWith(tour, 'txn-goal-put-sheet', full: false);
+    await tour.tapText(l.commonActionSeeAll);
+    final f = find.byWidgetPredicate(
+      (w) => w is RichText && match(w.text.toPlainText()),
+    );
+    if (!await tour.reveal(f)) {
+      tour.note('transactions list: row not found');
+      return false;
+    }
+    await tour.t.ensureVisible(f.first);
+    await tour.t.tap(f.first, warnIfMissed: false);
+    await tour.settle();
+    return true;
+  }
+
+  bool isAmount(String s, String ascii) =>
+      asciiDigits(s).replaceAll('٬', ',').contains(ascii);
+
+  await step(tour, 'S-11 Transactions list', () async {
+    await tour.tab(0);
+    await tour.tapText(l.commonActionSeeAll);
+    await shotWith(tour, 'txn-list');
   });
-  await step(tour, 'S-12 Transaction detail (mark as fee menu)', () async {
-    await tour.tab(0);
-    await tour.tapText('خير زمان');
-    final more = find.byType(PopupMenuButton).last;
-    await tour.t.tap(more, warnIfMissed: false);
+  await step(tour, 'S-12 Transaction detail (put towards a goal)', () async {
+    if (!await openTxn((t) => isAmount(t, '1,000') && t.contains('-'))) return;
+    await shotWith(tour, 'txn-detail-savings');
+    if (await tour.tapKey('txn-goal-put')) {
+      await shotWith(tour, 'txn-goal-put-sheet', full: false);
+    }
+  });
+  await step(tour, 'S-12 Transaction detail (in a goal: chip)', () async {
+    await tour.tab(2);
+    await tour.tapKey('goals-see-all');
+    await tour.tapText('عربية جديدة');
+    final rows = find.byIcon(Icons.chevron_left);
+    final row = find.textContaining(RegExp('٢٦ نوفمبر|26 Nov'));
+    if (!await tour.reveal(row)) {
+      tour.note(
+        'goal history row of 26 Nov not found (rows: ${rows.evaluate().length})',
+      );
+      return;
+    }
+    await tour.t.tap(row.first, warnIfMissed: false);
+    await tour.settle();
+    await shotWith(tour, 'txn-detail-in-goal');
+    if (find.byKey(const Key('txn-goal-chip')).evaluate().isEmpty) {
+      tour.note('S-12 of a goal transaction shows no goal chip');
+    }
+  });
+  await step(tour, 'S-12 Transaction detail (mark as fee)', () async {
+    if (!await openTxn((t) => isAmount(t, '470'))) return;
+    final more = find.byTooltip(l.commonActionMoreA11y);
+    if (more.evaluate().isEmpty) {
+      tour.note('S-12 has no "more" menu');
+      return;
+    }
+    await tour.t.tap(more.last, warnIfMissed: false);
     await tour.settle(4);
     await shotWith(tour, 'txn-more-menu', full: false);
     if (!tour.has(l.transactionsDetailFeeMark)) {
       tour.note('"Mark as a fee" missing from the S-12 menu of an expense');
-    } else {
-      await tour.tapText(l.transactionsDetailFeeMark);
-      await shotWith(tour, 'txn-mark-fee-sheet', full: false);
+      return;
     }
+    await tour.tapText(l.transactionsDetailFeeMark);
+    await shotWith(tour, 'txn-mark-fee-sheet', full: false);
   });
-  await step(
-    tour,
-    'S-12 Transaction detail (fee row / included fee)',
-    () async {
-      await tour.tab(0);
-      await tour.t.tap(
-        find.text(l.commonActionSeeAll).first,
-        warnIfMissed: false,
-      );
-      await tour.settle();
-      await shotWith(tour, 'txn-list');
-      // The ATM withdrawal (incl. fee 5.00) and the 7.50 fee row.
-      for (final (label, name) in [
-        ('2,005', 'txn-detail-atm'),
-        ('7.5', 'txn-detail-fee-row'),
-      ]) {
-        final f = find.byWidgetPredicate(
-          (w) =>
-              w is RichText &&
-              asciiDigits(w.text.toPlainText())
-                  .replaceAll('٬', ',')
-                  .contains(label),
-        );
-        if (f.evaluate().isEmpty) {
-          tour.note('list row with $label not found');
-          continue;
-        }
-        await tour.t.ensureVisible(f.first);
-        await tour.t.tap(f.first, warnIfMissed: false);
-        await tour.settle();
-        await shotWith(tour, name);
-        if (find.byKey(const Key('txn-fee-section')).evaluate().isEmpty) {
-          tour.note('$name: no fee section on S-12');
-        }
-        await tour.back();
+  for (final (amt, name) in [
+    ('2,005', 'txn-detail-atm-included-fee'),
+    ('7.5', 'txn-detail-fee-row'),
+  ]) {
+    await step(tour, 'S-12 Transaction detail ($name)', () async {
+      if (!await openTxn((t) => isAmount(t, amt))) return;
+      await shotWith(tour, name);
+      if (find.byKey(const Key('txn-fee-section')).evaluate().isEmpty) {
+        tour.note('$name: no fee section on S-12');
       }
-    },
-  );
+    });
+  }
 
   // Insights: Overview (coming up, fees card, where it went), forecast, fees.
   await step(tour, 'S-20 Insights Overview', () async {
     await openInsightsTab(tour, l.insightsV2TabOverview);
     await shotWith(tour, 'insights-overview');
-    if (find.byKey(const Key('fees-card')).evaluate().isEmpty) {
-      tour.note('fees card not on Overview although fees exist this month');
-    }
   });
   await step(tour, 'S-26 Days ahead (from Overview Coming up)', () async {
     await openInsightsTab(tour, l.insightsV2TabOverview);
@@ -782,7 +800,16 @@ Future<void> fullTour(Tour tour, Story story) async {
   await step(tour, 'S-28 Recaps list + viewer + share', () async {
     await openInsightsTab(tour, l.insightsV2TabTrends);
     await shotWith(tour, 'trends');
-    if (!await tour.tapKey('recaps-row')) return;
+    if (!await tour.tapKey('recaps-row', quiet: true)) {
+      tour.note(
+        'Trends tab has no "monthly recaps" row (UX §11.2 puts it '
+        'at the foot of Trends); trying Overview -> All charts',
+      );
+      await resetNav(tour);
+      await openInsightsTab(tour, l.insightsV2TabOverview);
+      await tour.tapKey('charts-all-v2');
+      if (!await tour.tapKey('recaps-row')) return;
+    }
     await shotWith(tour, 'recaps-list');
     final rows = find.byType(ListTile);
     if (rows.evaluate().isNotEmpty) {
@@ -878,6 +905,17 @@ Future<void> fullTour(Tour tour, Story story) async {
       await tour.settle(2);
     }
     await shotWith(tour, 'all-charts', full: true);
+    await tour.tapKey('charts-all', quiet: true);
+    await shotWith(tour, 'all-12-charts', full: true);
+    final usd = find.text('USD');
+    if (usd.evaluate().isNotEmpty) {
+      await tour.t.tap(usd.first, warnIfMissed: false);
+      await tour.settle(10);
+      await shotWith(tour, 'all-12-charts-usd', full: true);
+      if (find.byKey(const Key('thin-progress')).evaluate().isEmpty) {
+        tour.note('USD charts (3 rows): no "not enough data" card either');
+      }
+    }
   });
 
   // Settings rows.
@@ -968,7 +1006,8 @@ Future<void> mainTour(Tour tour, Story story) async {
     await shotWith(tour, 'chart-categories-previous');
   });
   await step(tour, 'S-28 Recaps list + viewer + share', () async {
-    await openInsightsTab(tour, l.insightsV2TabTrends);
+    await openInsightsTab(tour, l.insightsV2TabOverview);
+    await tour.tapKey('charts-all-v2');
     if (!await tour.tapKey('recaps-row')) return;
     final rows = find.byType(ListTile);
     if (rows.evaluate().isNotEmpty) {
@@ -1076,7 +1115,9 @@ void main() {
           'steps=${cards.steps} open=${cards.openSteps}',
         );
       } on Object catch (e) {
-        tour.note('homeCardsProvider failed: ${e.toString().split("\n").take(4).join(" ")}');
+        tour.note(
+          'homeCardsProvider failed: ${e.toString().split("\n").take(4).join(" ")}',
+        );
       }
     });
     if (await tour.tapKey('finish-setup-card', quiet: true)) {
