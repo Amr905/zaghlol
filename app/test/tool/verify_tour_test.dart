@@ -650,8 +650,9 @@ Future<void> fullTour(Tour tour, Story story) async {
       tour.note('transactions list: row not found');
       return false;
     }
-    await tour.t.ensureVisible(f.first);
-    await tour.t.tap(f.first, warnIfMissed: false);
+    // The day header carries the day's total: the row is the last match.
+    await tour.t.ensureVisible(f.last);
+    await tour.t.tap(f.last, warnIfMissed: false);
     await tour.settle();
     return true;
   }
@@ -692,7 +693,7 @@ Future<void> fullTour(Tour tour, Story story) async {
   });
   await step(tour, 'S-12 Transaction detail (mark as fee)', () async {
     if (!await openTxn((t) => isAmount(t, '470'))) return;
-    final more = find.byTooltip(l.commonActionMoreA11y);
+    final more = find.byIcon(Icons.more_horiz);
     if (more.evaluate().isEmpty) {
       tour.note('S-12 has no "more" menu');
       return;
@@ -764,7 +765,7 @@ Future<void> fullTour(Tour tour, Story story) async {
     'S-29 Category page (from Overview "where it went")',
     () async {
       await openInsightsTab(tour, l.insightsV2TabOverview);
-      if (await tour.tapKey('cat-bar-${sys('dining')}')) {
+      if (await tour.tapKey('cat-bar-${sys('groceries')}')) {
         await shotWith(tour, 'catpage-from-overview');
         tour.expectAmount('S-29 dining spent', egpCycleDining.sum);
       }
