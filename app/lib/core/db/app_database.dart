@@ -19,6 +19,7 @@ import 'migrations/v5_recurring_cadence.dart';
 import 'migrations/v6_linked_account.dart';
 import 'migrations/v7_llm_categorise.dart';
 import 'migrations/v8_fx_estimate.dart';
+import 'migrations/v10_fee_category.dart';
 import 'migrations/v9_plan_ahead.dart';
 import 'schema/app_schema.dart';
 import 'schema/app_schema.steps.dart';
@@ -58,7 +59,7 @@ class AppDatabase extends AppSchema {
 
   /// The version steps, `from` → `to` (T-017: v1 → v2; T-018: v2 → v3;
   /// T-019: v3 → v4; T-196: v4 → v5; T-266: v5 → v6; T-356: v6 → v7; T-309:
-  /// v7 → v8; T-381: v8 → v9).
+  /// v7 → v8; T-381: v8 → v9; T-422: v9 → v10).
   /// Any other pair is refused before anything runs. Runs inside the upgrade
   /// transaction set up by [migration]; tests override this
   /// (FakeNextDatabase).
@@ -79,6 +80,7 @@ class AppDatabase extends AppSchema {
         from6To7: (m, _) => _from6To7(),
         from7To8: (m, _) => _from7To8(),
         from8To9: (m, _) => _from8To9(),
+        from9To10: (m, _) => _from9To10(),
       ),
     );
   }
@@ -232,6 +234,15 @@ class AppDatabase extends AppSchema {
       await customStatement(sql);
     }
     for (final sql in v9FeeTypeBackfill) {
+      await customStatement(sql);
+    }
+  }
+
+  /// v9 → v10 (T-422): the frozen statements of
+  /// migrations/v10_fee_category.dart: `transactions.pre_fee_category_source`
+  /// and `pre_fee_category_id` (NULL on every existing row).
+  Future<void> _from9To10() async {
+    for (final sql in v10AddTransactionColumns) {
       await customStatement(sql);
     }
   }

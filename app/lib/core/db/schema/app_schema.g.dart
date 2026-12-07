@@ -3951,6 +3951,28 @@ class Transactions extends Table with TableInfo<Transactions, TransactionRow> {
     requiredDuringInsert: false,
     $customConstraints: 'CHECK (fee_type IS NULL OR fee_type IN (\'fx\', \'atm\', \'transfer\', \'wallet\', \'card\', \'late\', \'other\'))',
   );
+  static const VerificationMeta _preFeeCategorySourceMeta =
+      const VerificationMeta('preFeeCategorySource');
+  late final GeneratedColumn<String> preFeeCategorySource =
+      GeneratedColumn<String>(
+        'pre_fee_category_source',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: 'CHECK (pre_fee_category_source IS NULL OR pre_fee_category_source IN (\'user\', \'user_rule\', \'catalog\', \'heuristic\', \'none\', \'ai\'))',
+      );
+  static const VerificationMeta _preFeeCategoryIdMeta = const VerificationMeta(
+    'preFeeCategoryId',
+  );
+  late final GeneratedColumn<String> preFeeCategoryId = GeneratedColumn<String>(
+    'pre_fee_category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (pre_fee_category_id IS NULL OR pre_fee_category_source IS NOT NULL)',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3988,6 +4010,8 @@ class Transactions extends Table with TableInfo<Transactions, TransactionRow> {
     fxRateSource,
     amountEstimated,
     feeType,
+    preFeeCategorySource,
+    preFeeCategoryId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4284,6 +4308,24 @@ class Transactions extends Table with TableInfo<Transactions, TransactionRow> {
         feeType.isAcceptableOrUnknown(data['fee_type']!, _feeTypeMeta),
       );
     }
+    if (data.containsKey('pre_fee_category_source')) {
+      context.handle(
+        _preFeeCategorySourceMeta,
+        preFeeCategorySource.isAcceptableOrUnknown(
+          data['pre_fee_category_source']!,
+          _preFeeCategorySourceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pre_fee_category_id')) {
+      context.handle(
+        _preFeeCategoryIdMeta,
+        preFeeCategoryId.isAcceptableOrUnknown(
+          data['pre_fee_category_id']!,
+          _preFeeCategoryIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4433,6 +4475,14 @@ class Transactions extends Table with TableInfo<Transactions, TransactionRow> {
         DriftSqlType.string,
         data['${effectivePrefix}fee_type'],
       ),
+      preFeeCategorySource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pre_fee_category_source'],
+      ),
+      preFeeCategoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pre_fee_category_id'],
+      ),
     );
   }
 
@@ -4498,6 +4548,14 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   /// row. Only fee rows carry one (a code rule: an added column can't get a
   /// table CHECK without a rebuild).
   final String? feeType;
+
+  /// T-422 (v10, FR-FEE-06; added by ALTER TABLE, so last): what "Mark as a
+  /// fee" moved the row away from, so "Not a fee" restores it exactly. The
+  /// source is set only on a row the user marked (NULL = never marked); the
+  /// id is NULL when the row was uncategorised. No FK: categories are only
+  /// archived, and the restore checks the row exists.
+  final String? preFeeCategorySource;
+  final String? preFeeCategoryId;
   const TransactionRow({
     required this.id,
     required this.accountId,
@@ -4534,6 +4592,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     this.fxRateSource,
     required this.amountEstimated,
     this.feeType,
+    this.preFeeCategorySource,
+    this.preFeeCategoryId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4613,6 +4673,12 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     if (!nullToAbsent || feeType != null) {
       map['fee_type'] = Variable<String>(feeType);
     }
+    if (!nullToAbsent || preFeeCategorySource != null) {
+      map['pre_fee_category_source'] = Variable<String>(preFeeCategorySource);
+    }
+    if (!nullToAbsent || preFeeCategoryId != null) {
+      map['pre_fee_category_id'] = Variable<String>(preFeeCategoryId);
+    }
     return map;
   }
 
@@ -4691,6 +4757,12 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       feeType: feeType == null && nullToAbsent
           ? const Value.absent()
           : Value(feeType),
+      preFeeCategorySource: preFeeCategorySource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preFeeCategorySource),
+      preFeeCategoryId: preFeeCategoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preFeeCategoryId),
     );
   }
 
@@ -4741,6 +4813,12 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       fxRateSource: serializer.fromJson<String?>(json['fx_rate_source']),
       amountEstimated: serializer.fromJson<int>(json['amount_estimated']),
       feeType: serializer.fromJson<String?>(json['fee_type']),
+      preFeeCategorySource: serializer.fromJson<String?>(
+        json['pre_fee_category_source'],
+      ),
+      preFeeCategoryId: serializer.fromJson<String?>(
+        json['pre_fee_category_id'],
+      ),
     );
   }
   @override
@@ -4782,6 +4860,10 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'fx_rate_source': serializer.toJson<String?>(fxRateSource),
       'amount_estimated': serializer.toJson<int>(amountEstimated),
       'fee_type': serializer.toJson<String?>(feeType),
+      'pre_fee_category_source': serializer.toJson<String?>(
+        preFeeCategorySource,
+      ),
+      'pre_fee_category_id': serializer.toJson<String?>(preFeeCategoryId),
     };
   }
 
@@ -4821,6 +4903,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     Value<String?> fxRateSource = const Value.absent(),
     int? amountEstimated,
     Value<String?> feeType = const Value.absent(),
+    Value<String?> preFeeCategorySource = const Value.absent(),
+    Value<String?> preFeeCategoryId = const Value.absent(),
   }) => TransactionRow(
     id: id ?? this.id,
     accountId: accountId ?? this.accountId,
@@ -4873,6 +4957,12 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     fxRateSource: fxRateSource.present ? fxRateSource.value : this.fxRateSource,
     amountEstimated: amountEstimated ?? this.amountEstimated,
     feeType: feeType.present ? feeType.value : this.feeType,
+    preFeeCategorySource: preFeeCategorySource.present
+        ? preFeeCategorySource.value
+        : this.preFeeCategorySource,
+    preFeeCategoryId: preFeeCategoryId.present
+        ? preFeeCategoryId.value
+        : this.preFeeCategoryId,
   );
   TransactionRow copyWithCompanion(TransactionsCompanion data) {
     return TransactionRow(
@@ -4955,6 +5045,12 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ? data.amountEstimated.value
           : this.amountEstimated,
       feeType: data.feeType.present ? data.feeType.value : this.feeType,
+      preFeeCategorySource: data.preFeeCategorySource.present
+          ? data.preFeeCategorySource.value
+          : this.preFeeCategorySource,
+      preFeeCategoryId: data.preFeeCategoryId.present
+          ? data.preFeeCategoryId.value
+          : this.preFeeCategoryId,
     );
   }
 
@@ -4995,7 +5091,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('fxRateE9: $fxRateE9, ')
           ..write('fxRateSource: $fxRateSource, ')
           ..write('amountEstimated: $amountEstimated, ')
-          ..write('feeType: $feeType')
+          ..write('feeType: $feeType, ')
+          ..write('preFeeCategorySource: $preFeeCategorySource, ')
+          ..write('preFeeCategoryId: $preFeeCategoryId')
           ..write(')'))
         .toString();
   }
@@ -5037,6 +5135,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     fxRateSource,
     amountEstimated,
     feeType,
+    preFeeCategorySource,
+    preFeeCategoryId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5076,7 +5176,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.fxRateE9 == this.fxRateE9 &&
           other.fxRateSource == this.fxRateSource &&
           other.amountEstimated == this.amountEstimated &&
-          other.feeType == this.feeType);
+          other.feeType == this.feeType &&
+          other.preFeeCategorySource == this.preFeeCategorySource &&
+          other.preFeeCategoryId == this.preFeeCategoryId);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
@@ -5115,6 +5217,8 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<String?> fxRateSource;
   final Value<int> amountEstimated;
   final Value<String?> feeType;
+  final Value<String?> preFeeCategorySource;
+  final Value<String?> preFeeCategoryId;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -5152,6 +5256,8 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.fxRateSource = const Value.absent(),
     this.amountEstimated = const Value.absent(),
     this.feeType = const Value.absent(),
+    this.preFeeCategorySource = const Value.absent(),
+    this.preFeeCategoryId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -5190,6 +5296,8 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.fxRateSource = const Value.absent(),
     this.amountEstimated = const Value.absent(),
     this.feeType = const Value.absent(),
+    this.preFeeCategorySource = const Value.absent(),
+    this.preFeeCategoryId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        accountId = Value(accountId),
@@ -5238,6 +5346,8 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<String>? fxRateSource,
     Expression<int>? amountEstimated,
     Expression<String>? feeType,
+    Expression<String>? preFeeCategorySource,
+    Expression<String>? preFeeCategoryId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5278,6 +5388,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (fxRateSource != null) 'fx_rate_source': fxRateSource,
       if (amountEstimated != null) 'amount_estimated': amountEstimated,
       if (feeType != null) 'fee_type': feeType,
+      if (preFeeCategorySource != null)
+        'pre_fee_category_source': preFeeCategorySource,
+      if (preFeeCategoryId != null) 'pre_fee_category_id': preFeeCategoryId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5318,6 +5431,8 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<String?>? fxRateSource,
     Value<int>? amountEstimated,
     Value<String?>? feeType,
+    Value<String?>? preFeeCategorySource,
+    Value<String?>? preFeeCategoryId,
     Value<int>? rowid,
   }) {
     return TransactionsCompanion(
@@ -5356,6 +5471,8 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       fxRateSource: fxRateSource ?? this.fxRateSource,
       amountEstimated: amountEstimated ?? this.amountEstimated,
       feeType: feeType ?? this.feeType,
+      preFeeCategorySource: preFeeCategorySource ?? this.preFeeCategorySource,
+      preFeeCategoryId: preFeeCategoryId ?? this.preFeeCategoryId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5468,6 +5585,14 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (feeType.present) {
       map['fee_type'] = Variable<String>(feeType.value);
     }
+    if (preFeeCategorySource.present) {
+      map['pre_fee_category_source'] = Variable<String>(
+        preFeeCategorySource.value,
+      );
+    }
+    if (preFeeCategoryId.present) {
+      map['pre_fee_category_id'] = Variable<String>(preFeeCategoryId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5512,6 +5637,8 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('fxRateSource: $fxRateSource, ')
           ..write('amountEstimated: $amountEstimated, ')
           ..write('feeType: $feeType, ')
+          ..write('preFeeCategorySource: $preFeeCategorySource, ')
+          ..write('preFeeCategoryId: $preFeeCategoryId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -25930,6 +26057,8 @@ typedef $TransactionsCreateCompanionBuilder = TransactionsCompanion Function({
   Value<String?> fxRateSource,
   Value<int> amountEstimated,
   Value<String?> feeType,
+  Value<String?> preFeeCategorySource,
+  Value<String?> preFeeCategoryId,
   Value<int> rowid,
 });
 typedef $TransactionsUpdateCompanionBuilder = TransactionsCompanion Function({
@@ -25968,6 +26097,8 @@ typedef $TransactionsUpdateCompanionBuilder = TransactionsCompanion Function({
   Value<String?> fxRateSource,
   Value<int> amountEstimated,
   Value<String?> feeType,
+  Value<String?> preFeeCategorySource,
+  Value<String?> preFeeCategoryId,
   Value<int> rowid,
 });
 
@@ -26320,6 +26451,16 @@ class $TransactionsFilterComposer extends Composer<_$AppSchema, Transactions> {
 
   ColumnFilters<String> get feeType => $composableBuilder(
     column: $table.feeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preFeeCategorySource => $composableBuilder(
+    column: $table.preFeeCategorySource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preFeeCategoryId => $composableBuilder(
+    column: $table.preFeeCategoryId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -26730,6 +26871,16 @@ class $TransactionsOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get preFeeCategorySource => $composableBuilder(
+    column: $table.preFeeCategorySource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get preFeeCategoryId => $composableBuilder(
+    column: $table.preFeeCategoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $AccountsOrderingComposer get accountId {
     final $AccountsOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -26962,6 +27113,16 @@ class $TransactionsAnnotationComposer
 
   GeneratedColumn<String> get feeType =>
       $composableBuilder(column: $table.feeType, builder: (column) => column);
+
+  GeneratedColumn<String> get preFeeCategorySource => $composableBuilder(
+    column: $table.preFeeCategorySource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get preFeeCategoryId => $composableBuilder(
+    column: $table.preFeeCategoryId,
+    builder: (column) => column,
+  );
 
   $AccountsAnnotationComposer get accountId {
     final $AccountsAnnotationComposer composer = $composerBuilder(
@@ -27280,6 +27441,8 @@ class $TransactionsTableManager
                 Value<String?> fxRateSource = const Value.absent(),
                 Value<int> amountEstimated = const Value.absent(),
                 Value<String?> feeType = const Value.absent(),
+                Value<String?> preFeeCategorySource = const Value.absent(),
+                Value<String?> preFeeCategoryId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
@@ -27317,6 +27480,8 @@ class $TransactionsTableManager
                 fxRateSource: fxRateSource,
                 amountEstimated: amountEstimated,
                 feeType: feeType,
+                preFeeCategorySource: preFeeCategorySource,
+                preFeeCategoryId: preFeeCategoryId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -27356,6 +27521,8 @@ class $TransactionsTableManager
                 Value<String?> fxRateSource = const Value.absent(),
                 Value<int> amountEstimated = const Value.absent(),
                 Value<String?> feeType = const Value.absent(),
+                Value<String?> preFeeCategorySource = const Value.absent(),
+                Value<String?> preFeeCategoryId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
@@ -27393,6 +27560,8 @@ class $TransactionsTableManager
                 fxRateSource: fxRateSource,
                 amountEstimated: amountEstimated,
                 feeType: feeType,
+                preFeeCategorySource: preFeeCategorySource,
+                preFeeCategoryId: preFeeCategoryId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
