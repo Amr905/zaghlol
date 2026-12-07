@@ -406,7 +406,7 @@ Added 2026-11-19 at the PO's request (SRS v1.9, D-67…D-69). Bottom-bar and dar
 | [T-379](tasks/T-379.md) | Splash: Captain Zaghlol logo instead of the plain app icon (Android 12+, < 12, iOS) | Brand | Medium (C2) | Sonnet | native-platform-engineer | — | N | 105 | DONE (batch 105) |
 | [T-403](tasks/T-403.md) | Account review: link-target choices dark green when selected (PO device report; FU-476) | D-99 | Medium (C2) | Sonnet | flutter-ui-engineer | T-378 | U | 106 | DONE (batch 106) |
 | [T-406](tasks/T-406.md) | Voice input waits longer (8 s to start, 4 s pauses, 90 s max), keeps listening across engine timeouts, Done button (PO device report) | Voice | High (C3) | Sonnet | flutter-core-engineer | T-275 | V | 107 | DONE (batch 107) |
-| [T-422](tasks/T-422.md) | Voice stops sooner: 3 s pause ends, 6 s to start (PO device report) | Voice | Low (C1) | Sonnet | flutter-core-engineer | T-406 | V | 108 | BUILT |
+| [T-422](tasks/T-422.md) | Voice stops sooner: 3 s pause ends, 6 s to start (PO device report) | Voice | Low (C1) | Sonnet | flutter-core-engineer | T-406 | V | 108 | DONE (batch 108) |
 | [T-263](tasks/T-263.md) | Sharing an image to Zaghlol opens the scan, never "not implemented" | US-P02 | High | Sonnet | native-platform-engineer | — | — | 77 | DONE (batch 76) |
 | [T-266](tasks/T-266.md) | Link a debit card to its bank account (one balance, set by the user) | US-P05 | High | Sonnet | flutter-core-engineer | — | — | 77 | DONE (batch 77) |
 | [T-268](tasks/T-268.md) | Mascot animation matches the approved art; left hand not cut | US-P07 | Medium | Sonnet | flutter-ui-engineer | — | — | 77 | SUPERSEDED by T-274 (not merged) |
