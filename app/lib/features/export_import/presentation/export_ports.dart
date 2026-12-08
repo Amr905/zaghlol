@@ -21,15 +21,11 @@ import '../data/goals_export_source.dart';
 
 /// The system save dialog (SAF on Android, document picker on iOS). A user
 /// who backs out leaves nothing written and the write reports false.
-final class SystemExportDestination implements ConfirmingExportDestination {
+final class SystemExportDestination implements ExportDestination {
   SystemExportDestination();
 
-  /// False when the user backed out of the first dialog (the service then
-  /// offers no further file, so nothing was written).
+  /// True once the user saved a file; false when every dialog was backed out.
   bool saved = false;
-
-  @override
-  bool lastSaved = false;
 
   @override
   Future<void> write(String suggestedName, Uint8List bytes) async {
@@ -37,8 +33,7 @@ final class SystemExportDestination implements ConfirmingExportDestination {
       fileName: suggestedName,
       bytes: bytes,
     );
-    lastSaved = uri != null;
-    saved = saved || lastSaved;
+    saved = saved || uri != null;
   }
 }
 

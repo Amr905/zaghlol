@@ -5626,6 +5626,10 @@
   "@exportsMainCurrencyNote": {
     "description": "S · FR-EXP-07"
   },
+  "exportsMainCsvGoalsNote": "Goals and their entries are in the Excel file, not the CSV.",
+  "@exportsMainCsvGoalsNote": {
+    "description": "S · T-432 (CSV is transactions only)"
+  },
   "exportsMainUnencrypted": "The file you export isn't encrypted. Save it somewhere you trust.",
   "@exportsMainUnencrypted": {
     "description": "S · FR-EXP-05, FR-SEC-06"

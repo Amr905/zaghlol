@@ -9922,6 +9922,12 @@ abstract class AppLocalizations {
   /// **'كل صف فيه عملته، ومفيش أي تحويل بين العملات.'**
   String get exportsMainCurrencyNote;
 
+  /// S · T-432 (CSV is transactions only)
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهداف وحركاتها في ملف الإكسل، مش في الـCSV.'**
+  String get exportsMainCsvGoalsNote;
+
   /// S · FR-EXP-05, FR-SEC-06
   ///
   /// In ar, this message translates to:

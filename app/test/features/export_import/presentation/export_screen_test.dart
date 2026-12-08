@@ -129,6 +129,17 @@ void main() {
         expect(find.text(l.exportsMainReady), findsOneWidget);
       });
 
+      testWidgets('T-432: CSV says goals are in the Excel file', (t) async {
+        final l = await pump(t);
+        expect(find.text(l.exportsMainCsvGoalsNote), findsOneWidget);
+        await t.tap(find.text(l.exportsMainFormatExcel));
+        await t.pumpAndSettle();
+        expect(find.text(l.exportsMainCsvGoalsNote), findsNothing);
+        await t.tap(find.text(l.exportsMainFormatCsv));
+        await t.pumpAndSettle();
+        expect(find.text(l.exportsMainCsvGoalsNote), findsOneWidget);
+      });
+
       testWidgets('Gold: Excel format writes an xlsx', (t) async {
         final l = await pump(t);
         await t.tap(find.text(l.exportsMainFormatExcel));
