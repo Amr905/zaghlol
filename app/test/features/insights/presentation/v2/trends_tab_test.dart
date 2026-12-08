@@ -8,8 +8,11 @@ import 'package:zaghlol/core/l10n/date_format.dart';
 import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/features/insights/presentation/charts/locked_chart_card.dart';
 import 'package:zaghlol/features/insights/presentation/v2/heatmap_card.dart';
+import 'package:zaghlol/features/insights/presentation/v2/saved_months_chart.dart';
 import 'package:zaghlol/features/insights/presentation/v2/trends_tab.dart';
 import 'package:zaghlol/features/gold/application/gating.dart';
+import 'package:zaghlol/features/recap/application/recap_view_providers.dart';
+import 'package:zaghlol/features/recap/domain/recap_figures.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../../support/hide_amounts_support.dart';
@@ -53,6 +56,30 @@ AppLocalizations _l(WidgetTester t) =>
     AppLocalizations.of(t.element(find.byType(TrendsTab)));
 
 void main() {
+  for (final locale in const [_en, _ar]) {
+    testWidgets(
+      '${locale.languageCode}: recaps row sits at the foot of Trends',
+      (tester) async {
+        final recap = RecapPeriod('2026-11-01', const []);
+        await _pump(
+          tester,
+          locale: locale,
+          overrides: [
+            ...trendsOverrides(),
+            recapPeriodsProvider.overrideWith((ref) async => [recap]),
+          ],
+        );
+        final row = find.byKey(const ValueKey('recaps-row'));
+        await tester.scrollUntilVisible(row, 200);
+        expect(row, findsOneWidget);
+        expect(
+          tester.getTopLeft(row).dy,
+          greaterThan(tester.getBottomLeft(find.byType(SavedMonthsCard)).dy),
+        );
+      },
+    );
+  }
+
   for (final locale in const [_en, _ar]) {
     final tag = locale.languageCode;
 

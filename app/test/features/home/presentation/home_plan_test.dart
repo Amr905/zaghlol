@@ -7,6 +7,7 @@ import 'package:zaghlol/features/budget/application/budget_providers.dart';
 import 'package:zaghlol/features/forecast/presentation/forecast_screen.dart';
 import 'package:zaghlol/features/home/application/home_plan_providers.dart';
 import 'package:zaghlol/features/home/application/home_read_model.dart';
+import 'package:zaghlol/features/home/presentation/home_plan_cards.dart';
 import 'package:zaghlol/features/insights/domain/overview_models.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
@@ -169,6 +170,22 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('streak-open-prefs')), findsOneWidget);
+  });
+
+  testWidgets('streak card reads as a button with a hint', (tester) async {
+    final h = tester.ensureSemantics();
+    await pump(tester, streakValue: streak());
+    final hinted = find.byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          w.properties.hint == 'Double tap to see how the streak works' &&
+          w.properties.button == true,
+    );
+    expect(
+      find.descendant(of: find.byType(StreakCardView), matching: hinted),
+      findsOneWidget,
+    );
+    h.dispose();
   });
 
   group('hidden states', () {

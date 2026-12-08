@@ -158,6 +158,7 @@ class StreakCardView extends StatelessWidget {
       child: Semantics(
         button: true,
         container: true,
+        hint: l.homeStreakTapHint,
         child: ZCard(
           key: const ValueKey('home-streak'),
           onTap: onTap,

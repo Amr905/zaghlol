@@ -14626,6 +14626,10 @@
   "@homeStreakZero": {
     "description": "L · neutral, no warning colour (BR-STK-02)"
   },
+  "homeStreakTapHint": "دوس مرتين تشوف الستريك بيتحسب إزاي",
+  "@homeStreakTapHint": {
+    "description": "S · screen-reader hint on the streak card"
+  },
   "homeStreakExplain": "اليوم بيتحسب لما مصاريفك تبقى قد المسموح أو أقل.",
   "@homeStreakExplain": {
     "description": "S · info sheet on the card"

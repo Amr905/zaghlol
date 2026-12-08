@@ -10783,6 +10783,10 @@
   "homeStreakTitle": "{count, plural, =1{1 day under your limit} other{{n} days in a row under your limit}}",
   "homeStreakBest": "Your best: {n}",
   "homeStreakZero": "A new run starts today",
+  "homeStreakTapHint": "Double tap to see how the streak works",
+  "@homeStreakTapHint": {
+    "description": "S · screen-reader hint on the streak card"
+  },
   "homeStreakExplain": "A day counts when you spend at or under your daily limit.",
   "homeStreakDayKeptA11y": "{weekday}: under your limit",
   "homeStreakDayMissedA11y": "{weekday}: over your limit",

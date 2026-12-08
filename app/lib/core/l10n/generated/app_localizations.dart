@@ -15330,6 +15330,12 @@ abstract class AppLocalizations {
   /// **'سلسلة جديدة بتبدأ النهارده'**
   String get homeStreakZero;
 
+  /// S · screen-reader hint on the streak card
+  ///
+  /// In ar, this message translates to:
+  /// **'دوس مرتين تشوف الستريك بيتحسب إزاي'**
+  String get homeStreakTapHint;
+
   /// S · info sheet on the card
   ///
   /// In ar, this message translates to:
