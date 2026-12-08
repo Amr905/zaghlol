@@ -36,6 +36,7 @@ import '../domain/notification_types.dart';
 import '../../forecast/data/forecast_providers.dart'
     show tightDayResumeProvider;
 import '../../recap/data/recap_providers.dart' show recapResumeProvider;
+import '../../goals/application/goal_alerts_providers.dart';
 import 'housekeeping.dart';
 import 'notification_providers.dart';
 
@@ -328,6 +329,14 @@ final housekeepingProvider = Provider<Housekeeping>((ref) {
             service: await _budgetAlertService(ref, d),
             shouldStop: restoreWaiting,
           );
+        },
+      ),
+      (
+        name: 'goal_alerts',
+        run: () async {
+          // T-423: milestones and the "a bit behind" note.
+          if (restoreWaiting()) return;
+          await ref.read(goalAlertsRunProvider)(shouldStop: restoreWaiting);
         },
       ),
     ],
