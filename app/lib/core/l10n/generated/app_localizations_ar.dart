@@ -11497,7 +11497,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String moneyGoalGoldLine(String karat, String grams) {
-    return 'دهب عيار $karat · $grams';
+    return 'دهب عيار $karat، $grams';
   }
 
   @override
