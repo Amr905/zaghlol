@@ -1,4 +1,4 @@
-// T-422 (FR-FEE-06): the category a fee mark keeps (transactions
+// T-434 (FR-FEE-06): the category a fee mark keeps (transactions
 // `pre_fee_category_id` / `pre_fee_category_source`, schema v10) travels in
 // the backup: backup → wipe → restore gives it back, and "Not a fee" after
 // the restore puts the old category back. Real encrypted databases,
@@ -30,7 +30,7 @@ void main() {
   late BackupKeys keys;
 
   setUp(() async {
-    a = await Phone.create(seedA, 't422a');
+    a = await Phone.create(seedA, 't434a');
     await populateSource(a.db);
     for (final s in [
       'INSERT INTO categories (id, system_code, name_ar, name_en, icon, '

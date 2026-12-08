@@ -1,4 +1,4 @@
-// T-422 (FR-FEE-06): the real v9 → v10 step on an encrypted file through the
+// T-434 (FR-FEE-06): the real v9 → v10 step on an encrypted file through the
 // app's opener: the pre-migration copy is made and deleted; every v9 row
 // survives byte for byte (rowid, type, value) in every v9 column; the two
 // `pre_fee_category_*` columns are appended and NULL on every row; the
@@ -67,7 +67,7 @@ void main() {
 
   setUp(() async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-    world = await DbWorld.create(FakeSecretStore(), tag: 't422_mig');
+    world = await DbWorld.create(FakeSecretStore(), tag: 't434_mig');
   });
 
   tearDown(() => world.dispose());

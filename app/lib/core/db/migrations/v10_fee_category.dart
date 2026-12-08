@@ -1,4 +1,4 @@
-// T-422 (FR-FEE-06): the v9 → v10 step, frozen. Additive, no rebuild, no
+// T-434 (FR-FEE-06): the v9 → v10 step, frozen. Additive, no rebuild, no
 // backfill: two `ALTER TABLE transactions ADD COLUMN` statements, NULL for
 // every existing row (SQLite tests each new CHECK against them, which NULL
 // passes; the source column goes first because the id column's CHECK reads

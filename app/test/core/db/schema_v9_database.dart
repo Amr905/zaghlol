@@ -1,4 +1,4 @@
-// T-422: a real, populated schema-v9 file, to test the v9 → v10 step on an
+// T-434: a real, populated schema-v9 file, to test the v9 → v10 step on an
 // encrypted file. The schema is the committed v9 dump (a test checks the
 // helper against it); the rows are the v2–v8 sample rows plus what v9
 // added: the Fees category, a fee row the user marked before v10 (moved to

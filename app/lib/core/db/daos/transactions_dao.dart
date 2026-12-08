@@ -142,7 +142,7 @@ class TransactionsDao {
 
   /// T-391 (FR-FEE-04): the user marks a plain posted expense as a fee of
   /// [feeType] (rule: `feeMarkableWhere`). Same row, same amount; verified by
-  /// the user. T-422 (FR-FEE-06): when the `sys:fees` category exists the
+  /// the user. T-434 (FR-FEE-06): when the `sys:fees` category exists the
   /// row moves to it (source `user`) and its category and source before the
   /// mark are kept in `pre_fee_category_id` / `pre_fee_category_source`, for
   /// [unmarkFee]; without `sys:fees` the category is left alone and nothing
@@ -173,7 +173,7 @@ class TransactionsDao {
 
   /// T-391 (FR-FEE-04): "Not a fee": a live `fee` row becomes a plain
   /// `expense` again (same amount, same spend), type cleared, verified by
-  /// the user so a re-parse leaves it alone. T-422 (FR-FEE-06): a row still
+  /// the user so a re-parse leaves it alone. T-434 (FR-FEE-06): a row still
   /// in `sys:fees` gets back exactly the category and source it had before
   /// [markAsFee] (uncategorised and archived categories included); a row
   /// nobody marked (a parser fee, or marked before v10), or whose kept
@@ -517,17 +517,17 @@ class TransactionsDao {
   }
 }
 
-/// T-422: the id of the Fees system category (FR-FEE-06).
+/// T-434: the id of the Fees system category (FR-FEE-06).
 const String feesCategoryId = 'sys:fees';
 
-/// T-422: the `sys:fees` category row exists (the FK target of a mark).
+/// T-434: the `sys:fees` category row exists (the FK target of a mark).
 const String _feesExists =
     "EXISTS (SELECT 1 FROM categories c WHERE c.id = '$feesCategoryId')";
 
-/// T-422: row `t` is not in `sys:fees` (the user moved it after the mark).
+/// T-434: row `t` is not in `sys:fees` (the user moved it after the mark).
 const String _notInFees = "coalesce(t.category_id, '') <> '$feesCategoryId'";
 
-/// T-422: row `t` keeps a category from a mark that can be put back: the
+/// T-434: row `t` keeps a category from a mark that can be put back: the
 /// mark was recorded (source set) and the kept category is uncategorised or
 /// still exists (archived counts).
 const String _keptRestorable =

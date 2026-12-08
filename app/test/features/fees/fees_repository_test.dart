@@ -287,9 +287,9 @@ void main() {
     expect(await repo.entries(egp, from, to), isEmpty);
   });
 
-  // T-422 (FR-FEE-06): a fee counts under Fees; "Not a fee" puts back the
+  // T-434 (FR-FEE-06): a fee counts under Fees; "Not a fee" puts back the
   // category the row had before the mark.
-  group('the Fees category (T-422)', () {
+  group('the Fees category (T-434)', () {
     Future<void> category(String id, {bool archived = false}) => edb.db
         .into(edb.db.categories)
         .insert(
@@ -418,7 +418,7 @@ void main() {
   });
 
   test('without a Fees category the mark leaves the category alone '
-      '(T-422)', () async {
+      '(T-434)', () async {
     expect(await repo.markAsFee('p1', FeeTypeCode.card), isTrue);
     final r = (await txns.byId('p1'))!;
     expect(

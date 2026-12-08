@@ -1,4 +1,4 @@
-// T-422: the columns schema v10 added to `transactions` (appended, NULL on
+// T-434: the columns schema v10 added to `transactions` (appended, NULL on
 // every older row). Older migration tests compare rows without them, after
 // checking them.
 
@@ -11,7 +11,7 @@ const List<String> v10TransactionColumns = [
 ];
 
 /// [rows] of `transactions` without the v10 columns, after checking that
-/// every older row has them NULL (no row older than v10 was marked by T-422).
+/// every older row has them NULL (no row older than v10 was marked by T-434).
 List<Map<String, Object?>> withoutV10Columns(List<Map<String, Object?>> rows) {
   for (final r in rows) {
     for (final c in v10TransactionColumns) {

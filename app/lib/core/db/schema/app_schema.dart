@@ -25,7 +25,7 @@ part 'app_schema.g.dart';
 /// `fx_rate_e9` and `fx_rate_source` (T-309, D-97). v9: `transactions.fee_type`
 /// plus `goals`, `goal_entries`, `fee_notes`, `streak_days` and `recaps` in
 /// financial_e.drift (T-381, PLAN-AHEAD). v10:
-/// `transactions.pre_fee_category_source` and `pre_fee_category_id` (T-422,
+/// `transactions.pre_fee_category_source` and `pre_fee_category_id` (T-434,
 /// FR-FEE-06). Must equal
 /// [AppSchema.schemaVersion], which drift_dev reads as a literal (a test
 /// checks both).

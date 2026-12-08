@@ -4549,7 +4549,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   /// table CHECK without a rebuild).
   final String? feeType;
 
-  /// T-422 (v10, FR-FEE-06; added by ALTER TABLE, so last): what "Mark as a
+  /// T-434 (v10, FR-FEE-06; added by ALTER TABLE, so last): what "Mark as a
   /// fee" moved the row away from, so "Not a fee" restores it exactly. The
   /// source is set only on a row the user marked (NULL = never marked); the
   /// id is NULL when the row was uncategorised. No FK: categories are only

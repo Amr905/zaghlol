@@ -229,9 +229,9 @@ void main() {
     });
   });
 
-  // T-422 (FR-FEE-06): the user's mark (row in Fees, old category kept) and
+  // T-434 (FR-FEE-06): the user's mark (row in Fees, old category kept) and
   // "Not a fee" (old category back) both survive a re-parse.
-  group('re-parse keeps the fee category choice (T-422)', () {
+  group('re-parse keeps the fee category choice (T-434)', () {
     const purchase =
         'BM: Purchase of EGP 50.00 with card ****8901 at GOURMET. '
         'Avl Bal EGP 15,200.50';
@@ -298,7 +298,7 @@ void main() {
       expect(await w.txns(), hasLength(1));
     });
     test('an uncategorised row put back by "Not a fee" is not filled in by '
-        'a re-parse, even with a matching rule (T-422 '
+        'a re-parse, even with a matching rule (T-434 '
         're-parse keeps)', () async {
       await category('sys:fees');
       await category('sys:dining');

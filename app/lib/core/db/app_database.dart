@@ -59,7 +59,7 @@ class AppDatabase extends AppSchema {
 
   /// The version steps, `from` → `to` (T-017: v1 → v2; T-018: v2 → v3;
   /// T-019: v3 → v4; T-196: v4 → v5; T-266: v5 → v6; T-356: v6 → v7; T-309:
-  /// v7 → v8; T-381: v8 → v9; T-422: v9 → v10).
+  /// v7 → v8; T-381: v8 → v9; T-434: v9 → v10).
   /// Any other pair is refused before anything runs. Runs inside the upgrade
   /// transaction set up by [migration]; tests override this
   /// (FakeNextDatabase).
@@ -238,7 +238,7 @@ class AppDatabase extends AppSchema {
     }
   }
 
-  /// v9 → v10 (T-422): the frozen statements of
+  /// v9 → v10 (T-434): the frozen statements of
   /// migrations/v10_fee_category.dart: `transactions.pre_fee_category_source`
   /// and `pre_fee_category_id` (NULL on every existing row).
   Future<void> _from9To10() async {
