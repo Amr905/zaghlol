@@ -9418,6 +9418,10 @@
   "@exportsMainCurrencyNote": {
     "description": "S · FR-EXP-07"
   },
+  "exportsMainCsvGoalsNote": "الأهداف وحركاتها في ملف الإكسل، مش في الـCSV.",
+  "@exportsMainCsvGoalsNote": {
+    "description": "S · T-432 (CSV is transactions only)"
+  },
   "exportsMainUnencrypted": "الملف اللي بتصدّره مش متشفّر. احفظه في مكان بتثق فيه.",
   "@exportsMainUnencrypted": {
     "description": "S · FR-EXP-05, FR-SEC-06"

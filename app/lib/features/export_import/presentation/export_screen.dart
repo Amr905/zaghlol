@@ -159,6 +159,14 @@ class _ExportState extends ConsumerState<ExportScreen> {
                 _phase = _Phase.idle;
               }),
             ),
+            if (_format == ExportFormat.csv) ...[
+              const SizedBox(height: ZSpacing.xs),
+              Text(
+                l.exportsMainCsvGoalsNote,
+                key: const ValueKey('csvGoalsNote'),
+                style: ZType.bodySmall.copyWith(color: c.textMuted),
+              ),
+            ],
             const SizedBox(height: ZSpacing.md),
             Text(
               l.exportsMainCurrencyNote,

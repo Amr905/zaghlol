@@ -6751,6 +6751,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every row keeps its own currency. Nothing is converted.';
 
   @override
+  String get exportsMainCsvGoalsNote =>
+      'Goals and their entries are in the Excel file, not the CSV.';
+
+  @override
   String get exportsMainUnencrypted =>
       'The file you export isn\'t encrypted. Save it somewhere you trust.';
 

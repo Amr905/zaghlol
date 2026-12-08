@@ -2423,6 +2423,7 @@ Export and import are Gold; Free sees the preview and a locked import. Exported 
 | `exports_main_freePreview` | المعاينة ببلاش. التصدير مع جولد. | The preview is free. Exporting comes with Gold. | S · + `common_gold_unlock` |
 | `exports_main_export` | صدّر | Export | B · + `common_gold_badge` |
 | `exports_main_currencyNote` | كل صف فيه عملته، ومفيش أي تحويل بين العملات. | Every row keeps its own currency. Nothing is converted. | S · FR-EXP-07 |
+| `exports_main_csvGoalsNote` | الأهداف وحركاتها في ملف الإكسل، مش في الـCSV. | Goals and their entries are in the Excel file, not the CSV. | S · T-432 |
 | `exports_main_unencrypted` | الملف اللي بتصدّره مش متشفّر. احفظه في مكان بتثق فيه. | The file you export isn't encrypted. Save it somewhere you trust. | S · FR-EXP-05, FR-SEC-06 |
 | `exports_main_preparing` | بجهّز الملف… | Preparing the file… | L · C-27 |
 | `exports_main_ready` | الملف جاهز ✓ | The file is ready ✓ | N |

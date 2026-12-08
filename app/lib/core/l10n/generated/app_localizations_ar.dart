@@ -6892,6 +6892,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل صف فيه عملته، ومفيش أي تحويل بين العملات.';
 
   @override
+  String get exportsMainCsvGoalsNote =>
+      'الأهداف وحركاتها في ملف الإكسل، مش في الـCSV.';
+
+  @override
   String get exportsMainUnencrypted =>
       'الملف اللي بتصدّره مش متشفّر. احفظه في مكان بتثق فيه.';
 
