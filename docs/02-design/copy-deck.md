@@ -3391,7 +3391,8 @@ Free users see `common_gold_badge` on the gram type; picking it opens S-68. Dele
 | `money_goalForm_by` | لحد إمتى؟ (اختياري) | By when? (optional) | L |
 | `money_goalForm_perPayday` | كل قبض (اختياري) | Each payday (optional) | L |
 | `money_goalForm_typeAmount` | مبلغ | Amount | C · segment (C-35) |
-| `money_goalForm_typeGold` | جرامات دهب | Gold grams | C · segment plus `common_gold_badge` |
+| `money_goalForm_typeGold` | جرامات دهب | Gold grams | C · segment |
+| `money_goal_goldLine` | دهب عيار {karat} · {grams} | Gold {karat}K · {grams} | T-428 · the metal, one sentence; never the Gold tier badge |
 | `money_goalForm_suggest` | {amount} توصّلك في ميعادك | {amount} gets you there on time | L · suggestion chip, fills the planned amount |
 | `money_goalForm_currencyLocked` | الهدف ده فيه فلوس بـ {currency} بالفعل. | This goal already has savings in {currency}. | S · currency · blocks a currency change once entries exist |
 | `money_goalForm_deleteTitle` | تمسح الهدف؟ | Delete this goal? | T · C-18 |

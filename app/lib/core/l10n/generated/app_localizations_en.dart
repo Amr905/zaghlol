@@ -11242,6 +11242,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String moneyGoalGoldLine(String karat, String grams) {
+    return 'Gold ${karat}K · $grams';
+  }
+
+  @override
   String get moneyGoalFormCurrency => 'Currency';
 
   @override

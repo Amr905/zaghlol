@@ -11,6 +11,8 @@ import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/core/ui/z_components.dart';
 import 'package:zaghlol/features/transactions/domain/transaction.dart'
     show TxnDirection;
+import 'package:zaghlol/features/goals/presentation/goal_card.dart'
+    show GoalStatusChip;
 import 'package:zaghlol/features/goals/presentation/goal_detail_screen.dart';
 import 'package:zaghlol/features/goals/presentation/goal_entry_sheet.dart';
 import 'package:zaghlol/features/goals/presentation/goal_form_sheet.dart';
@@ -138,7 +140,7 @@ void main() {
         expect(find.text(l.moneyGoalsStatusBehind), findsOneWidget);
         expect(find.text(l.moneyGoalsGoldNote), findsWidgets);
         expect(find.text(l.moneyGoalsFooter), findsOneWidget);
-        expect(find.text(l.commonGoldBadge), findsWidgets);
+        expect(find.text(l.commonGoldBadge), findsNothing);
       });
 
       testWidgets('empty state offers a new goal', (tester) async {
@@ -630,6 +632,200 @@ void main() {
     });
   }
 
+  group('T-428 goal fixes', () {
+    for (final locale in const [Locale('en'), _ar]) {
+      final tag = locale.languageCode;
+
+      testWidgets('$tag: gold goal has no tier badge and one sentence', (
+        tester,
+      ) async {
+        final g = view(
+          row(
+            'g',
+            'Ring',
+            unit: GoalUnit.gold,
+            currency: null,
+            karat: 21,
+            target: 8000,
+          ),
+          [deposit(5000)],
+        );
+        await pumpGoals(
+          tester,
+          const GoalsScreen(),
+          locale: locale,
+          overrides: _lists([g]),
+        );
+        final l = _l(tester);
+        expect(find.text(l.commonGoldBadge), findsNothing);
+        final digits = tag == 'ar' ? '٢١' : '21';
+        final line = l.moneyGoalGoldLine(
+          digits,
+          l.commonUnitGrams(tag == 'ar' ? '٥' : '5'),
+        );
+        expect(find.text(line), findsOneWidget);
+        if (tag == 'ar') expect(line, contains('دهب'));
+      });
+
+      testWidgets('$tag: target date shows the year when not this year', (
+        tester,
+      ) async {
+        final g = view(row('g', 'Car', target: 100000, date: '2027-12-31'), [
+          deposit(1000),
+        ]);
+        await pumpGoals(
+          tester,
+          const GoalDetailScreen(goalId: 'g'),
+          locale: locale,
+          overrides: _detail(g),
+        );
+        await tester.scrollUntilVisible(
+          find.textContaining(tag == 'ar' ? 'الميعاد' : 'Target'),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
+        final text = tester
+            .widgetList<Text>(
+              find.textContaining(tag == 'ar' ? 'الميعاد' : 'Target'),
+            )
+            .first
+            .data!;
+        expect(text, contains(tag == 'ar' ? '٢٠٢٧' : '2027'));
+      });
+
+      testWidgets('$tag: same-year target date stays short', (tester) async {
+        final g = view(row('g', 'Car', target: 100000, date: '2026-12-31'), [
+          deposit(1000),
+        ]);
+        await pumpGoals(
+          tester,
+          const GoalDetailScreen(goalId: 'g'),
+          locale: locale,
+          overrides: _detail(g),
+        );
+        final text = tester
+            .widgetList<Text>(
+              find.textContaining(tag == 'ar' ? 'الميعاد' : 'Target'),
+            )
+            .first
+            .data!;
+        expect(text, isNot(contains(tag == 'ar' ? '٢٠٢٦' : '2026')));
+      });
+
+      testWidgets('$tag: edit sheet pre-fills grouped, in user digits', (
+        tester,
+      ) async {
+        final g = view(
+          row(
+            'g',
+            'Car',
+            target: 10000000,
+            date: '2027-11-30',
+            planned: 300000,
+          ),
+          [deposit(1000)],
+        );
+        await pumpGoals(
+          tester,
+          Builder(
+            builder: (c) => TextButton(
+              onPressed: () => unawaited(showGoalFormSheet(c, goal: g)),
+              child: const Text('open'),
+            ),
+          ),
+          locale: locale,
+          size: const Size(390, 1400),
+        );
+        await tester.tap(find.text('open'));
+        await _settle(tester);
+        String field(String k) =>
+            tester.widget<TextField>(find.byKey(Key(k))).controller!.text;
+        final target = field('goal-form-target');
+        final planned = field('goal-form-planned');
+        if (tag == 'ar') {
+          expect(target, '١٠٠\u066C٠٠٠');
+          expect(planned, '٣\u066C٠٠٠');
+        } else {
+          expect(target, '100,000');
+          expect(planned, '3,000');
+        }
+        // The currency shows once (the menu), not as a field suffix.
+        expect(
+          tester
+              .widget<TextField>(find.byKey(const Key('goal-form-target')))
+              .decoration!
+              .suffixText,
+          isNull,
+        );
+      });
+    }
+
+    testWidgets('edit sheet saves a pre-filled amount unchanged', (
+      tester,
+    ) async {
+      final repo = FakeGoalsRepo();
+      final g = view(row('g1', 'Car', target: 10000000, planned: 300000), [
+        deposit(1000),
+      ]);
+      await pumpGoals(
+        tester,
+        Builder(
+          builder: (c) => TextButton(
+            onPressed: () => unawaited(showGoalFormSheet(c, goal: g)),
+            child: const Text('open'),
+          ),
+        ),
+        repo: repo,
+        size: const Size(390, 1400),
+      );
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+      await tester.enterText(
+        find.byKey(const Key('goal-form-planned')),
+        '4,000',
+      );
+      await _settle(tester);
+      final l = _l(tester);
+      await tester.tap(find.widgetWithText(ZButton, l.commonActionSave));
+      await _settle(tester);
+      expect(repo.calls, contains('amounts:g1:10000000:400000'));
+    });
+
+    test('archived goals carry no pace standing', () {
+      final v = view(
+        row(
+          'a',
+          'A',
+          target: 3000000,
+          date: '2027-01-25',
+          planned: 100000,
+          status: GoalStatus.archived,
+        ),
+        [deposit(950000)],
+      );
+      expect(v.standing, GoalStanding.none);
+    });
+
+    testWidgets('archived goal shows no status badge', (tester) async {
+      final g = view(
+        row(
+          'g1',
+          'Car',
+          target: 100000,
+          date: '2027-06-25',
+          status: GoalStatus.archived,
+        ),
+        [deposit(1000)],
+      );
+      await pumpGoals(
+        tester,
+        const GoalDetailScreen(goalId: 'g1'),
+        overrides: _detail(g),
+      );
+      expect(find.byType(GoalStatusChip), findsNothing);
+    });
+  });
+
   group('S-40 block', () {
     testWidgets('no goals: one row that starts a goal', (tester) async {
       await pumpGoals(
@@ -673,6 +869,8 @@ void main() {
         overrides: _lists([gold('1', 21, 5000), gold('2', 24, 2000)]),
       );
       final l = _l(tester);
+      // T-428: the metal's own wording, never the Gold tier badge.
+      expect(find.text(l.commonGoldBadge), findsNothing);
       expect(
         find.textContaining(l.moneyGoalFormKarat('21'), findRichText: true),
         findsOneWidget,

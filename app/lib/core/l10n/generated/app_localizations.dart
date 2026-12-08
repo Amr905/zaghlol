@@ -16377,6 +16377,12 @@ abstract class AppLocalizations {
   /// **'عيار {karat}'**
   String moneyGoalFormKarat(String karat);
 
+  /// T-428 · gold goal line: karat and grams, one sentence (the metal, not the Gold tier)
+  ///
+  /// In ar, this message translates to:
+  /// **'دهب عيار {karat} · {grams}'**
+  String moneyGoalGoldLine(String karat, String grams);
+
   /// L
   ///
   /// In ar, this message translates to:

@@ -194,10 +194,6 @@ class GoalCard extends ConsumerWidget {
                                   ),
                                 ),
                               ),
-                              if (g.isGold) ...[
-                                const SizedBox(width: ZSpacing.sm),
-                                _GoldBadge(label: f.l.commonGoldBadge),
-                              ],
                             ],
                           ),
                           Text(
@@ -242,29 +238,6 @@ class GoalCard extends ConsumerWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _GoldBadge extends StatelessWidget {
-  const _GoldBadge({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ZColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.warningBg,
-        borderRadius: BorderRadius.circular(ZRadius.pill),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: ZSpacing.sm,
-          vertical: 2,
-        ),
-        child: Text(label, style: ZType.caption.copyWith(color: c.warningText)),
       ),
     );
   }
