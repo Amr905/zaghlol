@@ -286,4 +286,145 @@ void main() {
     await txns.softDelete('p1', at: t0);
     expect(await repo.entries(egp, from, to), isEmpty);
   });
+
+  // T-422 (FR-FEE-06): a fee counts under Fees; "Not a fee" puts back the
+  // category the row had before the mark.
+  group('the Fees category (T-422)', () {
+    Future<void> category(String id, {bool archived = false}) => edb.db
+        .into(edb.db.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            id: id,
+            nameAr: id,
+            nameEn: id,
+            icon: 'x',
+            color: '#000000',
+            bucket: 'wants',
+            isArchived: Value(archived ? 1 : 0),
+            sort: 1,
+          ),
+        );
+
+    Future<void> setCategory(String id, String? cat, String source) =>
+        txns.updateById(
+          id,
+          TransactionsCompanion(
+            categoryId: Value(cat),
+            categorySource: Value(source),
+          ),
+        );
+
+    Future<(String?, String, String?, String?)> cat(String id) async {
+      final r = (await txns.byId(id))!;
+      return (
+        r.categoryId,
+        r.categorySource,
+        r.preFeeCategoryId,
+        r.preFeeCategorySource,
+      );
+    }
+
+    Future<Map<String, int>> byCategory() =>
+        ChartRepository(edb.db)
+            .categoryTotals(ChartPeriod(from, to), ChartFilter(currency: egp));
+
+    setUp(() async {
+      await category('sys:fees');
+      await category('sys:food');
+    });
+
+    test('mark → Fees, old category kept; unmark → exactly the old one '
+        '(negative proof: unmark restores)', () async {
+      await setCategory('p1', 'sys:food', 'catalog');
+      expect(await repo.markAsFee('p1', FeeTypeCode.card), isTrue);
+      expect(await cat('p1'), ('sys:fees', 'user', 'sys:food', 'catalog'));
+      expect(await repo.unmarkFee('p1'), isTrue);
+      expect(await cat('p1'), ('sys:food', 'catalog', null, null));
+      expect((await txns.byId('p1'))!.isUserVerified, 1);
+    });
+
+    test('an uncategorised row goes back to uncategorised', () async {
+      expect(await cat('p1'), (null, 'none', null, null));
+      expect(await repo.markAsFee('p1', FeeTypeCode.atm), isTrue);
+      expect(await cat('p1'), ('sys:fees', 'user', null, 'none'));
+      expect(await repo.unmarkFee('p1'), isTrue);
+      expect(await cat('p1'), (null, 'none', null, null));
+    });
+
+    test('a category archived since the mark is still put back', () async {
+      await category('cus:gym');
+      await setCategory('p1', 'cus:gym', 'user');
+      expect(await repo.markAsFee('p1', FeeTypeCode.card), isTrue);
+      await edb.db.customUpdate(
+        "UPDATE categories SET is_archived = 1 WHERE id = 'cus:gym'",
+      );
+      expect(await repo.unmarkFee('p1'), isTrue);
+      expect(await cat('p1'), ('cus:gym', 'user', null, null));
+    });
+
+    test('a parser fee nobody marked becomes uncategorised', () async {
+      await setCategory('f1', 'sys:fees', 'heuristic');
+      expect(await repo.unmarkFee('f1'), isTrue);
+      expect(await cat('f1'), (null, 'none', null, null));
+    });
+
+    test('a later move out of Fees wins over the kept category', () async {
+      await setCategory('p1', 'sys:food', 'catalog');
+      expect(await repo.markAsFee('p1', FeeTypeCode.card), isTrue);
+      await category('cus:bank');
+      await setCategory('p1', 'cus:bank', 'user');
+      expect(await repo.unmarkFee('p1'), isTrue);
+      expect(await cat('p1'), ('cus:bank', 'user', null, null));
+    });
+
+    test('a kept category that no longer exists → uncategorised', () async {
+      await setCategory('p1', 'sys:food', 'catalog');
+      expect(await repo.markAsFee('p1', FeeTypeCode.card), isTrue);
+      // Only a broken file can lose a category: simulate it without FKs.
+      await edb.db.customStatement('PRAGMA foreign_keys = OFF');
+      await edb.db.customUpdate("DELETE FROM categories WHERE id = 'sys:food'");
+      await edb.db.customStatement('PRAGMA foreign_keys = ON');
+      expect(await repo.unmarkFee('p1'), isTrue);
+      expect(await cat('p1'), (null, 'none', null, null));
+    });
+
+    test('mark again after unmark keeps the newest old category', () async {
+      await setCategory('p1', 'sys:food', 'catalog');
+      expect(await repo.markAsFee('p1', FeeTypeCode.card), isTrue);
+      expect(await repo.unmarkFee('p1'), isTrue);
+      expect(await repo.markAsFee('p1', FeeTypeCode.atm), isTrue);
+      expect(await cat('p1'), ('sys:fees', 'user', 'sys:food', 'catalog'));
+    });
+
+    test('spend identical; category totals move to Fees and back '
+        '(negative proof: spend unchanged)', () async {
+      await setCategory('p1', 'sys:food', 'catalog');
+      await setCategory('f1', 'sys:fees', 'heuristic');
+      final spendBefore = await spend();
+      final catsBefore = await byCategory();
+      expect(catsBefore['sys:food'], 100500);
+      expect(catsBefore['sys:fees'], 1500);
+
+      expect(await repo.markAsFee('p1', FeeTypeCode.card), isTrue);
+      expect(await spend(), spendBefore);
+      final marked = await byCategory();
+      expect(marked['sys:food'], isNull);
+      expect(marked['sys:fees'], 1500 + 100500);
+
+      expect(await repo.unmarkFee('p1'), isTrue);
+      expect(await spend(), spendBefore);
+      expect(await byCategory(), catsBefore);
+    });
+  });
+
+  test('without a Fees category the mark leaves the category alone '
+      '(T-422)', () async {
+    expect(await repo.markAsFee('p1', FeeTypeCode.card), isTrue);
+    final r = (await txns.byId('p1'))!;
+    expect(
+      (r.categoryId, r.categorySource, r.preFeeCategorySource),
+      (null, 'none', null),
+    );
+    expect(r.direction, 'fee');
+  });
 }

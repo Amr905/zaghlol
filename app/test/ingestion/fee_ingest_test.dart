@@ -5,7 +5,9 @@
 // (2) spend totals are identical with included fees; (3) a replayed message
 // adds no second fee.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/db/app_database.dart';
 import 'package:zaghlol/core/db/daos/fee_notes_dao.dart';
 import 'package:zaghlol/core/db/daos/transactions_dao.dart';
 import 'package:zaghlol/features/ingestion/application/reparse.dart';
@@ -223,6 +225,72 @@ void main() {
       await w.db.customUpdate('UPDATE raw_messages SET registry_version = 1');
       await reparse();
       expect(await notes(), isEmpty);
+      expect(await w.txns(), hasLength(1));
+    });
+  });
+
+  // T-422 (FR-FEE-06): the user's mark (row in Fees, old category kept) and
+  // "Not a fee" (old category back) both survive a re-parse.
+  group('re-parse keeps the fee category choice (T-422)', () {
+    const purchase =
+        'BM: Purchase of EGP 50.00 with card ****8901 at GOURMET. '
+        'Avl Bal EGP 15,200.50';
+
+    Future<void> category(String id) => w.db
+        .into(w.db.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            id: id,
+            systemCode: Value(id.substring(4)),
+            nameAr: id,
+            nameEn: id,
+            icon: 'x',
+            color: '#000000',
+            bucket: 'wants',
+            sort: 1,
+          ),
+        );
+
+    Future<Map<String, Object?>> row(String id) async =>
+        (await w.rows("SELECT * FROM transactions WHERE id = '$id'")).single;
+
+    test('marked stays in Fees; unmarked stays in its old category '
+        '(negative proof: re-parse keeps)', () async {
+      await category('sys:fees');
+      await category('sys:dining');
+      final r = await w.useCase(registry: registry)([
+        sms('a', purchase, source: 'BanqueMisr', rx: _rx),
+      ]);
+      expect(r.outcomes['a'], isA<IngestInserted>());
+      final id = (await w.txns()).single['id']! as String;
+      final dao = TransactionsDao(w.db);
+      await w.db.customUpdate(
+        "UPDATE transactions SET category_id = 'sys:dining', "
+        "category_source = 'catalog', is_user_verified = 0",
+      );
+      expect(await dao.markAsFee(id, FeeTypeCode.card, at: 1), 1);
+
+      await w.db.customUpdate('UPDATE raw_messages SET registry_version = 1');
+      await reparse();
+      var t = await row(id);
+      expect(
+        [t['direction'], t['fee_type'], t['category_id'], t['category_source']],
+        ['fee', 'card', 'sys:fees', 'user'],
+      );
+      expect(
+        [t['pre_fee_category_id'], t['pre_fee_category_source']],
+        ['sys:dining', 'catalog'],
+      );
+
+      expect(await dao.unmarkFee(id, at: 2), 1);
+      await w.db.customUpdate('UPDATE raw_messages SET registry_version = 1');
+      await reparse();
+      t = await row(id);
+      expect(
+        [t['direction'], t['fee_type'], t['category_id'], t['category_source']],
+        ['expense', null, 'sys:dining', 'catalog'],
+      );
+      expect(t['is_user_verified'], 1);
       expect(await w.txns(), hasLength(1));
     });
   });

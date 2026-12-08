@@ -25,6 +25,7 @@ import 'migration_v2_test.dart' show dumpShape, freshShape, prepareV1;
 import 'migration_v3_test.dart' show dumpEntries;
 import 'migration_v7_test.dart' show columnsOf, exactRows, v6SampleTables;
 import 'schema_v8_database.dart';
+import 'v10_columns.dart';
 import 'v9_columns.dart';
 
 /// Every table of a v8 file the samples fill.
@@ -159,15 +160,17 @@ void main() {
       addTearDown(db.close);
       expect(opened.migratedFrom, 8);
       expect(db.attemptedUpgradeFrom, 8);
-      expect(await userVersionOf(db), 9);
-      expect(appSchemaVersion, 9);
+      expect(await userVersionOf(db), appSchemaVersion);
       expect(world.files.migrateTmp.existsSync(), isFalse);
       expect(world.files.migratePart.existsSync(), isFalse);
 
       for (final t in v8SampleTables) {
         expect(await columnsOf(db, t), [
           ...before.columns[t]!,
-          if (t == 'transactions') ...v9TransactionColumns,
+          if (t == 'transactions') ...[
+            ...v9TransactionColumns,
+            ...v10TransactionColumns,
+          ],
         ], reason: t);
         expect(
           await exactRows(db, t, before.columns[t]!),
@@ -203,7 +206,7 @@ void main() {
 
       final live = await schemaShapeOf(db);
       expect(sameSchemaShape(live, await freshShape()), isTrue);
-      expect(sameSchemaShape(live, await dumpShape(9)), isTrue);
+      expect(sameSchemaShape(live, await dumpShape(appSchemaVersion)), isTrue);
       expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
       expect(
         (await db.customSelect('PRAGMA integrity_check').getSingle())
@@ -221,9 +224,9 @@ void main() {
     final db = openedDb(await world.open(executor: foregroundExecutor));
     addTearDown(db.close);
     expect(db.attemptedUpgradeFrom, 1);
-    expect(await userVersionOf(db), 9);
+    expect(await userVersionOf(db), appSchemaVersion);
     final live = await schemaShapeOf(db);
-    expect(sameSchemaShape(live, await dumpShape(9)), isTrue);
+    expect(sameSchemaShape(live, await dumpShape(appSchemaVersion)), isTrue);
     for (final t in v9NewTables) {
       expect(await columnsOf(db, t), isNotEmpty, reason: t);
     }
@@ -263,7 +266,7 @@ void main() {
       expect(failed.code, DbOpenFailureCode.migrationFailed);
       expect(failed.restored, isTrue);
       expect(failed.fromVersion, 8);
-      expect(failed.toVersion, 9);
+      expect(failed.toVersion, appSchemaVersion);
       await settle(world);
       expect(sameSnapshot(before, snapshotFiles(world.dbDir)), isTrue);
       expect(world.wipeLog, isEmpty);
