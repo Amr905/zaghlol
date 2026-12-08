@@ -10584,6 +10584,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeNextDueOverdue(String item, String date) {
+    return 'Overdue: $item, since $date';
+  }
+
+  @override
   String homeSetupProgress(String done, String total) {
     return '$done of $total';
   }

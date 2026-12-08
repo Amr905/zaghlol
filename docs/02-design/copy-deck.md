@@ -3323,6 +3323,7 @@ The streak card and next-due strip are status, not prompts (FR-HOME-07/08). Setu
 | `home_streak_dayMissedA11y` | {weekday}: فوق المسموح | {weekday}: over your limit | A · neutral wording, no alarm |
 | `home_streak_dayOpenA11y` | {weekday}: اليوم لسه شغال | {weekday}: today, still open | A |
 | `home_nextDue_label` | `{count, plural, =0{جاي عليك: {item} النهارده} =1{جاي عليك: {item} بكرة} =2{جاي عليك: {item} بعد يومين} few{جاي عليك: {item} بعد {n} أيام} many{جاي عليك: {item} بعد {n} يوم} other{جاي عليك: {item} بعد {n} يوم}}` | `{count, plural, =0{Next: {item} today} =1{Next: {item} tomorrow} other{Next: {item} in {n} days}}` | L · count:int, n, item · FR-HOME-08, due in 0 to 7 days; opens S-26; the amount is drawn beside it by the UI |
+| `home_nextDue_overdue` | `متأخر عليك: {item} من {date}` | `Overdue: {item}, since {date}` | L · item, date · T-427, an unpaid bill past its date on the Home strip; opens S-26 |
 | `home_setup_progress` | {done} من {total} | {done} of {total} | C · done, total · C-41 and the Settings row (FR-ONB-13) |
 | `home_setup_sms` | زغلول بيقرا رسايل البنك | Zaghlol reads bank texts | L · Android step |
 | `home_setup_notifications` | زغلول بيقرا إشعارات البنوك | Zaghlol reads bank app alerts | L · Android step |

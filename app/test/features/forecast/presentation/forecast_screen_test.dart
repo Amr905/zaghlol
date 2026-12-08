@@ -119,6 +119,42 @@ void main() {
         expect(find.text('Gym'), findsOneWidget);
       });
 
+      testWidgets('T-427: average label digits, money sign, weekdays', (
+        tester,
+      ) async {
+        await pump(tester, locale: locale);
+        final l = lOf(tester);
+        final ar = locale.languageCode == 'ar';
+        final avg = tester
+            .widgetList<Text>(find.byType(Text))
+            .map((t) => t.data ?? '')
+            .firstWhere(
+              (s) =>
+                  s ==
+                  l.insightsForecastItemAverage(ar ? '٣ شهور' : '3 months'),
+            );
+        expect(avg, isNotEmpty);
+        // The everyday row: sign inside the run, never "−" before currency.
+        final amounts = tester
+            .widgetList<Text>(find.byType(Text))
+            .map((t) => (t.data ?? '').replaceAll(RegExp('[\u2068\u2069]'), ''))
+            .where((s) => s.startsWith('≈') && s.contains('-'))
+            .toList();
+        expect(amounts, isNotEmpty);
+        for (final s in amounts) {
+          expect(s.contains('−'), isFalse, reason: s);
+          expect(s.contains('≈ -') || s.contains('≈ EGP -'), isTrue, reason: s);
+        }
+        if (!ar) {
+          final labels = tester
+              .widgetList<Text>(find.byType(Text))
+              .map((t) => t.data ?? '')
+              .where((s) => RegExp(r'^[A-Z]$').hasMatch(s));
+          expect(labels, isEmpty);
+          expect(find.text('Sat'), findsWidgets);
+        }
+      });
+
       testWidgets('no warning when above the threshold', (tester) async {
         await pump(
           tester,

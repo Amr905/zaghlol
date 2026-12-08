@@ -10792,6 +10792,7 @@
   "homeStreakDayMissedA11y": "{weekday}: over your limit",
   "homeStreakDayOpenA11y": "{weekday}: today, still open",
   "homeNextDueLabel": "{count, plural, =0{Next: {item} today} =1{Next: {item} tomorrow} other{Next: {item} in {n} days}}",
+  "homeNextDueOverdue": "Overdue: {item}, since {date}",
   "homeSetupProgress": "{done} of {total}",
   "homeSetupSms": "Zaghlol reads bank texts",
   "homeSetupNotifications": "Zaghlol reads bank app alerts",

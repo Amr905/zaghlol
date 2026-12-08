@@ -370,7 +370,8 @@ class ChartRepository {
 
   /// The charges of active subscriptions, bills and instalments due from
   /// [today] on, up to [months] calendar months ahead, in one currency. An
-  /// overdue charge is not listed. Read live (never memoized): recurring
+  /// overdue charge (the item's own next due date before [today]) is listed
+  /// once, flagged `overdue`, like the Bills screen. Read live (never memoized): recurring
   /// items raise no TransactionsChanged.
   Future<List<UpcomingDue>> upcomingDues(
     CivilDate today,
@@ -394,8 +395,14 @@ class ChartRepository {
           firstMonth: today.month,
           months: months,
         );
+        var overdueTaken = false;
         for (final d in dues) {
-          if (d.overdue || d.date < today) continue;
+          final late = d.date < today;
+          if (late) {
+            // Only the oldest unpaid charge, as the forecast counts it.
+            if (overdueTaken) continue;
+            overdueTaken = true;
+          }
           out.add(
             UpcomingDue(
               itemId: r.id,
@@ -403,6 +410,7 @@ class ChartRepository {
               kind: kind,
               date: d.date,
               amount: Money.fromStorage(r.amountMinor, r.currency),
+              overdue: late,
             ),
           );
         }

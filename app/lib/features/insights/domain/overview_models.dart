@@ -74,6 +74,7 @@ final class UpcomingDue {
     required this.kind,
     required this.date,
     required this.amount,
+    this.overdue = false,
   });
 
   final String itemId;
@@ -83,9 +84,14 @@ final class UpcomingDue {
   final String kind;
   final CivilDate date;
   final Money amount;
+
+  /// The item's next due date is before today and unpaid: the same rule as
+  /// the Bills screen (`daysUntil < 0`) and the forecast's day-0 dues.
+  final bool overdue;
 }
 
-/// The next [limit] dues on or after [today], soonest first.
+/// The next [limit] dues, overdue unpaid ones first (oldest first), then the
+/// dues on or after [today], soonest first.
 List<UpcomingDue> nextDues(
   List<UpcomingDue> all,
   CivilDate today, {
@@ -94,8 +100,9 @@ List<UpcomingDue> nextDues(
   final list =
       [
         for (final d in all)
-          if (d.date >= today) d,
+          if (d.date >= today || d.overdue) d,
       ]..sort((a, b) {
+        if (a.overdue != b.overdue) return a.overdue ? -1 : 1;
         final c = a.date.compareTo(b.date);
         return c != 0 ? c : a.itemId.compareTo(b.itemId);
       });
