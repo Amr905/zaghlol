@@ -25,6 +25,7 @@ import 'migration_v3_test.dart' show dumpEntries;
 import 'migration_v7_test.dart' show columnsOf, exactRows, v6SampleTables;
 import 'schema_v7_database.dart';
 import 'v8_columns.dart';
+import 'v10_columns.dart';
 import 'v9_columns.dart';
 
 /// Every table of a v7 file the samples fill.
@@ -144,6 +145,7 @@ void main() {
           if (t == 'transactions') ...[
             ...v8TransactionColumns,
             ...v9TransactionColumns,
+            ...v10TransactionColumns,
           ],
         ], reason: t);
         expect(

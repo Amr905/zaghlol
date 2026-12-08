@@ -29,6 +29,7 @@ import '../../../core/db/schema_v5_database.dart';
 import '../../../core/db/schema_v6_database.dart';
 import '../../../core/db/schema_v7_database.dart';
 import '../../../core/db/v8_columns.dart';
+import '../../../core/db/v10_columns.dart';
 import '../../../core/db/v9_columns.dart';
 import 'snapshot_test_support.dart';
 
@@ -57,6 +58,7 @@ const List<String> v9Tables = [
 final Set<String> v8v9Columns = {
   ...v8TransactionColumns,
   ...v9TransactionColumns,
+  ...v10TransactionColumns,
 };
 
 void main() {

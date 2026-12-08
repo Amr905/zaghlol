@@ -5,7 +5,9 @@
 // (2) spend totals are identical with included fees; (3) a replayed message
 // adds no second fee.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/core/db/app_database.dart';
 import 'package:zaghlol/core/db/daos/fee_notes_dao.dart';
 import 'package:zaghlol/core/db/daos/transactions_dao.dart';
 import 'package:zaghlol/features/ingestion/application/reparse.dart';
@@ -101,7 +103,8 @@ void main() {
       expect(n.single['txn_id'], txns.single['id']);
       expect(n.single['fee_minor'], 500);
       expect(n.single['currency'], 'EGP');
-      expect(n.single['fee_type'], 'atm');
+      // T-434: the message doesn't say another bank's machine.
+      expect(n.single['fee_type'], 'card');
     });
 
     test('spend totals equal the stated amounts (negative proof 2)', () async {
@@ -158,7 +161,7 @@ void main() {
       expect(await feeRows(), isEmpty);
       final n = await notes();
       expect(n, hasLength(1));
-      expect(n.single['fee_type'], 'atm');
+      expect(n.single['fee_type'], 'card');
     });
 
     test('an old `other` fee row takes the type of its message', () async {
@@ -224,6 +227,152 @@ void main() {
       await reparse();
       expect(await notes(), isEmpty);
       expect(await w.txns(), hasLength(1));
+    });
+  });
+
+  // T-434 (verify-real-screens row 9): fee rows from SMS land in Fees, and
+  // an ATM fee is "ATM at another bank" only when the message says so.
+  group('fee rows at ingest (T-434)', () {
+    test('a fee notice is saved in Fees when the category exists', () async {
+      await w.db
+          .into(w.db.categories)
+          .insert(
+            CategoriesCompanion.insert(
+              id: 'sys:fees',
+              systemCode: const Value('fees'),
+              nameAr: 'fees',
+              nameEn: 'fees',
+              icon: 'x',
+              color: '#000000',
+              bucket: 'obligations',
+              sort: 1,
+            ),
+          );
+      await ingest('a', _transferFee);
+      await ingest('b', _otherFee, rx: _rx + 60000);
+      for (final f in await feeRows()) {
+        expect(
+          [f['category_id'], f['category_source']],
+          ['sys:fees', 'heuristic'],
+        );
+      }
+      expect(await feeRows(), hasLength(2));
+    });
+
+    test('without the Fees category the fee row stays uncategorised', () async {
+      await ingest('a', _transferFee);
+      final f = (await feeRows()).single;
+      expect([f['category_id'], f['category_source']], [null, 'none']);
+    });
+
+    test('an own-bank ATM fee is not typed "ATM at another bank"', () async {
+      await ingest('a', _atm);
+      await ingest(
+        'b',
+        'NBE: ATM fee EGP 12.00 charged to card **4567.',
+        rx: _rx + 60000,
+      );
+      expect((await notes()).single['fee_type'], 'card');
+      expect((await feeRows()).single['fee_type'], 'card');
+    });
+  });
+
+  // T-434 (FR-FEE-06): the user's mark (row in Fees, old category kept) and
+  // "Not a fee" (old category back) both survive a re-parse.
+  group('re-parse keeps the fee category choice (T-434)', () {
+    const purchase =
+        'BM: Purchase of EGP 50.00 with card ****8901 at GOURMET. '
+        'Avl Bal EGP 15,200.50';
+
+    Future<void> category(String id) => w.db
+        .into(w.db.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            id: id,
+            systemCode: Value(id.substring(4)),
+            nameAr: id,
+            nameEn: id,
+            icon: 'x',
+            color: '#000000',
+            bucket: 'wants',
+            sort: 1,
+          ),
+        );
+
+    Future<Map<String, Object?>> row(String id) async =>
+        (await w.rows("SELECT * FROM transactions WHERE id = '$id'")).single;
+
+    test('marked stays in Fees; unmarked stays in its old category '
+        '(re-parse keeps)', () async {
+      await category('sys:fees');
+      await category('sys:dining');
+      final r = await w.useCase(registry: registry)([
+        sms('a', purchase, source: 'BanqueMisr', rx: _rx),
+      ]);
+      expect(r.outcomes['a'], isA<IngestInserted>());
+      final id = (await w.txns()).single['id']! as String;
+      final dao = TransactionsDao(w.db);
+      await w.db.customUpdate(
+        "UPDATE transactions SET category_id = 'sys:dining', "
+        "category_source = 'catalog', is_user_verified = 0",
+      );
+      expect(await dao.markAsFee(id, FeeTypeCode.card, at: 1), 1);
+
+      await w.db.customUpdate(
+        'UPDATE raw_messages SET registry_version = 1, template_version = 1',
+      );
+      await reparse();
+      var t = await row(id);
+      expect(
+        [t['direction'], t['fee_type'], t['category_id'], t['category_source']],
+        ['fee', 'card', 'sys:fees', 'user'],
+      );
+      expect(
+        [t['pre_fee_category_id'], t['pre_fee_category_source']],
+        ['sys:dining', 'catalog'],
+      );
+
+      expect(await dao.unmarkFee(id, at: 2), 1);
+      await w.db.customUpdate(
+        'UPDATE raw_messages SET registry_version = 1, template_version = 1',
+      );
+      await reparse();
+      t = await row(id);
+      expect(
+        [t['direction'], t['fee_type'], t['category_id'], t['category_source']],
+        ['expense', null, 'sys:dining', 'catalog'],
+      );
+      expect(t['is_user_verified'], 1);
+      expect(await w.txns(), hasLength(1));
+    });
+    test('an uncategorised row put back by "Not a fee" is not filled in by '
+        'a re-parse, even with a matching rule (T-434 '
+        're-parse keeps)', () async {
+      await category('sys:fees');
+      await category('sys:dining');
+      final r = await w.useCase(registry: registry)([
+        sms('a', purchase, source: 'BanqueMisr', rx: _rx),
+      ]);
+      expect(r.outcomes['a'], isA<IngestInserted>());
+      final id = (await w.txns()).single['id']! as String;
+      final norm = (await row(id))['merchant_norm']! as String;
+      final dao = TransactionsDao(w.db);
+      expect(await dao.markAsFee(id, FeeTypeCode.card, at: 1), 1);
+      expect(await dao.unmarkFee(id, at: 2), 1);
+      await w.db.customStatement(
+        'INSERT INTO merchant_rules (id, match_kind, match_value, '
+        "category_id, created_at) VALUES ('r1', 'merchant_norm', '$norm', "
+        "'sys:dining', 1)",
+      );
+      await w.db.customUpdate(
+        'UPDATE raw_messages SET registry_version = 1, template_version = 1',
+      );
+      await reparse();
+      final t = await row(id);
+      expect(
+        [t['direction'], t['category_id'], t['category_source']],
+        ['expense', null, 'none'],
+      );
     });
   });
 }

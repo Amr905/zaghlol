@@ -33,6 +33,7 @@ import 'migration_v3_test.dart' show dumpEntries;
 import 'migration_v6_test.dart' show v5SampleTables;
 import 'schema_v6_database.dart';
 import 'v8_columns.dart';
+import 'v10_columns.dart';
 import 'v9_columns.dart';
 
 /// Every table of a v6 file the samples fill.
@@ -221,7 +222,8 @@ void main() {
         expect(r.columns, [
           for (final c in await columnsOf(db7, r.table))
             if (!v8TransactionColumns.contains(c) &&
-                !v9TransactionColumns.contains(c))
+                !v9TransactionColumns.contains(c) &&
+                !v10TransactionColumns.contains(c))
               c,
         ], reason: r.table);
       }
@@ -271,6 +273,7 @@ void main() {
           if (t == 'transactions') ...[
             ...v8TransactionColumns,
             ...v9TransactionColumns,
+            ...v10TransactionColumns,
           ],
         ], reason: t);
         expect(

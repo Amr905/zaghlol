@@ -161,6 +161,15 @@ CREATE TABLE transactions (
   -- table CHECK without a rebuild).
   fee_type TEXT
     CHECK (fee_type IS NULL OR fee_type IN ('fx', 'atm', 'transfer', 'wallet', 'card', 'late', 'other')),
+  -- T-434 (v10, FR-FEE-06; added by ALTER TABLE, so last): what "Mark as a
+  -- fee" moved the row away from, so "Not a fee" restores it exactly. The
+  -- source is set only on a row the user marked (NULL = never marked); the
+  -- id is NULL when the row was uncategorised. No FK: categories are only
+  -- archived, and the restore checks the row exists.
+  pre_fee_category_source TEXT
+    CHECK (pre_fee_category_source IS NULL OR pre_fee_category_source IN ('user', 'user_rule', 'catalog', 'heuristic', 'none', 'ai')),
+  pre_fee_category_id TEXT
+    CHECK (pre_fee_category_id IS NULL OR pre_fee_category_source IS NOT NULL),
   CHECK ((original_amount_minor IS NULL) = (original_currency IS NULL))
 ) AS TransactionRow;
 
