@@ -210,9 +210,22 @@ class _RecapViewerState extends ConsumerState<RecapViewer> {
                   padding: const EdgeInsetsDirectional.only(start: ZSpacing.lg),
                   child: Semantics(
                     header: true,
-                    child: Text(
-                      '${l.insightsRecapTitle(month)} · $position',
-                      style: ZType.label.copyWith(color: s.text),
+                    // Two runs, no "·": beside an Arabic digit the dot reads
+                    // as part of the number (T-435).
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            l.insightsRecapTitle(month),
+                            style: ZType.label.copyWith(color: s.text),
+                          ),
+                        ),
+                        const SizedBox(width: ZSpacing.sm),
+                        Text(
+                          position,
+                          style: ZType.label.copyWith(color: s.text),
+                        ),
+                      ],
                     ),
                   ),
                 ),
