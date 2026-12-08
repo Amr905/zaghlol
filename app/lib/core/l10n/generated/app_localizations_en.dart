@@ -10550,6 +10550,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStreakZero => 'A new run starts today';
 
   @override
+  String get homeStreakTapHint => 'Double tap to see how the streak works';
+
+  @override
   String get homeStreakExplain =>
       'A day counts when you spend at or under your daily limit.';
 

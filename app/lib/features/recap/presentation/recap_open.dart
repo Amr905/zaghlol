@@ -14,7 +14,8 @@ import 'recap_viewer.dart';
 /// several currencies opens on the primary currency's recap (FR-RCP-06).
 Future<void> openRecap(BuildContext context, {String? period}) async {
   final container = ProviderScope.containerOf(context);
-  final navigator = Navigator.of(context);
+  // The story covers the tab bar and the Add button: root navigator.
+  final navigator = Navigator.of(context, rootNavigator: true);
   List<RecapPeriod> list;
   try {
     list = await container.read(recapPeriodsProvider.future);
@@ -40,6 +41,7 @@ Future<void> openRecap(BuildContext context, {String? period}) async {
 }
 
 /// Opens the list of recaps (the Trends row).
-Future<void> openRecapList(BuildContext context) =>
-    Navigator.of(context)
-        .push<void>(MaterialPageRoute(builder: (_) => const RecapListScreen()));
+Future<void> openRecapList(BuildContext context) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push<void>(MaterialPageRoute(builder: (_) => const RecapListScreen()));

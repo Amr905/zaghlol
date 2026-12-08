@@ -10748,6 +10748,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeStreakZero => 'سلسلة جديدة بتبدأ النهارده';
 
   @override
+  String get homeStreakTapHint => 'دوس مرتين تشوف الستريك بيتحسب إزاي';
+
+  @override
   String get homeStreakExplain =>
       'اليوم بيتحسب لما مصاريفك تبقى قد المسموح أو أقل.';
 
