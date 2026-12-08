@@ -27,6 +27,34 @@ import 'pace_chart.dart' show paceLineColor;
 import 'v2_card.dart';
 import 'v2_format.dart';
 
+/// Where the average label goes: above the line at the start side, else the
+/// end side, else below the line, taking the first spot that covers none of
+/// the [taken] value labels (T-435).
+@visibleForTesting
+Offset averageLabelOffset({
+  required List<Rect> taken,
+  required Size label,
+  required double width,
+  required double lineY,
+  required bool rtl,
+}) {
+  final startX = rtl ? width - 4 - label.width : 4.0;
+  final endX = rtl ? 4.0 : width - 4 - label.width;
+  final above = lineY - label.height - 2;
+  final below = lineY + 2;
+  final candidates = [
+    Offset(startX, above),
+    Offset(endX, above),
+    Offset(startX, below),
+    Offset(endX, below),
+  ];
+  for (final o in candidates) {
+    final r = Rect.fromLTWH(o.dx, o.dy, label.width, label.height);
+    if (!taken.any((t) => t.overlaps(r))) return o;
+  }
+  return candidates.first;
+}
+
 class SavedMonthsChart extends StatelessWidget {
   const SavedMonthsChart({
     super.key,
@@ -160,10 +188,30 @@ class _SavedPainter extends CustomPainter {
         colors.textMuted,
         maxWidth: size.width * .6,
       );
-      tp.paint(
-        canvas,
-        Offset(rtl ? size.width - 4 - tp.width : 4, ay - tp.height - 2),
+      // Value labels the average label must not sit on (T-435).
+      final taken = <Rect>[];
+      for (var i = 0; i < bars.length; i++) {
+        final v = bars[i].netMinor;
+        final lab = _text(
+          (bars[i].projected ? '~' : '') + valueLabel(v),
+          colors.text,
+          weight: FontWeight.w600,
+          maxWidth: slot,
+        );
+        final cx = slot * (rtl ? bars.length - 1 - i : i) + slot / 2;
+        final y0 = math.min(y(v), zero);
+        final y1 = math.max(y(v), zero);
+        final ly = v >= 0 ? y0 - lab.height - 2 : y1 + 2;
+        taken.add(Rect.fromLTWH(cx - lab.width / 2, ly, lab.width, lab.height));
+      }
+      final place = averageLabelOffset(
+        taken: taken,
+        label: tp.size,
+        width: size.width,
+        lineY: ay,
+        rtl: rtl,
       );
+      tp.paint(canvas, place);
     }
 
     for (var i = 0; i < bars.length; i++) {
