@@ -1,6 +1,7 @@
 // T-079: one transaction row and the day header of S-11. Spending is shown
 // in ink, never red; the sign is part of the text (05-theme-2026 section 3).
 
+import '../merchant_display.dart';
 import '../../../../core/ui/bank_name_text.dart';
 import '../../../../core/l10n/card_number.dart';
 import '../../../categorization/presentation/ai_category_chip.dart';
@@ -174,7 +175,10 @@ class TxnRow extends StatelessWidget {
     final cat = lookups.category(txn.categoryId);
     final acc = lookups.account(txn.accountId);
     final cardName = acc == null ? '' : accountName(acc, fmt);
-    final merchant = txn.merchantRaw ?? txn.merchantNorm ?? txn.note ?? '';
+    final merchant =
+        merchantDisplayName(txn.merchantRaw, txn.merchantNorm) ??
+        txn.note ??
+        '';
     final ip = instapayLines(l, txn);
     final title = txn.isInternal
         ? l.transactionsRowInternalTitle

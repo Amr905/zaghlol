@@ -101,6 +101,7 @@ void main() {
                     (m) => String.fromCharCode(0x660 + int.parse(m[0]!)),
                   )
                   .replaceAll(',', '٬')
+                  .replaceAll('%', '٪')
             : s;
         expect(
           _textOf(tester, const Key('summary-spent')),

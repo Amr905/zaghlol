@@ -48,6 +48,7 @@ TransactionRecord txnRec(
   String account = 'acc1',
   String? counterpartyKind,
   String? counterpartyValue,
+  String? merchantRaw,
 }) => TransactionRecord(
   id: id,
   accountId: account,
@@ -57,6 +58,7 @@ TransactionRecord txnRec(
   amount: Money(currency ?? egp, minor),
   occurredAt: now.subtract(Duration(days: daysAgo)),
   occurredTzOffsetMin: offset,
+  merchantRaw: merchantRaw,
   merchantNorm: merchant.isEmpty ? null : merchant,
   counterpartyKind: counterpartyKind,
   counterpartyValue: counterpartyValue,

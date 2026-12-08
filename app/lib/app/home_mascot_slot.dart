@@ -158,14 +158,15 @@ class _HomeMascotSlotState extends ConsumerState<HomeMascotSlot> {
             avatarSize: _homeAvatarSize,
             trimHeadroom: true,
           ),
-        // T-430 (UX-D-09, §11.1): the banner or the cards, never both.
-        if (tip == null && text == null)
-          HomeContextualCards(
-            hasTransactions: hasTransactions,
-            openSetBudget: actions.openSetBudget,
-            openBackup: actions.openBackup,
-            openFinishSetup: actions.openFinishSetup,
-          ),
+        // T-430 (UX-D-09, §11.1): the banner or the prompt cards, never both;
+        // the review tip and the auto-payday banner stay (D-99).
+        HomeContextualCards(
+          pinnedOnly: tip != null || text != null,
+          hasTransactions: hasTransactions,
+          openSetBudget: actions.openSetBudget,
+          openBackup: actions.openBackup,
+          openFinishSetup: actions.openFinishSetup,
+        ),
       ],
     );
   }

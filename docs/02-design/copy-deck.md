@@ -3713,3 +3713,7 @@ Notification titles reuse the feature name (`insights_forecast_title`, `insights
 
 ## 6.K Key count and changelog (Part 6)
 - 2026-12-06 — T-419 (CHARTS-PLUS, D-110…D-114): **55 ARB keys**. Compare 15, category page 17, empty state 8, Ask 15. Plural keys: `insightsCatPageAllTxns`, `insightsThinNeedPlaces`, `insightsThinProgressTxns`, `…Months`, `…Places`, `insightsChartsTxnsCount`, `insightsChartsPlacesCount`. Select keys: `insightsCompareSameLastYear`, `insightsCompareChange`, `insightsCompareLineMain`, `insightsCompareLineRest`, `chatAnswerPace`, `chatAnswerPaceNoBudget`, `chatAnswerMonthEnd`. Native-speaker review pending.
+
+## 6.K2 Batch m12-1 additions (T-425, T-426)
+- 2026-12-08 — T-425: `insightsCompareLineNothingThen` (en "There is no spending in {compared}, so there is nothing to compare yet." / ar "مفيش صرف في {compared}، فمفيش حاجة أقارن بيها لسه.") and `insightsCompareLineNothingNow` (en "Nothing in {now} yet. When you spend, I will compare it with {compared}." / ar "لسه مفيش حاجة في {now}. أول ما تصرف هقارنها بـ{compared}."). Changed Arabic wording: `transactionsListFilterUncategorized` "بدون تصنيف" becomes "من غير تصنيف" (colloquial, matches the rest of the app).
+- 2026-12-08 — T-426: `homeStreakTapHint` (en "Double tap to see how the streak works" / ar "دوس مرتين تشوف الستريك بيتحسب إزاي"), the screen-reader hint on the Home streak chip.
