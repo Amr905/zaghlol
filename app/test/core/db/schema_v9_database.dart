@@ -41,7 +41,7 @@ const List<String> v9SampleRows = [
   // A parser fee row.
   "$_txnCols) VALUES ('pfee9', 'acc1', 'sms', 'fee', 300, 'EGP', $_t0, 120, "
       "'sys:fees', 'heuristic', 0, 'k|pfee9', 'transfer', $_t0, $_t0)",
-  "INSERT INTO fee_notes (txn_id, fee_minor, currency, fee_type) VALUES "
+  'INSERT INTO fee_notes (txn_id, fee_minor, currency, fee_type) VALUES '
       "('e1', 150, 'EGP', 'atm')",
 ];
 
