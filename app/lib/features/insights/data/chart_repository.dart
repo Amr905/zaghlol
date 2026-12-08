@@ -1129,7 +1129,9 @@ class ChartRepository {
   /// `merchant_norm` is NULL (manual entries, edited merchants) are grouped
   /// by [merchantKey] of their `merchant_raw` at read time (B98 bug A, the
   /// same fallback as [_merchantMatch]); the name shown is the greatest
-  /// `coalesce(merchant_raw, merchant_norm)` of the group.
+  /// `coalesce(merchant_raw, merchant_norm)` of the group. Rows in
+  /// `sys:savings` are never a place (T-431); every place list (Top places,
+  /// S-29, compare, the tip, Ask) reads this one query.
   Future<List<({String key, String name, int sum, int count})>>
   _rankedMerchants(
     _Sql s, {
@@ -1144,6 +1146,9 @@ class ChartRepository {
       'sum(${value ?? _netSpend}) AS s, count(*) AS n FROM transactions t '
       'WHERE ${s.where}$extraWhere AND (t.merchant_norm IS NOT NULL '
       'OR t.merchant_raw IS NOT NULL) '
+      // T-431: a transfer into a savings goal is not a place you spend at.
+      // Still counted in every total; only the place ranking leaves it out.
+      "AND coalesce(t.category_id, '') <> 'sys:savings' "
       'GROUP BY t.merchant_norm, g',
       [...s.args, ...extraArgs],
     );
