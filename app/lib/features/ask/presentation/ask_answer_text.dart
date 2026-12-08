@@ -298,7 +298,7 @@ class AskAnswerTextBuilder {
       ' ${_date(d)}';
 
   /// Whole percent of [bp], rounded half up.
-  String _pct(int? bp) => '${_n(((bp ?? 0).abs() + 50) ~/ 100)}%';
+  String _pct(int? bp) => digits.percent('${((bp ?? 0).abs() + 50) ~/ 100}');
 
   String _pace(AskPaceFigure f) {
     final String head;
@@ -371,7 +371,7 @@ class AskAnswerTextBuilder {
       g.name,
       _goalAmount(g, g.left!),
       _goalAmount(g, g.target!),
-      '${_n(g.percent)}%',
+      digits.percent('${g.percent}'),
     );
   }
 
@@ -486,7 +486,7 @@ class AskAnswerTextBuilder {
       _span(p),
       _money(net.abs()),
       _money(net),
-      '${_n(pct)}%',
+      digits.percent('$pct'),
     );
   }
 
@@ -517,7 +517,10 @@ class AskAnswerTextBuilder {
     switch (f.kind) {
       case RoastKind.topCategory:
         final name = categoryNames[f.categoryId] ?? l.budgetEditOverall;
-        return l.chatRoastTopCategory(name, '${_n((f.shareBp ?? 0) ~/ 100)}%');
+        return l.chatRoastTopCategory(
+          name,
+          digits.percent('${(f.shareBp ?? 0) ~/ 100}'),
+        );
       case RoastKind.merchantRegular:
         return l.chatAnswerSpendOnCount(
           _money(f.amount!),

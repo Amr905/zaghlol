@@ -313,7 +313,15 @@ class _FormState extends ConsumerState<_Form> {
             labelText: label,
             hintText: hint,
             errorText: _errorText(l, errorKey),
-            suffixText: percent ? '%' : widget.currency.code,
+            suffixText: percent
+                ? ref
+                      .watch(
+                        digitsModeProvider(
+                          Localizations.localeOf(context).languageCode,
+                        ),
+                      )
+                      .render('%')
+                : widget.currency.code,
           ),
         ),
       ),

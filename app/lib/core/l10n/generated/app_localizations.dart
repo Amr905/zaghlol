@@ -867,7 +867,7 @@ abstract class AppLocalizations {
   /// C · n = formatted number without its sign
   ///
   /// In ar, this message translates to:
-  /// **'{n}٪'**
+  /// **'{n}'**
   String commonProgressPercent(String n);
 
   /// C

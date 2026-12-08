@@ -468,7 +468,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String commonProgressPercent(String n) {
-    return '$n٪';
+    return '$n';
   }
 
   @override

@@ -532,7 +532,7 @@
       }
     }
   },
-  "commonProgressPercent": "{n}٪",
+  "commonProgressPercent": "{n}",
   "@commonProgressPercent": {
     "description": "C · n = formatted number without its sign",
     "placeholders": {
