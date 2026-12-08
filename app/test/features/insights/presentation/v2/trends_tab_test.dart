@@ -12,7 +12,6 @@ import 'package:zaghlol/features/insights/presentation/v2/saved_months_chart.dar
 import 'package:zaghlol/features/insights/presentation/v2/trends_tab.dart';
 import 'package:zaghlol/features/gold/application/gating.dart';
 import 'package:zaghlol/features/recap/application/recap_view_providers.dart';
-import 'package:zaghlol/features/recap/domain/recap_figures.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../../support/hide_amounts_support.dart';
