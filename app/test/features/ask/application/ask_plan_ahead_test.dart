@@ -493,7 +493,7 @@ void main() {
       expect(hidden, isNot(contains('7.5')));
       final ar = lines(a, 'ar', digits: DigitsMode.arabicIndic);
       expect(ar, contains('فاضلك'));
-      expect(ar, contains('٣٠%'));
+      expect(ar, contains('٣٠٪'));
       expect(ar, contains('٧٫٥'));
       expect(ar, isNot(contains('دورة')));
     });

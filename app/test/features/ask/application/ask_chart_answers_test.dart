@@ -267,7 +267,7 @@ void main() {
       expect(en, contains('210.00'));
       expect(en, contains('Transport'));
       final ar = text(a, 'ar', digits: DigitsMode.arabicIndic);
-      expect(ar, contains('٨%'));
+      expect(ar, contains('٨٪'));
       expect(ar, contains('١٢'));
       expect(ar, contains('٤٬٨٠٠'));
     });
