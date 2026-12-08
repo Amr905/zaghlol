@@ -560,7 +560,7 @@ The PO reported the new features were not right and delegated every pending deci
 
 | Task | Title | Class | Model | Agent | Status |
 |---|---|---|---|---|---|
-| [T-422](tasks/T-422.md) | "Mark as a fee" moves to Fees and restores; fee rows from SMS get Fees | C4 | Opus | flutter-core-engineer | TODO |
+| [T-434](tasks/T-434.md) | "Mark as a fee" moves to Fees and restores; fee rows from SMS get Fees | C4 | Opus | flutter-core-engineer | TODO |
 | [T-423](tasks/T-423.md) | Goal alerts: milestones and "a bit behind" | C3 | Sonnet | flutter-core-engineer | TODO |
 | [T-424](tasks/T-424.md) | Arabic percent sign «٪» app-wide | C2 | Sonnet | flutter-ui-engineer | TODO |
 | [T-425](tasks/T-425.md) | Charts: row bars, compare tooltip and labels, chips, zero-line, uncategorised label | C2 | Sonnet | flutter-ui-engineer | TODO |

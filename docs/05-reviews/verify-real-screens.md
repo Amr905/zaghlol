@@ -19,7 +19,7 @@ Figures checked by hand against the seed were all correct (Home hero, goal saved
 | 6 | Western digit on Arabic S-26 «متوسط آخر 3 شهور» | `forecast_screen.dart` ~598 | T-427 |
 | 7 | "Biggest expense" answer says «عند الإجمالي» for a row with no place | `ask_answer_text.dart` ~200 | T-429 |
 | 8 | Transfers into a savings goal ranked as a place, with shopping advice | place queries | T-431 |
-| 9 | Fee rows from SMS get no category; NBE own-ATM fee typed "another bank" | ingestion | T-422 |
+| 9 | Fee rows from SMS get no category; NBE own-ATM fee typed "another bank" | ingestion | T-434 |
 | 10 | Goal target date without its year | `goal_detail_screen.dart` ~266 | T-428 |
 | 11 | Home stacks four prompts (UX-D-09) | `home_mascot_slot.dart` ~151 | T-430 |
 | 12 | S-49 edit sheet pre-fills Western digits without grouping, currency twice | `goal_form_sheet.dart` ~107 | T-428 |
@@ -36,4 +36,4 @@ Test-only effects (not defects): arrow glyph boxes (the bundled font has no arro
 
 ## Lead decisions taken on the PO's delegation (2026-12-08)
 
-Recorded in the decisions doc (https://claude.ai/artifact/KSzvA8QMJdRpnbZ6rXkHen) and `docs/workflow/PO_DECISIONS.md`: CSV = transactions only (T-432); "Mark as a fee" moves to Fees and restores (T-422); goal alerts built (T-423); emulator explorer covers the new screens (T-433); recap share stays amounts-free; pace answer shows the compared dates (T-429); no dedicated goal placeholder; compare zero-side lines (T-425); a category's "left" answered locally (T-429); «٪» in Arabic digits (T-424); "Set budget" jumps to the category and other-currency budget shows the count tile (T-430).
+Recorded in the decisions doc (https://claude.ai/artifact/KSzvA8QMJdRpnbZ6rXkHen) and `docs/workflow/PO_DECISIONS.md`: CSV = transactions only (T-432); "Mark as a fee" moves to Fees and restores (T-434); goal alerts built (T-423); emulator explorer covers the new screens (T-433); recap share stays amounts-free; pace answer shows the compared dates (T-429); no dedicated goal placeholder; compare zero-side lines (T-425); a category's "left" answered locally (T-429); «٪» in Arabic digits (T-424); "Set budget" jumps to the category and other-currency budget shows the count tile (T-430).
