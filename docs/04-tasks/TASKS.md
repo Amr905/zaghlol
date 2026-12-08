@@ -560,15 +560,15 @@ The PO reported the new features were not right and delegated every pending deci
 
 | Task | Title | Class | Model | Agent | Status |
 |---|---|---|---|---|---|
-| [T-434](tasks/T-434.md) | "Mark as a fee" moves to Fees and restores; fee rows from SMS get Fees | C4 | Opus | flutter-core-engineer | TODO |
+| [T-434](tasks/T-434.md) | "Mark as a fee" moves to Fees and restores; fee rows from SMS get Fees | C4 | Opus | flutter-core-engineer | DONE (batch M12-2) |
 | [T-423](tasks/T-423.md) | Goal alerts: milestones and "a bit behind" | C3 | Sonnet | flutter-core-engineer | DONE (batch M12-1) |
 | [T-424](tasks/T-424.md) | Arabic percent sign «٪» app-wide | C2 | Sonnet | flutter-ui-engineer | DONE (batch M12-1) |
 | [T-425](tasks/T-425.md) | Charts: row bars, compare tooltip and labels, chips, zero-line, uncategorised label | C2 | Sonnet | flutter-ui-engineer | DONE (batch M12-1) |
 | [T-426](tasks/T-426.md) | Recaps under Trends, viewer above the tab bar, streak card tap | C2 | Sonnet | flutter-ui-engineer | DONE (batch M12-1) |
-| [T-427](tasks/T-427.md) | Dues: overdue bills, digits and money signs on the forecast | C3 | Sonnet | flutter-core-engineer | TODO |
+| [T-427](tasks/T-427.md) | Dues: overdue bills, digits and money signs on the forecast | C3 | Sonnet | flutter-core-engineer | DONE (batch M12-2) |
 | [T-428](tasks/T-428.md) | Goals: gold wording, target year, edit sheet digits, archived badge | C2 | Sonnet | flutter-ui-engineer | DONE (batch M12-1) |
-| [T-429](tasks/T-429.md) | Ask answers: no-place biggest expense, currency names, compared dates, category left | C3 | Sonnet | flutter-core-engineer | TODO |
+| [T-429](tasks/T-429.md) | Ask answers: no-place biggest expense, currency names, compared dates, category left | C3 | Sonnet | flutter-core-engineer | DONE (batch M12-2) |
 | [T-430](tasks/T-430.md) | Category page and Home: budget link, other-currency budget, overlap, prompt cap, names | C2 | Sonnet | flutter-ui-engineer | DONE (batch M12-1) |
 | [T-431](tasks/T-431.md) | Transfers into savings are not a place | C3 | Sonnet | flutter-core-engineer | DONE (batch M12-1) |
-| [T-432](tasks/T-432.md) | CSV export = transactions only | C1 | Sonnet | flutter-core-engineer | TODO |
+| [T-432](tasks/T-432.md) | CSV export = transactions only | C1 | Sonnet | flutter-core-engineer | DONE (batch M12-2) |
 | [T-433](tasks/T-433.md) | Emulator explorer covers every new screen | C2 | Sonnet | test-engineer | TODO |
