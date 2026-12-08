@@ -2423,6 +2423,7 @@ Export and import are Gold; Free sees the preview and a locked import. Exported 
 | `exports_main_freePreview` | المعاينة ببلاش. التصدير مع جولد. | The preview is free. Exporting comes with Gold. | S · + `common_gold_unlock` |
 | `exports_main_export` | صدّر | Export | B · + `common_gold_badge` |
 | `exports_main_currencyNote` | كل صف فيه عملته، ومفيش أي تحويل بين العملات. | Every row keeps its own currency. Nothing is converted. | S · FR-EXP-07 |
+| `exports_main_csvGoalsNote` | الأهداف وحركاتها في ملف الإكسل، مش في الـCSV. | Goals and their entries are in the Excel file, not the CSV. | S · T-432 |
 | `exports_main_unencrypted` | الملف اللي بتصدّره مش متشفّر. احفظه في مكان بتثق فيه. | The file you export isn't encrypted. Save it somewhere you trust. | S · FR-EXP-05, FR-SEC-06 |
 | `exports_main_preparing` | بجهّز الملف… | Preparing the file… | L · C-27 |
 | `exports_main_ready` | الملف جاهز ✓ | The file is ready ✓ | N |
@@ -3323,6 +3324,7 @@ The streak card and next-due strip are status, not prompts (FR-HOME-07/08). Setu
 | `home_streak_dayMissedA11y` | {weekday}: فوق المسموح | {weekday}: over your limit | A · neutral wording, no alarm |
 | `home_streak_dayOpenA11y` | {weekday}: اليوم لسه شغال | {weekday}: today, still open | A |
 | `home_nextDue_label` | `{count, plural, =0{جاي عليك: {item} النهارده} =1{جاي عليك: {item} بكرة} =2{جاي عليك: {item} بعد يومين} few{جاي عليك: {item} بعد {n} أيام} many{جاي عليك: {item} بعد {n} يوم} other{جاي عليك: {item} بعد {n} يوم}}` | `{count, plural, =0{Next: {item} today} =1{Next: {item} tomorrow} other{Next: {item} in {n} days}}` | L · count:int, n, item · FR-HOME-08, due in 0 to 7 days; opens S-26; the amount is drawn beside it by the UI |
+| `home_nextDue_overdue` | `متأخر عليك: {item} من {date}` | `Overdue: {item}, since {date}` | L · item, date · T-427, an unpaid bill past its date on the Home strip; opens S-26 |
 | `home_setup_progress` | {done} من {total} | {done} of {total} | C · done, total · C-41 and the Settings row (FR-ONB-13) |
 | `home_setup_sms` | زغلول بيقرا رسايل البنك | Zaghlol reads bank texts | L · Android step |
 | `home_setup_notifications` | زغلول بيقرا إشعارات البنوك | Zaghlol reads bank app alerts | L · Android step |
@@ -3391,7 +3393,8 @@ Free users see `common_gold_badge` on the gram type; picking it opens S-68. Dele
 | `money_goalForm_by` | لحد إمتى؟ (اختياري) | By when? (optional) | L |
 | `money_goalForm_perPayday` | كل قبض (اختياري) | Each payday (optional) | L |
 | `money_goalForm_typeAmount` | مبلغ | Amount | C · segment (C-35) |
-| `money_goalForm_typeGold` | جرامات دهب | Gold grams | C · segment plus `common_gold_badge` |
+| `money_goalForm_typeGold` | جرامات دهب | Gold grams | C · segment |
+| `money_goal_goldLine` | دهب عيار {karat} · {grams} | Gold {karat}K · {grams} | T-428 · the metal, one sentence; never the Gold tier badge |
 | `money_goalForm_suggest` | {amount} توصّلك في ميعادك | {amount} gets you there on time | L · suggestion chip, fills the planned amount |
 | `money_goalForm_currencyLocked` | الهدف ده فيه فلوس بـ {currency} بالفعل. | This goal already has savings in {currency}. | S · currency · blocks a currency change once entries exist |
 | `money_goalForm_deleteTitle` | تمسح الهدف؟ | Delete this goal? | T · C-18 |
@@ -3691,7 +3694,7 @@ Notification titles reuse the feature name (`insights_forecast_title`, `insights
 | 47 | `chatChartChipSavings` | `حوشت كام في {period}؟` | `How much did I save in {period}?` | period |
 | 48 | `chatChartChipHint` | بيفتح اسأل زغلول ويجاوب من على موبايلك | Opens Ask Zaghlol, answered on your phone | — |
 | 49 | `chatAnswerPace` | `{trend, select, up{لحد يوم {day} صرفت {spent}، أسرع من الميزانية بحوالي {pct} (المفروض {ideal}).} down{لحد يوم {day} صرفت {spent}، أبطأ من الميزانية بحوالي {pct}. ماشي كويس.} other{لحد يوم {day} صرفت {spent}، ماشي على قد الميزانية تقريباً.}}` | `{trend, select, up{By day {day} you've spent {spent}, about {pct} ahead of your budget's even pace ({ideal}).} down{By day {day} you've spent {spent}, about {pct} under your budget's even pace. Nice and steady.} other{By day {day} you've spent {spent}, right about on pace.}}` | trend, day, spent, pct, ideal · select · **native-speaker review (T-058): pace line** |
-| 50 | `chatAnswerPaceNoBudget` | `{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، زيه تقريباً.}}` | `{trend, select, up{No budget set, so I compared with the same days last month: {spent}, {delta} more.} down{No budget set, so I compared with the same days last month: {spent}, {delta} less.} other{No budget set, so I compared with the same days last month: {spent}, about the same.}}` | trend, spent, delta · select · **native-speaker review (T-058): pace line** |
+| 50 | `chatAnswerPaceNoBudget` | `{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، زيه تقريباً.}}` | `{trend, select, up{No budget set, so I compared with the same days last month ({range}): {spent}, {delta} more.} down{No budget set, so I compared with the same days last month ({range}): {spent}, {delta} less.} other{No budget set, so I compared with the same days last month ({range}): {spent}, about the same.}}` | trend, spent, delta, range · select · **native-speaker review (T-058): pace line** |
 | 51 | `chatAnswerPaceDrivers` | `أكتر حاجات زادت عن نفس الأيام من الشهر اللي فات: {list}.` | `What rose most against the same days last month: {list}.` | list |
 | 52 | `chatAnswerPaceDriverItem` | `{category} (+{delta})` | `{category} (+{delta})` | category, delta |
 | 53 | `chatAnswerPaceNoDrivers` | مفيش تصنيف واحد زاد أوي، الزيادة متوزعة. | No single category jumped; it's spread out. | — |
@@ -3712,3 +3715,8 @@ Notification titles reuse the feature name (`insights_forecast_title`, `insights
 
 ## 6.K Key count and changelog (Part 6)
 - 2026-12-06 — T-419 (CHARTS-PLUS, D-110…D-114): **55 ARB keys**. Compare 15, category page 17, empty state 8, Ask 15. Plural keys: `insightsCatPageAllTxns`, `insightsThinNeedPlaces`, `insightsThinProgressTxns`, `…Months`, `…Places`, `insightsChartsTxnsCount`, `insightsChartsPlacesCount`. Select keys: `insightsCompareSameLastYear`, `insightsCompareChange`, `insightsCompareLineMain`, `insightsCompareLineRest`, `chatAnswerPace`, `chatAnswerPaceNoBudget`, `chatAnswerMonthEnd`. Native-speaker review pending.
+
+- 2026-12-08 — T-429 (Ask fixes): `chatAnswerPaceNoBudget` takes `{range}` (the compared dates, #50). New `chatAnswerBiggestNoPlace` («أكبر حاجة صرفتها {span} كانت {amount} يوم {date}.» / "Your biggest expense {span} was {amount} on {date}.") and `chatAnswerBiggestNoPlaceCategory` (adds «({category})»). `chatAnswerCurrencyLead` is a select on the code in Arabic («بالجنيه:» «بالدولار:» «باليورو:» …; other codes keep «بـ{code}:»). `chatAnswerTightest` / `chatAnswerTightestShort` (Arabic): «تقريبًا» dropped, «≈» only.
+## 6.K2 Batch m12-1 additions (T-425, T-426)
+- 2026-12-08 — T-425: `insightsCompareLineNothingThen` (en "There is no spending in {compared}, so there is nothing to compare yet." / ar "مفيش صرف في {compared}، فمفيش حاجة أقارن بيها لسه.") and `insightsCompareLineNothingNow` (en "Nothing in {now} yet. When you spend, I will compare it with {compared}." / ar "لسه مفيش حاجة في {now}. أول ما تصرف هقارنها بـ{compared}."). Changed Arabic wording: `transactionsListFilterUncategorized` "بدون تصنيف" becomes "من غير تصنيف" (colloquial, matches the rest of the app).
+- 2026-12-08 — T-426: `homeStreakTapHint` (en "Double tap to see how the streak works" / ar "دوس مرتين تشوف الستريك بيتحسب إزاي"), the screen-reader hint on the Home streak chip.

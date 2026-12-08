@@ -1,6 +1,8 @@
 // T-054: the pieces of Home (S-10): hero, KPIs, review pill, feed rows,
 // card filter. Spending is ink, never red; every figure is one currency.
 
+import '../../transactions/presentation/merchant_display.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -415,7 +417,9 @@ class HomeFeedRow extends StatelessWidget {
     final r = item.record;
     final ip = instapayLines(l, r);
     final title =
-        ip?.title ?? r.merchantNorm ?? r.merchantRaw ?? _typeLabel(l, item);
+        ip?.title ??
+        merchantDisplayName(r.merchantRaw, r.merchantNorm) ??
+        _typeLabel(l, item);
     final local = r.occurredAt.toLocal();
     final sameDay =
         local.year == today.year &&

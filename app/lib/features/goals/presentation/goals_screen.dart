@@ -387,4 +387,4 @@ class _Skeleton extends StatelessWidget {
 
 /// One gold line: badge, karat and grams (shared with the S-40 block).
 String goldKaratText(GoalFmt f, MapEntry<int, int> e) =>
-    '${f.l.commonGoldBadge} ${f.l.moneyGoalFormKarat(f.digits.render('${e.key}'))} · ${f.grams(e.value)}';
+    f.l.moneyGoalGoldLine(f.digits.render('${e.key}'), f.grams(e.value));

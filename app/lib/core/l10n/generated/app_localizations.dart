@@ -867,7 +867,7 @@ abstract class AppLocalizations {
   /// C · n = formatted number without its sign
   ///
   /// In ar, this message translates to:
-  /// **'{n}٪'**
+  /// **'{n}'**
   String commonProgressPercent(String n);
 
   /// C
@@ -2645,7 +2645,7 @@ abstract class AppLocalizations {
   /// Filter chip: rows without a category
   ///
   /// In ar, this message translates to:
-  /// **'بدون تصنيف'**
+  /// **'من غير تصنيف'**
   String get transactionsListFilterUncategorized;
 
   /// C
@@ -8538,7 +8538,7 @@ abstract class AppLocalizations {
   /// L · printed before each answer when there are 2+ currencies
   ///
   /// In ar, this message translates to:
-  /// **'بـ{currency}:'**
+  /// **'{currency, select, EGP{بالجنيه:} USD{بالدولار:} EUR{باليورو:} GBP{بالجنيه الإسترليني:} SAR{بالريال السعودي:} AED{بالدرهم الإماراتي:} KWD{بالدينار الكويتي:} other{بـ{currency}:}}'**
   String chatAnswerCurrencyLead(String currency);
 
   /// E · spend_on
@@ -8642,6 +8642,23 @@ abstract class AppLocalizations {
     String span,
     String amount,
     String merchant,
+    String date,
+  );
+
+  /// T-429 · biggest expense without a place
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر حاجة صرفتها {span} كانت {amount} يوم {date}.'**
+  String chatAnswerBiggestNoPlace(String span, String amount, String date);
+
+  /// T-429 · biggest expense without a place
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر حاجة صرفتها {span} كانت {amount} ({category}) يوم {date}.'**
+  String chatAnswerBiggestNoPlaceCategory(
+    String span,
+    String amount,
+    String category,
     String date,
   );
 
@@ -9921,6 +9938,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كل صف فيه عملته، ومفيش أي تحويل بين العملات.'**
   String get exportsMainCurrencyNote;
+
+  /// S · T-432 (CSV is transactions only)
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهداف وحركاتها في ملف الإكسل، مش في الـCSV.'**
+  String get exportsMainCsvGoalsNote;
 
   /// S · FR-EXP-05, FR-SEC-06
   ///
@@ -15330,6 +15353,12 @@ abstract class AppLocalizations {
   /// **'سلسلة جديدة بتبدأ النهارده'**
   String get homeStreakZero;
 
+  /// S · screen-reader hint on the streak card
+  ///
+  /// In ar, this message translates to:
+  /// **'دوس مرتين تشوف الستريك بيتحسب إزاي'**
+  String get homeStreakTapHint;
+
   /// S · info sheet on the card
   ///
   /// In ar, this message translates to:
@@ -15359,6 +15388,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =0{جاي عليك: {item} النهارده} =1{جاي عليك: {item} بكرة} =2{جاي عليك: {item} بعد يومين} few{جاي عليك: {item} بعد {n} أيام} many{جاي عليك: {item} بعد {n} يوم} other{جاي عليك: {item} بعد {n} يوم}}'**
   String homeNextDueLabel(int count, String item, String n);
+
+  /// L · item, date · T-427, an unpaid bill past its date on the Home strip; opens S-26
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر عليك: {item} من {date}'**
+  String homeNextDueOverdue(String item, String date);
 
   /// C · done, total · C-41 and the Settings row (FR-ONB-13)
   ///
@@ -16377,6 +16412,12 @@ abstract class AppLocalizations {
   /// **'عيار {karat}'**
   String moneyGoalFormKarat(String karat);
 
+  /// T-428 · gold goal line: karat and grams, one sentence (the metal, not the Gold tier)
+  ///
+  /// In ar, this message translates to:
+  /// **'دهب عيار {karat} · {grams}'**
+  String moneyGoalGoldLine(String karat, String grams);
+
   /// L
   ///
   /// In ar, this message translates to:
@@ -16695,6 +16736,18 @@ abstract class AppLocalizations {
   /// **'صرفك في {now} قريب من {compared}، مفيش حاجة اتغيرت أوي.'**
   String insightsCompareLineFlat(String now, String compared);
 
+  /// T-425: this period has spend, the compared one has none. Calm, no verdict.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صرف في {compared}، فمفيش حاجة أقارن بيها لسه.'**
+  String insightsCompareLineNothingThen(String compared);
+
+  /// T-425: the shown period has no spend yet, the compared one has.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة في {now}. أول ما تصرف هقارنها بـ{compared}.'**
+  String insightsCompareLineNothingNow(String now, String compared);
+
   /// CHARTS-PLUS UX §7 #13
   ///
   /// In ar, this message translates to:
@@ -16908,13 +16961,13 @@ abstract class AppLocalizations {
   /// E · date,amount · forecast answer, always an estimate (≈)
   ///
   /// In ar, this message translates to:
-  /// **'أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount} تقريبًا.'**
+  /// **'أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount}.'**
   String chatAnswerTightest(String date, String amount);
 
   /// E · date,amount · tightest day below zero (≈)
   ///
   /// In ar, this message translates to:
-  /// **'أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount} تقريبًا.'**
+  /// **'أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount}.'**
   String chatAnswerTightestShort(String date, String amount);
 
   /// E · no goals
@@ -16998,8 +17051,13 @@ abstract class AppLocalizations {
   /// CHARTS-PLUS UX §7 #50
   ///
   /// In ar, this message translates to:
-  /// **'{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، زيه تقريباً.}}'**
-  String chatAnswerPaceNoBudget(String trend, String spent, String delta);
+  /// **'{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، زيه تقريباً.}}'**
+  String chatAnswerPaceNoBudget(
+    String trend,
+    String spent,
+    String delta,
+    String range,
+  );
 
   /// CHARTS-PLUS UX §7 #51
   ///

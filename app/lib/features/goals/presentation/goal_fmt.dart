@@ -55,10 +55,32 @@ class GoalFmt {
   String monthYear(CivilDate d) =>
       ZDateFormat.monthYear(DateTime.utc(d.year, d.month, d.day), lang, digits);
 
+  /// Target date of a goal: the year shows when it is not the current one.
+  String goalDate(CivilDate d, CivilDate today) => d.year == today.year
+      ? dayMonth(d)
+      : ZDateFormat.date(DateTime.utc(d.year, d.month, d.day), lang, digits);
+
   String dayMonth(CivilDate d) =>
       ZDateFormat.dayMonth(DateTime.utc(d.year, d.month, d.day), lang, digits);
 
   String count(int n) => digits.render('$n');
+}
+
+/// T-428: a plain number for an edit field: [canonical] (`100000.00`, ASCII)
+/// grouped, trailing zeros dropped, in the user's digits and separators.
+/// [normalizeDigits] and the form parser accept it back.
+String editNumberText(String canonical, DigitsMode digits, String lang) {
+  final parts = canonical.split('.');
+  final ar = lang == 'ar';
+  final whole = parts[0].replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => ar ? '\u066C' : ',',
+  );
+  final frac = parts.length > 1
+      ? parts[1].replaceFirst(RegExp(r'0+$'), '')
+      : '';
+  final text = frac.isEmpty ? whole : '$whole${ar ? '\u066B' : '.'}$frac';
+  return digits.render(text);
 }
 
 /// Text that may carry masked amounts: a screen reader says "amount hidden",

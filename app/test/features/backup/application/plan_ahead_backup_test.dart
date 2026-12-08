@@ -22,6 +22,7 @@ import 'package:zaghlol/features/backup/crypto/backup_keys.dart';
 import '../../../core/db/db_open_harness.dart';
 import '../../../core/db/financial_fixtures.dart' show t0;
 import '../../../core/db/schema_v8_database.dart';
+import '../../../core/db/v10_columns.dart';
 import '../../../core/db/v9_columns.dart';
 import 'snapshot_test_support.dart';
 
@@ -293,7 +294,9 @@ void main() {
       await dump(
         b.db,
         older,
-        without: {'transactions': v9TransactionColumns.toSet()},
+        without: {
+          'transactions': {...v9TransactionColumns, ...v10TransactionColumns},
+        },
       ),
       v8Rows,
     );

@@ -21,7 +21,6 @@ import '../../application/chart_gate.dart';
 import '../../domain/chart_models.dart';
 import '../../domain/chart_period_selection.dart';
 import '../../domain/chart_summary.dart' show donutTopCount;
-import '../../../recap/presentation/recap_list_screen.dart';
 import '../chart_detail.dart';
 import 'chart_bodies.dart';
 import 'chart_card.dart';
@@ -178,7 +177,6 @@ class _ChartsScreenState extends ConsumerState<ChartsScreen> {
             ),
             if (_all)
               for (final id in rest) _extra(l, id, code),
-            const RecapsRow(),
           ],
         );
       },
@@ -321,6 +319,7 @@ class _DonutCard extends ConsumerWidget {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final cats = ref.watch(categoryRowsProvider).value ?? const [];
     String nameOf(String? id) {
+      if (id == null) return l.transactionsListFilterUncategorized;
       for (final c in cats) {
         if (c.id == id) return arabic ? c.nameAr : c.nameEn;
       }

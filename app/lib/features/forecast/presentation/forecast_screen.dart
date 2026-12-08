@@ -412,9 +412,8 @@ class _Ready extends ConsumerWidget {
     final digits = ref.watch(digitsModeProvider(lang));
     final r = view.result;
     String dayName(CivilDate d) => forecastDayName(d, lang, digits);
-    String approx(Money m, [String sign = '']) => l.commonCurrencyApproxChip(
-      isolate('$sign${chartMoney(ref, context, m)}'),
-    );
+    String approx(Money m, [String sign = '']) =>
+        l.commonCurrencyApproxChip(_signedMoney(ref, context, m, sign));
     final lowDate = dayName(r.tightest.date);
     final low = r.belowThreshold;
 
@@ -595,7 +594,15 @@ class _EverydayRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final detail = view.everydaySource == EverydaySource.lastThreePeriods
-        ? l.insightsForecastItemAverage(l.chatUnitMonths(3, 3))
+        ? l.insightsForecastItemAverage(
+            ref
+                .watch(
+                  digitsModeProvider(
+                    Localizations.localeOf(context).languageCode,
+                  ),
+                )
+                .render(l.chatUnitMonths(3, 3)),
+          )
         : l.insightsForecastEverydayPace;
     return _RowShell(
       icon: Icons.shopping_basket_outlined,
@@ -776,4 +783,16 @@ void openForecast(BuildContext context, {String? code}) {
   Navigator.of(context).push<void>(
     MaterialPageRoute(builder: (_) => ForecastScreen(initialCode: code)),
   );
+}
+
+/// [m] with the app's standard signed-money look: the sign sits inside the
+/// bidi-isolated run with the number and currency (`-٨٬٠٠٠ ج.م`), as on the
+/// Home feed. `−` makes the amount negative, `+` adds an explicit plus.
+String _signedMoney(WidgetRef ref, BuildContext context, Money m, String sign) {
+  if (sign == '−') {
+    return chartMoney(ref, context, Money(m.currency, -m.minor.abs()));
+  }
+  final text = chartMoney(ref, context, m);
+  if (sign != '+') return text;
+  return isolate('+${text.replaceAll(RegExp('[\u2068\u2069]'), '')}');
 }

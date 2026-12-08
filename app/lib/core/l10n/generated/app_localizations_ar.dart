@@ -468,7 +468,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String commonProgressPercent(String n) {
-    return '$n٪';
+    return '$n';
   }
 
   @override
@@ -1732,7 +1732,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionsListFilterPeriod => 'المدة';
 
   @override
-  String get transactionsListFilterUncategorized => 'بدون تصنيف';
+  String get transactionsListFilterUncategorized => 'من غير تصنيف';
 
   @override
   String get transactionsListFilterCategory => 'التصنيف';
@@ -5926,7 +5926,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatAnswerCurrencyLead(String currency) {
-    return 'بـ$currency:';
+    String _temp0 = intl.Intl.selectLogic(currency, {
+      'EGP': 'بالجنيه:',
+      'USD': 'بالدولار:',
+      'EUR': 'باليورو:',
+      'GBP': 'بالجنيه الإسترليني:',
+      'SAR': 'بالريال السعودي:',
+      'AED': 'بالدرهم الإماراتي:',
+      'KWD': 'بالدينار الكويتي:',
+      'other': 'بـ$currency:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -6033,6 +6043,21 @@ class AppLocalizationsAr extends AppLocalizations {
     String date,
   ) {
     return 'أكبر حاجة صرفتها $span كانت $amount عند $merchant يوم $date.';
+  }
+
+  @override
+  String chatAnswerBiggestNoPlace(String span, String amount, String date) {
+    return 'أكبر حاجة صرفتها $span كانت $amount يوم $date.';
+  }
+
+  @override
+  String chatAnswerBiggestNoPlaceCategory(
+    String span,
+    String amount,
+    String category,
+    String date,
+  ) {
+    return 'أكبر حاجة صرفتها $span كانت $amount ($category) يوم $date.';
   }
 
   @override
@@ -6865,6 +6890,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get exportsMainCurrencyNote =>
       'كل صف فيه عملته، ومفيش أي تحويل بين العملات.';
+
+  @override
+  String get exportsMainCsvGoalsNote =>
+      'الأهداف وحركاتها في ملف الإكسل، مش في الـCSV.';
 
   @override
   String get exportsMainUnencrypted =>
@@ -10748,6 +10777,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeStreakZero => 'سلسلة جديدة بتبدأ النهارده';
 
   @override
+  String get homeStreakTapHint => 'دوس مرتين تشوف الستريك بيتحسب إزاي';
+
+  @override
   String get homeStreakExplain =>
       'اليوم بيتحسب لما مصاريفك تبقى قد المسموح أو أقل.';
 
@@ -10779,6 +10811,11 @@ class AppLocalizationsAr extends AppLocalizations {
       zero: 'جاي عليك: $item النهارده',
     );
     return '$_temp0';
+  }
+
+  @override
+  String homeNextDueOverdue(String item, String date) {
+    return 'متأخر عليك: $item من $date';
   }
 
   @override
@@ -11459,6 +11496,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String moneyGoalGoldLine(String karat, String grams) {
+    return 'دهب عيار $karat · $grams';
+  }
+
+  @override
   String get moneyGoalFormCurrency => 'العملة';
 
   @override
@@ -11679,6 +11721,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String insightsCompareLineFlat(String now, String compared) {
     return 'صرفك في $now قريب من $compared، مفيش حاجة اتغيرت أوي.';
+  }
+
+  @override
+  String insightsCompareLineNothingThen(String compared) {
+    return 'مفيش صرف في $compared، فمفيش حاجة أقارن بيها لسه.';
+  }
+
+  @override
+  String insightsCompareLineNothingNow(String now, String compared) {
+    return 'لسه مفيش حاجة في $now. أول ما تصرف هقارنها بـ$compared.';
   }
 
   @override
@@ -11908,12 +11960,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatAnswerTightest(String date, String amount) {
-    return 'أضيق يوم متوقع $date، فاضلك فيه ≈ $amount تقريبًا.';
+    return 'أضيق يوم متوقع $date، فاضلك فيه ≈ $amount.';
   }
 
   @override
   String chatAnswerTightestShort(String date, String amount) {
-    return 'أضيق يوم متوقع $date، ممكن يبقى ناقصك ≈ $amount تقريبًا.';
+    return 'أضيق يوم متوقع $date، ممكن يبقى ناقصك ≈ $amount.';
   }
 
   @override
@@ -11973,14 +12025,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String chatAnswerPaceNoBudget(String trend, String spent, String delta) {
+  String chatAnswerPaceNoBudget(
+    String trend,
+    String spent,
+    String delta,
+    String range,
+  ) {
     String _temp0 = intl.Intl.selectLogic(trend, {
       'up':
-          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت $spent، أكتر بـ $delta.',
+          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ($range): صرفت $spent، أكتر بـ $delta.',
       'down':
-          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت $spent، أقل بـ $delta.',
+          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ($range): صرفت $spent، أقل بـ $delta.',
       'other':
-          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت $spent، زيه تقريباً.',
+          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ($range): صرفت $spent، زيه تقريباً.',
     });
     return '$_temp0';
   }

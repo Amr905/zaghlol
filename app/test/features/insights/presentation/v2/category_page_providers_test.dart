@@ -371,6 +371,38 @@ void main() {
       expect(pl.other!.minor, greaterThan(0));
     });
 
+    test('sys:savings has no rows and no "other" row (T-431)', () async {
+      await db
+          .into(db.categories)
+          .insert(
+            CategoriesCompanion.insert(
+              id: 'sys:savings',
+              nameAr: 'ادخار',
+              nameEn: 'Savings',
+              icon: 'x',
+              color: '#000000',
+              bucket: 'savings',
+              sort: 0,
+            ),
+          );
+      await add(
+        'sv',
+        amount: 50000,
+        when: at(11, 5),
+        category: 'sys:savings',
+        norm: 'Transfer to savings',
+      );
+      final pl = await read(
+        categoryPagePlacesProvider(
+          const CategoryPageKey('EGP', 'sys:savings', sel),
+        ),
+      );
+      expect(pl.top, isEmpty);
+      expect(pl.other, isNull);
+      expect(pl.noPlace, isNull);
+      expect(pl.cashNote, isFalse);
+    });
+
     test('sys:cash has the cash note and no rows', () async {
       final pl = await read(
         categoryPagePlacesProvider(

@@ -88,6 +88,28 @@ void main() {
     expect(find.textContaining('ج.م'), findsWidgets);
   });
 
+  testWidgets('T-430: the feed shows the display name S-29 shows', (
+    tester,
+  ) async {
+    for (final locale in [_en, _ar]) {
+      await pumpHome(
+        tester,
+        locale: locale,
+        platform: TargetPlatform.android,
+        value: model(
+          recent: [
+            HomeFeedItem(
+              record: rec('t1', merchant: 'talabat', merchantRaw: 'Talabat'),
+              excludedFromTotals: false,
+            ),
+          ],
+        ),
+      );
+      expect(find.text('Talabat'), findsOneWidget);
+      expect(find.text('talabat'), findsNothing);
+    }
+  });
+
   testWidgets('spending amounts are ink, not red', (tester) async {
     await pumpHome(
       tester,

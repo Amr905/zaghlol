@@ -17,6 +17,7 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/z_tokens.dart';
 import '../../../../core/ui/amount_semantics.dart';
 import '../../../gold/application/gating.dart';
+import '../../../recap/presentation/recap_list_screen.dart';
 import '../../application/chart_gate.dart';
 import '../../domain/chart_models.dart';
 import '../../domain/trends_models.dart';
@@ -86,6 +87,7 @@ class TrendsTab extends ConsumerWidget {
               HeatmapCard(code: cur)
             else
               LockedChartCard(title: l.insightsV2TrendsDayTitle),
+            const RecapsRow(),
             const AllChartsButton(),
           ],
         );

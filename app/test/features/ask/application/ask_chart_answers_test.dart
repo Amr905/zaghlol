@@ -127,6 +127,7 @@ void main() {
   Map<String, ForecastOutcome> forecasts = {};
   var forecastThrows = false;
   Currency? primary;
+  List<AskBudgetFigure> catBudgets = const [];
   var entitiesNow = AskEntities.none;
   var n = 0;
 
@@ -146,6 +147,7 @@ void main() {
           },
     forecastEnabled: () => forecastOn,
     primaryCurrency: () => primary,
+    categoryBudgets: (id, cycle) async => catBudgets,
   );
 
   Future<void> add(
@@ -219,6 +221,7 @@ void main() {
     forecasts = {};
     forecastThrows = false;
     primary = null;
+    catBudgets = const [];
     entitiesNow = AskEntities.none;
     await AccountsDao(edb.db).insert(account('acc1'));
     for (final c in ['dining', 'transport', 'groceries', 'other']) {
@@ -267,7 +270,7 @@ void main() {
       expect(en, contains('210.00'));
       expect(en, contains('Transport'));
       final ar = text(a, 'ar', digits: DigitsMode.arabicIndic);
-      expect(ar, contains('٨%'));
+      expect(ar, contains('٨٪'));
       expect(ar, contains('١٢'));
       expect(ar, contains('٤٬٨٠٠'));
     });
@@ -880,10 +883,11 @@ void main() {
       ]) {
         final a = await ask(q);
         expect(a, isNot(isA<AskFallbackAnswer>()), reason: q);
+        // T-429: answered from the category (no budget, no spend here).
         expect(a, isA<AskNoDataAnswer>(), reason: q);
         expect(
           (a as AskNoDataAnswer).reason,
-          AskNoDataReason.unavailable,
+          AskNoDataReason.noTransactions,
           reason: q,
         );
         expect(text(a, 'en'), isNotEmpty);
@@ -925,7 +929,7 @@ void main() {
         expect(me.values.toSet(), hasLength(2), reason: lang);
         final nb = {
           for (final c in [AskCase.up, AskCase.down, AskCase.other])
-            c: l.chatAnswerPaceNoBudget(c.key, 'S', 'D'),
+            c: l.chatAnswerPaceNoBudget(c.key, 'S', 'D', 'R'),
         };
         expect(nb.values.toSet(), hasLength(3), reason: lang);
       }
@@ -1031,5 +1035,141 @@ void main() {
         expect(me, isNot(contains('1,350')));
       },
     );
+  });
+
+  group('T-429: ask answers', () {
+    test('biggest expense without a place has no "at Overall"', () async {
+      await add(200500, CivilDate(2026, 12, 2), category: 'dining');
+      final a = await ask('اكبر مصروف الشهر ده') as AskBiggestAnswer;
+      expect(a.figures.single.merchant, isNull);
+      final ar = text(a, 'ar');
+      final en = text(a, 'en');
+      expect(ar, isNot(contains('عند')));
+      expect(ar, isNot(contains('الإجمالي')));
+      expect(ar, contains('(dining)'.replaceAll('dining', 'Dining')));
+      expect(en, isNot(contains(' at ')));
+      expect(en, contains('(Dining)'));
+      // No known category: no parentheses at all.
+      final plain = AskBiggestAnswer(
+        period: a.period,
+        periodDefaulted: true,
+        figures: [
+          BiggestExpense(
+            id: 'x',
+            amount: Money(egp, 100),
+            date: CivilDate(2026, 12, 2),
+          ),
+        ],
+      );
+      expect(text(plain, 'en'), isNot(contains('(')));
+      expect(text(plain, 'ar'), isNot(contains('(')));
+    });
+
+    test('a place keeps "at"', () {
+      final a = AskBiggestAnswer(
+        period: ChartPeriod(CivilDate(2026, 11, 25), CivilDate(2026, 12, 24)),
+        periodDefaulted: true,
+        figures: [
+          BiggestExpense(
+            id: 'x',
+            amount: Money(egp, 100),
+            date: CivilDate(2026, 12, 2),
+            merchant: 'Carrefour',
+          ),
+        ],
+      );
+      expect(text(a, 'en'), contains('at Carrefour'));
+      expect(text(a, 'ar'), contains('عند Carrefour'));
+    });
+
+    test(
+      'multi-currency lines lead with the currency name, not the code',
+      () async {
+        await seedPace(currency: 'EGP');
+        await seedPace(currency: 'USD');
+        final a = await ask('ليه ماشي أسرع الشهر ده؟');
+        final ar = text(a, 'ar');
+        expect(ar, contains('بالجنيه:'));
+        expect(ar, contains('بالدولار:'));
+        expect(ar, isNot(contains('بـEGP')));
+        expect(ar, isNot(contains('بـUSD')));
+        expect(text(a, 'en'), contains('In EGP:'));
+        // A currency with no name copy keeps its code.
+        expect(
+          lookupAppLocalizations(const Locale('ar'))
+              .chatAnswerCurrencyLead('JPY'),
+          'بـJPY:',
+        );
+      },
+    );
+
+    test('pace without a budget prints the compared range', () async {
+      await seedPace();
+      final a = await ask('ليه ماشي أسرع الشهر ده؟');
+      expect(text(a, 'en'), contains('(from Oct 25, 2026 to Nov 5, 2026)'));
+      final ar = text(a, 'ar', digits: DigitsMode.arabicIndic);
+      expect(ar, contains('٢٥'));
+      expect(ar, isNot(contains('{range}')));
+    });
+
+    test('tightest day says approximate once', () {
+      for (final lang in ['ar', 'en']) {
+        final l = lookupAppLocalizations(Locale(lang));
+        for (final t in [
+          l.chatAnswerTightest('D', 'A'),
+          l.chatAnswerTightestShort('D', 'A'),
+        ]) {
+          expect(t, contains('≈'), reason: lang);
+          expect(t, isNot(contains('تقريبًا')), reason: lang);
+          expect(t, isNot(contains('approximately')), reason: lang);
+        }
+      }
+    });
+
+    test('left for a category with a budget answers its budget', () async {
+      entitiesNow = const AskEntities(
+        categories: [
+          AskEntity('dining', ['اكل', 'Dining']),
+        ],
+      );
+      catBudgets = [
+        AskBudgetFigure(
+          budget: Money(egp, 300000),
+          spent: Money(egp, 120000),
+          remaining: Money(egp, 180000),
+        ),
+      ];
+      for (final q in ['فاضل كام للاكل', 'how much is left for dining']) {
+        final a = await ask(q);
+        expect(a, isA<AskBudgetAnswer>(), reason: q);
+        expect((a as AskBudgetAnswer).categoryId, 'dining');
+        expect(text(a, 'en'), contains('1,800.00'));
+        expect(text(a, 'en'), contains('Dining'));
+        expect(text(a, 'ar', hidden: true), contains('****'));
+      }
+    });
+
+    test('left for a category without a budget answers its spend', () async {
+      entitiesNow = const AskEntities(
+        categories: [
+          AskEntity('dining', ['اكل', 'Dining']),
+        ],
+      );
+      await add(45000, CivilDate(2026, 12, 3), category: 'dining');
+      final a = await ask('فاضل كام للاكل');
+      expect(a, isA<AskSpendAnswer>());
+      expect(text(a, 'en'), contains('450.00'));
+    });
+
+    test('left for a place answers its spend, never online', () async {
+      entitiesNow = const AskEntities(
+        merchants: [
+          AskEntity('m1', ['كارفور', 'Carrefour']),
+        ],
+      );
+      final a = await ask('فاضل كام لكارفور');
+      expect(a, isNot(isA<AskFallbackAnswer>()));
+      expect(a, isNot(isA<AskUnavailableAnswer>()));
+    });
   });
 }

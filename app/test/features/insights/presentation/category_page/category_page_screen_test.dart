@@ -77,7 +77,7 @@ void main() {
     testWidgets('tiles and subtitle, ar', (tester) async {
       await _pump(tester);
       expect(_text(tester, 'cat-page-title'), 'الأكل');
-      expect(_text(tester, 'cat-page-subtitle'), 'نوفمبر ٢٠٢٦ · ٣١% من صرفك');
+      expect(_text(tester, 'cat-page-subtitle'), 'نوفمبر ٢٠٢٦ · ٣١٪ من صرفك');
       expect(_text(tester, 'cat-page-value-spent'), '٢٬٠٧٠ ج.م');
       expect(_text(tester, 'cat-page-value-left'), '٤٣٠ ج.م');
       expect(_text(tester, 'cat-page-value-avg'), '٨٦٫٢٥ ج.م');
@@ -163,7 +163,7 @@ void main() {
       expect(find.byType(ZaghlolAvatar), findsOneWidget);
       expect(find.byKey(const Key('zaghlol-note-text')), findsOneWidget);
       expect(_text(tester, 'zaghlol-note-text'), contains('Talabat'));
-      expect(_text(tester, 'zaghlol-note-text'), contains('٣٧%'));
+      expect(_text(tester, 'zaghlol-note-text'), contains('٣٧٪'));
       expect(_text(tester, 'zaghlol-note-text'), contains('٣٨٠'));
     });
 
@@ -218,6 +218,34 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(EditBudgetsScreen), findsOneWidget);
+    });
+
+    testWidgets('T-430: Set budget opens S-23 with the category focused', (
+      tester,
+    ) async {
+      await _pump(tester, overrides: pageOverrides(fig: figures(left: null)));
+      await tester.tap(find.byKey(const Key('cat-page-set-budget')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final screen = tester.widget<EditBudgetsScreen>(
+        find.byType(EditBudgetsScreen),
+      );
+      expect(screen.initialCategoryId, 'dining');
+    });
+
+    testWidgets('T-430: a budget only in another currency: count tile', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        overrides: pageOverrides(
+          fig: figures(left: null, budgetElsewhere: true),
+        ),
+      );
+      final l = _l(tester);
+      expect(find.text(l.insightsCatPageCount), findsOneWidget);
+      expect(find.byKey(const Key('cat-page-set-budget')), findsNothing);
+      expect(find.text(l.budgetOverviewNotBudgeted), findsNothing);
     });
 
     testWidgets('non-cycle period: the count tile, no budget line', (
@@ -388,10 +416,10 @@ void main() {
       for (final k in ['spent', 'left', 'avg']) {
         expect(_text(tester, 'cat-page-value-$k'), contains(kAmountMask));
       }
-      expect(_text(tester, 'cat-page-subtitle'), contains('٣١%'));
+      expect(_text(tester, 'cat-page-subtitle'), contains('٣١٪'));
       final note = _text(tester, 'zaghlol-note-text');
       expect(note, contains(kAmountMask));
-      expect(note, contains('٣٧%'));
+      expect(note, contains('٣٧٪'));
       final l = _l(tester);
       // Screen readers say "amount hidden", never the glyphs.
       expect(

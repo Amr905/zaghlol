@@ -226,6 +226,45 @@ void main() {
         expect(find.text(l.commonActionTryAgain), findsOneWidget);
       });
 
+      testWidgets('openRecap from a nested navigator opens on the root one', (
+        tester,
+      ) async {
+        late BuildContext ctx;
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            Navigator(
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  body: Builder(
+                    builder: (c) {
+                      ctx = c;
+                      return const SizedBox();
+                    },
+                  ),
+                ),
+              ),
+            ),
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
+          ),
+        );
+        unawaited(openRecap(ctx));
+        await tester.pumpAndSettle();
+        final viewerNav = Navigator.of(
+          tester.element(find.byType(RecapViewerScreen)),
+        );
+        expect(viewerNav, Navigator.of(ctx, rootNavigator: true));
+        expect(viewerNav, isNot(Navigator.of(ctx)));
+        // Back returns to where it was opened.
+        viewerNav.pop();
+        await tester.pumpAndSettle();
+        expect(find.byType(RecapViewerScreen), findsNothing);
+        expect(find.byType(Scaffold), findsOneWidget);
+      });
+
       testWidgets('openRecap picks the period, else the newest unseen', (
         tester,
       ) async {

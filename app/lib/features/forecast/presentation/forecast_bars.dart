@@ -107,8 +107,11 @@ class ForecastBars extends ConsumerWidget {
         color: c.text,
         fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
       );
-      final weekday = DateFormat.EEEEE(lang)
-          .format(DateTime(d.year, d.month, d.day));
+      // English one-letter weekdays (S, T) are ambiguous: short names there.
+      final day = DateTime(d.year, d.month, d.day);
+      final weekday = lang == 'ar'
+          ? DateFormat.EEEEE(lang).format(day)
+          : DateFormat.E(lang).format(day);
       return SideTitleWidget(
         meta: meta,
         child: Column(

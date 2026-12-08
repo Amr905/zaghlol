@@ -12,6 +12,7 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 import '../../../core/db/daos/goals_dao.dart' show GoalWriteException;
 import '../../../core/l10n/digits_mode.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/l10n/locale_providers.dart';
 import '../../../core/l10n/money_format.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../../../core/ui/z_components.dart';
@@ -91,20 +92,38 @@ class _GoalFormState extends ConsumerState<GoalForm> {
     _karat = g?.row.karat ?? 21;
     _reserve = g == null ? true : g.row.reserve == 1;
     _date = g?.targetDate;
-    _target = TextEditingController(text: _initialAmount(g, g?.target));
-    _planned = TextEditingController(
-      text: g == null || g.row.plannedMinor == 0
-          ? ''
-          : _initialAmount(g, g.row.plannedMinor),
-    );
+    _target = TextEditingController();
+    _planned = TextEditingController();
     _hasEntries = g != null && g.saved > 0;
   }
 
+  String _lang = 'en';
+  DigitsMode _digits = DigitsMode.western;
+  bool _prefilled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _lang = Localizations.localeOf(context).languageCode;
+    _digits = ref.read(digitsModeProvider(_lang));
+    if (_prefilled) return;
+    _prefilled = true;
+    final g = _edit;
+    _target.text = _initialAmount(g, g?.target);
+    _planned.text = g == null || g.row.plannedMinor == 0
+        ? ''
+        : _initialAmount(g, g.row.plannedMinor);
+  }
+
+  /// T-428: the user's digits, grouped, no needless `.00`, no currency (the
+  /// currency menu next to the field shows it).
   String _initialAmount(GoalView? g, int? minor) {
     if (g == null || minor == null) return '';
-    if (g.isGold) return gramsText(minor);
-    // ignore: no_unmasked_amount - edit field prefill, the user is editing the number
-    return Money(g.currency!, minor).toCanonicalString();
+    final canonical = g.isGold
+        ? gramsText(minor)
+        // ignore: no_unmasked_amount - edit field prefill, the user is editing the number
+        : Money(g.currency!, minor).toCanonicalString();
+    return editNumberText(canonical, _digits, _lang);
   }
 
   @override
@@ -118,7 +137,10 @@ class _GoalFormState extends ConsumerState<GoalForm> {
   Currency get _cur => Currency.of(_currency);
 
   int? _parse(String text) {
-    final t = normalizeDigits(text).trim();
+    var t = normalizeDigits(text).trim();
+    if (RegExp(r'^\d{1,3}(,\d{3})+(\.\d+)?$').hasMatch(t)) {
+      t = t.replaceAll(',', '');
+    }
     if (_gold) return parseGramsToMg(t);
     return MoneyFormat.parseInput(t, _cur)?.minor;
   }
@@ -429,10 +451,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
                     value: _Kind.amount,
                     label: l.moneyGoalFormTypeAmount,
                   ),
-                  ZSegment(
-                    value: _Kind.gold,
-                    label: '${l.moneyGoalFormTypeGold} · ${l.commonGoldBadge}',
-                  ),
+                  ZSegment(value: _Kind.gold, label: l.moneyGoalFormTypeGold),
                 ],
                 selected: _kind,
                 onChanged: _selectKind,
@@ -453,12 +472,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
                     decoration: InputDecoration(
                       labelText: l.moneyGoalFormTarget,
                       errorText: targetErr,
-                      suffixText: _gold
-                          ? l.commonUnitGrams('').trim()
-                          : MoneyFormat.currencyLabel(
-                              _cur,
-                              languageCode: f.lang,
-                            ),
+                      suffixText: _gold ? l.commonUnitGrams('').trim() : null,
                     ),
                   ),
                 ),
@@ -520,7 +534,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
               ),
               onChanged: (_) => setState(() {}),
               inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩.,٫]')),
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩.,٫٬]')),
               ],
               decoration: InputDecoration(
                 labelText: l.moneyGoalFormPerPayday,
@@ -539,9 +553,13 @@ class _GoalFormState extends ConsumerState<GoalForm> {
                   ),
                   onTap: () => setState(() {
                     _planned.text = _gold
-                        ? gramsText(suggestion)
-                        // ignore: no_unmasked_amount - edit field prefill, the user is editing the number
-                        : Money(_cur, suggestion).toCanonicalString();
+                        ? editNumberText(gramsText(suggestion), _digits, _lang)
+                        : editNumberText(
+                            // ignore: no_unmasked_amount - edit field prefill, the user is editing the number
+                            Money(_cur, suggestion).toCanonicalString(),
+                            _digits,
+                            _lang,
+                          );
                   }),
                 ),
               ),

@@ -39,17 +39,11 @@ class _Repo implements TransactionRepository {
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
 
-/// Records every file; [backOutAt] makes the save dialog of that write (0
-/// based) report "backed out".
-class _Dest implements ConfirmingExportDestination {
-  _Dest({this.backOutAt});
-  final int? backOutAt;
+/// Records every file written.
+class _Dest implements ExportDestination {
   final List<(String, Uint8List)> files = [];
   @override
-  bool lastSaved = false;
-  @override
   Future<void> write(String n, Uint8List b) async {
-    lastSaved = files.length != backOutAt;
     files.add((n, b));
   }
 }
@@ -250,7 +244,7 @@ void main() {
 
   group('service', () {
     test(
-      'CSV, Gold: the transactions file, then goals and goal entries',
+      'T-432 CSV, Gold: one file, the transactions; goals stay out',
       () async {
         final d = _Dest();
         final out = await _run(
@@ -259,26 +253,29 @@ void main() {
         );
         expect(out, isA<ExportWritten>());
         expect((out as ExportWritten).fileName, 'zaghlol-export-20261204.csv');
-        expect(out.extraFiles, [
-          'zaghlol-goals-20261204.csv',
-          'zaghlol-goal-entries-20261204.csv',
-        ]);
+        expect([for (final f in d.files) f.$1], [out.fileName]);
         expect(
-          [for (final f in d.files) f.$1],
-          [out.fileName, ...out.extraFiles],
+          _csv(d.files.single.$2).split('\r\n').first,
+          exportHeader.join(','),
         );
-        // The transactions file is unchanged (importable).
-        expect(_csv(d.files[0].$2).split('\r\n').first, exportHeader.join(','));
-        expect(
-          _csv(d.files[1].$2).split('\r\n').first,
-          goalsExportHeader.join(','),
-        );
-        expect(
-          _csv(d.files[2].$2),
-          contains('e2,g2,2026-11-02,withdraw,1.500'),
-        );
+        expect(_csv(d.files.single.$2), isNot(contains('e2,g2')));
       },
     );
+
+    test('T-432 CSV: goals are never read for the CSV file', () async {
+      var reads = 0;
+      final svc = ExportService(
+        _Repo([_t(1)]),
+        goals: () async {
+          reads++;
+          return sample;
+        },
+      );
+      final d = _Dest();
+      await _run(svc, d);
+      expect(reads, 0);
+      expect(d.files, hasLength(1));
+    });
 
     test('CSV: no goal → one file; no source → one file', () async {
       for (final svc in [
@@ -289,23 +286,9 @@ void main() {
         ExportService(_Repo([_t(1)])),
       ]) {
         final d = _Dest();
-        final out = await _run(svc, d) as ExportWritten;
-        expect(out.extraFiles, isEmpty);
+        await _run(svc, d) as ExportWritten;
         expect(d.files, hasLength(1));
       }
-    });
-
-    test('CSV: a backed-out save dialog offers no further file', () async {
-      final d = _Dest(backOutAt: 0);
-      final out = await _run(
-        ExportService(_Repo([_t(1)]), goals: () async => sample),
-        d,
-      ) as ExportWritten;
-      expect(d.files, hasLength(1));
-      expect(out.extraFiles, isEmpty);
-      final d2 = _Dest(backOutAt: 1);
-      await _run(ExportService(_Repo([_t(1)]), goals: () async => sample), d2);
-      expect(d2.files, hasLength(2));
     });
 
     test('XLSX: one workbook, three named sheets; without goals the bytes '

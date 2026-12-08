@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zaghlol/features/accounts/presentation/review/account_review_entries.dart';
 import 'package:zaghlol/features/home/application/home_cards.dart';
 import 'package:zaghlol/features/onboarding/application/contextual.dart';
 import 'package:zaghlol/features/onboarding/application/setup_steps.dart';
@@ -25,10 +26,11 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         expect(find.byKey(const ValueKey('home-card-suggestion')), findsOne);
-        expect(find.byKey(const ValueKey('home-card-app-lock')), findsOne);
+        // T-430 (UX-D-09): two prompt cards at most; the lock offer waits.
+        expect(find.byKey(const ValueKey('home-card-app-lock')), findsNothing);
         expect(find.byKey(const ValueKey('home-card-finish-setup')), findsOne);
         final dir = Directionality.of(
-          tester.element(find.byKey(const ValueKey('home-card-app-lock'))),
+          tester.element(find.byKey(const ValueKey('home-card-finish-setup'))),
         );
         expect(
           dir,
@@ -36,6 +38,76 @@ void main() {
         );
       });
     }
+  }
+
+  testWidgets('T-430: never more than two prompt cards', (tester) async {
+    await pumpCards(
+      tester,
+      locale: _en,
+      cards: allCards,
+      actions: FakeCardActions(),
+    );
+    final keys = [
+      'home-card-suggestion',
+      'home-card-finish-setup',
+      'home-card-app-lock',
+    ];
+    final shown = [
+      for (final k in keys)
+        if (find.byKey(ValueKey(k)).evaluate().isNotEmpty) k,
+    ];
+    expect(shown, ['home-card-suggestion', 'home-card-finish-setup']);
+  });
+
+  for (final locale in [_ar, _en]) {
+    testWidgets(
+      'T-430: review tip stays beside two prompts; goal question after '
+      'finish-setup (${locale.languageCode})',
+      (tester) async {
+        await pumpCards(
+          tester,
+          locale: locale,
+          cards: const HomeCards(
+            suggestion: SetupSuggestion(SetupSuggestionKind.goal),
+            steps: [SetupStep.sms, SetupStep.cards],
+            openSteps: [SetupStep.cards],
+          ),
+          actions: FakeCardActions(),
+          reviewPending: 2,
+        );
+        expect(find.byType(AccountReviewHomeTip), findsOne);
+        expect(find.byKey(const ValueKey('home-card-finish-setup')), findsOne);
+        expect(find.byKey(const ValueKey('home-card-suggestion')), findsOne);
+        expect(
+          tester
+              .getTopLeft(find.byKey(const ValueKey('home-card-finish-setup')))
+              .dy,
+          lessThan(
+            tester
+                .getTopLeft(find.byKey(const ValueKey('home-card-suggestion')))
+                .dy,
+          ),
+        );
+      },
+    );
+
+    testWidgets('T-430: pinned-only keeps the review tip, hides prompts '
+        '(${locale.languageCode})', (tester) async {
+      await pumpCards(
+        tester,
+        locale: locale,
+        cards: allCards,
+        actions: FakeCardActions(),
+        reviewPending: 1,
+        pinnedOnly: true,
+      );
+      expect(find.byType(AccountReviewHomeTip), findsOne);
+      expect(find.byKey(const ValueKey('home-card-suggestion')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('home-card-finish-setup')),
+        findsNothing,
+      );
+    });
   }
 
   testWidgets('empty model renders nothing', (tester) async {

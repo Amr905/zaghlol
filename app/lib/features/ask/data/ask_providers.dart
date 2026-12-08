@@ -15,6 +15,8 @@ import '../../../core/settings/settings_providers.dart'
     show primaryCurrencyProvider;
 import '../../accounts/data/accounts_providers.dart';
 import '../../budget/application/budget_providers.dart';
+import '../../budget/presentation/budget_providers_ui.dart'
+    show budgetProgressFor;
 import '../../fees/data/fees_providers.dart';
 import '../../fees/domain/fees_models.dart';
 import '../../forecast/data/forecast_providers.dart';
@@ -97,6 +99,18 @@ final askEngineProvider = FutureProvider<AskEngine>((ref) async {
       return out;
     },
     forecast: (c) => ref.read(forecastProvider(ForecastKey(c.code)).future),
+    categoryBudgets: (categoryId, cycle) async {
+      final progress = await budgetProgressFor(ref, cycle);
+      return [
+        for (final e in progress.entries)
+          if (e.key.$1 == categoryId)
+            AskBudgetFigure(
+              budget: e.value.effectiveLimit,
+              spent: e.value.spent,
+              remaining: e.value.remaining,
+            ),
+      ];
+    },
   );
 }, name: 'askEngineProvider');
 

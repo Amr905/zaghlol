@@ -1,6 +1,6 @@
 // FU-224: fills Home's mascot slot (C-14) with Captain Zaghlol's message from
-// [homeMascotMessageProvider]. The T-104 contextual cards stay below it, so
-// the slot never hides a setup prompt. No message: the cards alone.
+// [homeMascotMessageProvider]. The T-104 contextual cards show only when
+// there is no message (T-430, UX-D-09): the banner or the cards, never both.
 
 import 'dart:async';
 
@@ -158,7 +158,10 @@ class _HomeMascotSlotState extends ConsumerState<HomeMascotSlot> {
             avatarSize: _homeAvatarSize,
             trimHeadroom: true,
           ),
+        // T-430 (UX-D-09, §11.1): the banner or the prompt cards, never both;
+        // the review tip and the auto-payday banner stay (D-99).
         HomeContextualCards(
+          pinnedOnly: tip != null || text != null,
           hasTransactions: hasTransactions,
           openSetBudget: actions.openSetBudget,
           openBackup: actions.openBackup,

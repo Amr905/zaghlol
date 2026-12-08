@@ -10,9 +10,10 @@
 //  * Amounts are exact decimal strings from minor units, never double,
 //    never converted; each row carries its own currency.
 //  * Free text is neutralised against CSV/formula injection.
-//  * T-399: goals and their counted entries go into two more sheets (xlsx)
-//    or two more files (csv), amounts in the goal's own unit (currency
-//    minor units, or gold milligrams written as grams).
+//  * T-399: goals and their counted entries go into two more sheets of the
+//    xlsx workbook, amounts in the goal's own unit (currency minor units, or
+//    gold milligrams written as grams). The CSV export is transactions only
+//    (T-432, PO decision): one file, importable as before.
 // Nothing here logs; errors never echo cell content.
 
 import 'dart:convert';
@@ -589,14 +590,6 @@ abstract interface class ExportDestination {
   Future<void> write(String suggestedName, Uint8List bytes);
 }
 
-/// T-399: a destination that knows whether the user saved the last file (a
-/// system save dialog can be backed out of). After a backed-out file the
-/// service offers no further file.
-abstract interface class ConfirmingExportDestination
-    implements ExportDestination {
-  bool get lastSaved;
-}
-
 sealed class ExportOutcome {
   const ExportOutcome();
 }
@@ -610,18 +603,11 @@ final class ExportPreview extends ExportOutcome {
 }
 
 final class ExportWritten extends ExportOutcome {
-  const ExportWritten(
-    this.fileName,
-    this.rowCount, {
-    this.extraFiles = const [],
-  });
+  const ExportWritten(this.fileName, this.rowCount);
 
   /// The transactions file (the workbook for xlsx).
   final String fileName;
   final int rowCount;
-
-  /// T-399: further CSV files offered after [fileName] (goals, goal entries).
-  final List<String> extraFiles;
 }
 
 /// The user has not acknowledged the unencrypted-file warning (FR-EXP-05).
@@ -639,8 +625,9 @@ class ExportService {
   /// resolves pair ids to `transfer_pairs.kind`; without it every pair
   /// exports as `transfer`.
   ///
-  /// [goals] (T-399) reads the goals for the Goals and Goal entries sheets;
-  /// when null, or when there is no goal, the export holds transactions only.
+  /// [goals] (T-399) reads the goals for the Goals and Goal entries sheets
+  /// of the xlsx workbook; when null, or when there is no goal, the workbook
+  /// holds transactions only. The CSV export never reads goals (T-432).
   ExportService(
     this._repo, {
     AiSuggestionStates? aiStates,
@@ -726,18 +713,18 @@ class ExportService {
     final rows = await _load(filter, exportMaxRows + 1);
     if (rows.length > exportMaxRows) return const ExportTooLarge();
     final table = [exportHeader, ...await _rows(rows)];
-    // Goals are not transactions: the filter does not apply to them.
-    final g = goals == null ? null : await goals!();
-    if (g != null && g.entries.length > exportMaxRows) {
-      return const ExportTooLarge();
-    }
-    final goalTables = g == null || g.goals.isEmpty
-        ? null
-        : goalsExportTables(g);
     final d = (now ?? DateTime.now()).toUtc();
     final stamp =
         '${d.year}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
     if (format == ExportFormat.xlsx) {
+      // Goals are not transactions: the filter does not apply to them.
+      final g = goals == null ? null : await goals!();
+      if (g != null && g.entries.length > exportMaxRows) {
+        return const ExportTooLarge();
+      }
+      final goalTables = g == null || g.goals.isEmpty
+          ? null
+          : goalsExportTables(g);
       final name = 'zaghlol-export-$stamp.xlsx';
       await destination.write(
         name,
@@ -755,23 +742,9 @@ class ExportService {
       );
       return ExportWritten(name, rows.length);
     }
+    // T-432: the CSV export is the transactions file only.
     final name = 'zaghlol-export-$stamp.csv';
     await destination.write(name, encodeCsv(table));
-    final extra = <String>[];
-    if (goalTables != null) {
-      for (final (file, t) in [
-        ('zaghlol-goals-$stamp.csv', goalTables.$1),
-        ('zaghlol-goal-entries-$stamp.csv', goalTables.$2),
-      ]) {
-        // A backed-out save dialog: offer nothing more.
-        if (destination is ConfirmingExportDestination &&
-            !destination.lastSaved) {
-          break;
-        }
-        await destination.write(file, encodeCsv(t));
-        extra.add(file);
-      }
-    }
-    return ExportWritten(name, rows.length, extraFiles: extra);
+    return ExportWritten(name, rows.length);
   }
 }

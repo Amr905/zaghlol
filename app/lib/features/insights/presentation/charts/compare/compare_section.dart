@@ -353,7 +353,9 @@ class _CompareSectionState extends ConsumerState<CompareSection> {
               ? null
               : l.insightsCompareTipThen(
                   names.then,
-                  money(selGroup.then),
+                  selGroup.then == 0
+                      ? chartMoneyExact(ref, context, Money(currency, 0))
+                      : money(selGroup.then),
                   changeText(selGroup),
                 ),
           center: sel == null ? 0 : (sel + 0.5) * groupWidth,
@@ -469,10 +471,21 @@ class _CompareSectionState extends ConsumerState<CompareSection> {
     String Function(String?) itemName,
     String Function(int) money,
   ) {
-    // FU-542: with nothing spent on either side there is nothing true to say
-    // ("close to {compared}" would be false). No existing string says "no
-    // spend then", so no line.
-    if (grouping.totalNow <= 0 || grouping.totalThen <= 0) return null;
+    // FU-542 / T-425: with nothing on either side there is nothing true to
+    // say; with one side empty a calm line says which.
+    if (grouping.totalNow <= 0 && grouping.totalThen <= 0) return null;
+    if (grouping.totalThen <= 0) {
+      return ZaghlolNote(
+        key: const Key('compare-line'),
+        text: l.insightsCompareLineNothingThen(names.thenInSentence),
+      );
+    }
+    if (grouping.totalNow <= 0) {
+      return ZaghlolNote(
+        key: const Key('compare-line'),
+        text: l.insightsCompareLineNothingNow(names.now, names.thenInSentence),
+      );
+    }
     final h = grouping.headline;
     if (h.kind == HeadlineKind.flat) {
       return ZaghlolNote(

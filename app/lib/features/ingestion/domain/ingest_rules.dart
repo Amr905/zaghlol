@@ -295,6 +295,15 @@ String? eventCategoryOf(TemplateEvent event) => switch (event) {
   _ => null,
 };
 
+/// T-434 (FR-FEE-06): the category hint ingestion gives a new row of
+/// [event]: a fee notice (event `fee`, a `fee` row) is Fees, the rest as
+/// [eventCategoryOf]. Like every event hint it applies only when the
+/// category is live and never beats a user rule. Kept apart from
+/// [eventCategoryOf], whose map also drives the one-time Cash / InstaPay
+/// backfill.
+String? ingestEventCategoryOf(TemplateEvent event) =>
+    event == TemplateEvent.fee ? kFxFeeCategoryId : eventCategoryOf(event);
+
 final RegExp _instapayLatin = RegExp(r'\b(instapay|insta pay|ipn)\b');
 
 /// True when the message text carries an InstaPay cue (Latin or Arabic).

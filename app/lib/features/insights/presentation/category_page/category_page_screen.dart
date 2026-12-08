@@ -332,6 +332,7 @@ class _Tiles extends ConsumerWidget {
           );
         } else if (resolved != null &&
             resolved.isCycle &&
+            !f.budgetInOtherCurrency &&
             pageKey.categoryId != null) {
           tiles.add(
             _Tile(
@@ -342,6 +343,7 @@ class _Tiles extends ConsumerWidget {
                 MaterialPageRoute<void>(
                   builder: (_) => EditBudgetsScreen(
                     initialCurrency: Currency.of(pageKey.code),
+                    initialCategoryId: pageKey.categoryId,
                   ),
                 ),
               ),
@@ -666,6 +668,7 @@ class _Places extends ConsumerWidget {
               count: null,
             ),
         ];
+        if (rows.isEmpty) return const SizedBox.shrink();
         var top = 1;
         for (final r in rows) {
           if (r.amount.minor > top) top = r.amount.minor;

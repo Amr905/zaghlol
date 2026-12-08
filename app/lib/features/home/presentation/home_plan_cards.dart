@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
+import '../../../core/l10n/date_format.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/theme/z_tokens.dart';
 import '../../../core/ui/amount_semantics.dart';
@@ -66,7 +67,16 @@ class NextDueStripView extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final c = ZColors.of(context);
     final n = days < 0 ? 0 : days;
-    final label = l.homeNextDueLabel(n, due.name, format.count(n));
+    final label = due.overdue
+        ? l.homeNextDueOverdue(
+            due.name,
+            ZDateFormat.dayMonth(
+              DateTime(due.date.year, due.date.month, due.date.day),
+              format.languageCode,
+              format.digits,
+            ),
+          )
+        : l.homeNextDueLabel(n, due.name, format.count(n));
     final amount = isolate(format.money(due.amount));
     return Padding(
       padding: const EdgeInsetsDirectional.only(top: ZSpacing.md),
@@ -158,6 +168,7 @@ class StreakCardView extends StatelessWidget {
       child: Semantics(
         button: true,
         container: true,
+        hint: l.homeStreakTapHint,
         child: ZCard(
           key: const ValueKey('home-streak'),
           onTap: onTap,

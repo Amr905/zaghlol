@@ -532,7 +532,7 @@
       }
     }
   },
-  "commonProgressPercent": "{n}٪",
+  "commonProgressPercent": "{n}",
   "@commonProgressPercent": {
     "description": "C · n = formatted number without its sign",
     "placeholders": {
@@ -2230,7 +2230,7 @@
   "@transactionsListFilterPeriod": {
     "description": "C · chip; shows the selected common_period_* once set"
   },
-  "transactionsListFilterUncategorized": "بدون تصنيف",
+  "transactionsListFilterUncategorized": "من غير تصنيف",
   "@transactionsListFilterUncategorized": {
     "description": "Filter chip: rows without a category"
   },
@@ -8002,7 +8002,7 @@
   "@chatPeriodUntilPayday": {
     "description": "C"
   },
-  "chatAnswerCurrencyLead": "بـ{currency}:",
+  "chatAnswerCurrencyLead": "{currency, select, EGP{بالجنيه:} USD{بالدولار:} EUR{باليورو:} GBP{بالجنيه الإسترليني:} SAR{بالريال السعودي:} AED{بالدرهم الإماراتي:} KWD{بالدينار الكويتي:} other{بـ{currency}:}}",
   "@chatAnswerCurrencyLead": {
     "description": "L · printed before each answer when there are 2+ currencies",
     "placeholders": {
@@ -8193,6 +8193,39 @@
         "type": "String"
       },
       "merchant": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerBiggestNoPlace": "أكبر حاجة صرفتها {span} كانت {amount} يوم {date}.",
+  "@chatAnswerBiggestNoPlace": {
+    "description": "T-429 · biggest expense without a place",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerBiggestNoPlaceCategory": "أكبر حاجة صرفتها {span} كانت {amount} ({category}) يوم {date}.",
+  "@chatAnswerBiggestNoPlaceCategory": {
+    "description": "T-429 · biggest expense without a place",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "category": {
         "type": "String"
       },
       "date": {
@@ -9384,6 +9417,10 @@
   "exportsMainCurrencyNote": "كل صف فيه عملته، ومفيش أي تحويل بين العملات.",
   "@exportsMainCurrencyNote": {
     "description": "S · FR-EXP-07"
+  },
+  "exportsMainCsvGoalsNote": "الأهداف وحركاتها في ملف الإكسل، مش في الـCSV.",
+  "@exportsMainCsvGoalsNote": {
+    "description": "S · T-432 (CSV is transactions only)"
   },
   "exportsMainUnencrypted": "الملف اللي بتصدّره مش متشفّر. احفظه في مكان بتثق فيه.",
   "@exportsMainUnencrypted": {
@@ -14626,6 +14663,10 @@
   "@homeStreakZero": {
     "description": "L · neutral, no warning colour (BR-STK-02)"
   },
+  "homeStreakTapHint": "دوس مرتين تشوف الستريك بيتحسب إزاي",
+  "@homeStreakTapHint": {
+    "description": "S · screen-reader hint on the streak card"
+  },
   "homeStreakExplain": "اليوم بيتحسب لما مصاريفك تبقى قد المسموح أو أقل.",
   "@homeStreakExplain": {
     "description": "S · info sheet on the card"
@@ -14668,6 +14709,18 @@
         "type": "String"
       },
       "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextDueOverdue": "متأخر عليك: {item} من {date}",
+  "@homeNextDueOverdue": {
+    "description": "L · item, date · T-427, an unpaid bill past its date on the Home strip; opens S-26",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "date": {
         "type": "String"
       }
     }
@@ -15660,6 +15713,18 @@
       }
     }
   },
+  "moneyGoalGoldLine": "دهب عيار {karat} · {grams}",
+  "@moneyGoalGoldLine": {
+    "description": "T-428 · gold goal line: karat and grams, one sentence (the metal, not the Gold tier)",
+    "placeholders": {
+      "karat": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "moneyGoalFormCurrency": "العملة",
   "@moneyGoalFormCurrency": {
     "description": "L"
@@ -15981,6 +16046,27 @@
       }
     }
   },
+  "insightsCompareLineNothingThen": "مفيش صرف في {compared}، فمفيش حاجة أقارن بيها لسه.",
+  "@insightsCompareLineNothingThen": {
+    "description": "T-425: this period has spend, the compared one has none. Calm, no verdict.",
+    "placeholders": {
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineNothingNow": "لسه مفيش حاجة في {now}. أول ما تصرف هقارنها بـ{compared}.",
+  "@insightsCompareLineNothingNow": {
+    "description": "T-425: the shown period has no spend yet, the compared one has.",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
   "insightsCompareOpenCategory": "شوف {item} في {period}",
   "@insightsCompareOpenCategory": {
     "description": "CHARTS-PLUS UX §7 #13",
@@ -16289,7 +16375,7 @@
       }
     }
   },
-  "chatAnswerTightest": "أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount} تقريبًا.",
+  "chatAnswerTightest": "أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount}.",
   "@chatAnswerTightest": {
     "description": "E · date,amount · forecast answer, always an estimate (≈)",
     "placeholders": {
@@ -16301,7 +16387,7 @@
       }
     }
   },
-  "chatAnswerTightestShort": "أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount} تقريبًا.",
+  "chatAnswerTightestShort": "أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount}.",
   "@chatAnswerTightestShort": {
     "description": "E · date,amount · tightest day below zero (≈)",
     "placeholders": {
@@ -16394,13 +16480,14 @@
       }
     }
   },
-  "chatAnswerPaceNoBudget": "{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، زيه تقريباً.}}",
+  "chatAnswerPaceNoBudget": "{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، زيه تقريباً.}}",
   "@chatAnswerPaceNoBudget": {
     "description": "CHARTS-PLUS UX §7 #50",
     "placeholders": {
       "trend": {"type": "String"},
       "spent": {"type": "String"},
-      "delta": {"type": "String"}
+      "delta": {"type": "String"},
+      "range": {"type": "String"}
     }
   },
   "chatAnswerPaceDrivers": "أكتر حاجات زادت عن نفس الأيام من الشهر اللي فات: {list}.",

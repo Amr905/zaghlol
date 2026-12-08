@@ -147,7 +147,7 @@
   "commonPeriodCustom": "Custom range",
   "commonPeriodLastMonths": "{count, plural, =1{Last month} other{Last {n} months}}",
   "commonPeriodInLastMonths": "{count, plural, =1{in the last month} other{in the last {n} months}}",
-  "commonProgressPercent": "{n}%",
+  "commonProgressPercent": "{n}",
   "commonFileSizeMb": "{n} MB",
   "commonFileSizeKb": "{n} KB",
   "commonPlatformAndroid": "Android",
@@ -4441,6 +4441,39 @@
       }
     }
   },
+  "chatAnswerBiggestNoPlace": "Your biggest expense {span} was {amount} on {date}.",
+  "@chatAnswerBiggestNoPlace": {
+    "description": "T-429 · biggest expense without a place",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerBiggestNoPlaceCategory": "Your biggest expense {span} was {amount} ({category}) on {date}.",
+  "@chatAnswerBiggestNoPlaceCategory": {
+    "description": "T-429 · biggest expense without a place",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "chatAnswerSavings": "{state, select, short{{span} you spent {gap} more than you earned.} other{{span} you saved {saved}, that's {percent} of your income.}}",
   "@chatAnswerSavings": {
     "description": "E · state:select(short/other).",
@@ -5625,6 +5658,10 @@
   "exportsMainCurrencyNote": "Every row keeps its own currency. Nothing is converted.",
   "@exportsMainCurrencyNote": {
     "description": "S · FR-EXP-07"
+  },
+  "exportsMainCsvGoalsNote": "Goals and their entries are in the Excel file, not the CSV.",
+  "@exportsMainCsvGoalsNote": {
+    "description": "S · T-432 (CSV is transactions only)"
   },
   "exportsMainUnencrypted": "The file you export isn't encrypted. Save it somewhere you trust.",
   "@exportsMainUnencrypted": {
@@ -10783,11 +10820,16 @@
   "homeStreakTitle": "{count, plural, =1{1 day under your limit} other{{n} days in a row under your limit}}",
   "homeStreakBest": "Your best: {n}",
   "homeStreakZero": "A new run starts today",
+  "homeStreakTapHint": "Double tap to see how the streak works",
+  "@homeStreakTapHint": {
+    "description": "S · screen-reader hint on the streak card"
+  },
   "homeStreakExplain": "A day counts when you spend at or under your daily limit.",
   "homeStreakDayKeptA11y": "{weekday}: under your limit",
   "homeStreakDayMissedA11y": "{weekday}: over your limit",
   "homeStreakDayOpenA11y": "{weekday}: today, still open",
   "homeNextDueLabel": "{count, plural, =0{Next: {item} today} =1{Next: {item} tomorrow} other{Next: {item} in {n} days}}",
+  "homeNextDueOverdue": "Overdue: {item}, since {date}",
   "homeSetupProgress": "{done} of {total}",
   "homeSetupSms": "Zaghlol reads bank texts",
   "homeSetupNotifications": "Zaghlol reads bank app alerts",
@@ -11103,6 +11145,18 @@
       }
     }
   },
+  "moneyGoalGoldLine": "Gold {karat}K · {grams}",
+  "@moneyGoalGoldLine": {
+    "description": "T-428 · gold goal line: karat and grams, one sentence (the metal, not the Gold tier)",
+    "placeholders": {
+      "karat": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "moneyGoalFormCurrency": "Currency",
   "@moneyGoalFormCurrency": {
     "description": "L"
@@ -11348,6 +11402,27 @@
   "insightsCompareLineFlat": "{now} looks a lot like {compared}. Nothing changed much.",
   "@insightsCompareLineFlat": {
     "description": "CHARTS-PLUS UX §7 #12",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineNothingThen": "There is no spending in {compared}, so there is nothing to compare yet.",
+  "@insightsCompareLineNothingThen": {
+    "description": "T-425: this period has spend, the compared one has none. Calm, no verdict.",
+    "placeholders": {
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineNothingNow": "Nothing in {now} yet. When you spend, I will compare it with {compared}.",
+  "@insightsCompareLineNothingNow": {
+    "description": "T-425: the shown period has no spend yet, the compared one has.",
     "placeholders": {
       "now": {
         "type": "String"
@@ -11770,13 +11845,14 @@
       }
     }
   },
-  "chatAnswerPaceNoBudget": "{trend, select, up{No budget set, so I compared with the same days last month: {spent}, {delta} more.} down{No budget set, so I compared with the same days last month: {spent}, {delta} less.} other{No budget set, so I compared with the same days last month: {spent}, about the same.}}",
+  "chatAnswerPaceNoBudget": "{trend, select, up{No budget set, so I compared with the same days last month ({range}): {spent}, {delta} more.} down{No budget set, so I compared with the same days last month ({range}): {spent}, {delta} less.} other{No budget set, so I compared with the same days last month ({range}): {spent}, about the same.}}",
   "@chatAnswerPaceNoBudget": {
     "description": "CHARTS-PLUS UX §7 #50",
     "placeholders": {
       "trend": {"type": "String"},
       "spent": {"type": "String"},
-      "delta": {"type": "String"}
+      "delta": {"type": "String"},
+      "range": {"type": "String"}
     }
   },
   "chatAnswerPaceDrivers": "What rose most against the same days last month: {list}.",

@@ -77,6 +77,12 @@ final categoryPageFiguresProvider = FutureProvider.autoDispose
         left = progress?.remaining;
       }
 
+      var budgetElsewhere = false;
+      if (id != null && left == null) {
+        final budgets = await repo.categoryBudgets(id);
+        budgetElsewhere = budgets.keys.any((c) => c != currency);
+      }
+
       final others = <Money>[];
       for (final c in await repo.currenciesWithActivity(resolved.period)) {
         if (c == currency) continue;
@@ -96,6 +102,7 @@ final categoryPageFiguresProvider = FutureProvider.autoDispose
             ? Money(currency, meanMinor(amount.minor, count))
             : null,
         leftOfBudget: left,
+        budgetInOtherCurrency: budgetElsewhere,
         otherCurrencies: others,
       );
     }, name: 'categoryPageFiguresProvider');
@@ -161,13 +168,14 @@ final categoryPagePlacesProvider = FutureProvider.autoDispose
       final repo = await ref.watch(chartRepositoryProvider.future);
       final currency = Currency.of(key.code);
       final f = _filter(key.code);
-      if (key.categoryId == 'sys:cash') {
+      if (key.categoryId == 'sys:cash' || key.categoryId == 'sys:savings') {
+        // T-431: savings transfers are not places; no rows, no "other".
         return CategoryPagePlaces(
           top: const [],
           noPlace: null,
           noPlaceCount: 0,
           other: null,
-          cashNote: true,
+          cashNote: key.categoryId == 'sys:cash',
         );
       }
       final uncat = key.categoryId == null;
@@ -223,7 +231,7 @@ final categoryPageTipProvider = FutureProvider.autoDispose
       );
       if (slice == null) return null;
       final id = key.categoryId;
-      final places = id == 'sys:cash'
+      final places = id == 'sys:cash' || id == 'sys:savings'
           ? const <({String key, String name, int sum, int count})>[]
           : await repo.merchantTotals(
               resolved.period,

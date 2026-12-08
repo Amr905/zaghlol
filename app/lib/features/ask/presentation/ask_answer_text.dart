@@ -179,12 +179,12 @@ class AskAnswerTextBuilder {
             f.budget.currency.code,
             f.isOver
                 ? l.chatAnswerBudgetOver(
-                    l.budgetEditOverall,
+                    _budgetSubject(a.categoryId),
                     _money(f.remaining.abs()),
                   )
                 : l.chatAnswerBudgetLeft(
                     _money(f.remaining),
-                    l.budgetEditOverall,
+                    _budgetSubject(a.categoryId),
                   ),
           ),
       ]),
@@ -193,15 +193,7 @@ class AskAnswerTextBuilder {
     AskBiggestAnswer() => AskBubbleContent(
       _perCurrency([
         for (final e in a.figures)
-          (
-            e.amount.currency.code,
-            l.chatAnswerBiggest(
-              _span(a.period),
-              _money(e.amount),
-              e.merchant ?? l.budgetEditOverall,
-              _date(e.date),
-            ),
-          ),
+          (e.amount.currency.code, _biggest(a.period, e)),
       ]),
     ),
     AskSavingsAnswer() => AskBubbleContent(
@@ -288,6 +280,25 @@ class AskAnswerTextBuilder {
     _ => l.chatAnswerNoDataGeneric,
   };
 
+  /// T-429: with a place "at X"; without one the sentence has no place and
+  /// names the category when it is known.
+  String _biggest(ChartPeriod period, BiggestExpense e) {
+    final span = _span(period);
+    final amount = _money(e.amount);
+    final date = _date(e.date);
+    if (e.merchant != null) {
+      return l.chatAnswerBiggest(span, amount, e.merchant!, date);
+    }
+    final cat = e.categoryId == null ? null : categoryNames[e.categoryId];
+    return cat == null
+        ? l.chatAnswerBiggestNoPlace(span, amount, date)
+        : l.chatAnswerBiggestNoPlaceCategory(span, amount, cat, date);
+  }
+
+  String _budgetSubject(String? categoryId) => categoryId == null
+      ? l.budgetEditOverall
+      : categoryNames[categoryId] ?? l.budgetEditOverall;
+
   String _categoryName(String? id) => id == null
       ? l.transactionsListFilterUncategorized
       : categoryNames[id] ?? l.budgetEditOverall;
@@ -298,7 +309,7 @@ class AskAnswerTextBuilder {
       ' ${_date(d)}';
 
   /// Whole percent of [bp], rounded half up.
-  String _pct(int? bp) => '${_n(((bp ?? 0).abs() + 50) ~/ 100)}%';
+  String _pct(int? bp) => digits.percent('${((bp ?? 0).abs() + 50) ~/ 100}');
 
   String _pace(AskPaceFigure f) {
     final String head;
@@ -315,6 +326,10 @@ class AskAnswerTextBuilder {
         paceCase(f.state).key,
         _money(f.spent),
         _money((f.spent - f.compared).abs()),
+        l.chatPeriodRange(
+          _date(f.comparedRange.from),
+          _date(f.comparedRange.to),
+        ),
       );
     }
     if (f.state != PaceState.faster) return head;
@@ -371,7 +386,7 @@ class AskAnswerTextBuilder {
       g.name,
       _goalAmount(g, g.left!),
       _goalAmount(g, g.target!),
-      '${_n(g.percent)}%',
+      digits.percent('${g.percent}'),
     );
   }
 
@@ -486,7 +501,7 @@ class AskAnswerTextBuilder {
       _span(p),
       _money(net.abs()),
       _money(net),
-      '${_n(pct)}%',
+      digits.percent('$pct'),
     );
   }
 
@@ -517,7 +532,10 @@ class AskAnswerTextBuilder {
     switch (f.kind) {
       case RoastKind.topCategory:
         final name = categoryNames[f.categoryId] ?? l.budgetEditOverall;
-        return l.chatRoastTopCategory(name, '${_n((f.shareBp ?? 0) ~/ 100)}%');
+        return l.chatRoastTopCategory(
+          name,
+          digits.percent('${(f.shareBp ?? 0) ~/ 100}'),
+        );
       case RoastKind.merchantRegular:
         return l.chatAnswerSpendOnCount(
           _money(f.amount!),

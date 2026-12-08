@@ -133,7 +133,6 @@ AskParse _parse(String input, AskEntities entities) {
   // T-398: the user's goal names (matched here, on the phone, and nowhere
   // else). A goal name alone never makes a goal question.
   var goal = _best(entities.goals, vars, usable, minScore: 500);
-  var goalNameIsTarget = false;
   // FU-529 m-3 (PO 2026-12-06): a name that is both a goal and a category /
   // merchant reads as the goal only when the question has a goal word.
   if (goal != null &&
@@ -142,7 +141,6 @@ AskParse _parse(String input, AskEntities entities) {
         (c) => c.weight >= 90 && _find(vars, c.words) >= 0,
       )) {
     goal = null;
-    goalNameIsTarget = true;
   }
   if (goal != null) matchedTok.addAll(goal.tokens);
   var goalLeftWord = false;
@@ -240,9 +238,13 @@ AskParse _parse(String input, AskEntities entities) {
     // there is no goal word. It must not fall to the online helper: it is a
     // "what is left" question about a category / merchant (the slots carry
     // it); the engine answers it on the phone.
-    if (goalNameIsTarget &&
-        goalLeftWord &&
-        (categoryId != null || merchantIds.isNotEmpty)) {
+    // T-429: the same for a plain category / place ("فاضل كام للاكل",
+    // "فاضل كام لكارفور"): a lone "left" cue, nothing stronger.
+    final leftCue =
+        goalLeftWord ||
+        ((scores[AskIntent.budgetRemaining] ?? 0) > 0 &&
+            (ranked.isEmpty || ranked.first.key == AskIntent.budgetRemaining));
+    if (leftCue && (categoryId != null || merchantIds.isNotEmpty)) {
       return AskUnderstood(
         AskIntent.budgetRemaining,
         AskSlots(
@@ -410,7 +412,9 @@ AskParse _parse(String input, AskEntities entities) {
   final usesTarget =
       intent == AskIntent.spend ||
       intent == AskIntent.comparePeriods ||
-      intent == AskIntent.biggestExpense;
+      intent == AskIntent.biggestExpense ||
+      // T-429: "what is left for food / Carrefour".
+      intent == AskIntent.budgetRemaining;
   final usesAccount =
       usesTarget ||
       intent == AskIntent.accountBalance ||

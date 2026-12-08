@@ -453,7 +453,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonProgressPercent(String n) {
-    return '$n%';
+    return '$n';
   }
 
   @override
@@ -5913,6 +5913,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String chatAnswerBiggestNoPlace(String span, String amount, String date) {
+    return 'Your biggest expense $span was $amount on $date.';
+  }
+
+  @override
+  String chatAnswerBiggestNoPlaceCategory(
+    String span,
+    String amount,
+    String category,
+    String date,
+  ) {
+    return 'Your biggest expense $span was $amount ($category) on $date.';
+  }
+
+  @override
   String chatAnswerSavings(
     String state,
     String span,
@@ -6734,6 +6749,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exportsMainCurrencyNote =>
       'Every row keeps its own currency. Nothing is converted.';
+
+  @override
+  String get exportsMainCsvGoalsNote =>
+      'Goals and their entries are in the Excel file, not the CSV.';
 
   @override
   String get exportsMainUnencrypted =>
@@ -10550,6 +10569,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStreakZero => 'A new run starts today';
 
   @override
+  String get homeStreakTapHint => 'Double tap to see how the streak works';
+
+  @override
   String get homeStreakExplain =>
       'A day counts when you spend at or under your daily limit.';
 
@@ -10578,6 +10600,11 @@ class AppLocalizationsEn extends AppLocalizations {
       zero: 'Next: $item today',
     );
     return '$_temp0';
+  }
+
+  @override
+  String homeNextDueOverdue(String item, String date) {
+    return 'Overdue: $item, since $date';
   }
 
   @override
@@ -11242,6 +11269,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String moneyGoalGoldLine(String karat, String grams) {
+    return 'Gold ${karat}K · $grams';
+  }
+
+  @override
   String get moneyGoalFormCurrency => 'Currency';
 
   @override
@@ -11464,6 +11496,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String insightsCompareLineFlat(String now, String compared) {
     return '$now looks a lot like $compared. Nothing changed much.';
+  }
+
+  @override
+  String insightsCompareLineNothingThen(String compared) {
+    return 'There is no spending in $compared, so there is nothing to compare yet.';
+  }
+
+  @override
+  String insightsCompareLineNothingNow(String now, String compared) {
+    return 'Nothing in $now yet. When you spend, I will compare it with $compared.';
   }
 
   @override
@@ -11746,14 +11788,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String chatAnswerPaceNoBudget(String trend, String spent, String delta) {
+  String chatAnswerPaceNoBudget(
+    String trend,
+    String spent,
+    String delta,
+    String range,
+  ) {
     String _temp0 = intl.Intl.selectLogic(trend, {
       'up':
-          'No budget set, so I compared with the same days last month: $spent, $delta more.',
+          'No budget set, so I compared with the same days last month ($range): $spent, $delta more.',
       'down':
-          'No budget set, so I compared with the same days last month: $spent, $delta less.',
+          'No budget set, so I compared with the same days last month ($range): $spent, $delta less.',
       'other':
-          'No budget set, so I compared with the same days last month: $spent, about the same.',
+          'No budget set, so I compared with the same days last month ($range): $spent, about the same.',
     });
     return '$_temp0';
   }

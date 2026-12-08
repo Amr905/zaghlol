@@ -5,7 +5,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/date_format.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/l10n/locale_providers.dart';
 import '../../../../core/theme/z_tokens.dart';
 import '../../../../core/ui/amount_semantics.dart';
 import '../../../budget/application/budget_providers.dart' show todayProvider;
@@ -51,7 +53,17 @@ class _Row extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final c = ZColors.of(context);
-    final when = l.insightsV2UpIn(days, v2Digits(ref, context, days));
+    final lang = Localizations.localeOf(context).languageCode;
+    // Overdue wording and rule as S-26 and Bills (T-427).
+    final when = due.overdue
+        ? l.insightsForecastOverdue(
+            ZDateFormat.dayMonth(
+              DateTime(due.date.year, due.date.month, due.date.day),
+              lang,
+              ref.watch(digitsModeProvider(lang)),
+            ),
+          )
+        : l.insightsV2UpIn(days, v2Digits(ref, context, days));
     final amount = chartMoney(ref, context, due.amount);
     return Semantics(
       label: a11yAmounts(l, l.insightsV2UpA11y(due.name, when, amount)),

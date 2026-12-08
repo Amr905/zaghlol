@@ -13,6 +13,7 @@ import 'package:zaghlol/features/mascot/application/mascot_tips.dart';
 import 'package:zaghlol/features/mascot/application/payday_celebration.dart';
 import 'package:zaghlol/features/mascot/presentation/mascot_moments.dart';
 import 'package:zaghlol/features/mascot/presentation/zaghlol_avatar.dart';
+import 'package:zaghlol/features/onboarding/application/contextual.dart';
 import 'package:zaghlol/features/home/presentation/home_screen.dart'
     show HomeActions;
 import 'package:zaghlol_domain/zaghlol_domain.dart';
@@ -22,12 +23,13 @@ Widget _host(
   Locale locale, {
   PaydayCelebration? payday,
   MascotTip? tip,
+  HomeCards cards = const HomeCards(),
 }) => ProviderScope(
   overrides: [
     paydayCelebrationProvider.overrideWith((ref) => Stream.value(payday)),
     homeMascotMessageProvider.overrideWith((ref) async => message),
     homeTipProvider.overrideWith((ref) async => tip),
-    homeCardsProvider.overrideWith((ref, hasTx) async => const HomeCards()),
+    homeCardsProvider.overrideWith((ref, hasTx) async => cards),
   ],
   child: MediaQuery(
     data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
@@ -123,6 +125,32 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
   });
+
+  // T-430 (UX-D-09): the banner or the cards, never both.
+  for (final locale in const [Locale('ar'), Locale('en')]) {
+    const cards = HomeCards(
+      suggestion: SetupSuggestion(SetupSuggestionKind.backup),
+    );
+    testWidgets('banner hides the cards (${locale.languageCode})', (t) async {
+      await t.pumpWidget(
+        _host(MascotOnTrack(Currency.of('EGP')), locale, cards: cards),
+      );
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('home-mascot')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-card-suggestion')), findsNothing);
+    });
+
+    testWidgets('no banner: the cards show (${locale.languageCode})', (
+      t,
+    ) async {
+      await t.pumpWidget(_host(null, locale, cards: cards));
+      await t.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('home-card-suggestion')),
+        findsOneWidget,
+      );
+    });
+  }
 
   // T-277: a tip fills an empty slot only.
   final tip = mascotTips.firstWhere(
