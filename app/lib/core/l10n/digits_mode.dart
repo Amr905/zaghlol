@@ -18,7 +18,7 @@ enum DigitsMode {
       };
 
   /// Rewrites every ASCII digit of [text] (and `.` between digits is left to
-  /// the caller) into this mode.
+  /// the caller) into this mode; in Arabic-Indic mode `%` becomes `٪`.
   String render(String text) {
     if (this == DigitsMode.western) {
       return text;
@@ -26,10 +26,24 @@ enum DigitsMode {
     final out = StringBuffer();
     for (final unit in text.codeUnits) {
       out.writeCharCode(
-        unit >= 0x30 && unit <= 0x39 ? unit - 0x30 + 0x0660 : unit,
+        unit >= 0x30 && unit <= 0x39
+            ? unit - 0x30 + 0x0660
+            : unit == 0x25
+            ? 0x066A
+            : unit,
       );
     }
     return out.toString();
+  }
+
+  /// T-424: the one percentage formatter. [number] is an ASCII number
+  /// (`31`, `-5`, `0.5`); Arabic-Indic mode gives `٣١٪`, `-٥٪`, `٠٫٥٪`
+  /// (Arabic percent sign U+066A), Western mode `31%`.
+  String percent(String number) {
+    if (this == DigitsMode.western) {
+      return '$number%';
+    }
+    return '${render(number).replaceAll('.', '٫')}٪';
   }
 }
 

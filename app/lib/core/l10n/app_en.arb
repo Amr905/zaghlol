@@ -147,7 +147,7 @@
   "commonPeriodCustom": "Custom range",
   "commonPeriodLastMonths": "{count, plural, =1{Last month} other{Last {n} months}}",
   "commonPeriodInLastMonths": "{count, plural, =1{in the last month} other{in the last {n} months}}",
-  "commonProgressPercent": "{n}%",
+  "commonProgressPercent": "{n}",
   "commonFileSizeMb": "{n} MB",
   "commonFileSizeKb": "{n} KB",
   "commonPlatformAndroid": "Android",

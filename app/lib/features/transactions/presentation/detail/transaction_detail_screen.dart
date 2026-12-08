@@ -1281,7 +1281,9 @@ class _HowRead extends StatelessWidget {
               if (conf != null)
                 Text(
                   l.transactionsDetailHowConfidence(
-                    l.commonProgressPercent(fmt.count((conf * 100).round())),
+                    l.commonProgressPercent(
+                      fmt.digits.percent('${(conf * 100).round()}'),
+                    ),
                   ),
                   style: small,
                 ),
