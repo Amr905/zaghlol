@@ -84,3 +84,26 @@ The one shared condition is `chart_repository.dart:1151` in `_rankedMerchants`. 
 - T-430 major: detail, edit and InstaPay titles still norm-first (list and Home raw-first).
 - T-430 major: review tip and auto-payday banner dropped by the take(2) cap and the mascot rule.
 - T-431 major: Savings category page shows an "Other places" row equal to the whole slice.
+
+## Delta re-review (fix commit 63e9734f)
+
+Scope: `git diff 7cadea6a..fix/m12-1`. Touched test files run: 141 pass.
+
+### T-430 — APPROVED
+- Merchant name: `merchantDisplayName(raw, norm)` (raw first, blank-safe) is now used in the txn row, Home feed row, detail (title, category-remember, "how read"), edit (field, dirty check, duplicate dialog) and the InstaPay title. Resolved.
+- Home prompts: review tip and auto-payday banner are pinned outside the two-card cap. The prompt cards are hidden while the mascot banner shows (`pinnedOnly`), but the pinned items stay. Finish-setup now comes before the goal question. Resolved. Tests cover tip plus two prompts, the order, and pinned-only.
+- Gaps (all minor, not blocking):
+  - minor: no Home feed or detail widget test for the merchant name. The helper, the edit screen and the InstaPay title are tested.
+  - minor: the auto-payday banner has no test for its pinned behaviour. The code path mirrors the tested review tip.
+  - nit: `drift_transfers_sheet_port.dart:46` still reads norm first. It is outside the listed surfaces. Follow-up.
+  - nit: the new imports are placed above the `package:` imports in a few files. Style only.
+
+### T-431 — APPROVED
+- `sys:savings` is special-cased like Cash in `categoryPagePlacesProvider` (no rows, no "other", `cashNote` false) and in the tip provider. Provider test added. Resolved.
+- Gap (minor): the new `rows.isEmpty` guard in `category_page_screen.dart` has no widget test. It is a trivial `SizedBox.shrink` and is covered indirectly by the provider test.
+- The Arabic `٪` test expectations are updated and pass. Copy deck entries are added.
+
+### T-424
+Major deferred to a follow-up by the Lead. Not re-reviewed.
+
+Remaining blockers or majors: none.

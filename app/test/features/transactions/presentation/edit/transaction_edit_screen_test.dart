@@ -50,6 +50,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  for (final loc in const [Locale('en'), Locale('ar')]) {
+    testWidgets('T-430: the merchant field shows the raw name first '
+        '(${loc.languageCode})', (tester) async {
+      await pumpEditor(
+        tester,
+        FakeEditor(),
+        locale: loc,
+        existing: txnRec('a', merchant: 'talabat', merchantRaw: 'Talabat'),
+      );
+      expect(find.text('Talabat'), findsWidgets);
+      expect(find.text('talabat'), findsNothing);
+    });
+  }
+
   testWidgets('add: default account is Cash, amount parsed exactly', (
     tester,
   ) async {

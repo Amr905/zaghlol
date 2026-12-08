@@ -6,6 +6,7 @@
 // the screen never touches the database. Raw message text passed in is shown
 // only on screen, never logged.
 
+import '../merchant_display.dart';
 import '../../../categorization/presentation/category_visuals.dart';
 
 import 'dart:async';
@@ -173,7 +174,7 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
     _merchant = TextEditingController(
       text: e == null
           ? (pre?.merchant ?? '')
-          : (e.merchantNorm ?? e.merchantRaw ?? ''),
+          : (merchantDisplayName(e.merchantRaw, e.merchantNorm) ?? ''),
     );
     if (e == null && pre != null) {
       _accountId = pre.accountId;
@@ -321,7 +322,9 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
             categoryId: _isTransferEdit || _categoryId == e.categoryId
                 ? null
                 : Maybe(_categoryId),
-            merchant: merchant == (e.merchantNorm ?? e.merchantRaw ?? '')
+            merchant:
+                merchant ==
+                    (merchantDisplayName(e.merchantRaw, e.merchantNorm) ?? '')
                 ? null
                 : Maybe(merchant.isEmpty ? null : merchant),
             note: note == (e.note ?? '')
@@ -482,7 +485,7 @@ class _EditState extends ConsumerState<TransactionEditScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(l.captureScanDuplicateTitle),
         content: Text(
-          '${existing.merchantNorm ?? existing.merchantRaw ?? ''}\n'
+          '${merchantDisplayName(existing.merchantRaw, existing.merchantNorm) ?? ''}\n'
           '${fmt.money(existing.amount.abs())} · '
           '${ZDateFormat.date(existing.occurredAt, lang, fmt.digits)}',
         ),

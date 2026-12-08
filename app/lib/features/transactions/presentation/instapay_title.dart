@@ -1,6 +1,8 @@
 // US-P04: an InstaPay transaction shows "InstaPay" as its title and the
 // counterparty name (as stored) on the second line.
 
+import 'merchant_display.dart';
+
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
@@ -35,7 +37,8 @@ bool isInstapayTxn(TransactionRecord t) =>
 InstapayLines? instapayLines(AppLocalizations l, TransactionRecord t) {
   if (!isInstapayTxn(t)) return null;
   final name = t.counterpartyValue?.trim() ?? '';
-  final merchant = (t.merchantNorm ?? t.merchantRaw ?? '').trim();
+  final merchant = (merchantDisplayName(t.merchantRaw, t.merchantNorm) ?? '')
+      .trim();
   // A merchant that is neither empty nor the counterparty is a user rename.
   if (merchant.isNotEmpty && merchant != name) return null;
   final shown = name.isEmpty ? null : '$_fsi$name$_pdi';

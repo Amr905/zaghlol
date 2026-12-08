@@ -668,6 +668,7 @@ class _Places extends ConsumerWidget {
               count: null,
             ),
         ];
+        if (rows.isEmpty) return const SizedBox.shrink();
         var top = 1;
         for (final r in rows) {
           if (r.amount.minor > top) top = r.amount.minor;
