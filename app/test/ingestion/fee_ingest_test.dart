@@ -255,7 +255,7 @@ void main() {
         (await w.rows("SELECT * FROM transactions WHERE id = '$id'")).single;
 
     test('marked stays in Fees; unmarked stays in its old category '
-        '(negative proof: re-parse keeps)', () async {
+        '(re-parse keeps)', () async {
       await category('sys:fees');
       await category('sys:dining');
       final r = await w.useCase(registry: registry)([
@@ -270,7 +270,9 @@ void main() {
       );
       expect(await dao.markAsFee(id, FeeTypeCode.card, at: 1), 1);
 
-      await w.db.customUpdate('UPDATE raw_messages SET registry_version = 1');
+      await w.db.customUpdate(
+        'UPDATE raw_messages SET registry_version = 1, template_version = 1',
+      );
       await reparse();
       var t = await row(id);
       expect(
@@ -283,7 +285,9 @@ void main() {
       );
 
       expect(await dao.unmarkFee(id, at: 2), 1);
-      await w.db.customUpdate('UPDATE raw_messages SET registry_version = 1');
+      await w.db.customUpdate(
+        'UPDATE raw_messages SET registry_version = 1, template_version = 1',
+      );
       await reparse();
       t = await row(id);
       expect(
@@ -292,6 +296,35 @@ void main() {
       );
       expect(t['is_user_verified'], 1);
       expect(await w.txns(), hasLength(1));
+    });
+    test('an uncategorised row put back by "Not a fee" is not filled in by '
+        'a re-parse, even with a matching rule (T-422 '
+        're-parse keeps)', () async {
+      await category('sys:fees');
+      await category('sys:dining');
+      final r = await w.useCase(registry: registry)([
+        sms('a', purchase, source: 'BanqueMisr', rx: _rx),
+      ]);
+      expect(r.outcomes['a'], isA<IngestInserted>());
+      final id = (await w.txns()).single['id']! as String;
+      final norm = (await row(id))['merchant_norm']! as String;
+      final dao = TransactionsDao(w.db);
+      expect(await dao.markAsFee(id, FeeTypeCode.card, at: 1), 1);
+      expect(await dao.unmarkFee(id, at: 2), 1);
+      await w.db.customStatement(
+        'INSERT INTO merchant_rules (id, match_kind, match_value, '
+        "category_id, created_at) VALUES ('r1', 'merchant_norm', '$norm', "
+        "'sys:dining', 1)",
+      );
+      await w.db.customUpdate(
+        'UPDATE raw_messages SET registry_version = 1, template_version = 1',
+      );
+      await reparse();
+      final t = await row(id);
+      expect(
+        [t['direction'], t['category_id'], t['category_source']],
+        ['expense', null, 'none'],
+      );
     });
   });
 }
