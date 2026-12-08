@@ -104,7 +104,7 @@ void main() {
       expect(n.single['fee_minor'], 500);
       expect(n.single['currency'], 'EGP');
       // T-434: the message doesn't say another bank's machine.
-      expect(n.single['fee_type'], 'other');
+      expect(n.single['fee_type'], 'card');
     });
 
     test('spend totals equal the stated amounts (negative proof 2)', () async {
@@ -161,7 +161,7 @@ void main() {
       expect(await feeRows(), isEmpty);
       final n = await notes();
       expect(n, hasLength(1));
-      expect(n.single['fee_type'], 'other');
+      expect(n.single['fee_type'], 'card');
     });
 
     test('an old `other` fee row takes the type of its message', () async {
@@ -272,8 +272,8 @@ void main() {
         'NBE: ATM fee EGP 12.00 charged to card **4567.',
         rx: _rx + 60000,
       );
-      expect((await notes()).single['fee_type'], 'other');
-      expect((await feeRows()).single['fee_type'], 'other');
+      expect((await notes()).single['fee_type'], 'card');
+      expect((await feeRows()).single['fee_type'], 'card');
     });
   });
 

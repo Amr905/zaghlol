@@ -34,7 +34,8 @@ enum FeeType {
 /// T-434: [FeeType.atm] means "ATM at another bank" (plan-ahead copy), so
 /// whichever step names it, it stands only when [feeText] says the machine
 /// was another bank's ([_otherBankCues]); an ATM fee without that cue (an
-/// own-bank machine, or the message doesn't say) is [FeeType.other].
+/// own-bank machine, or the message doesn't say) is a fee on the user's card,
+/// [FeeType.card] (Lead decision 2026-12-08).
 FeeType feeTypeOf(
   FeeType? templateFeeType,
   String feeText,
@@ -42,7 +43,7 @@ FeeType feeTypeOf(
 ) {
   final type = _feeTypeOf(templateFeeType, feeText, parentEvent);
   if (type == FeeType.atm && !_hasOtherBankCue(feeText)) {
-    return FeeType.other;
+    return FeeType.card;
   }
   return type;
 }

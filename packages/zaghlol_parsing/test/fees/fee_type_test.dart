@@ -66,7 +66,7 @@ void main() {
         FeeType.fx,
       );
       // T-434: an ATM fee is "another bank" only when the text says so.
-      expect(feeTypeOf(null, '', TemplateEvent.atmWithdrawal), FeeType.other);
+      expect(feeTypeOf(null, '', TemplateEvent.atmWithdrawal), FeeType.card);
       expect(
         feeTypeOf(null, 'at another bank atm', TemplateEvent.atmWithdrawal),
         FeeType.atm,
@@ -79,8 +79,8 @@ void main() {
 
     final cases = <(String, FeeType)>[
       // T-434: no other-bank cue: not "ATM at another bank".
-      ('ATM fee EGP 12.00', FeeType.other),
-      ('رسوم سحب 12.00 جم', FeeType.other),
+      ('ATM fee EGP 12.00', FeeType.card),
+      ('رسوم سحب 12.00 جم', FeeType.card),
       ('ATM fee EGP 12.00 at another bank', FeeType.atm),
       ('ATM fee EGP 12.00 other bank ATM', FeeType.atm),
       ('رسوم سحب 12.00 جم من ماكينة بنك آخر', FeeType.atm),
@@ -111,8 +111,8 @@ void main() {
       expect(feeTypeOf(null, 'calculated charge', null), FeeType.other);
     });
 
-    test('T-434: a template feeType atm without the cue is other', () {
-      expect(feeTypeOf(FeeType.atm, 'atm fee egp 12', null), FeeType.other);
+    test('T-434: a template feeType atm without the cue is card', () {
+      expect(feeTypeOf(FeeType.atm, 'atm fee egp 12', null), FeeType.card);
       expect(
         feeTypeOf(FeeType.atm, 'atm fee egp 12 another bank', null),
         FeeType.atm,
@@ -228,7 +228,7 @@ void main() {
       expect(r.fields.amount?.toCanonicalString(), '1005.00');
       expect(r.fields.fee?.toCanonicalString(), '5.00');
       // T-434: the message doesn't say another bank's machine.
-      expect(r.fields.feeType, FeeType.other);
+      expect(r.fields.feeType, FeeType.card);
       expect(r.fields.feeIncluded, isTrue);
     });
 
