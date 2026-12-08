@@ -162,15 +162,9 @@ void main() {
     // ignore: avoid_print
     print('EXPLORER_STAGE catalog ready');
     if (_mode == 'plan') {
-      final plan = await seedPlanStory(seed).timeout(
+      await seedPlanStory(seed).timeout(
         const Duration(minutes: 4),
         onTimeout: () => throw StateError('plan seeding timed out'),
-      );
-      // ignore: avoid_print
-      print(
-        'EXPLORER_PLAN_SEEDED txns=${plan.transactions} '
-        'goals=${plan.goalIds.length} streakRows=${plan.streakRows} '
-        'recaps=${plan.recapPeriods.join(',')}',
       );
     }
     final seeded = _fresh || _mode == 'plan'
@@ -806,6 +800,23 @@ Future<void> _planFlow(
   }
 
   await _settleFor(t, 2000);
+  try {
+    final plan = await seedPlanJobs(container).timeout(
+      const Duration(minutes: 3),
+      onTimeout: () => throw StateError('goals/streak/recap seeding timed out'),
+    );
+    _say(
+      'PLAN_SEEDED txns=${plan.transactions} goals=${plan.goalIds.length} '
+      'streakRows=${plan.streakRows} recaps=${plan.recapPeriods.join(',')}',
+    );
+    _check(plan.goalIds.length == 3, 'goals seeded: ${plan.goalIds.length}');
+    _check(plan.streakRows > 0, 'streak job wrote no rows');
+    _check(plan.recapPeriods.isNotEmpty, 'recap job built no recap');
+  } on Object catch (e) {
+    _check(false, 'plan jobs seeding failed: ${e.runtimeType} $e');
+  }
+  await goHome();
+  await _settleFor(t, 2500);
 
   await visit('home', () async {
     await shotScrolled('plan-01-home', pages: 3);

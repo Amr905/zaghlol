@@ -245,16 +245,6 @@ Future<PlanSeedResult> seedPlanStory(
     );
     if (i == 4) break;
   }
-  final savIds = [
-    for (final r
-        in await db
-            .customSelect(
-              "SELECT id FROM transactions WHERE category_id = 'sys:savings' "
-              'ORDER BY occurred_at',
-            )
-            .get())
-      r.read<String>('id'),
-  ];
 
   // Bills: one due in three days, one overdue by five, one later.
   for (final (rid, kind, name, minor, off) in [
@@ -272,12 +262,40 @@ Future<PlanSeedResult> seedPlanStory(
 
   final settings = await c.read(settingsRepositoryProvider.future);
   await settings.set(Settings.primaryCurrency, Currency.of('EGP'));
-  c.listen(primaryCurrencyProvider, (_, _) {});
-  c.listen(streakShowProvider, (_, _) {});
-  c.listen(streakCloseJobProvider, (_, _) {});
-  c.listen(recapBuilderProvider, (_, _) {});
-  c.listen(goalsRepositoryProvider, (_, _) {});
+  _stage('raw seed done');
+  return PlanSeedResult(
+    transactions: n,
+    goalIds: const {},
+    streakRows: 0,
+    recapPeriods: const [],
+  );
+}
 
+/// The part that needs the running app's providers (goals repository, the
+/// streak and recap jobs): called on the app's own container once it shows.
+/// A bare container hung here on the emulator (T-433 run 47958810228).
+Future<PlanSeedResult> seedPlanJobs(
+  ProviderContainer c, {
+  DateTime? now,
+}) async {
+  final n0 = now ?? DateTime.now();
+  final today = CivilDate(n0.year, n0.month, n0.day);
+  final db = await c.read(appDatabaseProvider.future);
+  final txnCount =
+      (await db
+              .customSelect('SELECT count(*) AS n FROM transactions')
+              .getSingle())
+          .read<int>('n');
+  final savIds = [
+    for (final r
+        in await db
+            .customSelect(
+              "SELECT id FROM transactions WHERE category_id = 'sys:savings' "
+              'ORDER BY occurred_at',
+            )
+            .get())
+      r.read<String>('id'),
+  ];
   _stage('goals');
   // Goals through the app's repository.
   final repo = await c.read(goalsRepositoryProvider.future);
@@ -330,7 +348,7 @@ Future<PlanSeedResult> seedPlanStory(
       r.read<String>('period_start'),
   ];
   return PlanSeedResult(
-    transactions: n,
+    transactions: txnCount,
     goalIds: {'car': car, 'gold': gold, 'laptop': laptop},
     streakRows: streakRows,
     recapPeriods: periods,
