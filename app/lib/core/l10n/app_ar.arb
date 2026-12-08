@@ -14672,6 +14672,18 @@
       }
     }
   },
+  "homeNextDueOverdue": "متأخر عليك: {item} من {date}",
+  "@homeNextDueOverdue": {
+    "description": "L · item, date · T-427, an unpaid bill past its date on the Home strip; opens S-26",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "homeSetupProgress": "{done} من {total}",
   "@homeSetupProgress": {
     "description": "C · done, total · C-41 and the Settings row (FR-ONB-13)",

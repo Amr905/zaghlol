@@ -15360,6 +15360,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{جاي عليك: {item} النهارده} =1{جاي عليك: {item} بكرة} =2{جاي عليك: {item} بعد يومين} few{جاي عليك: {item} بعد {n} أيام} many{جاي عليك: {item} بعد {n} يوم} other{جاي عليك: {item} بعد {n} يوم}}'**
   String homeNextDueLabel(int count, String item, String n);
 
+  /// L · item, date · T-427, an unpaid bill past its date on the Home strip; opens S-26
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر عليك: {item} من {date}'**
+  String homeNextDueOverdue(String item, String date);
+
   /// C · done, total · C-41 and the Settings row (FR-ONB-13)
   ///
   /// In ar, this message translates to:

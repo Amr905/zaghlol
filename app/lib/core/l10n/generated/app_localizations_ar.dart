@@ -10782,6 +10782,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String homeNextDueOverdue(String item, String date) {
+    return 'متأخر عليك: $item من $date';
+  }
+
+  @override
   String homeSetupProgress(String done, String total) {
     return '$done من $total';
   }

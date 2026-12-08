@@ -108,13 +108,22 @@ void main() {
       };
       expect(firstOfEach.keys.toSet(), {'bill', 'sub', 'inst', 'late'});
       expect(dues.every((d) => d.amount.currency == egp), isTrue);
-      expect(dues.every((d) => d.date >= today), isTrue);
+      expect(dues.every((d) => d.date >= today || d.overdue), isTrue);
       // the instalment has 2 payments left: this month and next
       expect(dues.where((d) => d.itemId == 'inst').length, 2);
-      // a monthly bill repeats; the overdue one is not reported as due
+      // T-427: the unpaid past-due charge is listed once, flagged overdue
+      // (same rule as Bills); its later rounds are ordinary dues.
+      final late = dues.where((d) => d.itemId == 'late').toList();
+      expect(late.where((d) => d.overdue).map((d) => d.date.toIso()), [
+        '2026-11-01',
+      ]);
       expect(
-        dues.where((d) => d.itemId == 'late').every((d) => d.date >= today),
+        late.where((d) => !d.overdue).every((d) => d.date >= today),
         isTrue,
+      );
+      expect(
+        dues.where((d) => d.itemId != 'late').any((d) => d.overdue),
+        isFalse,
       );
     },
   );
