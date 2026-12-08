@@ -57,46 +57,50 @@ class HomeContextualCards extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final s = cards.suggestion;
+    // T-430 (UX-D-09): at most two prompt cards at once, in this order:
+    // suggestion (payday, budget, backup, goal), finish-setup, app-lock
+    // offer, account-review tip. The others wait.
+    final prompts = <Widget>[
+      if (s != null && s.kind == SetupSuggestionKind.goal)
+        const GoalQuestionCard(key: ValueKey('home-card-suggestion'))
+      else if (s != null)
+        SuggestionCard(
+          key: const ValueKey('home-card-suggestion'),
+          suggestion: s,
+          openSetBudget: openSetBudget,
+          openBackup: openBackup,
+        ),
+      if (cards.stepsLeft > 0)
+        FinishSetupCard(
+          key: const ValueKey('home-card-finish-setup'),
+          steps: cards.steps,
+          open: cards.openSteps,
+          onOpenStep: (step) {
+            if (step == SetupStep.cards) {
+              unawaited(openAccountReview(context));
+            } else if (step == SetupStep.lock) {
+              unawaited(_enableLock(context, ref));
+            } else {
+              openFinishSetup?.call();
+            }
+          },
+        ),
+      if (cards.offerAppLock)
+        const AppLockOfferCard(key: ValueKey('home-card-app-lock')),
+      if (review) const AccountReviewHomeTip(),
+    ].take(2).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: ZSpacing.md),
         if (autoPayday) ...[
           const PaydayAutoBanner(),
-          if (!cards.isEmpty) const SizedBox(height: ZSpacing.md),
+          if (prompts.isNotEmpty) const SizedBox(height: ZSpacing.md),
         ],
-        if (s != null && s.kind == SetupSuggestionKind.goal)
-          const GoalQuestionCard(key: ValueKey('home-card-suggestion'))
-        else if (s != null)
-          SuggestionCard(
-            key: const ValueKey('home-card-suggestion'),
-            suggestion: s,
-            openSetBudget: openSetBudget,
-            openBackup: openBackup,
-          ),
-        if (cards.offerAppLock) ...[
-          if (s != null) const SizedBox(height: ZSpacing.md),
-          const AppLockOfferCard(key: ValueKey('home-card-app-lock')),
+        for (var i = 0; i < prompts.length; i++) ...[
+          if (i > 0) const SizedBox(height: ZSpacing.md),
+          prompts[i],
         ],
-        if (cards.stepsLeft > 0) ...[
-          if (s != null || cards.offerAppLock)
-            const SizedBox(height: ZSpacing.md),
-          FinishSetupCard(
-            key: const ValueKey('home-card-finish-setup'),
-            steps: cards.steps,
-            open: cards.openSteps,
-            onOpenStep: (step) {
-              if (step == SetupStep.cards) {
-                unawaited(openAccountReview(context));
-              } else if (step == SetupStep.lock) {
-                unawaited(_enableLock(context, ref));
-              } else {
-                openFinishSetup?.call();
-              }
-            },
-          ),
-        ],
-        if (review) const AccountReviewHomeTip(),
       ],
     );
   }

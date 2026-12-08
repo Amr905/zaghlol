@@ -25,10 +25,11 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         expect(find.byKey(const ValueKey('home-card-suggestion')), findsOne);
-        expect(find.byKey(const ValueKey('home-card-app-lock')), findsOne);
+        // T-430 (UX-D-09): two prompt cards at most; the lock offer waits.
+        expect(find.byKey(const ValueKey('home-card-app-lock')), findsNothing);
         expect(find.byKey(const ValueKey('home-card-finish-setup')), findsOne);
         final dir = Directionality.of(
-          tester.element(find.byKey(const ValueKey('home-card-app-lock'))),
+          tester.element(find.byKey(const ValueKey('home-card-finish-setup'))),
         );
         expect(
           dir,
@@ -37,6 +38,25 @@ void main() {
       });
     }
   }
+
+  testWidgets('T-430: never more than two prompt cards', (tester) async {
+    await pumpCards(
+      tester,
+      locale: _en,
+      cards: allCards,
+      actions: FakeCardActions(),
+    );
+    final keys = [
+      'home-card-suggestion',
+      'home-card-finish-setup',
+      'home-card-app-lock',
+    ];
+    final shown = [
+      for (final k in keys)
+        if (find.byKey(ValueKey(k)).evaluate().isNotEmpty) k,
+    ];
+    expect(shown, ['home-card-suggestion', 'home-card-finish-setup']);
+  });
 
   testWidgets('empty model renders nothing', (tester) async {
     await pumpCards(

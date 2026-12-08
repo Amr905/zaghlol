@@ -174,7 +174,7 @@ class TxnRow extends StatelessWidget {
     final cat = lookups.category(txn.categoryId);
     final acc = lookups.account(txn.accountId);
     final cardName = acc == null ? '' : accountName(acc, fmt);
-    final merchant = txn.merchantNorm ?? txn.merchantRaw ?? txn.note ?? '';
+    final merchant = txn.merchantRaw ?? txn.merchantNorm ?? txn.note ?? '';
     final ip = instapayLines(l, txn);
     final title = txn.isInternal
         ? l.transactionsRowInternalTitle

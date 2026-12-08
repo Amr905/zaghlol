@@ -415,7 +415,7 @@ class HomeFeedRow extends StatelessWidget {
     final r = item.record;
     final ip = instapayLines(l, r);
     final title =
-        ip?.title ?? r.merchantNorm ?? r.merchantRaw ?? _typeLabel(l, item);
+        ip?.title ?? r.merchantRaw ?? r.merchantNorm ?? _typeLabel(l, item);
     final local = r.occurredAt.toLocal();
     final sameDay =
         local.year == today.year &&

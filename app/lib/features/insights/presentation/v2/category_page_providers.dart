@@ -77,6 +77,12 @@ final categoryPageFiguresProvider = FutureProvider.autoDispose
         left = progress?.remaining;
       }
 
+      var budgetElsewhere = false;
+      if (id != null && left == null) {
+        final budgets = await repo.categoryBudgets(id);
+        budgetElsewhere = budgets.keys.any((c) => c != currency);
+      }
+
       final others = <Money>[];
       for (final c in await repo.currenciesWithActivity(resolved.period)) {
         if (c == currency) continue;
@@ -96,6 +102,7 @@ final categoryPageFiguresProvider = FutureProvider.autoDispose
             ? Money(currency, meanMinor(amount.minor, count))
             : null,
         leftOfBudget: left,
+        budgetInOtherCurrency: budgetElsewhere,
         otherCurrencies: others,
       );
     }, name: 'categoryPageFiguresProvider');

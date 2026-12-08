@@ -38,6 +38,7 @@ CategoryPageFigures figures({
   int count = 24,
   int? left = 43000,
   List<Money> others = const [],
+  bool budgetElsewhere = false,
 }) => CategoryPageFigures(
   period: ChartPeriod(CivilDate(2026, 10, 25), CivilDate(2026, 11, 24)),
   exists: exists,
@@ -47,6 +48,7 @@ CategoryPageFigures figures({
   average: count > 0 ? Money(egp, 8625) : null,
   leftOfBudget: left == null ? null : Money(egp, left),
   otherCurrencies: others,
+  budgetInOtherCurrency: budgetElsewhere,
 );
 
 List<CategoryPageBar> bars({int firstWithData = 0}) {

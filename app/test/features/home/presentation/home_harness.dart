@@ -54,6 +54,7 @@ HomeCurrencyFigures figs(
 TransactionRecord rec(
   String id, {
   String? merchant,
+  String? merchantRaw,
   int amount = 450,
   TxnDirection dir = TxnDirection.expense,
   bool internal = false,
@@ -68,6 +69,7 @@ TransactionRecord rec(
   occurredAt: DateTime.utc(2026, 11, 10, 12, 14),
   occurredTzOffsetMin: 120,
   merchantNorm: merchant,
+  merchantRaw: merchantRaw,
   categoryId: categoryId,
   categorySource: CategorySource.none,
   isUserVerified: false,

@@ -220,6 +220,34 @@ void main() {
       expect(find.byType(EditBudgetsScreen), findsOneWidget);
     });
 
+    testWidgets('T-430: Set budget opens S-23 with the category focused', (
+      tester,
+    ) async {
+      await _pump(tester, overrides: pageOverrides(fig: figures(left: null)));
+      await tester.tap(find.byKey(const Key('cat-page-set-budget')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final screen = tester.widget<EditBudgetsScreen>(
+        find.byType(EditBudgetsScreen),
+      );
+      expect(screen.initialCategoryId, 'dining');
+    });
+
+    testWidgets('T-430: a budget only in another currency: count tile', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        overrides: pageOverrides(
+          fig: figures(left: null, budgetElsewhere: true),
+        ),
+      );
+      final l = _l(tester);
+      expect(find.text(l.insightsCatPageCount), findsOneWidget);
+      expect(find.byKey(const Key('cat-page-set-budget')), findsNothing);
+      expect(find.text(l.budgetOverviewNotBudgeted), findsNothing);
+    });
+
     testWidgets('non-cycle period: the count tile, no budget line', (
       tester,
     ) async {
