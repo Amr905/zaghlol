@@ -43,9 +43,14 @@ final class CategoryPageFigures {
     required this.average,
     required this.leftOfBudget,
     required this.otherCurrencies,
+    this.budgetInOtherCurrency = false,
   });
 
   final ChartPeriod period;
+
+  /// T-430: the category has a budget, but only in another currency, so the
+  /// page shows the count tile rather than "Set budget".
+  final bool budgetInOtherCurrency;
 
   /// False when the category has no slice in the period (EC-89): the page
   /// shows its Empty state.

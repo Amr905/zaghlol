@@ -46,6 +46,7 @@ void main() {
         WidgetTester tester, {
         bool failSave = false,
         double scale = 1.0,
+        String? focusCat,
       }) async {
         saved.clear();
         await tester.binding.setSurfaceSize(const Size(390, 1400));
@@ -57,7 +58,10 @@ void main() {
                 child: TextButton(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => EditBudgetsScreen(initialCurrency: egp),
+                      builder: (_) => EditBudgetsScreen(
+                        initialCurrency: egp,
+                        initialCategoryId: focusCat,
+                      ),
                     ),
                   ),
                   child: const Text('open'),
@@ -91,6 +95,22 @@ void main() {
           tester.element(find.byType(EditBudgetsScreen)),
         );
       }
+
+      testWidgets('T-430: opens with the category field focused', (
+        tester,
+      ) async {
+        await pump(tester, focusCat: 'dining');
+        final dining = find.widgetWithText(
+          TextField,
+          locale.languageCode == 'ar' ? 'مطاعم' : 'Dining',
+        );
+        expect(tester.widget<TextField>(dining).focusNode!.hasFocus, isTrue);
+        final groceries = find.widgetWithText(
+          TextField,
+          locale.languageCode == 'ar' ? 'بقالة' : 'Groceries',
+        );
+        expect(tester.widget<TextField>(groceries).focusNode, isNull);
+      });
 
       testWidgets('prefills, saves integer minor units, closes', (
         tester,

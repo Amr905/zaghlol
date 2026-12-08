@@ -29,11 +29,15 @@ class EditBudgetsScreen extends ConsumerStatefulWidget {
   const EditBudgetsScreen({
     super.key,
     required this.initialCurrency,
+    this.initialCategoryId,
     this.onPayday,
     this.onAnnual,
   });
 
   final Currency initialCurrency;
+
+  /// T-430: scroll to this category's field and focus it (S-29 "Set budget").
+  final String? initialCategoryId;
 
   /// S-72 payday stepper; the row is hidden when null.
   final VoidCallback? onPayday;
@@ -126,6 +130,7 @@ class _EditBudgetsScreenState extends ConsumerState<EditBudgetsScreen> {
             : _Form(
                 key: ValueKey(_currency.code),
                 currency: _currency,
+                focusCategoryId: widget.initialCategoryId,
                 currencies: currencies,
                 onCurrency: _switchCurrency,
                 existing: [
@@ -153,6 +158,7 @@ class _Form extends ConsumerStatefulWidget {
   const _Form({
     super.key,
     required this.currency,
+    required this.focusCategoryId,
     required this.currencies,
     required this.onCurrency,
     required this.existing,
@@ -164,6 +170,7 @@ class _Form extends ConsumerStatefulWidget {
   });
 
   final Currency currency;
+  final String? focusCategoryId;
   final List<Currency> currencies;
   final ValueChanged<Currency> onCurrency;
   final List<BudgetRow> existing;
@@ -179,6 +186,7 @@ class _Form extends ConsumerStatefulWidget {
 
 class _FormState extends ConsumerState<_Form> {
   late final Map<String, TextEditingController> _cats;
+  final Map<String, FocusNode> _focus = {};
   late final TextEditingController _total;
   late final TextEditingController _first;
   late final TextEditingController _second;
@@ -212,6 +220,18 @@ class _FormState extends ConsumerState<_Form> {
     _first = TextEditingController(text: '${th.first}');
     _second = TextEditingController(text: '${th.last}');
     _rollover = widget.existing.any((r) => r.rollover != 0);
+    final target = widget.focusCategoryId;
+    if (target != null && _cats.containsKey(target)) {
+      final node = _focus.putIfAbsent(target, FocusNode.new);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final ctx = node.context;
+        if (ctx != null) {
+          unawaited(Scrollable.ensureVisible(ctx, alignment: 0.2));
+        }
+        node.requestFocus();
+      });
+    }
   }
 
   List<int> _thresholdsOf(BudgetRow r) {
@@ -227,6 +247,9 @@ class _FormState extends ConsumerState<_Form> {
   void dispose() {
     for (final c in _cats.values) {
       c.dispose();
+    }
+    for (final n in _focus.values) {
+      n.dispose();
     }
     _total.dispose();
     _first.dispose();
@@ -296,6 +319,7 @@ class _FormState extends ConsumerState<_Form> {
     required String errorKey,
     bool percent = false,
     String? hint,
+    FocusNode? focusNode,
   }) {
     final l = AppLocalizations.of(context);
     return Padding(
@@ -304,6 +328,7 @@ class _FormState extends ConsumerState<_Form> {
         constraints: const BoxConstraints(minHeight: ZSpacing.minTarget),
         child: TextField(
           controller: controller,
+          focusNode: focusNode,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp('[0-9٠-٩۰-۹.٫,٬]')),
@@ -393,6 +418,7 @@ class _FormState extends ConsumerState<_Form> {
             controller: _cats[cat.id]!,
             label: lang == 'ar' ? cat.nameAr : cat.nameEn,
             errorKey: cat.id,
+            focusNode: _focus[cat.id],
             hint: l.budgetEditLimitHint,
           ),
         const SizedBox(height: ZSpacing.md),

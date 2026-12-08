@@ -68,6 +68,7 @@ class CategoryPageBarsPainter extends CustomPainter {
     }
     double yOf(int minor) => bottom - (bottom - top) * minor / math.max(hi, 1);
 
+    final valueRects = <Rect>[];
     for (var i = 0; i < bars.length; i++) {
       final b = bars[i];
       final last = i == bars.length - 1;
@@ -108,7 +109,9 @@ class CategoryPageBarsPainter extends CustomPainter {
         );
       }
       final v = _text(valueLabel(b.minor), colors.text, slot, bold: last);
-      v.paint(canvas, Offset(cx - v.width / 2, y - v.height - 2));
+      final vOffset = Offset(cx - v.width / 2, y - v.height - 2);
+      v.paint(canvas, vOffset);
+      valueRects.add(vOffset & v.size);
     }
 
     final line = budgetMinor;
@@ -130,9 +133,38 @@ class CategoryPageBarsPainter extends CustomPainter {
       if (label != null) {
         final t = _text(label, colors.text, size.width, bold: true);
         final dx = rtl ? 0.0 : size.width - t.width;
-        t.paint(canvas, Offset(dx, y - t.height - 3));
+        final dy = budgetLabelTop(
+          lineY: y,
+          dx: dx,
+          label: t.size,
+          valueRects: valueRects,
+          chartHeight: size.height,
+        );
+        t.paint(canvas, Offset(dx, dy));
       }
     }
+  }
+
+  /// T-430: where the budget label goes so it never covers a bar's value:
+  /// above the line, else below it, else the top edge of the chart.
+  @visibleForTesting
+  static double budgetLabelTop({
+    required double lineY,
+    required double dx,
+    required Size label,
+    required List<Rect> valueRects,
+    required double chartHeight,
+  }) {
+    final candidates = [lineY - label.height - 3, lineY + 3, 0.0];
+    for (final c in candidates) {
+      final r = Offset(dx, c) & label;
+      if (c >= 0 &&
+          c + label.height <= chartHeight &&
+          !valueRects.any((v) => v.overlaps(r))) {
+        return c;
+      }
+    }
+    return candidates.last;
   }
 
   @override
