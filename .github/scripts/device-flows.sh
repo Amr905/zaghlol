@@ -308,6 +308,8 @@ case "${EXPLORER_PLAN:-all}" in variants | variants-c | all) runs="$runs scale:-
 case "${EXPLORER_PLAN:-all}" in variants | variants-b | all) runs="$runs paywall:-1 onboarding:-1 onboarding_en:-1" ;; esac
 # TEST-explorer3: doubtful SMS on the Review screen, SMS diagnostics, all charts as a free user.
 case "${EXPLORER_PLAN:-all}" in new | all) runs="$runs review:-1 charts:-1" ;; esac
+# T-433: Plan-ahead and Charts-plus screens with a seeded seven-month story.
+case "${EXPLORER_PLAN:-all}" in plan | all) runs="$runs plan:-1" ;; esac
 for run in $runs; do
   mode=${run%%:*}
   part=${run##*:}

@@ -571,4 +571,5 @@ The PO reported the new features were not right and delegated every pending deci
 | [T-430](tasks/T-430.md) | Category page and Home: budget link, other-currency budget, overlap, prompt cap, names | C2 | Sonnet | flutter-ui-engineer | DONE (batch M12-1) |
 | [T-431](tasks/T-431.md) | Transfers into savings are not a place | C3 | Sonnet | flutter-core-engineer | DONE (batch M12-1) |
 | [T-432](tasks/T-432.md) | CSV export = transactions only | C1 | Sonnet | flutter-core-engineer | DONE (batch M12-2) |
-| [T-433](tasks/T-433.md) | Emulator explorer covers every new screen | C2 | Sonnet | test-engineer | TODO |
+| [T-435](tasks/T-435.md) | Second tour: recap header digits, forecast and saved-per-month label overlaps | C2 | Sonnet | flutter-ui-engineer | DONE (batch M12-3) |
+| [T-433](tasks/T-433.md) | Emulator explorer covers every new screen | C2 | Sonnet | test-engineer | DONE (batch M12-3) |

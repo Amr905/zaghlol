@@ -2,6 +2,8 @@
 // RTL the data runs reversed and today sits at the start (right) edge. Values
 // are integer minor units; they become doubles only at the fl_chart boundary.
 
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +20,34 @@ import '../../insights/presentation/v2/v2_format.dart';
 /// One bar's date as `Mon 21` (day of week and number).
 String forecastDayName(CivilDate d, String lang, DigitsMode digits) => digits
     .render(DateFormat.MMMEd(lang).format(DateTime(d.year, d.month, d.day)));
+
+/// Blank lines to add under a value label so it clears the taller bars its
+/// width reaches over (T-435). [heights] are in screen order; the plot is 200
+/// px high with 25 % head room above [maxMinor].
+@visibleForTesting
+int forecastLabelLiftLines({
+  required List<double> heights,
+  required int pos,
+  required double labelWidth,
+  required double width,
+  required int maxMinor,
+  required double lineHeight,
+}) {
+  final n = heights.length;
+  final slotW = width / n;
+  final half = labelWidth / 2;
+  final cx = (slotW * pos + slotW / 2).clamp(
+    half,
+    math.max(half, width - half),
+  );
+  var top = heights[pos];
+  for (var q = 0; q < n; q++) {
+    final qx = slotW * q + slotW / 2;
+    if ((qx - cx).abs() <= half + slotW / 4) top = math.max(top, heights[q]);
+  }
+  final px = (top - heights[pos]) / (maxMinor * 1.25) * 200;
+  return (px / lineHeight).ceil();
+}
 
 class ForecastBars extends ConsumerWidget {
   const ForecastBars({
@@ -124,98 +154,137 @@ class ForecastBars extends ConsumerWidget {
       );
     }
 
-    return SizedBox(
-      height: 200 + labelHeight,
-      child: Stack(
-        children: [
-          ExcludeSemantics(
-            child: BarChart(
-              BarChartData(
-                maxY: maxMinor * 1.25,
-                minY: 0,
-                alignment: BarChartAlignment.spaceAround,
-                gridData: const FlGridData(show: false),
-                borderData: FlBorderData(show: false),
-                barTouchData: BarTouchData(
-                  enabled: false,
-                  touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => Colors.transparent,
-                    tooltipPadding: EdgeInsets.zero,
-                    tooltipMargin: 2,
-                    fitInsideHorizontally: true,
-                    getTooltipItem: (group, gi, rod, ri) {
-                      final i = order[group.x];
-                      final bold = showLow && i == lowIndex;
-                      return BarTooltipItem(
-                        l.commonCurrencyApproxChip(money(days[i])),
-                        ZType.caption.copyWith(
-                          color: c.text,
-                          fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+    // A value label wider than its bar would sit on the taller neighbours:
+    // lift it with blank lines until it clears them (T-435).
+    final lineHeight = scale.scale(
+      (ZType.caption.fontSize ?? 12) * (ZType.caption.height ?? 1.3),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        int lift(int pos, String text, FontWeight w) {
+          final tp = TextPainter(
+            text: TextSpan(
+              text: text,
+              style: ZType.caption.copyWith(fontWeight: w),
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: scale,
+          )..layout();
+          return forecastLabelLiftLines(
+            heights: [for (final i in order) height(days[i])],
+            pos: pos,
+            labelWidth: tp.width,
+            width: box.maxWidth,
+            maxMinor: maxMinor,
+            lineHeight: lineHeight,
+          );
+        }
+
+        return SizedBox(
+          height: 200 + labelHeight,
+          child: Stack(
+            children: [
+              ExcludeSemantics(
+                child: BarChart(
+                  BarChartData(
+                    maxY: maxMinor * 1.25,
+                    minY: 0,
+                    alignment: BarChartAlignment.spaceAround,
+                    gridData: const FlGridData(show: false),
+                    borderData: FlBorderData(show: false),
+                    barTouchData: BarTouchData(
+                      enabled: false,
+                      touchTooltipData: BarTouchTooltipData(
+                        getTooltipColor: (_) => Colors.transparent,
+                        tooltipPadding: EdgeInsets.zero,
+                        tooltipMargin: 2,
+                        fitInsideHorizontally: true,
+                        getTooltipItem: (group, gi, rod, ri) {
+                          final i = order[group.x];
+                          final bold = showLow && i == lowIndex;
+                          final text = l.commonCurrencyApproxChip(
+                            money(days[i]),
+                          );
+                          return BarTooltipItem(
+                            text +
+                                '\n' *
+                                    lift(
+                                      group.x,
+                                      text,
+                                      bold ? FontWeight.w800 : FontWeight.w600,
+                                    ),
+                            ZType.caption.copyWith(
+                              color: c.text,
+                              fontWeight: bold
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    titlesData: FlTitlesData(
+                      leftTitles: const AxisTitles(),
+                      rightTitles: const AxisTitles(),
+                      topTitles: const AxisTitles(),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: labelHeight,
+                          getTitlesWidget: titleFor,
                         ),
-                      );
-                    },
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  leftTitles: const AxisTitles(),
-                  rightTitles: const AxisTitles(),
-                  topTitles: const AxisTitles(),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: labelHeight,
-                      getTitlesWidget: titleFor,
+                      ),
                     ),
+                    barGroups: groups,
                   ),
                 ),
-                barGroups: groups,
               ),
-            ),
-          ),
-          // One tappable, readable slot per day (the bars stay decorative).
-          Positioned.fill(
-            bottom: labelHeight,
-            child: Row(
-              children: [
-                for (var pos = 0; pos < n; pos++)
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: order[pos] == selected,
-                      label: a11yAmounts(
-                        l,
-                        order[pos] == lowIndex && showLow
-                            ? l.insightsForecastBarLowA11y(
-                                forecastDayName(
-                                  days[order[pos]].date,
-                                  lang,
-                                  digits,
-                                ),
-                                money(days[order[pos]]),
-                              )
-                            : l.insightsForecastBarA11y(
-                                forecastDayName(
-                                  days[order[pos]].date,
-                                  lang,
-                                  digits,
-                                ),
-                                money(days[order[pos]]),
-                              ),
+              // One tappable, readable slot per day (the bars stay decorative).
+              Positioned.fill(
+                bottom: labelHeight,
+                child: Row(
+                  children: [
+                    for (var pos = 0; pos < n; pos++)
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: order[pos] == selected,
+                          label: a11yAmounts(
+                            l,
+                            order[pos] == lowIndex && showLow
+                                ? l.insightsForecastBarLowA11y(
+                                    forecastDayName(
+                                      days[order[pos]].date,
+                                      lang,
+                                      digits,
+                                    ),
+                                    money(days[order[pos]]),
+                                  )
+                                : l.insightsForecastBarA11y(
+                                    forecastDayName(
+                                      days[order[pos]].date,
+                                      lang,
+                                      digits,
+                                    ),
+                                    money(days[order[pos]]),
+                                  ),
+                          ),
+                          excludeSemantics: true,
+                          onTap: () => onSelect(order[pos]),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => onSelect(order[pos]),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
                       ),
-                      excludeSemantics: true,
-                      onTap: () => onSelect(order[pos]),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => onSelect(order[pos]),
-                        child: const SizedBox.expand(),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

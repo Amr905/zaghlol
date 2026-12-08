@@ -85,6 +85,22 @@ void main() {
         expect(find.text(l.insightsRecapSavedBest), findsOneWidget);
       });
 
+      testWidgets('header has no middle dot beside the digits (T-435)', (
+        tester,
+      ) async {
+        await pumpRecap(
+          tester,
+          recapHost(
+            v,
+            viewer('2026-11-01'),
+            periods: [
+              period([entryOf(goodFigures(egp))]),
+            ],
+          ),
+        );
+        expect(find.textContaining('·'), findsNothing);
+      });
+
       testWidgets('does not advance by itself', (tester) async {
         await pumpRecap(
           tester,
