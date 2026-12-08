@@ -22,6 +22,13 @@ import '../domain/roast_picker.dart';
 /// Reads what the answers need besides the chart queries.
 typedef AccountsSource = Future<List<AccountWithBalances>> Function();
 typedef BudgetsSource = Future<Map<Currency, Money>> Function();
+
+/// T-429: the budget figures (one per currency) of a category's budget in a
+/// cycle, rollover included; empty when the category has no budget.
+typedef CategoryBudgetsSource = Future<List<AskBudgetFigure>> Function(
+  String categoryId,
+  Cycle cycle,
+);
 typedef ScheduleSource = Future<PaydaySchedule> Function();
 typedef EntitiesSource = Future<AskEntities> Function();
 
@@ -54,6 +61,7 @@ class AskEngine {
     this.goals,
     this.fees,
     this.forecast,
+    this.categoryBudgets,
     this.goalsEnabled = _on,
     this.forecastEnabled = _on,
     this.primaryCurrency,
@@ -70,6 +78,10 @@ class AskEngine {
   final GoalsSource? goals;
   final FeesSource? fees;
   final ForecastSource? forecast;
+
+  /// T-429: a category's budget left. Null: every category reads as having
+  /// no budget (its spend is answered instead).
+  final CategoryBudgetsSource? categoryBudgets;
 
   /// The local gates (`GoalsGate`, `ForecastGate`).
   final bool Function() goalsEnabled;
@@ -265,7 +277,7 @@ class AskEngine {
       AskIntent.comparePeriods => _compare(s, period, compareWith, ents),
       AskIntent.topMerchants => _top(s, period),
       AskIntent.accountBalance => _balance(s, ents),
-      AskIntent.budgetRemaining => _budget(s, period),
+      AskIntent.budgetRemaining => _budget(s, period, ents),
       AskIntent.upcomingDues => _dues(s, now),
       AskIntent.biggestExpense => _biggest(s, period, ents),
       AskIntent.savings => _savings(s, period),
@@ -480,12 +492,34 @@ class AskEngine {
 
   // ------------------------------------------------------------- budget
 
-  Future<AskAnswer> _budget(AskSlots s, ChartPeriod cycle) async {
-    // FU-538: "what is left for travel" where travel is a category (and a
-    // goal) with no goal word. There is no per-category budget answer: say so
-    // on the phone, never online.
-    if (s.categoryId != null || s.merchantIds.isNotEmpty) {
-      return _off(AskIntent.budgetRemaining);
+  Future<AskAnswer> _budget(
+    AskSlots s,
+    ChartPeriod cycle,
+    AskEntities ents,
+  ) async {
+    // T-429 (FU-545): "what is left for travel / food / Carrefour". A
+    // category with a budget answers its budget left; a category without
+    // one, or a place, answers what was spent there this month. Always on
+    // the phone, never online.
+    if (s.merchantIds.isNotEmpty) return _spend(s, cycle, ents);
+    final catId = s.categoryId;
+    if (catId != null) {
+      final src = categoryBudgets;
+      final asked = _slotCurrency(s);
+      final figs = src == null
+          ? const <AskBudgetFigure>[]
+          : [
+              for (final f in await src(
+                catId,
+                (await schedule()).cycleOn(cycle.from),
+              ))
+                if (asked == null || f.budget.currency == asked) f,
+            ];
+      if (figs.isEmpty) return _spend(s, cycle, ents);
+      figs.sort(
+        (x, y) => x.budget.currency.code.compareTo(y.budget.currency.code),
+      );
+      return AskBudgetAnswer(cycle: cycle, figures: figs, categoryId: catId);
     }
     final asked = _slotCurrency(s);
     final budgets = await cycleBudgets();

@@ -8538,7 +8538,7 @@ abstract class AppLocalizations {
   /// L · printed before each answer when there are 2+ currencies
   ///
   /// In ar, this message translates to:
-  /// **'بـ{currency}:'**
+  /// **'{currency, select, EGP{بالجنيه:} USD{بالدولار:} EUR{باليورو:} GBP{بالجنيه الإسترليني:} SAR{بالريال السعودي:} AED{بالدرهم الإماراتي:} KWD{بالدينار الكويتي:} other{بـ{currency}:}}'**
   String chatAnswerCurrencyLead(String currency);
 
   /// E · spend_on
@@ -8642,6 +8642,23 @@ abstract class AppLocalizations {
     String span,
     String amount,
     String merchant,
+    String date,
+  );
+
+  /// T-429 · biggest expense without a place
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر حاجة صرفتها {span} كانت {amount} يوم {date}.'**
+  String chatAnswerBiggestNoPlace(String span, String amount, String date);
+
+  /// T-429 · biggest expense without a place
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر حاجة صرفتها {span} كانت {amount} ({category}) يوم {date}.'**
+  String chatAnswerBiggestNoPlaceCategory(
+    String span,
+    String amount,
+    String category,
     String date,
   );
 
@@ -16938,13 +16955,13 @@ abstract class AppLocalizations {
   /// E · date,amount · forecast answer, always an estimate (≈)
   ///
   /// In ar, this message translates to:
-  /// **'أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount} تقريبًا.'**
+  /// **'أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount}.'**
   String chatAnswerTightest(String date, String amount);
 
   /// E · date,amount · tightest day below zero (≈)
   ///
   /// In ar, this message translates to:
-  /// **'أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount} تقريبًا.'**
+  /// **'أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount}.'**
   String chatAnswerTightestShort(String date, String amount);
 
   /// E · no goals
@@ -17028,8 +17045,13 @@ abstract class AppLocalizations {
   /// CHARTS-PLUS UX §7 #50
   ///
   /// In ar, this message translates to:
-  /// **'{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، زيه تقريباً.}}'**
-  String chatAnswerPaceNoBudget(String trend, String spent, String delta);
+  /// **'{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، زيه تقريباً.}}'**
+  String chatAnswerPaceNoBudget(
+    String trend,
+    String spent,
+    String delta,
+    String range,
+  );
 
   /// CHARTS-PLUS UX §7 #51
   ///

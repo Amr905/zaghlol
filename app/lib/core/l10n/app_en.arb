@@ -4441,6 +4441,39 @@
       }
     }
   },
+  "chatAnswerBiggestNoPlace": "Your biggest expense {span} was {amount} on {date}.",
+  "@chatAnswerBiggestNoPlace": {
+    "description": "T-429 · biggest expense without a place",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerBiggestNoPlaceCategory": "Your biggest expense {span} was {amount} ({category}) on {date}.",
+  "@chatAnswerBiggestNoPlaceCategory": {
+    "description": "T-429 · biggest expense without a place",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "chatAnswerSavings": "{state, select, short{{span} you spent {gap} more than you earned.} other{{span} you saved {saved}, that's {percent} of your income.}}",
   "@chatAnswerSavings": {
     "description": "E · state:select(short/other).",
@@ -11808,13 +11841,14 @@
       }
     }
   },
-  "chatAnswerPaceNoBudget": "{trend, select, up{No budget set, so I compared with the same days last month: {spent}, {delta} more.} down{No budget set, so I compared with the same days last month: {spent}, {delta} less.} other{No budget set, so I compared with the same days last month: {spent}, about the same.}}",
+  "chatAnswerPaceNoBudget": "{trend, select, up{No budget set, so I compared with the same days last month ({range}): {spent}, {delta} more.} down{No budget set, so I compared with the same days last month ({range}): {spent}, {delta} less.} other{No budget set, so I compared with the same days last month ({range}): {spent}, about the same.}}",
   "@chatAnswerPaceNoBudget": {
     "description": "CHARTS-PLUS UX §7 #50",
     "placeholders": {
       "trend": {"type": "String"},
       "spent": {"type": "String"},
-      "delta": {"type": "String"}
+      "delta": {"type": "String"},
+      "range": {"type": "String"}
     }
   },
   "chatAnswerPaceDrivers": "What rose most against the same days last month: {list}.",

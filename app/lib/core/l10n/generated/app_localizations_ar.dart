@@ -5926,7 +5926,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatAnswerCurrencyLead(String currency) {
-    return 'بـ$currency:';
+    String _temp0 = intl.Intl.selectLogic(currency, {
+      'EGP': 'بالجنيه:',
+      'USD': 'بالدولار:',
+      'EUR': 'باليورو:',
+      'GBP': 'بالجنيه الإسترليني:',
+      'SAR': 'بالريال السعودي:',
+      'AED': 'بالدرهم الإماراتي:',
+      'KWD': 'بالدينار الكويتي:',
+      'other': 'بـ$currency:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -6033,6 +6043,21 @@ class AppLocalizationsAr extends AppLocalizations {
     String date,
   ) {
     return 'أكبر حاجة صرفتها $span كانت $amount عند $merchant يوم $date.';
+  }
+
+  @override
+  String chatAnswerBiggestNoPlace(String span, String amount, String date) {
+    return 'أكبر حاجة صرفتها $span كانت $amount يوم $date.';
+  }
+
+  @override
+  String chatAnswerBiggestNoPlaceCategory(
+    String span,
+    String amount,
+    String category,
+    String date,
+  ) {
+    return 'أكبر حاجة صرفتها $span كانت $amount ($category) يوم $date.';
   }
 
   @override
@@ -11931,12 +11956,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatAnswerTightest(String date, String amount) {
-    return 'أضيق يوم متوقع $date، فاضلك فيه ≈ $amount تقريبًا.';
+    return 'أضيق يوم متوقع $date، فاضلك فيه ≈ $amount.';
   }
 
   @override
   String chatAnswerTightestShort(String date, String amount) {
-    return 'أضيق يوم متوقع $date، ممكن يبقى ناقصك ≈ $amount تقريبًا.';
+    return 'أضيق يوم متوقع $date، ممكن يبقى ناقصك ≈ $amount.';
   }
 
   @override
@@ -11996,14 +12021,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String chatAnswerPaceNoBudget(String trend, String spent, String delta) {
+  String chatAnswerPaceNoBudget(
+    String trend,
+    String spent,
+    String delta,
+    String range,
+  ) {
     String _temp0 = intl.Intl.selectLogic(trend, {
       'up':
-          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت $spent، أكتر بـ $delta.',
+          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ($range): صرفت $spent، أكتر بـ $delta.',
       'down':
-          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت $spent، أقل بـ $delta.',
+          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ($range): صرفت $spent، أقل بـ $delta.',
       'other':
-          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت $spent، زيه تقريباً.',
+          'مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ($range): صرفت $spent، زيه تقريباً.',
     });
     return '$_temp0';
   }

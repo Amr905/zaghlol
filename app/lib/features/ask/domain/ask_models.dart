@@ -143,9 +143,16 @@ final class AskBudgetFigure {
 }
 
 final class AskBudgetAnswer extends AskAnswer {
-  const AskBudgetAnswer({required this.cycle, required this.figures});
+  const AskBudgetAnswer({
+    required this.cycle,
+    required this.figures,
+    this.categoryId,
+  });
   final ChartPeriod cycle;
   final List<AskBudgetFigure> figures;
+
+  /// T-429: set when the figures are one category's budget; null: overall.
+  final String? categoryId;
 }
 
 final class AskDuesFigure {

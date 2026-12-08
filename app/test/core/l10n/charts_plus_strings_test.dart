@@ -160,7 +160,7 @@ void main() {
       ar.insightsCatPageSubtitle('P', 'S'),
       ar.insightsThinLeft('W'),
       ar.chatAnswerPace('up', 'D', 'S', 'P', 'I'),
-      ar.chatAnswerPaceNoBudget('other', 'S', 'D'),
+      ar.chatAnswerPaceNoBudget('other', 'S', 'D', 'R'),
       ar.chatAnswerPaceDrivers('L'),
       ar.chatAnswerPaceNoDrivers,
       ar.chatAnswerTopSpendDay('S', 'D', 'A', 'C'),

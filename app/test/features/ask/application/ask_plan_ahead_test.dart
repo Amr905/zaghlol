@@ -544,8 +544,9 @@ void main() {
           for (final l in ls) {
             expect(l, contains('≈'));
           }
-          expect(ls[0], contains('EGP'));
-          expect(ls[1], contains('USD'));
+          // T-429: Arabic names the currency; no ISO code inside the sentence.
+          expect(ls[0], contains(lang == 'ar' ? 'بالجنيه' : 'EGP'));
+          expect(ls[1], contains(lang == 'ar' ? 'بالدولار' : 'USD'));
         }
         expect(lines(a, 'en', hidden: true), contains('****'));
         expect(lines(a, 'en', hidden: true), isNot(contains('1,200')));
