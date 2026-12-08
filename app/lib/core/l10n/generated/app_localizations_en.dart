@@ -5913,6 +5913,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String chatAnswerBiggestNoPlace(String span, String amount, String date) {
+    return 'Your biggest expense $span was $amount on $date.';
+  }
+
+  @override
+  String chatAnswerBiggestNoPlaceCategory(
+    String span,
+    String amount,
+    String category,
+    String date,
+  ) {
+    return 'Your biggest expense $span was $amount ($category) on $date.';
+  }
+
+  @override
   String chatAnswerSavings(
     String state,
     String span,
@@ -11746,14 +11761,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String chatAnswerPaceNoBudget(String trend, String spent, String delta) {
+  String chatAnswerPaceNoBudget(
+    String trend,
+    String spent,
+    String delta,
+    String range,
+  ) {
     String _temp0 = intl.Intl.selectLogic(trend, {
       'up':
-          'No budget set, so I compared with the same days last month: $spent, $delta more.',
+          'No budget set, so I compared with the same days last month ($range): $spent, $delta more.',
       'down':
-          'No budget set, so I compared with the same days last month: $spent, $delta less.',
+          'No budget set, so I compared with the same days last month ($range): $spent, $delta less.',
       'other':
-          'No budget set, so I compared with the same days last month: $spent, about the same.',
+          'No budget set, so I compared with the same days last month ($range): $spent, about the same.',
     });
     return '$_temp0';
   }

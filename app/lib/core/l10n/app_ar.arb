@@ -8002,7 +8002,7 @@
   "@chatPeriodUntilPayday": {
     "description": "C"
   },
-  "chatAnswerCurrencyLead": "بـ{currency}:",
+  "chatAnswerCurrencyLead": "{currency, select, EGP{بالجنيه:} USD{بالدولار:} EUR{باليورو:} GBP{بالجنيه الإسترليني:} SAR{بالريال السعودي:} AED{بالدرهم الإماراتي:} KWD{بالدينار الكويتي:} other{بـ{currency}:}}",
   "@chatAnswerCurrencyLead": {
     "description": "L · printed before each answer when there are 2+ currencies",
     "placeholders": {
@@ -8193,6 +8193,39 @@
         "type": "String"
       },
       "merchant": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerBiggestNoPlace": "أكبر حاجة صرفتها {span} كانت {amount} يوم {date}.",
+  "@chatAnswerBiggestNoPlace": {
+    "description": "T-429 · biggest expense without a place",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerBiggestNoPlaceCategory": "أكبر حاجة صرفتها {span} كانت {amount} ({category}) يوم {date}.",
+  "@chatAnswerBiggestNoPlaceCategory": {
+    "description": "T-429 · biggest expense without a place",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "category": {
         "type": "String"
       },
       "date": {
@@ -16289,7 +16322,7 @@
       }
     }
   },
-  "chatAnswerTightest": "أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount} تقريبًا.",
+  "chatAnswerTightest": "أضيق يوم متوقع {date}، فاضلك فيه ≈ {amount}.",
   "@chatAnswerTightest": {
     "description": "E · date,amount · forecast answer, always an estimate (≈)",
     "placeholders": {
@@ -16301,7 +16334,7 @@
       }
     }
   },
-  "chatAnswerTightestShort": "أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount} تقريبًا.",
+  "chatAnswerTightestShort": "أضيق يوم متوقع {date}، ممكن يبقى ناقصك ≈ {amount}.",
   "@chatAnswerTightestShort": {
     "description": "E · date,amount · tightest day below zero (≈)",
     "placeholders": {
@@ -16394,13 +16427,14 @@
       }
     }
   },
-  "chatAnswerPaceNoBudget": "{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات: صرفت {spent}، زيه تقريباً.}}",
+  "chatAnswerPaceNoBudget": "{trend, select, up{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أكتر بـ {delta}.} down{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، أقل بـ {delta}.} other{مفيش ميزانية، فقارنتك بنفس الأيام من الشهر اللي فات ({range}): صرفت {spent}، زيه تقريباً.}}",
   "@chatAnswerPaceNoBudget": {
     "description": "CHARTS-PLUS UX §7 #50",
     "placeholders": {
       "trend": {"type": "String"},
       "spent": {"type": "String"},
-      "delta": {"type": "String"}
+      "delta": {"type": "String"},
+      "range": {"type": "String"}
     }
   },
   "chatAnswerPaceDrivers": "أكتر حاجات زادت عن نفس الأيام من الشهر اللي فات: {list}.",
