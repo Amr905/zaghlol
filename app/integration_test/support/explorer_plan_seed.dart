@@ -36,6 +36,11 @@ String _iso(CivilDate d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
+void _stage(String s) {
+  // ignore: avoid_print
+  print('EXPLORER_PLAN_STAGE $s ${DateTime.now().toIso8601String()}');
+}
+
 String _sys(String code) => 'sys:$code';
 
 Future<PlanSeedResult> seedPlanStory(
@@ -124,70 +129,74 @@ Future<PlanSeedResult> seedPlanStory(
     );
   }
 
-  final start = today.plusDays(-210);
-  for (var d = start; d <= today; d = d.plusDays(1)) {
-    final k = d.epochDay;
-    if (d.day == 25) {
-      await txn(
-        'p-nbe',
-        'income',
-        3000000,
-        d,
-        category: _sys('income'),
-        merchant: 'Salary ACME',
-      );
+  _stage('history');
+  await db.transaction(() async {
+    final start = today.plusDays(-210);
+    for (var d = start; d <= today; d = d.plusDays(1)) {
+      final k = d.epochDay;
+      if (d.day == 25) {
+        await txn(
+          'p-nbe',
+          'income',
+          3000000,
+          d,
+          category: _sys('income'),
+          merchant: 'Salary ACME',
+        );
+      }
+      if (k % 3 == 0) {
+        await txn(
+          'p-nbe',
+          'expense',
+          35000 + (k % 5) * 4000,
+          d,
+          category: _sys('groceries'),
+          merchant: k % 2 == 0 ? 'Carrefour' : 'Spinneys',
+        );
+      }
+      if (k % 4 == 0) {
+        await txn(
+          'p-cib',
+          'expense',
+          18000 + (k % 3) * 3000,
+          d,
+          category: _sys('dining'),
+          merchant: 'Talabat',
+        );
+      }
+      if (k % 2 == 0) {
+        await txn(
+          'p-nbe',
+          'expense',
+          7500,
+          d,
+          category: _sys('transport'),
+          merchant: 'Uber',
+        );
+      }
+      if (k % 10 == 0) {
+        await txn(
+          'p-cib',
+          'expense',
+          90000,
+          d,
+          category: _sys('shopping'),
+          merchant: 'Zara',
+        );
+      }
+      if (d.day == 3) {
+        await txn(
+          'p-nbe',
+          'expense',
+          65000,
+          d,
+          category: _sys('bills'),
+          merchant: 'WE Internet',
+        );
+      }
     }
-    if (k % 3 == 0) {
-      await txn(
-        'p-nbe',
-        'expense',
-        35000 + (k % 5) * 4000,
-        d,
-        category: _sys('groceries'),
-        merchant: k % 2 == 0 ? 'Carrefour' : 'Spinneys',
-      );
-    }
-    if (k % 4 == 0) {
-      await txn(
-        'p-cib',
-        'expense',
-        18000 + (k % 3) * 3000,
-        d,
-        category: _sys('dining'),
-        merchant: 'Talabat',
-      );
-    }
-    if (k % 2 == 0) {
-      await txn(
-        'p-nbe',
-        'expense',
-        7500,
-        d,
-        category: _sys('transport'),
-        merchant: 'Uber',
-      );
-    }
-    if (k % 10 == 0) {
-      await txn(
-        'p-cib',
-        'expense',
-        90000,
-        d,
-        category: _sys('shopping'),
-        merchant: 'Zara',
-      );
-    }
-    if (d.day == 3) {
-      await txn(
-        'p-nbe',
-        'expense',
-        65000,
-        d,
-        category: _sys('bills'),
-        merchant: 'WE Internet',
-      );
-    }
-  }
+  });
+  _stage('history done');
   // USD rows (never summed with EGP).
   await txn(
     'p-usd',
@@ -269,6 +278,7 @@ Future<PlanSeedResult> seedPlanStory(
   c.listen(recapBuilderProvider, (_, _) {});
   c.listen(goalsRepositoryProvider, (_, _) {});
 
+  _stage('goals');
   // Goals through the app's repository.
   final repo = await c.read(goalsRepositoryProvider.future);
   final egp = Currency.of('EGP');
@@ -299,6 +309,7 @@ Future<PlanSeedResult> seedPlanStory(
   await repo.addManual(laptop, Money(egp, 500000), date: today.plusDays(-120));
   await repo.archive(laptop);
 
+  _stage('streak');
   // Streak and recaps through the real jobs.
   await c.read(streakRunProvider)().timeout(const Duration(seconds: 60));
   final streakRows =
@@ -306,6 +317,7 @@ Future<PlanSeedResult> seedPlanStory(
               .customSelect('SELECT count(*) AS n FROM streak_days')
               .getSingle())
           .read<int>('n');
+  _stage('recap');
   final builder = await c.read(recapBuilderProvider.future);
   await builder.run().timeout(const Duration(seconds: 60));
   final periods = [
