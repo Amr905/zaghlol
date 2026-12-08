@@ -2645,7 +2645,7 @@ abstract class AppLocalizations {
   /// Filter chip: rows without a category
   ///
   /// In ar, this message translates to:
-  /// **'بدون تصنيف'**
+  /// **'من غير تصنيف'**
   String get transactionsListFilterUncategorized;
 
   /// C
@@ -16694,6 +16694,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صرفك في {now} قريب من {compared}، مفيش حاجة اتغيرت أوي.'**
   String insightsCompareLineFlat(String now, String compared);
+
+  /// T-425: this period has spend, the compared one has none. Calm, no verdict.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صرف في {compared}، فمفيش حاجة أقارن بيها لسه.'**
+  String insightsCompareLineNothingThen(String compared);
+
+  /// T-425: the shown period has no spend yet, the compared one has.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة في {now}. أول ما تصرف هقارنها بـ{compared}.'**
+  String insightsCompareLineNothingNow(String now, String compared);
 
   /// CHARTS-PLUS UX §7 #13
   ///

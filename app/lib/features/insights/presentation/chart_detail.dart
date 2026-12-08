@@ -305,6 +305,7 @@ class _ChartSection extends ConsumerWidget {
         final arabic = Localizations.localeOf(context).languageCode == 'ar';
         final cats = ref.watch(categoryRowsProvider).value ?? const [];
         String nameOf(String? id) {
+          if (id == null) return l.transactionsListFilterUncategorized;
           for (final c in cats) {
             if (c.id == id) return arabic ? c.nameAr : c.nameEn;
           }
@@ -539,6 +540,7 @@ class _Lines extends ConsumerWidget {
       context,
       ref,
       (id) {
+        if (id == null) return l.transactionsListFilterUncategorized;
         for (final r in cats) {
           if (r.id == id) return arabic ? r.nameAr : r.nameEn;
         }

@@ -1732,7 +1732,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionsListFilterPeriod => 'المدة';
 
   @override
-  String get transactionsListFilterUncategorized => 'بدون تصنيف';
+  String get transactionsListFilterUncategorized => 'من غير تصنيف';
 
   @override
   String get transactionsListFilterCategory => 'التصنيف';
@@ -11679,6 +11679,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String insightsCompareLineFlat(String now, String compared) {
     return 'صرفك في $now قريب من $compared، مفيش حاجة اتغيرت أوي.';
+  }
+
+  @override
+  String insightsCompareLineNothingThen(String compared) {
+    return 'مفيش صرف في $compared، فمفيش حاجة أقارن بيها لسه.';
+  }
+
+  @override
+  String insightsCompareLineNothingNow(String now, String compared) {
+    return 'لسه مفيش حاجة في $now. أول ما تصرف هقارنها بـ$compared.';
   }
 
   @override

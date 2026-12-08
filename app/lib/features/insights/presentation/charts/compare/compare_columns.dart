@@ -107,11 +107,8 @@ class CompareColumns extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.symmetric(
                           horizontal: 2,
                         ),
-                        child: Text(
-                          columns[i].label,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
+                        child: CompareAxisLabel(
+                          text: columns[i].label,
                           style: ZType.caption.copyWith(color: c.textMuted),
                         ),
                       ),
@@ -274,4 +271,79 @@ class _SwatchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SwatchPainter o) => o.color != color;
+}
+
+/// The axis label under a group: wraps only at word boundaries, at most two
+/// lines; a word wider than the column (or text past line two) ends in an
+/// ellipsis instead of breaking inside the word.
+class CompareAxisLabel extends StatelessWidget {
+  const CompareAxisLabel({super.key, required this.text, required this.style});
+  final String text;
+  final TextStyle style;
+
+  static List<String> lines(
+    String text,
+    TextStyle style,
+    double width,
+    TextDirection dir,
+    TextScaler scaler,
+  ) {
+    double measure(String s) {
+      final tp = TextPainter(
+        text: TextSpan(text: s, style: style),
+        textDirection: dir,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = tp.width;
+      tp.dispose();
+      return w;
+    }
+
+    final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final out = <String>[];
+    var cur = '';
+    final rest = words.toList();
+    for (var i = 0; i < rest.length; i++) {
+      final cand = cur.isEmpty ? rest[i] : '$cur ${rest[i]}';
+      if (cur.isEmpty || measure(cand) <= width) {
+        cur = cand;
+      } else {
+        out.add(cur);
+        // The second line takes everything left; it ellipsizes if too long.
+        cur = rest.sublist(i).join(' ');
+        break;
+      }
+    }
+    if (cur.isNotEmpty) out.add(cur);
+    return out;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dir = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, cons) {
+        final ls = lines(text, style, cons.maxWidth, dir, scaler);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final line in ls)
+              SizedBox(
+                width: double.infinity,
+                child: Text(
+                  line,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: style,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

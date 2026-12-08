@@ -2230,7 +2230,7 @@
   "@transactionsListFilterPeriod": {
     "description": "C · chip; shows the selected common_period_* once set"
   },
-  "transactionsListFilterUncategorized": "بدون تصنيف",
+  "transactionsListFilterUncategorized": "من غير تصنيف",
   "@transactionsListFilterUncategorized": {
     "description": "Filter chip: rows without a category"
   },
@@ -15972,6 +15972,27 @@
   "insightsCompareLineFlat": "صرفك في {now} قريب من {compared}، مفيش حاجة اتغيرت أوي.",
   "@insightsCompareLineFlat": {
     "description": "CHARTS-PLUS UX §7 #12",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineNothingThen": "مفيش صرف في {compared}، فمفيش حاجة أقارن بيها لسه.",
+  "@insightsCompareLineNothingThen": {
+    "description": "T-425: this period has spend, the compared one has none. Calm, no verdict.",
+    "placeholders": {
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineNothingNow": "لسه مفيش حاجة في {now}. أول ما تصرف هقارنها بـ{compared}.",
+  "@insightsCompareLineNothingNow": {
+    "description": "T-425: the shown period has no spend yet, the compared one has.",
     "placeholders": {
       "now": {
         "type": "String"

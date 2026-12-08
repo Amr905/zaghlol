@@ -11357,6 +11357,27 @@
       }
     }
   },
+  "insightsCompareLineNothingThen": "There is no spending in {compared}, so there is nothing to compare yet.",
+  "@insightsCompareLineNothingThen": {
+    "description": "T-425: this period has spend, the compared one has none. Calm, no verdict.",
+    "placeholders": {
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCompareLineNothingNow": "Nothing in {now} yet. When you spend, I will compare it with {compared}.",
+  "@insightsCompareLineNothingNow": {
+    "description": "T-425: the shown period has no spend yet, the compared one has.",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "compared": {
+        "type": "String"
+      }
+    }
+  },
   "insightsCompareOpenCategory": "See {item} for {period}",
   "@insightsCompareOpenCategory": {
     "description": "CHARTS-PLUS UX §7 #13",

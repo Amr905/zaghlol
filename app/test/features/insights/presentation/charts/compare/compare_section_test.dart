@@ -280,6 +280,8 @@ void main() {
         expect(tipText(tester).l1, contains(ar ? 'فواتير' : 'Bills'));
         final l2 = tipText(tester).l2!;
         expect(l2, contains(ar ? 'جديدة' : 'new'));
+        // T-425: the compared amount reads as zero, never a bare currency.
+        expect(l2, contains(ar ? '٠٫٠٠' : '0.00'));
         expect(l2, isNot(contains('%')));
         expect(l2, isNot(contains('٪')));
       });
@@ -343,7 +345,12 @@ void main() {
             ),
           ),
         );
-        expect(find.byKey(const Key('compare-line')), findsNothing);
+        // T-425: a calm line says there was nothing in the compared period.
+        final l = lOf(tester);
+        expect(
+          lineText(tester),
+          l.insightsCompareLineNothingThen(ar ? 'متوسطك' : 'your average'),
+        );
         expect(find.byKey(const Key('zaghlol-note-button')), findsNothing);
         // The bars still show and the tooltip still answers "new".
         expect(_group(0), findsOneWidget);
@@ -366,8 +373,15 @@ void main() {
           ),
         );
         expect(_group(0), findsOneWidget);
-        // Nothing now, so no line: its "close to" would be false.
-        expect(find.byKey(const Key('compare-line')), findsNothing);
+        // T-425: nothing yet in the shown period gets its own calm line.
+        final l = lOf(tester);
+        expect(
+          lineText(tester),
+          l.insightsCompareLineNothingNow(
+            ar ? 'نوفمبر' : 'November',
+            ar ? 'أكتوبر' : 'October',
+          ),
+        );
       });
 
       testWidgets('hide amounts masks the tooltip, line and labels (AC3)', (

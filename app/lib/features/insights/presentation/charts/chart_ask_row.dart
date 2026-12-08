@@ -128,7 +128,13 @@ class ChartAskRow extends ConsumerWidget {
                     ),
                     child: ActionChip(
                       key: ValueKey('chart-ask-${chip.name}'),
-                      label: Text(labelOf(chip)),
+                      // The whole question shows: it wraps inside the chip, never "bef…".
+                      label: Text(
+                        labelOf(chip),
+                        softWrap: true,
+                        maxLines: 4,
+                        overflow: TextOverflow.visible,
+                      ),
                       labelStyle: ZType.label.copyWith(color: c.text),
                       backgroundColor:
                           Theme.of(context).brightness == Brightness.dark
