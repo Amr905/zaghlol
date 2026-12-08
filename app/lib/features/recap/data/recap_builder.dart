@@ -193,6 +193,8 @@ class RecapBuilder {
         .customSelect(
           'SELECT id, catalog_merchant_id AS cid, merchant_norm AS norm '
           'FROM transactions WHERE deleted_at IS NULL '
+          // T-431: savings transfers are not a place.
+          "AND coalesce(category_id, '') <> 'sys:savings' "
           'AND occurred_at >= ? AND occurred_at < ?',
           variables: [
             Variable.withInt(cycle.start.epochDay * dayMs - 18 * 3600000),
