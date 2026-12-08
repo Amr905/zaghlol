@@ -27,6 +27,18 @@ import 'package:zaghlol/core/db/db_directory.dart';
 import 'package:zaghlol/core/db/app_database_providers.dart';
 import 'package:zaghlol/core/db/db_key_providers.dart';
 import 'package:zaghlol/features/capture/application/capture_providers.dart';
+import 'package:zaghlol/features/fees/presentation/fees_radar_screen.dart'
+    show openFeesRadar;
+import 'package:zaghlol/features/forecast/presentation/forecast_screen.dart'
+    show openForecast;
+import 'package:zaghlol/features/goals/presentation/goals_navigation.dart'
+    show openGoalDetail, openGoals;
+import 'package:zaghlol/features/insights/domain/chart_period_selection.dart'
+    show ChartPeriodSelection;
+import 'package:zaghlol/features/insights/presentation/category_page/category_page_screen.dart'
+    show openCategoryPage;
+import 'package:zaghlol/features/recap/presentation/recap_open.dart'
+    show openRecap, openRecapList;
 import 'package:zaghlol/features/insights/domain/chart_models.dart'
     show ChartId;
 import 'package:zaghlol/features/insights/presentation/chart_detail.dart'
@@ -49,6 +61,7 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import 'support/explorer.dart';
 import 'support/explorer_allow.dart';
+import 'support/explorer_plan_seed.dart';
 import 'support/explorer_seed.dart';
 
 // One part per run (a fresh app process each): 0-3 = the four tabs, 4 = the
@@ -148,7 +161,19 @@ void main() {
     }
     // ignore: avoid_print
     print('EXPLORER_STAGE catalog ready');
-    final seeded = _fresh
+    if (_mode == 'plan') {
+      final plan = await seedPlanStory(seed).timeout(
+        const Duration(minutes: 4),
+        onTimeout: () => throw StateError('plan seeding timed out'),
+      );
+      // ignore: avoid_print
+      print(
+        'EXPLORER_PLAN_SEEDED txns=${plan.transactions} '
+        'goals=${plan.goalIds.length} streakRows=${plan.streakRows} '
+        'recaps=${plan.recapPeriods.join(',')}',
+      );
+    }
+    final seeded = _fresh || _mode == 'plan'
         ? const ExplorerSeedResult(
             accountIds: [],
             transactions: 0,
@@ -319,6 +344,8 @@ void main() {
                 selectTab,
                 goHome,
               );
+            } else if (_mode == 'plan') {
+              await _planFlow(t, l10n, (n) => shot(t, n), selectTab, goHome);
             } else if (_mode == 'review') {
               await _reviewFlow(t, l10n, (n) => shot(t, n), goHome);
             } else if (_mode == 'paywall') {
@@ -341,7 +368,8 @@ void main() {
               );
               await goHome();
             }
-            final special = _mode == 'charts' || _mode == 'review';
+            final special =
+                _mode == 'charts' || _mode == 'review' || _mode == 'plan';
             for (
               var i = 0;
               i < 4 && !ex.timedOut && _mode != 'paywall' && !special;
@@ -411,7 +439,8 @@ void main() {
             '${s.title}: ${i.kind} ${i.where}',
     ];
     expect(
-      ex.screens.length + (_mode == 'charts' || _mode == 'review' ? 1 : 0),
+      ex.screens.length +
+          (_mode == 'charts' || _mode == 'review' || _mode == 'plan' ? 1 : 0),
       greaterThan(_part < 0 && _mode == 'ar' ? 8 : 0),
       reason: 'explored real screens',
     );
@@ -729,5 +758,189 @@ Future<void> _reviewFlow(
   }
   await shot('review-5-sms-diagnostics');
   rootNavigatorKey.currentState!.pop();
+  await goHome();
+}
+
+/// T-433 `plan`: the Plan-ahead and Charts-plus screens on the real app with
+/// the story of support/explorer_plan_seed.dart: Home streak card, Money
+/// goals block, goals list + detail, forecast S-26 (an overdue bill), fees
+/// radar S-27, recap list + viewer, Insights compare on S-21, category page
+/// S-29 and the chart question chips opening Ask.
+Future<void> _planFlow(
+  WidgetTester t,
+  AppLocalizations l,
+  Future<void> Function(String) shot,
+  Future<void> Function(int) selectTab,
+  Future<void> Function() goHome,
+) async {
+  BuildContext ctx() => rootNavigatorKey.currentContext!;
+  final container = ProviderScope.containerOf(ctx());
+  final db = await container.read(appDatabaseProvider.future);
+  Future<void> popAll() async {
+    rootNavigatorKey.currentState?.popUntil((r) => r.isFirst);
+    await _settleFor(t, 500);
+  }
+
+  // Runs one visit; a failure is a problem in the report, the tour goes on.
+  Future<void> visit(String name, Future<void> Function() body) async {
+    try {
+      await body();
+      _say('PLAN visited $name');
+    } on Object catch (e) {
+      _check(false, 'plan "$name" failed: ${e.runtimeType}');
+    }
+    await popAll();
+  }
+
+  Future<void> shotScrolled(String name, {int pages = 2}) async {
+    await shot(name);
+    final sc = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axis == Axis.vertical,
+    );
+    for (var i = 1; i <= pages; i++) {
+      if (sc.evaluate().isEmpty) return;
+      await t.drag(sc.last, const Offset(0, -520));
+      await _settleFor(t, 500);
+      await shot('$name-s$i');
+    }
+  }
+
+  await _settleFor(t, 2000);
+
+  await visit('home', () async {
+    await shotScrolled('plan-01-home', pages: 3);
+    final streak = find.byKey(const ValueKey('home-streak'));
+    _check(await _reveal(t, streak), 'Home shows no streak card');
+    if (streak.evaluate().isNotEmpty) await shot('plan-01b-home-streak');
+  });
+
+  await visit('money-goals', () async {
+    await goHome();
+    await selectTab(2);
+    await _settleFor(t, 1500);
+    final block = find.byKey(const Key('goals-block'));
+    _check(await _reveal(t, block), 'Money shows no goals block');
+    await shot('plan-02-money-goals-block');
+  });
+
+  await visit('goals', () async {
+    unawaited(openGoals(ctx()));
+    await _settleFor(t, 1800);
+    await shotScrolled('plan-03-goals', pages: 1);
+  });
+
+  await visit('goal-detail', () async {
+    final rows = await db
+        .customSelect('SELECT id FROM goals ORDER BY created_at')
+        .get();
+    _check(rows.length >= 3, 'seed has ${rows.length} goals (want 3)');
+    var i = 0;
+    for (final r in rows) {
+      unawaited(openGoalDetail(ctx(), r.read<String>('id')));
+      await _settleFor(t, 1800);
+      await shotScrolled('plan-04-goal-detail-${i++}', pages: 2);
+      rootNavigatorKey.currentState?.pop();
+      await _settleFor(t, 500);
+    }
+  });
+
+  await visit('forecast', () async {
+    openForecast(ctx());
+    await _settleFor(t, 2500);
+    await shotScrolled('plan-05-forecast', pages: 3);
+  });
+
+  await visit('fees', () async {
+    unawaited(openFeesRadar(ctx()));
+    await _settleFor(t, 2500);
+    await shotScrolled('plan-06-fees-radar', pages: 2);
+  });
+
+  await visit('recap-list', () async {
+    unawaited(openRecapList(ctx()));
+    await _settleFor(t, 2000);
+    await shot('plan-07-recap-list');
+  });
+
+  await visit('recap-viewer', () async {
+    final rows = await db
+        .customSelect(
+          'SELECT period_start FROM recaps ORDER BY period_start DESC LIMIT 1',
+        )
+        .get();
+    _check(rows.isNotEmpty, 'no recap was built from the seeded history');
+    unawaited(
+      openRecap(
+        ctx(),
+        period: rows.isEmpty ? null : rows.first.read<String>('period_start'),
+      ),
+    );
+    await _settleFor(t, 2500);
+    await shot('plan-08-recap-viewer-0');
+    // The right and left thirds of the card move between pages.
+    final size = t.view.physicalSize / t.view.devicePixelRatio;
+    for (var i = 1; i <= 3; i++) {
+      await t.tapAt(Offset(size.width * 0.15, size.height * 0.5));
+      await _settleFor(t, 900);
+      await shot('plan-08-recap-viewer-$i');
+    }
+  });
+
+  await visit('insights-compare', () async {
+    await goHome();
+    await selectTab(1);
+    await _settleFor(t, 2500);
+    await shot('plan-09-insights');
+    final compare = find.byKey(const Key('compare-line'));
+    _check(await _reveal(t, compare), 'Insights shows no compare section');
+    await shot('plan-09b-compare');
+    await goHome();
+  });
+
+  await visit('category-page', () async {
+    unawaited(
+      openCategoryPage(
+        ctx(),
+        categoryId: 'sys:groceries',
+        code: 'EGP',
+        selection: ChartPeriodSelection.thisCycle,
+      ),
+    );
+    await _settleFor(t, 2500);
+    await shotScrolled('plan-10-category-page', pages: 3);
+  });
+
+  await visit('chart-chips-ask', () async {
+    final nav = rootNavigatorKey.currentState!;
+    final chip = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('chart-ask-'),
+    );
+    var tapped = false;
+    for (final id in ChartId.values) {
+      unawaited(
+        nav.push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => ChartDetailScreen(chart: id, code: 'EGP'),
+          ),
+        ),
+      );
+      await _settleFor(t, 1800);
+      if (await _reveal(t, chip)) {
+        await shot('plan-11-chart-${id.name}-chips');
+        await _scrollTo(t, chip.first);
+        await t.tap(chip.first);
+        await _settleFor(t, 3000);
+        await shot('plan-11b-ask-from-chip');
+        tapped = true;
+        break;
+      }
+      nav.pop();
+      await _settleFor(t, 400);
+    }
+    _check(tapped, 'no chart offers a question chip');
+  });
+
   await goHome();
 }
