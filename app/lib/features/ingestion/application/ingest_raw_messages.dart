@@ -1269,7 +1269,7 @@ final class IngestRawMessages {
       merchantNorm: merchantNorm,
       counterpartyKind: counterparty?.$1,
       counterpartyValue: counterparty?.$2,
-      eventCategoryId: eventCategoryOf(r.event),
+      eventCategoryId: ingestEventCategoryOf(r.event),
     );
     // (10) Raw + transaction; raw first (CR-6 backstop).
     final rawId = await _insertRaw(
@@ -2461,7 +2461,7 @@ final class IngestRawMessages {
               ? target.counterpartyKind
               : counterparty?.$1,
           counterpartyValue: target.counterpartyValue ?? counterparty?.$2,
-          eventCategoryId: eventCategoryOf(r.event),
+          eventCategoryId: ingestEventCategoryOf(r.event),
         );
         if (c.source != CategorySource.none) category = c;
       }

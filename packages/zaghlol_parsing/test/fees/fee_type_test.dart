@@ -65,7 +65,12 @@ void main() {
         feeTypeOf(null, 'late fee', TemplateEvent.cardPurchaseFx),
         FeeType.fx,
       );
-      expect(feeTypeOf(null, '', TemplateEvent.atmWithdrawal), FeeType.atm);
+      // T-434: an ATM fee is "another bank" only when the text says so.
+      expect(feeTypeOf(null, '', TemplateEvent.atmWithdrawal), FeeType.other);
+      expect(
+        feeTypeOf(null, 'at another bank atm', TemplateEvent.atmWithdrawal),
+        FeeType.atm,
+      );
       expect(feeTypeOf(null, '', TemplateEvent.instapayOut), FeeType.transfer);
       expect(feeTypeOf(null, '', TemplateEvent.transferOut), FeeType.transfer);
       // FU-485: a top-up is not a wallet cash-out; no parent mapping.
@@ -73,8 +78,13 @@ void main() {
     });
 
     final cases = <(String, FeeType)>[
-      ('ATM fee EGP 12.00', FeeType.atm),
-      ('رسوم سحب 12.00 جم', FeeType.atm),
+      // T-434: no other-bank cue: not "ATM at another bank".
+      ('ATM fee EGP 12.00', FeeType.other),
+      ('رسوم سحب 12.00 جم', FeeType.other),
+      ('ATM fee EGP 12.00 at another bank', FeeType.atm),
+      ('ATM fee EGP 12.00 other bank ATM', FeeType.atm),
+      ('رسوم سحب 12.00 جم من ماكينة بنك آخر', FeeType.atm),
+      ('رسوم سحب من ماكينة بنك تاني', FeeType.atm),
       ('Transfer fee EGP 5.00', FeeType.transfer),
       ('InstaPay fee EGP 5.00', FeeType.transfer),
       ('رسوم تحويل 5.00', FeeType.transfer),
@@ -99,6 +109,14 @@ void main() {
 
     test('a Latin keyword is a whole word (calculated is not late)', () {
       expect(feeTypeOf(null, 'calculated charge', null), FeeType.other);
+    });
+
+    test('T-434: a template feeType atm without the cue is other', () {
+      expect(feeTypeOf(FeeType.atm, 'atm fee egp 12', null), FeeType.other);
+      expect(
+        feeTypeOf(FeeType.atm, 'atm fee egp 12 another bank', null),
+        FeeType.atm,
+      );
     });
 
     test('wire names round-trip, unknown is null', () {
@@ -132,7 +150,7 @@ void main() {
     });
 
     test('the same words outside the merchant still type the fee', () {
-      final r = feeWith('Service charge EGP 12.00 ATM cash', {});
+      final r = feeWith('Service charge EGP 12.00 ATM cash other bank', {});
       expect(r.feeType, FeeType.atm);
     });
 
@@ -209,7 +227,8 @@ void main() {
       ) as ParseParsed;
       expect(r.fields.amount?.toCanonicalString(), '1005.00');
       expect(r.fields.fee?.toCanonicalString(), '5.00');
-      expect(r.fields.feeType, FeeType.atm);
+      // T-434: the message doesn't say another bank's machine.
+      expect(r.fields.feeType, FeeType.other);
       expect(r.fields.feeIncluded, isTrue);
     });
 

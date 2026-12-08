@@ -31,7 +31,23 @@ enum FeeType {
 ///    `instapay_out` / `transfer_out` transfer, `wallet_topup` wallet;
 /// 3. the keyword table (Arabic and English) on [feeText];
 /// 4. [FeeType.other].
+/// T-434: [FeeType.atm] means "ATM at another bank" (plan-ahead copy), so
+/// whichever step names it, it stands only when [feeText] says the machine
+/// was another bank's ([_otherBankCues]); an ATM fee without that cue (an
+/// own-bank machine, or the message doesn't say) is [FeeType.other].
 FeeType feeTypeOf(
+  FeeType? templateFeeType,
+  String feeText,
+  TemplateEvent? parentEvent,
+) {
+  final type = _feeTypeOf(templateFeeType, feeText, parentEvent);
+  if (type == FeeType.atm && !_hasOtherBankCue(feeText)) {
+    return FeeType.other;
+  }
+  return type;
+}
+
+FeeType _feeTypeOf(
   FeeType? templateFeeType,
   String feeText,
   TemplateEvent? parentEvent,
@@ -85,6 +101,28 @@ final List<(FeeType, List<String>)> _keywordTable = [
     _fold(const ['transfer', 'instapay', 'تحويل', 'انستاباي']),
   ),
 ];
+
+/// T-434: words that say the ATM belonged to another bank (`foldKey` form).
+final List<String> _otherBankCues = _fold(const [
+  'other bank',
+  'other banks',
+  'another bank',
+  'non nbe',
+  'بنك اخر',
+  'بنك تاني',
+  'بنوك اخري',
+  'بنوك اخرى',
+]);
+
+bool _hasOtherBankCue(String feeText) {
+  final text = foldKey(feeText);
+  for (final k in _otherBankCues) {
+    if (_has(text, k)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 List<String> _fold(List<String> keys) => [for (final k in keys) foldKey(k)];
 

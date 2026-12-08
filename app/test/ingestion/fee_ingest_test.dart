@@ -103,7 +103,8 @@ void main() {
       expect(n.single['txn_id'], txns.single['id']);
       expect(n.single['fee_minor'], 500);
       expect(n.single['currency'], 'EGP');
-      expect(n.single['fee_type'], 'atm');
+      // T-434: the message doesn't say another bank's machine.
+      expect(n.single['fee_type'], 'other');
     });
 
     test('spend totals equal the stated amounts (negative proof 2)', () async {
@@ -160,7 +161,7 @@ void main() {
       expect(await feeRows(), isEmpty);
       final n = await notes();
       expect(n, hasLength(1));
-      expect(n.single['fee_type'], 'atm');
+      expect(n.single['fee_type'], 'other');
     });
 
     test('an old `other` fee row takes the type of its message', () async {
@@ -226,6 +227,53 @@ void main() {
       await reparse();
       expect(await notes(), isEmpty);
       expect(await w.txns(), hasLength(1));
+    });
+  });
+
+  // T-434 (verify-real-screens row 9): fee rows from SMS land in Fees, and
+  // an ATM fee is "ATM at another bank" only when the message says so.
+  group('fee rows at ingest (T-434)', () {
+    test('a fee notice is saved in Fees when the category exists', () async {
+      await w.db
+          .into(w.db.categories)
+          .insert(
+            CategoriesCompanion.insert(
+              id: 'sys:fees',
+              systemCode: const Value('fees'),
+              nameAr: 'fees',
+              nameEn: 'fees',
+              icon: 'x',
+              color: '#000000',
+              bucket: 'obligations',
+              sort: 1,
+            ),
+          );
+      await ingest('a', _transferFee);
+      await ingest('b', _otherFee, rx: _rx + 60000);
+      for (final f in await feeRows()) {
+        expect(
+          [f['category_id'], f['category_source']],
+          ['sys:fees', 'heuristic'],
+        );
+      }
+      expect(await feeRows(), hasLength(2));
+    });
+
+    test('without the Fees category the fee row stays uncategorised', () async {
+      await ingest('a', _transferFee);
+      final f = (await feeRows()).single;
+      expect([f['category_id'], f['category_source']], [null, 'none']);
+    });
+
+    test('an own-bank ATM fee is not typed "ATM at another bank"', () async {
+      await ingest('a', _atm);
+      await ingest(
+        'b',
+        'NBE: ATM fee EGP 12.00 charged to card **4567.',
+        rx: _rx + 60000,
+      );
+      expect((await notes()).single['fee_type'], 'other');
+      expect((await feeRows()).single['fee_type'], 'other');
     });
   });
 

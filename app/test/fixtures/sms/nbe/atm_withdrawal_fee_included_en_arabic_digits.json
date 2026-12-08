@@ -13,7 +13,7 @@
     "available": null,
     "fee": "5.00",
     "feeCurrency": "EGP",
-    "feeType": "atm",
+    "feeType": "other",
     "feeIncluded": "true"
   }
 }
