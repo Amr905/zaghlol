@@ -461,9 +461,7 @@ class DonutBody extends ConsumerStatefulWidget {
   ) {
     final s = topCategoriesPlusOther(donut).first;
     return l.insightsChartA11yCategories(
-      s.isOther || s.categoryId == null
-          ? l.insightsChartsOtherSlice
-          : nameOf(s.categoryId),
+      s.isOther ? l.insightsChartsOtherSlice : nameOf(s.categoryId),
       money(s.amount),
       percent(s.shareBp),
     );
@@ -484,9 +482,8 @@ class _DonutBodyState extends ConsumerState<DonutBody> {
     final donut = widget.donut;
     final plus = ref.watch(chartsPlusEnabledProvider);
     final entries = topCategoriesPlusOther(donut, previous: widget.previous);
-    String nameOf(DonutEntry e) => e.isOther || e.categoryId == null
-        ? l.insightsChartsOtherSlice
-        : widget.nameOf(e.categoryId);
+    String nameOf(DonutEntry e) =>
+        e.isOther ? l.insightsChartsOtherSlice : widget.nameOf(e.categoryId);
     final palette = ZChartColors.rampOf(c);
     Color colorOf(int i) => palette[i % palette.length];
     final size = large ? 240.0 : 150.0;
@@ -1061,6 +1058,7 @@ class _Bar extends StatelessWidget {
       ),
       child: FractionallySizedBox(
         widthFactor: fraction.clamp(0.02, 1.0),
+        heightFactor: 1,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: c.brightness == Brightness.dark ? c.brandMint : c.primary,

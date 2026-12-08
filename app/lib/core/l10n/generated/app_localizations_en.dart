@@ -11467,6 +11467,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String insightsCompareLineNothingThen(String compared) {
+    return 'There is no spending in $compared, so there is nothing to compare yet.';
+  }
+
+  @override
+  String insightsCompareLineNothingNow(String now, String compared) {
+    return 'Nothing in $now yet. When you spend, I will compare it with $compared.';
+  }
+
+  @override
   String insightsCompareOpenCategory(String item, String period) {
     return 'See $item for $period';
   }

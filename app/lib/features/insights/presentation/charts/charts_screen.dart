@@ -321,6 +321,7 @@ class _DonutCard extends ConsumerWidget {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final cats = ref.watch(categoryRowsProvider).value ?? const [];
     String nameOf(String? id) {
+      if (id == null) return l.transactionsListFilterUncategorized;
       for (final c in cats) {
         if (c.id == id) return arabic ? c.nameAr : c.nameEn;
       }

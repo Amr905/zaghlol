@@ -19,6 +19,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -508,6 +509,25 @@ void main() {
             expect(r.height, greaterThanOrEqualTo(48));
             expect(r.right, lessThanOrEqualTo(390));
             expect(r.left, greaterThanOrEqualTo(0));
+          }
+          // T-425: the whole label shows (wraps inside the chip, no ellipsis).
+          for (final c in ChartAskChip.values) {
+            if (_chip(c).evaluate().isEmpty) continue;
+            final text = find.descendant(
+              of: _chip(c),
+              matching: find.byType(Text),
+            );
+            final box = t.renderObject<RenderParagraph>(text.first);
+            expect(box.didExceedMaxLines, isFalse);
+            // A Chip label is one fading line by default; ours must wrap.
+            expect(box.softWrap, isTrue);
+            expect(box.maxLines, isNot(1));
+            // The paragraph's full extent sits inside the chip (no fade).
+            final r = t.getRect(text.first);
+            final chipRect = t.getRect(_chip(c));
+            expect(r.left, greaterThanOrEqualTo(chipRect.left - 0.5));
+            expect(r.right, lessThanOrEqualTo(chipRect.right + 0.5));
+            expect(box.size.width, lessThanOrEqualTo(chipRect.width));
           }
           // At 130 % the chips don't fit one line: they wrap to more rows.
           expect(rects.map((r) => r.top).toSet().length, greaterThan(1));

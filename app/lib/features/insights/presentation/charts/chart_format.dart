@@ -25,6 +25,18 @@ String chartMoney(WidgetRef ref, BuildContext context, Money m) {
   );
 }
 
+/// [chartMoney] without the zero-fraction trim: a zero reads `٠٫٠٠ ج.م`, not a
+/// lone `٠` that looks like a separator dot in Arabic (T-425).
+String chartMoneyExact(WidgetRef ref, BuildContext context, Money m) {
+  final lang = Localizations.localeOf(context).languageCode;
+  return MoneyFormat.format(
+    m,
+    languageCode: lang,
+    digits: ref.watch(digitsModeProvider(lang)),
+    hidden: ref.watch(hideAmountsProvider),
+  );
+}
+
 /// Drops an all-zero fraction (`5,400.00` -> `5,400`) from a formatted
 /// amount; non-zero fractions stay exact. Display only.
 String trimZeroFraction(String formatted) =>
