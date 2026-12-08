@@ -6,6 +6,8 @@
 // shown in ink, never red. The raw message ("How Zaghlol read this") is
 // sensitive: shown on screen only, never logged.
 
+import '../merchant_display.dart';
+
 import 'dart:async';
 
 import '../../../salary/presentation/salary_merged_banner.dart';
@@ -278,7 +280,8 @@ class _DetailState extends ConsumerState<TransactionDetailScreen> {
       ),
     );
     if (picked == null || picked == t.categoryId || !mounted) return;
-    final merchant = (t.merchantNorm ?? t.merchantRaw ?? '').trim();
+    final merchant = (merchantDisplayName(t.merchantRaw, t.merchantNorm) ?? '')
+        .trim();
     var always = false;
     if (merchant.isNotEmpty) {
       // FR-CAT-05: ask whether to remember it. Dismissing cancels the change.
@@ -736,7 +739,8 @@ class _Body extends StatelessWidget {
     final cat = lookups.category(t.categoryId);
     final acc = lookups.account(t.accountId);
     final ip = instapayLines(l, t);
-    final merchant = ip?.title ?? t.merchantNorm ?? t.merchantRaw ?? '';
+    final merchant =
+        ip?.title ?? merchantDisplayName(t.merchantRaw, t.merchantNorm) ?? '';
     final isExpense =
         t.direction == TxnDirection.expense || t.direction == TxnDirection.fee;
     final isIncoming =
@@ -1229,7 +1233,7 @@ class _HowRead extends StatelessWidget {
     final c = ZColors.of(context);
     final t = detail.record;
     final raw = detail.rawBody;
-    final merchant = t.merchantNorm ?? t.merchantRaw;
+    final merchant = merchantDisplayName(t.merchantRaw, t.merchantNorm);
     final conf = detail.parseConfidence;
     final small = ZType.bodySmall.copyWith(color: c.textMuted);
     return ZCard(

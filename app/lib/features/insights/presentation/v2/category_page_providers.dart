@@ -168,13 +168,14 @@ final categoryPagePlacesProvider = FutureProvider.autoDispose
       final repo = await ref.watch(chartRepositoryProvider.future);
       final currency = Currency.of(key.code);
       final f = _filter(key.code);
-      if (key.categoryId == 'sys:cash') {
+      if (key.categoryId == 'sys:cash' || key.categoryId == 'sys:savings') {
+        // T-431: savings transfers are not places; no rows, no "other".
         return CategoryPagePlaces(
           top: const [],
           noPlace: null,
           noPlaceCount: 0,
           other: null,
-          cashNote: true,
+          cashNote: key.categoryId == 'sys:cash',
         );
       }
       final uncat = key.categoryId == null;
@@ -230,7 +231,7 @@ final categoryPageTipProvider = FutureProvider.autoDispose
       );
       if (slice == null) return null;
       final id = key.categoryId;
-      final places = id == 'sys:cash'
+      final places = id == 'sys:cash' || id == 'sys:savings'
           ? const <({String key, String name, int sum, int count})>[]
           : await repo.merchantTotals(
               resolved.period,

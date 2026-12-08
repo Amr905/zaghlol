@@ -6,6 +6,7 @@ import 'package:zaghlol/core/l10n/generated/app_localizations.dart';
 import 'package:zaghlol/core/theme/app_theme.dart';
 import 'package:zaghlol/features/home/application/home_cards.dart';
 import 'package:zaghlol/features/home/presentation/cards/home_cards_view.dart';
+import 'package:zaghlol/features/accounts/data/account_review_providers.dart';
 import 'package:zaghlol/features/onboarding/application/contextual.dart';
 import 'package:zaghlol/features/onboarding/application/setup_steps.dart';
 import 'package:zaghlol/features/security/domain/app_lock_controller.dart';
@@ -45,6 +46,8 @@ Future<void> pumpCards(
   VoidCallback? openSetBudget,
   VoidCallback? openBackup,
   VoidCallback? openFinishSetup,
+  int reviewPending = 0,
+  bool pinnedOnly = false,
 }) async {
   await initDateFormatting();
   await tester.binding.setSurfaceSize(const Size(390, 700));
@@ -55,6 +58,8 @@ Future<void> pumpCards(
         ...amountsShown(),
         homeCardsProvider(hasTransactions).overrideWith((ref) async => cards),
         homeCardActionsProvider.overrideWithValue(actions),
+        if (reviewPending > 0)
+          pendingAccountReviewCountProvider.overrideWithValue(reviewPending),
       ],
       child: MaterialApp(
         locale: locale,
@@ -72,6 +77,7 @@ Future<void> pumpCards(
             child: SingleChildScrollView(
               child: HomeContextualCards(
                 hasTransactions: hasTransactions,
+                pinnedOnly: pinnedOnly,
                 openSetBudget: openSetBudget,
                 openBackup: openBackup,
                 openFinishSetup: openFinishSetup,

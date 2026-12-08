@@ -181,7 +181,7 @@ void main() {
           expect(tip.l1, contains('١٬٢٠٠'));
           expect(tip.l2, contains('أكتوبر'));
           expect(tip.l2, contains('٩١٥'));
-          expect(tip.l2, contains('زادت ٣١%'));
+          expect(tip.l2, contains('زادت ٣١٪'));
         } else {
           expect(tip.l1, contains('Bills'));
           expect(tip.l1, contains('1,200'));
@@ -304,7 +304,7 @@ void main() {
         // The headline is still Bills (largest change): its tip is open.
         expect(tipText(tester).l1, contains(ar ? 'فواتير' : 'Bills'));
         final l2 = tipText(tester).l2!;
-        expect(l2, contains(ar ? '١٠٠%' : '100%'));
+        expect(l2, contains(ar ? '١٠٠٪' : '100%'));
         expect(l2, contains(ar ? 'مفيش في نوفمبر' : 'none in November'));
       });
 
@@ -396,7 +396,7 @@ void main() {
         final tip = tipText(tester);
         expect(tip.l1, contains('****'));
         expect(tip.l2, contains('****'));
-        expect(tip.l2, contains(ar ? '٣١%' : '31%'));
+        expect(tip.l2, contains(ar ? '٣١٪' : '31%'));
         final line = lineText(tester);
         expect(line, contains('****'));
         expect(line, isNot(contains('285')));
@@ -597,7 +597,7 @@ void main() {
         if (ar) {
           expect(bills, startsWith('فواتير: نوفمبر ١٬٢٠٠ ج.م'));
           expect(bills, contains('أكتوبر ٩١٥ ج.م'));
-          expect(bills, endsWith('زادت ٣١%'));
+          expect(bills, endsWith('زادت ٣١٪'));
         } else {
           expect(bills, 'Bills: November EGP 1,200, October EGP 915, up 31%');
         }
