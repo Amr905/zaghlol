@@ -114,7 +114,7 @@ GoalView buildGoalView({
   int? needed;
   int? catchUp;
   var standing = GoalStanding.none;
-  if (target != null) {
+  if (target != null && row.status != GoalStatus.archived) {
     if (reached) {
       standing = GoalStanding.reached;
     } else if (date != null && date < today) {

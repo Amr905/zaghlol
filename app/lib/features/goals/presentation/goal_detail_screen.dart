@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../budget/application/budget_providers.dart' show localZoneProvider;
 import '../../../core/theme/z_tokens.dart';
 import '../../../core/ui/amount_semantics.dart';
 import '../../../core/ui/z_components.dart';
 import '../../../core/ui/z_hide_amounts_button.dart';
 import '../../gold/application/gating.dart';
 import '../../mascot/presentation/zaghlol_avatar.dart';
+import '../../transactions/data/transactions_providers.dart' show clockProvider;
 import '../data/goals_providers.dart';
 import 'goal_card.dart';
 import 'goal_entry_sheet.dart';
@@ -104,6 +106,14 @@ class _Body extends ConsumerStatefulWidget {
 
 class _BodyState extends ConsumerState<_Body> {
   GoalView get g => widget.goal;
+
+  CivilDate get _today {
+    final ms = ref.read(clockProvider)().toUtc().millisecondsSinceEpoch;
+    return CivilDate.fromLocalMs(
+      ms,
+      ref.read(localZoneProvider).offsetAtInstant(ms),
+    );
+  }
 
   void _toast(String text, {SnackBarAction? action}) {
     ScaffoldMessenger.of(context)
@@ -263,7 +273,7 @@ class _BodyState extends ConsumerState<_Body> {
                 ),
                 if (date != null)
                   Text(
-                    l.moneyGoalDetailTargetDate(f.dayMonth(date)),
+                    l.moneyGoalDetailTargetDate(f.goalDate(date, _today)),
                     style: ZType.bodySmall.copyWith(color: c.textMuted),
                   ),
               ],

@@ -15664,6 +15664,18 @@
       }
     }
   },
+  "moneyGoalGoldLine": "دهب عيار {karat} · {grams}",
+  "@moneyGoalGoldLine": {
+    "description": "T-428 · gold goal line: karat and grams, one sentence (the metal, not the Gold tier)",
+    "placeholders": {
+      "karat": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "moneyGoalFormCurrency": "العملة",
   "@moneyGoalFormCurrency": {
     "description": "L"
