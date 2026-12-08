@@ -902,9 +902,30 @@ Future<void> _planFlow(
     await selectTab(1);
     await _settleFor(t, 2500);
     await shot('plan-09-insights');
+    // Compare lives in the chart detail screens (two months of history).
     final compare = find.byKey(const Key('compare-line'));
-    _check(await _reveal(t, compare), 'Insights shows no compare section');
-    await shot('plan-09b-compare');
+    final nav = rootNavigatorKey.currentState!;
+    var found = 0;
+    for (final id in ChartId.values) {
+      unawaited(
+        nav.push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => ChartDetailScreen(chart: id, code: 'EGP'),
+          ),
+        ),
+      );
+      await _settleFor(t, 1800);
+      if (await _reveal(t, compare)) {
+        await shot('plan-09b-compare-${id.name}');
+        if (++found >= 3) {
+          nav.pop();
+          break;
+        }
+      }
+      nav.pop();
+      await _settleFor(t, 400);
+    }
+    _check(found > 0, 'no chart shows a compare line');
     await goHome();
   });
 
