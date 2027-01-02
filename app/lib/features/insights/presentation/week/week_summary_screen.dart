@@ -65,12 +65,8 @@ class WeekSummaryRow extends ConsumerWidget {
             ChartPeriodText.of(context, ref).range(weeklySummaryPeriod(friday)),
             style: ZType.caption.copyWith(color: c.textMuted),
           ),
-          trailing: Icon(
-            Directionality.of(context) == TextDirection.rtl
-                ? Icons.chevron_left
-                : Icons.chevron_right,
-            color: c.textMuted,
-          ),
+          // The chevrons mirror themselves in RTL (`matchTextDirection`).
+          trailing: Icon(Icons.chevron_right, color: c.textMuted),
           onTap: () => unawaited(openWeekSummary(context)),
         ),
       ),
@@ -89,20 +85,21 @@ class WeekSummaryScreen extends ConsumerStatefulWidget {
 }
 
 class _WeekSummaryScreenState extends ConsumerState<WeekSummaryScreen> {
-  late CivilDate _friday = summaryFridayFor(
-    widget.day,
-    ref.read(todayProvider),
-  );
+  /// The week the user moved to with the arrows; null until then, so the
+  /// asked week is worked out again when "today" catches up (a tap can be
+  /// handled before the resume refreshes [todayProvider]).
+  CivilDate? _picked;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = ZColors.of(context);
-    final period = weeklySummaryPeriod(_friday);
-    final latest = summaryFridayOn(ref.watch(todayProvider));
+    final today = ref.watch(todayProvider);
+    final friday = _picked ?? summaryFridayFor(widget.day, today);
+    final period = weeklySummaryPeriod(friday);
+    final latest = summaryFridayOn(today);
     final firstDay = ref.watch(weekSummaryFirstDayProvider).value;
     final weeks = ref.watch(weekSummaryProvider(period));
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Scaffold(
       backgroundColor: c.bg,
       appBar: AppBar(
@@ -123,9 +120,9 @@ class _WeekSummaryScreenState extends ConsumerState<WeekSummaryScreen> {
                   IconButton(
                     key: const Key('week-prev'),
                     tooltip: l.insightsWeekPrevA11y,
-                    icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
+                    icon: const Icon(Icons.chevron_left),
                     onPressed: firstDay != null && firstDay < period.from
-                        ? () => setState(() => _friday = _friday.plusDays(-7))
+                        ? () => setState(() => _picked = friday.plusDays(-7))
                         : null,
                   ),
                   Expanded(
@@ -139,9 +136,9 @@ class _WeekSummaryScreenState extends ConsumerState<WeekSummaryScreen> {
                   IconButton(
                     key: const Key('week-next'),
                     tooltip: l.insightsWeekNextA11y,
-                    icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
-                    onPressed: _friday < latest
-                        ? () => setState(() => _friday = _friday.plusDays(7))
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: friday < latest
+                        ? () => setState(() => _picked = friday.plusDays(7))
                         : null,
                   ),
                 ],
@@ -149,6 +146,7 @@ class _WeekSummaryScreenState extends ConsumerState<WeekSummaryScreen> {
             ),
             Expanded(
               child: weeks.when(
+                skipLoadingOnReload: true,
                 loading: () => ListView(
                   padding: _padding,
                   children: [ChartSkeleton(title: l.insightsWeekSpent)],
@@ -332,15 +330,16 @@ class _DayBars extends ConsumerWidget {
 }
 
 /// Every category of the week, biggest first; a row opens its transactions.
-class _CategoriesCard extends StatelessWidget {
+class _CategoriesCard extends ConsumerWidget {
   const _CategoriesCard({required this.week, required this.period});
   final WeekSummary week;
   final ChartPeriod period;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final currency = week.spent.currency;
+    final covered = week.donut.coveredEarlier;
     final rows = rankedCategories(week.donut, previous: week.previousDonut);
     var scale = 0;
     for (final r in rows) {
@@ -350,6 +349,7 @@ class _CategoriesCard extends StatelessWidget {
     return V2Card(
       title: l.insightsV2CatTitle,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final r in rows)
             CategoryBarRow(
@@ -369,6 +369,20 @@ class _CategoriesCard extends StatelessWidget {
                       ? const {}
                       : {r.categoryId!},
                   includeUncategorized: r.categoryId == null,
+                ),
+              ),
+            ),
+          // Why the categories can add up to more than the total.
+          if (covered != null && covered.minor > 0)
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                vertical: ZSpacing.sm,
+              ),
+              child: Text(
+                l.insightsCoveredEarlier(chartMoney(ref, context, covered)),
+                key: Key('week-covered-${currency.code}'),
+                style: ZType.caption.copyWith(
+                  color: ZColors.of(context).textMuted,
                 ),
               ),
             ),

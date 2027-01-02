@@ -10,7 +10,14 @@ import 'package:zaghlol/core/db/app_database.dart';
 import 'package:zaghlol/core/db/daos/accounts_dao.dart';
 import 'package:zaghlol/core/db/daos/transactions_dao.dart';
 import 'package:zaghlol/core/l10n/date_format.dart';
+import 'package:zaghlol/features/budget/application/budget_providers.dart'
+    show TodayNotifier, todayProvider;
 import 'package:zaghlol/features/insights/application/week_summary_providers.dart';
+import 'package:zaghlol/features/notifications/application/weekly_summary_alert.dart'
+    show WeeklySummaryAlert;
+import 'package:zaghlol/features/notifications/data/notification_service.dart';
+import 'package:zaghlol/features/notifications/domain/notification_types.dart';
+import 'package:zaghlol/features/notifications/domain/quiet_hours.dart';
 import 'package:zaghlol/features/insights/data/chart_providers.dart';
 import 'package:zaghlol/features/insights/data/chart_repository.dart';
 import 'package:zaghlol/features/insights/domain/chart_models.dart';
@@ -25,9 +32,10 @@ import '../../../../core/db/financial_fixtures.dart';
 import '../../../../support/hide_amounts_support.dart';
 import '../v2/v2_test_support.dart';
 
-WeekSummary _week(Currency c, int major) => WeekSummary(
+WeekSummary _week(Currency c, int major, {int covered = 0}) => WeekSummary(
   donut: CategoryDonut(
     total: Money(c, major * 100),
+    coveredEarlier: Money(c, covered),
     slices: [
       CategorySlice(
         categoryId: 'food',
@@ -40,6 +48,23 @@ WeekSummary _week(Currency c, int major) => WeekSummary(
   daily: [0, major * 60, 0, 0, major * 40, 0, 0],
   previousSpent: Money(c, major * 50),
 );
+
+class _MovingToday extends TodayNotifier {
+  @override
+  CivilDate build() => chartsToday;
+  void move(CivilDate d) => state = d;
+}
+
+class _NoGateway implements NotificationGateway {
+  @override
+  Future<void> show(PlatformNotification n) async {}
+  @override
+  Future<void> schedule(PlatformNotification n) async {}
+  @override
+  Future<void> cancelScheduled() async {}
+  @override
+  Future<void> cancel(int id) async {}
+}
 
 void main() {
   group('which week', () {
@@ -98,6 +123,41 @@ void main() {
     expect(e.daily, [2000, 0, 0, 0, 0, 0, 3000]);
     expect(e.previousSpent.minor, 1000);
     expect(u.spent.minor, 700);
+
+    // The notification quotes the same figures from the same database.
+    final quoted = <String, int>{};
+    await WeeklySummaryAlert.over(
+      ChartRepository(db),
+      notifications: NotificationService(
+        gateway: _NoGateway(),
+        now: () => DateTime(2026, 11, 13, 12),
+        loadPrefs: () async => NotificationPrefs(
+          typeEnabled: (_) => true,
+          quietHours: const QuietHours(enabled: false, startMin: 0, endMin: 0),
+          hideAmounts: false,
+        ),
+        markFired: ({
+          required kind,
+          required subjectId,
+          required periodKey,
+          required threshold,
+          required at,
+        }) async => true,
+        unmarkFired: ({
+          required kind,
+          required subjectId,
+          required periodKey,
+          required threshold,
+        }) async {},
+      ),
+      text: (spent, _) {
+        quoted[spent.currency.code] = spent.minor;
+        return (title: 't', body: 'b', redactedTitle: 't', redactedBody: 'b');
+      },
+    ).run(CivilDate(2026, 11, 13));
+    expect(quoted, {
+      for (final w in list) w.spent.currency.code: w.spent.minor,
+    });
   });
 
   Future<void> pump(
@@ -196,6 +256,70 @@ void main() {
     expect(f.customTo!.difference(f.customFrom!), 6);
   });
 
+  for (final locale in const [Locale('ar', 'EG'), Locale('en')]) {
+    testWidgets('arrows are left to the icon to mirror $locale', (
+      tester,
+    ) async {
+      IconData? icon(String key) => tester
+          .widget<Icon>(
+            find.descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byType(Icon),
+            ),
+          )
+          .icon;
+      await pump(tester, const WeekSummaryScreen(), locale: locale);
+      expect(icon('week-prev'), Icons.chevron_left);
+      expect(icon('week-next'), Icons.chevron_right);
+      await pump(
+        tester,
+        const Scaffold(body: WeekSummaryRow()),
+        locale: locale,
+      );
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_left), findsNothing);
+    });
+  }
+
+  testWidgets('a tap handled before "today" catches up ends on its week', (
+    tester,
+  ) async {
+    // The app still believes it is [chartsToday]; the notification is from
+    // the Friday after it.
+    final friday = summaryFridayOn(chartsToday).plusDays(7);
+    await pump(
+      tester,
+      ProviderScope(
+        overrides: [todayProvider.overrideWith(_MovingToday.new)],
+        child: WeekSummaryScreen(day: friday.toIso()),
+      ),
+    );
+    String range() =>
+        tester.widget<Text>(find.byKey(const Key('week-range'))).data!;
+    final stale = range();
+    final today = ProviderScope.containerOf(
+      tester.element(find.byType(WeekSummaryScreen)),
+    ).read(todayProvider.notifier) as _MovingToday;
+    today.move(friday);
+    await tester.pumpAndSettle();
+    expect(range(), isNot(stale));
+    expect(range(), contains('${friday.plusDays(-1).day}'));
+  });
+
+  testWidgets('cash covered earlier is explained', (tester) async {
+    await pump(
+      tester,
+      const WeekSummaryScreen(),
+      weeks: [_week(egp, 5000, covered: 30000)],
+    );
+    expect(find.byKey(const Key('week-covered-EGP')), findsOneWidget);
+  });
+
+  testWidgets('no covered cash, no note', (tester) async {
+    await pump(tester, const WeekSummaryScreen(), weeks: [_week(egp, 5000)]);
+    expect(find.byKey(const Key('week-covered-EGP')), findsNothing);
+  });
+
   testWidgets('an empty week says so', (tester) async {
     await pump(tester, const WeekSummaryScreen(), weeks: const []);
     expect(find.text('No spending in this week.'), findsOneWidget);
@@ -206,5 +330,9 @@ void main() {
     expect(find.textContaining('5,000'), findsNothing);
     expect(find.textContaining('2,500'), findsNothing);
     expect(find.textContaining('****'), findsWidgets);
+    for (final figure in ['5,000', '3,000', '2,500', '2,000']) {
+      expect(find.bySemanticsLabel(RegExp(figure)), findsNothing);
+    }
+    expect(find.bySemanticsLabel(RegExp('hidden')), findsWidgets);
   });
 }
