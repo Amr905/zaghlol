@@ -186,6 +186,17 @@ configurations.configureEach {
     exclude(group = "com.google.firebase", module = "firebase-datatransport")
 }
 
+// AGP 9.1.0's Unified Test Platform (device-test reporting; never in an APK) pulls BouncyCastle 1.79: GHSA-cggx-vw4r-j93f and
+// older advisories, all fixed by 1.85. The three artifacts move together. Drop this once AGP brings 1.85 or newer.
+configurations.matching { it.name.startsWith("_internal-unified-test-platform") }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on")) {
+            useVersion("1.85")
+            because("GHSA-cggx-vw4r-j93f")
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

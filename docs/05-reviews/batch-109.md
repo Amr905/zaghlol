@@ -75,3 +75,11 @@ The SBOM job failed on NuGet advisories that no T-436 change touches. Version ch
 - `YamlDotNet` 16.3.0 to 18.1.2, test projects only (GHSA-r5w3-c3gf-w53h). It would have failed backend-ci once `backend/**` changed.
 
 Local: audited restore clean, no vulnerable package listed, Release build with warnings as errors clean, format clean. The backend tests could not run on the PO's PC (Windows Application Control blocks the freshly built DLLs); backend-ci is the evidence for them.
+
+## Security scan findings (batch CI failure, Lead spot-check, 2027-01-02)
+Three scans failed on commit `16b1777ed`, all on newly published advisories in older components. Version changes only:
+- `backend/Dockerfile`: both base image digests moved to the current `sdk:10.0` and `aspnet:10.0-noble-chiseled`. The built image has .NET 10.0.16 and `libc6` 2.39-0ubuntu8.13, and still runs as 1654:1654.
+- `backend/openapi`: the `glob` override goes from 14.0.6 to 15.0.14 (dev only; two advisories have no 14.x fix). `npm audit` reports 0 and the OpenAPI lint passes.
+- `app/android/app/build.gradle.kts`: BouncyCastle 1.79 to 1.85, only in the Unified Test Platform configurations. That is the only change in the `:app` dependency graph.
+
+Not covered: the scanned graph does not show the Android Gradle Plugin's own classpath, so this does not change any BouncyCastle copy AGP uses there. No device test was run with BouncyCastle 1.85. The BouncyCastle entries in `osv-scanner.toml` are kept; they expire on 2027-02-20.
