@@ -15444,6 +15444,47 @@
   "@insightsRecapPrevA11y": {
     "description": "A"
   },
+  "insightsWeekTitle": "ملخص الأسبوع",
+  "@insightsWeekTitle": {
+    "description": "L · Overview row and screen title"
+  },
+  "insightsWeekSpent": "صرفت في الأسبوع",
+  "@insightsWeekSpent": {
+    "description": "L · total card title"
+  },
+  "insightsWeekVs": "الأسبوع اللي قبله: {amount}",
+  "@insightsWeekVs": {
+    "description": "L · amount · beside the change chip",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsWeekDayA11y": "{day}: {amount}",
+  "@insightsWeekDayA11y": {
+    "description": "A · day = weekday name, amount · one bar",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsWeekEmpty": "مفيش مصاريف في الأسبوع ده.",
+  "@insightsWeekEmpty": {
+    "description": "S · empty week"
+  },
+  "insightsWeekPrevA11y": "الأسبوع اللي قبله",
+  "@insightsWeekPrevA11y": {
+    "description": "A · 48 dp"
+  },
+  "insightsWeekNextA11y": "الأسبوع اللي بعده",
+  "@insightsWeekNextA11y": {
+    "description": "A · 48 dp"
+  },
   "insightsRecapsRow": "حصاد الشهور",
   "@insightsRecapsRow": {
     "description": "L · Trends row and list title, S-20 / S-28 list"

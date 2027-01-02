@@ -106,7 +106,7 @@ S-60 Settings
 | Duplicate charge detected | S-12 | the suspected duplicate, "Is this a duplicate?" banner |
 | Subscription renewal detected | S-24 | detected-subscription card |
 | Backup failed | S-66 | error state |
-| Weekly summary | S-20 | current week |
+| Weekly summary | Weekly summary screen (also a row on the S-20 Overview) | the seven days the notification covers |
 | Widget W-01 | S-10 | — |
 | Widget W-02 (quick add) | S-31 | — |
 All deep links pass through S-05 if app lock is on.

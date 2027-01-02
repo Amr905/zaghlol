@@ -3565,6 +3565,19 @@ Story viewer (C-40): never auto-advances (UX-D-13); Reduce Motion shows the same
 | `mascot_recap_good` | شهر نضيف يا كبير. الشهر الجاي نكسر رقم التوفير؟ | A clean month. Shall we beat it next month? | M · Rive `proud` · FR-RCP-05, good month; no emoji |
 | `mascot_recap_hard` | شهر تقيل وعدّى. نبدأ الجديد على نضافة؟ | A heavy month, and it's behind you. Fresh start? | M · Rive `tourGuide` · FR-RCP-05, hard month; encouraging, never shaming |
 
+## 5.5a Weekly summary screen — `insights_week_*`
+What the Friday notification and the Insights Overview row open. One section per currency; figures are the notification's (seven days ending Thursday).
+
+| Key | AR | EN | Notes |
+|---|---|---|---|
+| `insights_week_title` | ملخص الأسبوع | Weekly summary | L · Overview row and screen title |
+| `insights_week_spent` | صرفت في الأسبوع | Spent in the week | L · total card title |
+| `insights_week_vs` | الأسبوع اللي قبله: {amount} | The week before: {amount} | L · amount · beside the change chip |
+| `insights_week_dayA11y` | {day}: {amount} | {day}: {amount} | A · day = weekday name, amount · one bar |
+| `insights_week_empty` | مفيش مصاريف في الأسبوع ده. | No spending in this week. | S · empty week |
+| `insights_week_prevA11y` | الأسبوع اللي قبله | Previous week | A · 48 dp |
+| `insights_week_nextA11y` | الأسبوع اللي بعده | Next week | A · 48 dp |
+
 ## 5.6 Notifications, Settings and Ask — `notifications_*`, `settings_prefs_*`, `chat_chips_*`
 Notification titles reuse the feature name (`insights_forecast_title`, `insights_recap_title`, `notifications_settings_goals`). Each text with a goal name has a `…Hidden` text for "hide amounts on the lock screen" (FR-NTF-03). All are calm: no jokes, no emoji. Each type can be switched off; quiet hours apply (FR-NTF-04).
 

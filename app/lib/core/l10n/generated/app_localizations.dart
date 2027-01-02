@@ -16101,6 +16101,48 @@ abstract class AppLocalizations {
   /// **'الكارت اللي قبله'**
   String get insightsRecapPrevA11y;
 
+  /// L · Overview row and screen title
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الأسبوع'**
+  String get insightsWeekTitle;
+
+  /// L · total card title
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت في الأسبوع'**
+  String get insightsWeekSpent;
+
+  /// L · amount · beside the change chip
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع اللي قبله: {amount}'**
+  String insightsWeekVs(String amount);
+
+  /// A · day = weekday name, amount · one bar
+  ///
+  /// In ar, this message translates to:
+  /// **'{day}: {amount}'**
+  String insightsWeekDayA11y(String day, String amount);
+
+  /// S · empty week
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مصاريف في الأسبوع ده.'**
+  String get insightsWeekEmpty;
+
+  /// A · 48 dp
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع اللي قبله'**
+  String get insightsWeekPrevA11y;
+
+  /// A · 48 dp
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع اللي بعده'**
+  String get insightsWeekNextA11y;
+
   /// L · Trends row and list title, S-20 / S-28 list
   ///
   /// In ar, this message translates to:

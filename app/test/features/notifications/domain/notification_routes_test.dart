@@ -26,6 +26,17 @@ void main() {
     }
   });
 
+  test('weekly summary routes', () {
+    expect((notificationTargetFor('/weekly')! as WeeklyTarget).day, isNull);
+    expect(
+      (notificationTargetFor('/weekly/2026-11-13')! as WeeklyTarget).day,
+      '2026-11-13',
+    );
+    for (final r in ['/weekly/', '/weekly/today', '/weekly/2026-11-13/x']) {
+      expect(notificationTargetFor(r), isNull, reason: r);
+    }
+  });
+
   test('recurring routes: the item opens Insights, the action pays', () {
     expect(notificationTargetFor('/recurring/a1'), isA<InsightsTarget>());
     final t = notificationTargetFor('/recurring/a1/paid/2026-11-10');
