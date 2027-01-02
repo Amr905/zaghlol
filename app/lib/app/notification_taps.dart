@@ -20,6 +20,8 @@ import '../features/forecast/presentation/forecast_screen.dart'
     show openForecast;
 import '../features/goals/presentation/goals_navigation.dart'
     show openGoalDetail;
+import '../features/insights/presentation/week/week_summary_screen.dart'
+    show openWeekSummary;
 import '../features/notifications/application/notification_providers.dart';
 import '../features/recap/presentation/recap_open.dart' as recap;
 import '../features/recurring/presentation/bills_providers.dart';
@@ -171,6 +173,8 @@ void openNotificationTarget(
       if (context != null) unawaited(openGoalDetail(context, id));
     case ForecastTarget():
       if (context != null) openForecast(context);
+    case WeeklyTarget(:final day):
+      if (context != null) unawaited(openWeekSummary(context, day: day));
     case RecapTarget(:final period):
       if (context != null) {
         (openRecap ?? openRecapFromNotification)(context, period);

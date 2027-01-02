@@ -11078,6 +11078,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsRecapPrevA11y => 'Previous card';
 
   @override
+  String get insightsWeekTitle => 'Weekly summary';
+
+  @override
+  String get insightsWeekSpent => 'Spent in the week';
+
+  @override
+  String insightsWeekVs(String amount) {
+    return 'The week before: $amount';
+  }
+
+  @override
+  String insightsWeekDayA11y(String day, String amount) {
+    return '$day: $amount';
+  }
+
+  @override
+  String get insightsWeekEmpty => 'No spending in this week.';
+
+  @override
+  String get insightsWeekPrevA11y => 'Previous week';
+
+  @override
+  String get insightsWeekNextA11y => 'Next week';
+
+  @override
   String get insightsRecapsRow => 'Monthly recaps';
 
   @override

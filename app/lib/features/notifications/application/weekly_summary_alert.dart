@@ -8,16 +8,15 @@ import 'package:zaghlol_domain/zaghlol_domain.dart';
 
 import '../../insights/data/chart_repository.dart';
 import '../../insights/domain/chart_models.dart';
+import '../../insights/domain/week_summary.dart' show weeklySummaryPeriod;
 import '../data/notification_service.dart';
 import '../domain/notification_types.dart';
+
+export '../../insights/domain/week_summary.dart' show weeklySummaryPeriod;
 
 typedef WeeklyAlertText =
     ({String title, String body, String redactedTitle, String redactedBody})
     Function(Money spent, String? topCategoryId);
-
-/// The seven local days ending the day before [today].
-ChartPeriod weeklySummaryPeriod(CivilDate today) =>
-    ChartPeriod(today.plusDays(-7), today.plusDays(-1));
 
 final class WeeklySummaryAlert {
   WeeklySummaryAlert({
@@ -67,7 +66,7 @@ final class WeeklySummaryAlert {
             body: t.body,
             redactedTitle: t.redactedTitle,
             redactedBody: t.redactedBody,
-            payload: '/insights',
+            payload: '/weekly/${today.toIso()}',
           ),
         ),
       );

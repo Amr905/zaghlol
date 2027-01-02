@@ -19,6 +19,7 @@ import '../charts/chart_overview.dart' show ChartOneLiner;
 import '../charts/chart_period_text.dart';
 import '../charts/charts_providers.dart';
 import '../charts/locked_chart_card.dart';
+import '../week/week_summary_screen.dart' show WeekSummaryRow;
 import 'all_charts_button.dart';
 import 'category_rows.dart';
 import '../../../fees/presentation/fees_overview_card.dart';
@@ -75,6 +76,7 @@ class OverviewTab extends ConsumerWidget {
           children: [
             HeroPaceCard(code: cur),
             if (flowOpen) _ZaghlolLine(code: cur) else const SizedBox.shrink(),
+            const WeekSummaryRow(),
             if (donutOpen)
               WhereItWentCard(code: cur, onSeeAll: onSeeAllCategories)
             else

@@ -30,7 +30,7 @@ void main() {
     expect(calls, [null, '2026-11-01']);
   });
 
-  testWidgets('T-397: goal and forecast routes push their screens', (
+  testWidgets('T-397: goal, forecast and weekly routes push their screens', (
     tester,
   ) async {
     final pushed = <Route<dynamic>>[];
@@ -47,7 +47,7 @@ void main() {
       ),
     );
     final before = pushed.length;
-    for (final r in ['/goals/g1', '/forecast']) {
+    for (final r in ['/goals/g1', '/forecast', '/weekly/2026-11-13']) {
       openNotificationTarget(
         notificationTargetFor(r)!,
         router: (_) => fail('must push, not route'),
@@ -55,7 +55,7 @@ void main() {
         openRecap: (c, p) => fail('not a recap'),
       );
     }
-    expect(pushed.length - before, 2);
+    expect(pushed.length - before, 3);
   });
 
   test('T-397: with no context nothing opens', () {
