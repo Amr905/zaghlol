@@ -573,3 +573,4 @@ The PO reported the new features were not right and delegated every pending deci
 | [T-432](tasks/T-432.md) | CSV export = transactions only | C1 | Sonnet | flutter-core-engineer | DONE (batch M12-2) |
 | [T-435](tasks/T-435.md) | Second tour: recap header digits, forecast and saved-per-month label overlaps | C2 | Sonnet | flutter-ui-engineer | DONE (batch M12-3) |
 | [T-433](tasks/T-433.md) | Emulator explorer covers every new screen | C2 | Sonnet | test-engineer | DONE (batch M12-3) |
+| [T-436](tasks/T-436.md) | Weekly summary screen, opened by the Friday notification and from Insights | C2 | Opus (Lead session) | — | DONE (batch 109) |
