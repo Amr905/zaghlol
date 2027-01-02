@@ -68,3 +68,10 @@ Required (may be a follow-up): assert the semantics labels with amounts hidden, 
 - Local checks: analyze and format clean; the Insights, notifications, app, fees and recap tests pass (1,065).
 
 Verdict after the fix round: **APPROVED** (Lead delta check).
+
+## Backend package advisories (batch CI failure, Lead spot-check, 2027-01-02)
+The SBOM job failed on NuGet advisories that no T-436 change touches. Version changes only, in `backend/Directory.Packages.props`:
+- `System.Formats.Cbor` 10.0.15 to 10.0.16 and a transitive pin of `Microsoft.Bcl.Cryptography` at 10.0.16 (GHSA-jhxf-6qff-p2jg).
+- `YamlDotNet` 16.3.0 to 18.1.2, test projects only (GHSA-r5w3-c3gf-w53h). It would have failed backend-ci once `backend/**` changed.
+
+Local: audited restore clean, no vulnerable package listed, Release build with warnings as errors clean, format clean. The backend tests could not run on the PO's PC (Windows Application Control blocks the freshly built DLLs); backend-ci is the evidence for them.
