@@ -46,7 +46,7 @@ Future<bool> scheduleWeeklyNudge({
         body: body,
         redactedTitle: title,
         redactedBody: body,
-        payload: '/insights',
+        payload: '/weekly/${friday.toIso()}',
       ),
       DateTime(friday.year, friday.month, friday.day, weeklyNudgeHour),
     );

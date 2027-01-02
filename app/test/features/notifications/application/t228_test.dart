@@ -204,7 +204,7 @@ void main() {
           expect(n.title, 'Your weekly summary is ready');
           expect(n.body, 'Open Zaghlol to see it.');
           expect(n.type, NotificationType.weeklySummary);
-          expect(n.payload, '/insights');
+          expect(n.payload, '/weekly/2026-11-20');
         },
       );
     }

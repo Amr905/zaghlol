@@ -10947,6 +10947,47 @@
   "insightsRecapCloseA11y": "Close the recap",
   "insightsRecapNextA11y": "Next card",
   "insightsRecapPrevA11y": "Previous card",
+  "insightsWeekTitle": "Weekly summary",
+  "@insightsWeekTitle": {
+    "description": "L · Overview row and screen title"
+  },
+  "insightsWeekSpent": "Spent in the week",
+  "@insightsWeekSpent": {
+    "description": "L · total card title"
+  },
+  "insightsWeekVs": "The week before: {amount}",
+  "@insightsWeekVs": {
+    "description": "L · amount · beside the change chip",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsWeekDayA11y": "{day}: {amount}",
+  "@insightsWeekDayA11y": {
+    "description": "A · day = weekday name, amount · one bar",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsWeekEmpty": "No spending in this week.",
+  "@insightsWeekEmpty": {
+    "description": "S · empty week"
+  },
+  "insightsWeekPrevA11y": "Previous week",
+  "@insightsWeekPrevA11y": {
+    "description": "A · 48 dp"
+  },
+  "insightsWeekNextA11y": "Next week",
+  "@insightsWeekNextA11y": {
+    "description": "A · 48 dp"
+  },
   "insightsRecapsRow": "Monthly recaps",
   "@insightsRecapsRow": {
     "description": "L · Trends row and list title, S-20 / S-28 list"

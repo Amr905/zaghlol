@@ -242,7 +242,10 @@ void main() {
       db,
     ).insert(txn('w1', amountMinor: 50000, merchantNorm: 'x', occurredAt: at));
     await c.read(weeklySummaryRunProvider)();
-    expect(gw.shown.where((n) => n.payload == '/insights'), hasLength(1));
+    expect(
+      gw.shown.where((n) => n.payload == '/weekly/2026-11-13'),
+      hasLength(1),
+    );
   });
 
   test(

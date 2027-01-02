@@ -7,7 +7,7 @@ sealed class NotificationTarget {
   const NotificationTarget();
 }
 
-/// The Insights tab (budget alerts and the weekly summary).
+/// The Insights tab (budget alerts).
 final class InsightsTarget extends NotificationTarget {
   const InsightsTarget();
 }
@@ -54,6 +54,13 @@ final class RecapTarget extends NotificationTarget {
   final String? period;
 }
 
+/// The weekly summary that went out on [day] (yyyy-mm-dd), null for the
+/// newest.
+final class WeeklyTarget extends NotificationTarget {
+  const WeeklyTarget([this.day]);
+  final String? day;
+}
+
 final _id = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
 final _date = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
@@ -72,11 +79,18 @@ NotificationTarget? notificationTargetFor(String? route) {
       return const ForecastTarget();
     case '/recap':
       return const RecapTarget();
+    case '/weekly':
+      return const WeeklyTarget();
   }
   const goal = '/goals/';
   if (route.startsWith(goal)) {
     final id = route.substring(goal.length);
     if (_id.hasMatch(id)) return GoalTarget(id);
+  }
+  const weekly = '/weekly/';
+  if (route.startsWith(weekly)) {
+    final d = route.substring(weekly.length);
+    if (_date.hasMatch(d)) return WeeklyTarget(d);
   }
   const recap = '/recap/';
   if (route.startsWith(recap)) {

@@ -11303,6 +11303,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insightsRecapPrevA11y => 'الكارت اللي قبله';
 
   @override
+  String get insightsWeekTitle => 'ملخص الأسبوع';
+
+  @override
+  String get insightsWeekSpent => 'صرفت في الأسبوع';
+
+  @override
+  String insightsWeekVs(String amount) {
+    return 'الأسبوع اللي قبله: $amount';
+  }
+
+  @override
+  String insightsWeekDayA11y(String day, String amount) {
+    return '$day: $amount';
+  }
+
+  @override
+  String get insightsWeekEmpty => 'مفيش مصاريف في الأسبوع ده.';
+
+  @override
+  String get insightsWeekPrevA11y => 'الأسبوع اللي قبله';
+
+  @override
+  String get insightsWeekNextA11y => 'الأسبوع اللي بعده';
+
+  @override
   String get insightsRecapsRow => 'حصاد الشهور';
 
   @override
